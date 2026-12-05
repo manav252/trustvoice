@@ -77,8 +77,44 @@ pytest
 ruff check scripts tests && ruff format --check scripts tests
 ```
 
-### Day 2 — planned (awaiting approval)
+### Day 2 — ASVspoof 5 protocols, metadata schema, dataset licences (2026-12-05) ✅
 
-- Get access to ASVspoof 5. This depends on network access to Zenodo or on manually provided data.
-- Study the ASVspoof 5 protocols and write a protocol/metadata parser that maps to the standard schema.
-- Review access and licences for ASVspoof 2019, WaveFake, In-the-Wild, IndicVoices, Common Voice and VoxCeleb, and record them in `docs/dataset_protocol.md`.
+**Network.** `zenodo.org` and `www.asvspoof.org` were added to the environment allowlist. arXiv, the In-the-Wild site, VoxCeleb and Common Voice were still unreachable (DNS resolution failed for each).
+
+**ASVspoof 5 (Zenodo 10.5281/zenodo.14498691, v0.1).** The full release is 142.3 GB, which exceeds the ~56 GB free here. Only `README.txt`, `LICENSE.txt` and `ASVspoof5_protocols.tar.gz` were downloaded to `/home/user/data/ASVspoof5` (outside the repo). The archive md5 matches Zenodo, and every protocol file md5 matches the README.
+
+**Implemented**
+- `research/datasets/schema.py`: the `MetadataRecord` standard schema, with validation, CSV row (de)serialisation and split-overlap (leakage) checks.
+- `research/datasets/asvspoof5.py`: the track-1 parser (enforces the format consistency rules seen in the real data), a codec-config mapping, and track-2 enrollment and trial parsers.
+- `research/datasets/manifest.py`: manifest read/write and a summary.
+- `scripts/build_asvspoof5_manifest.py`: verifies md5s and row counts, writes the manifests, and writes `datasets/metadata/asvspoof5_summary.json`.
+- `docs/dataset_protocol.md`: dataset status table, verified protocol facts and experimental implications.
+- `tests/test_asvspoof5.py`: 23 tests on synthetic fixtures (invented IDs) plus 3 opt-in tests on the real protocols.
+
+**Verified results (executed)**
+- All 1,004,081 track-1 rows parse with 0 errors (44 s), and the counts match the README exactly.
+- train, dev and eval are speaker-disjoint and generator-disjoint (A01–08 / A09–16 / A17–32).
+- `pytest` with the real protocols: 30 passed. `ruff`: clean.
+
+**Findings that affect later work** (details in `dataset_protocol.md` §3)
+1. The README has errors (column count, file names). The parser follows the shipped files.
+2. Codec and channel conditions exist **only in eval**. Codec robustness is fully out-of-domain, and quality-conditioned calibration needs our own degraded dev copy.
+3. Eval coded files are copies of other eval files (`codec_seed`). Any eval subset must group by seed.
+4. Neither `language` nor `attack_type` (TTS/VC) is in the protocol. Both are left null until confirmed from the database paper.
+5. No verified dataset provides **Hindi spoofed speech**. This is a real gap for the multilingual objective.
+
+**Licences:** verified for ASVspoof 5, ASVspoof 2019 (record metadata), WaveFake (CC BY-SA 4.0) and IndicVoices (CC BY 4.0 card, gated). In-the-Wild, Common Voice and VoxCeleb are **UNVERIFIED**.
+
+**Commands used**
+```bash
+curl -s https://zenodo.org/api/records/14498691            # record + file list + md5s
+curl -L -o ASVspoof5_protocols.tar.gz https://zenodo.org/api/records/14498691/files/ASVspoof5_protocols.tar.gz/content
+md5sum *; tar -xzf ASVspoof5_protocols.tar.gz -C protocols
+python scripts/build_asvspoof5_manifest.py --protocol-dir /home/user/data/ASVspoof5/protocols
+TRUSTVOICE_ASVSPOOF5_PROTOCOLS=/home/user/data/ASVspoof5/protocols pytest -q
+```
+
+### Day 3 — planned (awaiting approval)
+
+- Audio loader (soundfile), sample-rate inspection, mono conversion, resampling, segmentation and overlapping windows, signal-quality analysis, and validation, with tests for empty, corrupt, silent, stereo, varied-rate, short, long and clipped audio.
+- Waveform and spectrogram visualisation. Real ASVspoof audio needs at least part of the dev set downloaded (see the storage decision).

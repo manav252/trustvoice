@@ -1,0 +1,168 @@
+{
+  "total": 1004081,
+  "splits": {
+    "dev": {
+      "n": 140950,
+      "label": {
+        "spoof": 109616,
+        "bonafide": 31334
+      },
+      "speakers": 785,
+      "generators": [
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16"
+      ],
+      "codec": {
+        "unspecified": 140950
+      }
+    },
+    "eval": {
+      "n": 680774,
+      "label": {
+        "spoof": 542086,
+        "bonafide": 138688
+      },
+      "speakers": 737,
+      "generators": [
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32"
+      ],
+      "codec": {
+        "MST@q1": 5841,
+        "MST_nc@q2": 5824,
+        "PF45G_bluetooth@q3": 5822,
+        "RN8P_bluetooth@q4": 5840,
+        "RN8P_cable@q5": 5823,
+        "SGA12_bluetooth@q6": 5815,
+        "SGA12_cable@q7": 5816,
+        "SGS23U_bluetooth@q8": 5829,
+        "arm_nb@q1": 8246,
+        "arm_nb@q2": 8300,
+        "arm_nb@q3": 8359,
+        "arm_nb@q4": 8230,
+        "arm_nb@q5": 8464,
+        "arm_wb@q1": 9543,
+        "arm_wb@q2": 9528,
+        "arm_wb@q3": 9463,
+        "arm_wb@q4": 9513,
+        "arm_wb@q5": 9379,
+        "encodec_wb@q1": 9456,
+        "encodec_wb@q2": 9554,
+        "encodec_wb@q3": 9659,
+        "encodec_wb@q4": 9546,
+        "encodec_wb@q5": 9484,
+        "m4a_wb@q1": 8376,
+        "m4a_wb@q2": 8319,
+        "m4a_wb@q3": 8241,
+        "m4a_wb@q4": 8307,
+        "m4a_wb@q5": 8311,
+        "mp3_encodec_wb@q1": 9578,
+        "mp3_encodec_wb@q2": 9467,
+        "mp3_encodec_wb@q3": 9394,
+        "mp3_encodec_wb@q4": 9470,
+        "mp3_encodec_wb@q5": 9439,
+        "mp3_wb@q1": 9553,
+        "mp3_wb@q2": 9480,
+        "mp3_wb@q3": 9398,
+        "mp3_wb@q4": 9540,
+        "mp3_wb@q5": 9570,
+        "none": 171602,
+        "opus_nb@q1": 9275,
+        "opus_nb@q2": 9310,
+        "opus_nb@q3": 9286,
+        "opus_nb@q4": 9313,
+        "opus_nb@q5": 9494,
+        "opus_wb@q1": 9435,
+        "opus_wb@q2": 9348,
+        "opus_wb@q3": 9495,
+        "opus_wb@q4": 9561,
+        "opus_wb@q5": 9414,
+        "speex_nb@q1": 9546,
+        "speex_nb@q2": 9587,
+        "speex_nb@q3": 9561,
+        "speex_nb@q4": 9392,
+        "speex_nb@q5": 9391,
+        "speex_wb@q1": 9526,
+        "speex_wb@q2": 9622,
+        "speex_wb@q3": 9602,
+        "speex_wb@q4": 9634,
+        "speex_wb@q5": 9603
+      }
+    },
+    "train": {
+      "n": 182357,
+      "label": {
+        "spoof": 163560,
+        "bonafide": 18797
+      },
+      "speakers": 400,
+      "generators": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08"
+      ],
+      "codec": {
+        "unspecified": 182357
+      }
+    }
+  },
+  "speaker_overlap": {
+    "dev|eval": 0,
+    "dev|train": 0,
+    "eval|train": 0
+  },
+  "generator_overlap": {
+    "dev|eval": [],
+    "dev|train": [],
+    "eval|train": []
+  },
+  "enrollment": {
+    "dev": {
+      "targets": 398,
+      "utterances": 1184
+    },
+    "eval": {
+      "targets": 367,
+      "utterances": 1098
+    }
+  },
+  "source": {
+    "zenodo_doi": "10.5281/zenodo.14498691",
+    "version": "v0.1",
+    "protocol_md5": {
+      "ASVspoof5.train.tsv": "cbfa08e2fab1423e828f102bc97a22f0",
+      "ASVspoof5.dev.track_1.tsv": "e949dee1091a49b04943c548b5cf9860",
+      "ASVspoof5.dev.track_2.enroll.tsv": "11d144e71599f455265bfaa229a3168f",
+      "ASVspoof5.dev.track_2.trial.tsv": "86b20750e7df2c5607401a98225b8606",
+      "ASVspoof5.eval.track_1.tsv": "50c0591d45a282cb787a5a4614394f67",
+      "ASVspoof5.eval.track_2.enroll.tsv": "fb754cb8905e7d0816cccaca2d8ffd5f",
+      "ASVspoof5.eval.track_2.trial.tsv": "de83d6de35d80b58e932fe4ecfccc6e4"
+    },
+    "license": "ODC-By-1.0 (database); CC-BY-4.0 (bona fide speech)"
+  }
+}

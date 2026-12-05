@@ -58,3 +58,7 @@ frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated full-size manifests (reproducible from protocols via scripts/build_*_manifest.py;
+# protocol md5s and summaries are versioned in datasets/metadata/)
+datasets/manifests/**/*.csv

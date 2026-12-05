@@ -1,0 +1,6 @@
+ID,CODEC,CODEC_Q,Bitrate(kbps)
+C5,mp3_wb,2,80-120
+C11,RN8P_bluetooth ,4,-
+,,,
+C7 CODEC_Q,MP3 quality,encodec quality,
+1,1,1,

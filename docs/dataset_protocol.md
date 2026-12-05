@@ -1,0 +1,83 @@
+# Dataset Protocol
+
+Rules:
+- Raw audio stays outside Git under `$TRUSTVOICE_DATA_ROOT`.
+- Every dataset has an adapter that maps to the standard schema in `research/datasets/schema.py`.
+- Licence and access facts are recorded **only when verified from an official source**, with the date and URL. Anything else is marked **UNVERIFIED** and must not be relied on.
+
+## 1. Standard metadata schema
+
+`sample_id, audio_path, language, speaker_id, source_speaker_id, label, attack_type, generator_id, sample_rate, codec, channel_count, noise_condition, split, license` + `extra` (dataset-specific fields, kept verbatim).
+
+Field semantics are documented in the `schema.py` docstring. Key conventions:
+- `None` means "not provided by the source". Values are never guessed.
+- `speaker_id` for a spoof is the **target identity** being imitated.
+- `attack_type` is filled only from documented sources.
+- `audio_path` is relative to the dataset root.
+- The schema rejects bona fide rows with a generator, spoof rows without one, absolute paths, and labels or splits outside the allowed set.
+
+## 2. Dataset status
+
+| Dataset | Role | Licence (verified?) | Access | Size | Adapter |
+|---|---|---|---|---|---|
+| **ASVspoof 5** v0.1 | Primary anti-spoofing | ODC-By 1.0 (database), CC BY 4.0 (bona fide speech). **Verified**, README/LICENSE in the Zenodo record | Direct download, Zenodo [10.5281/zenodo.14498691](https://doi.org/10.5281/zenodo.14498691) | 142.3 GB | ✅ `asvspoof5.py` |
+| ASVspoof 2019 | Additional anti-spoofing | ODC-By. **Verified** from Zenodo record metadata (record 6906306); LICENSE_text.txt not yet read | Direct download, Zenodo | LA.zip 7.6 GB, PA.zip 17.7 GB | ⏳ |
+| WaveFake | Additional anti-spoofing | CC BY-SA 4.0. **Verified** from Zenodo record metadata (record 5642694); ShareAlike affects redistribution of derived datasets | Direct download, Zenodo | 28.9 GB | ⏳ |
+| In-the-Wild | Real-world generalisation | **UNVERIFIED**: official site not reachable from the dev environment | **UNVERIFIED** | — | ⏳ |
+| AI4Bharat IndicVoices | Multilingual genuine speech | CC BY 4.0 per the HF dataset card. **Verified** (card metadata only; full terms are behind the gate) | **Gated** on Hugging Face (`ai4bharat/IndicVoices`): accept terms with an HF account and use an access token. 22 language configs incl. hindi, bengali, tamil, marathi, telugu. **No English** | — | ⏳ |
+| Mozilla Common Voice | Multilingual genuine speech | **UNVERIFIED**: site not reachable | **UNVERIFIED** | — | ⏳ |
+| VoxCeleb | Speaker verification | **UNVERIFIED**: site not reachable | **UNVERIFIED** | — | ⏳ |
+
+Verification date for all "Verified" entries: 2026-12-05.
+
+## 3. ASVspoof 5: verified protocol facts
+
+Facts were checked by profiling the real protocol files. All protocol md5s match the README (they are listed in `datasets/metadata/asvspoof5_summary.json`).
+
+**Documentation caveats.** The README says "FIVE columns" for the 10-column track-1 files. It also lists file names (`ASVspoof5.dev.trial.txt`, `ASVspoof5.eval.enroll.tsv`) that differ from the shipped names (`*.track_2.trial.tsv`, `*.track_2.enroll.tsv`). The parser follows the shipped files.
+
+| | train | dev | eval |
+|---|---|---|---|
+| Utterances | 182,357 | 140,950 | 680,774 |
+| Bona fide / spoof | 18,797 / 163,560 | 31,334 / 109,616 | 138,688 / 542,086 |
+| Speakers | 400 | 785 | 737 |
+| Attacks (`generator_id`) | A01–A08 | A09–A16 | A17–A32 |
+| Attacker adaptation tags | AC2, AC3 | AC1–AC3 | AC1–AC3 |
+| Codec / channel conditions | none supplied | none supplied | 11 conditions (C01–C11) on 509,172 files, plus 171,602 uncoded |
+
+- **Speaker-disjoint:** 0 shared speakers between any pair of splits. **Generator-disjoint:** 0 shared attacks. Every dev and eval attack is unseen in training.
+- `KEY == bonafide` ⇔ `ATTACK_LABEL == bonafide` ⇔ `ATTACK_TAG == "-"` holds on every row. The parser enforces it.
+- Eval coded files carry `CODEC_SEED`, the eval utterance they were coded from. 100% of seeds exist in eval.
+- Protocol codec ids are zero-padded (`C05`) while the codec config uses `C5`. C11 entries are recording devices or channels (e.g. `RN8P_bluetooth`), not codecs. The C7 (mp3+encodec) quality table does not map uniquely to a quality index, so only the condition name is kept.
+- **Track 2 (SASV):** dev has 282,456 trials and 398 targets (1,184 enrollment utterances). Eval has 834,536 trials and 367 targets (1,098 utterances). Every trial file is in track 1. Target trials always match the speaker and nontarget trials never do. Every target has enrollment. A few targets have only 1–2 enrollment utterances. Enrollment utterances are **not** in track 1 and have no CM label, so they are kept in a separate enrollment manifest.
+- **Not provided by the protocol, left `None`:** `language`, `attack_type` (TTS/VC/adversarial), `source_speaker_id`, `channel_count`, `noise_condition`. The README says ASVspoof 5 is based on Multilingual LibriSpeech but does not state the language. That still needs confirming from the database paper (arXiv 2502.08857), which was unreachable.
+- `sample_rate = 16000` is **declared** by the README ("The sampling rate is 16 kHz"). Day 3 audio validation will check it against file headers.
+
+### Experimental implications (constraints, not results)
+
+1. **Codec robustness is purely out-of-domain.** Train and dev contain no codec conditions. Any codec or telephony augmentation used in training must be TrustVoice's own and documented as such.
+2. **Quality-conditioned calibration (contribution D) cannot be tuned on the official dev set**, which has no degraded audio. We need a documented degraded copy of dev, simulated from dev audio. Eval must stay untouched.
+3. **Leakage guard:** any sub-sampling of eval, such as a smaller eval for CPU-bound experiments, must group utterances by `codec_seed` so coded copies of one utterance stay together.
+4. **Class imbalance:** train is 10.3% bona fide.
+5. **Multilingual gap:** none of the verified datasets supply **Hindi synthetic speech**. IndicVoices gives genuine Hindi only. Multilingual spoof evaluation will need a separately sourced or generated Hindi spoof set, with its own ethics and licence review.
+
+## 4. Storage plan
+
+ASVspoof 5 is 142 GB. The current dev container has about 56 GB free, so only the protocols (21 MB) are downloaded, at `$TRUSTVOICE_DATA_ROOT/ASVspoof5/`. Options:
+- (a) Download only dev (20 GB) for baseline reproduction on CPU.
+- (b) Use a machine or volume with ≥200 GB for the full release.
+
+## 5. Reproducing the manifests
+
+```bash
+python scripts/build_asvspoof5_manifest.py --protocol-dir $TRUSTVOICE_DATA_ROOT/ASVspoof5/protocols
+TRUSTVOICE_ASVSPOOF5_PROTOCOLS=$TRUSTVOICE_DATA_ROOT/ASVspoof5/protocols pytest tests/test_asvspoof5.py
+```
+
+The generated CSVs (~220 MB) are gitignored. `datasets/metadata/asvspoof5_summary.json` is versioned.
+
+## 6. Attribution and ethics
+
+ODC-By §4.3 requires a notice when a Produced Work is used publicly: "Contains information from ASVspoof 5 (https://doi.org/10.5281/zenodo.14498691), which is made available under the ODC Attribution License."
+
+Cite Wang et al., ASVspoof 2024 workshop, doi:10.21437/ASVspoof.2024-1. The ASVspoof README ethics section and the ISCA Code of Ethics apply to publications.
