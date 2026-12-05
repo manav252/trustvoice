@@ -1,0 +1,82 @@
+{
+  "model": "AASIST (official pretrained)",
+  "aasist_commit": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+  "batch_size": 1,
+  "warmup": 10,
+  "runs": 100,
+  "measures": "model forward only (torch.inference_mode), no I/O or resampling",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cpu_count": 4,
+    "gpu": false
+  },
+  "torch": "2.11.0+cu130",
+  "results": [
+    {
+      "n": 100,
+      "p50_ms": 57.34,
+      "p95_ms": 72.7,
+      "mean_ms": 58.67,
+      "max_ms": 75.94,
+      "threads": 4,
+      "window_samples": 16000,
+      "window_s": 1.0,
+      "real_time_factor_p50": 0.0573
+    },
+    {
+      "n": 100,
+      "p50_ms": 120.08,
+      "p95_ms": 153.72,
+      "mean_ms": 122.32,
+      "max_ms": 210.08,
+      "threads": 4,
+      "window_samples": 32000,
+      "window_s": 2.0,
+      "real_time_factor_p50": 0.06
+    },
+    {
+      "n": 100,
+      "p50_ms": 247.55,
+      "p95_ms": 292.9,
+      "mean_ms": 249.01,
+      "max_ms": 357.73,
+      "threads": 4,
+      "window_samples": 64600,
+      "window_s": 4.0375,
+      "real_time_factor_p50": 0.0613
+    },
+    {
+      "n": 100,
+      "p50_ms": 127.79,
+      "p95_ms": 153.41,
+      "mean_ms": 131.74,
+      "max_ms": 166.03,
+      "threads": 1,
+      "window_samples": 16000,
+      "window_s": 1.0,
+      "real_time_factor_p50": 0.1278
+    },
+    {
+      "n": 100,
+      "p50_ms": 262.36,
+      "p95_ms": 305.17,
+      "mean_ms": 267.14,
+      "max_ms": 364.4,
+      "threads": 1,
+      "window_samples": 32000,
+      "window_s": 2.0,
+      "real_time_factor_p50": 0.1312
+    },
+    {
+      "n": 100,
+      "p50_ms": 683.11,
+      "p95_ms": 757.48,
+      "mean_ms": 689.69,
+      "max_ms": 783.1,
+      "threads": 1,
+      "window_samples": 64600,
+      "window_s": 4.0375,
+      "real_time_factor_p50": 0.1692
+    }
+  ]
+}

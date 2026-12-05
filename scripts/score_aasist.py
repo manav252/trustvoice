@@ -1,0 +1,182 @@
+#!/usr/bin/env python
+"""Score a dataset with the official pretrained AASIST. Resumable.
+
+Output: ``<out>`` in the official AASIST score format, one line per utterance:
+    ``<utt_id> <attack|-> <bonafide|spoof> <score>``
+plus ``<out>.meta.json`` (model commit, weights hash, data, degradation, subset, versions).
+Re-running with the same arguments skips utterances already in ``<out>``; running with
+different settings against an existing ``<out>`` is refused.
+
+    python scripts/score_aasist.py --dataset asvspoof2019_la_eval \
+        --data-root $TRUSTVOICE_DATA_ROOT/ASVspoof2019 --out experiments/baseline/<run>/scores.txt
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from research.datasets.manifest import read_manifest  # noqa: E402
+from research.models.antispoofing.aasist import AASIST_COMMIT, OfficialAASIST  # noqa: E402
+from research.preprocessing.degradation import mulaw_roundtrip  # noqa: E402
+
+LA_PROTOCOL = "LA/ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.eval.trl.txt"
+LA_AUDIO = "LA/ASVspoof2019_LA_eval/flac"
+
+
+def load_trials(dataset: str, data_root: Path) -> list[tuple[str, str, str, Path]]:
+    """-> [(utt_id, attack or '-', key, audio_path)] in protocol order."""
+    trials = []
+    if dataset == "asvspoof2019_la_eval":
+        for line in (data_root / LA_PROTOCOL).read_text().splitlines():
+            parts = line.split()
+            if not parts:
+                continue
+            if len(parts) != 5 or parts[4] not in ("bonafide", "spoof"):
+                raise ValueError(f"unexpected protocol line: {line!r}")
+            _, utt, _, attack, key = parts
+            trials.append((utt, attack, key, data_root / LA_AUDIO / f"{utt}.flac"))
+    elif dataset == "asvspoof5_dev":
+        for r in read_manifest(ROOT / "datasets/manifests/asvspoof5/dev.csv"):
+            utt = r.sample_id.split(":", 1)[1]
+            trials.append((utt, r.generator_id or "-", r.label, data_root / r.audio_path))
+    else:
+        raise ValueError(dataset)
+    return trials
+
+
+def file_sha256(path: Path | None) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path else None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev"])
+    ap.add_argument("--data-root", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--degrade", default="none", choices=["none", "mulaw"])
+    ap.add_argument("--subset-ids", type=Path, help="file with one utt_id per line")
+    ap.add_argument("--limit", type=int, help="score at most N (more) utterances, e.g. timing")
+    ap.add_argument("--batch-size", type=int, default=24)  # official config value
+    ap.add_argument("--threads", type=int, default=os.cpu_count())
+    ap.add_argument("--num-shards", type=int, default=1, help="split trials across processes")
+    ap.add_argument("--shard-index", type=int, default=0, help="this process scores trials[i::n]")
+    args = ap.parse_args()
+
+    torch.set_num_threads(args.threads)
+    trials = load_trials(args.dataset, args.data_root)
+    if args.subset_ids:
+        keep = set(args.subset_ids.read_text().split())
+        trials = [t for t in trials if t[0] in keep]
+        if len(trials) != len(keep):
+            raise SystemExit(f"subset has {len(keep)} ids but {len(trials)} found in protocol")
+
+    if not 0 <= args.shard_index < args.num_shards:
+        raise SystemExit("need 0 <= --shard-index < --num-shards")
+    trials = trials[args.shard_index :: args.num_shards]
+
+    aasist = OfficialAASIST("AASIST")
+    meta = {
+        "model": "AASIST (official pretrained)",
+        "aasist_commit": AASIST_COMMIT,
+        "weights_sha256": aasist.weights_sha256,
+        "dataset": args.dataset,
+        "n_trials": len(trials),
+        "degrade": args.degrade,
+        "subset_ids_sha256": file_sha256(args.subset_ids),
+        "input": "sf.read -> official pad(64600) -> float32",
+        "score": "out[:, 1] (bona fide logit)",
+        "batch_size": args.batch_size,
+        "shard": f"{args.shard_index}/{args.num_shards}",
+    }
+    meta_path = args.out.with_suffix(args.out.suffix + ".meta.json")
+    done: set[str] = set()
+    if args.out.exists():
+        old = json.loads(meta_path.read_text())
+        diff = {k: (old.get(k), v) for k, v in meta.items() if old.get(k) != v}
+        if diff:
+            raise SystemExit(f"refusing to resume: settings differ from existing run: {diff}")
+        lines = args.out.read_text().splitlines()
+        good = [ln for ln in lines if len(ln.split()) == 4]
+        if len(good) != len(lines):  # drop a partially written final line
+            args.out.write_text("".join(ln + "\n" for ln in good))
+        done = {ln.split()[0] for ln in good}
+        print(f"resuming: {len(done)} already scored")
+    else:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        meta_path.write_text(
+            json.dumps(
+                {
+                    **meta,
+                    "env": {
+                        "torch": torch.__version__,
+                        "python": platform.python_version(),
+                        "threads": torch.get_num_threads(),
+                        "cpu_count": os.cpu_count(),
+                        "device": "cpu",
+                    },
+                },
+                indent=2,
+            )
+            + "\n"
+        )
+
+    todo = [t for t in trials if t[0] not in done]
+    if args.limit is not None:
+        todo = todo[: args.limit]
+    print(
+        f"{len(trials)} trials, {len(done)} done, scoring {len(todo)} now "
+        f"(degrade={args.degrade}, batch={args.batch_size}, threads={torch.get_num_threads()})"
+    )
+
+    t_start = time.perf_counter()
+    n = 0
+    with open(args.out, "a") as fh:
+        for i in range(0, len(todo), args.batch_size):
+            chunk = todo[i : i + args.batch_size]
+            xs = []
+            for _, _, _, path in chunk:
+                x, sr = sf.read(str(path))  # float64, as in the official loader
+                if sr != 16000 or x.ndim != 1:
+                    raise SystemExit(f"{path}: expected 16 kHz mono, got sr={sr} shape={x.shape}")
+                if args.degrade == "mulaw":
+                    x = mulaw_roundtrip(x[None].astype(np.float32), sr)[0].astype(np.float64)
+                xs.append(aasist.pad(x))
+            scores = aasist.score_batch(torch.from_numpy(np.stack(xs)).float())
+            fh.write(
+                "".join(
+                    f"{u} {a} {k} {s:.8f}\n" for (u, a, k, _), s in zip(chunk, scores, strict=True)
+                )
+            )
+            fh.flush()
+            os.fsync(fh.fileno())
+            n += len(chunk)
+            if (i // args.batch_size) % 50 == 0 or n == len(todo):
+                el = time.perf_counter() - t_start
+                rate = n / el
+                eta = (len(todo) - n) / rate if rate else float("nan")
+                print(
+                    f"{n}/{len(todo)} scored, {rate:.1f} utt/s, elapsed {el / 60:.1f} min, "
+                    f"eta {eta / 60:.1f} min",
+                    flush=True,
+                )
+    el = time.perf_counter() - t_start
+    print(f"done: {n} utterances in {el:.1f}s ({n / el if el else 0:.2f} utt/s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
