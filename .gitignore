@@ -1,0 +1,60 @@
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# --- Data: raw datasets, audio and voice samples stay OUT of Git ---
+data/
+raw_data/
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.opus
+*.m4a
+*.au
+*.sph
+*.npy
+*.npz
+# Manifests (CSV/JSONL metadata without audio) ARE versioned under datasets/manifests.
+
+# --- Model weights / checkpoints ---
+checkpoints/
+pretrained_models/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# --- Third-party source clones (e.g. official AASIST) ---
+external/
+
+# --- Experiment outputs (keep configs + summaries, not bulky artefacts) ---
+experiments/**/runs/
+experiments/**/artifacts/
+mlruns/
+wandb/
+
+# --- Frontend ---
+node_modules/
+frontend/dist/
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/

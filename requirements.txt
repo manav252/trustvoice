@@ -1,0 +1,36 @@
+# TrustVoice — direct research dependencies (exact pins).
+# Full transitive lock: requirements.lock.txt (generated with `uv pip freeze`).
+#
+# torch / torchaudio MUST be an exactly matched pair. torchaudio 2.11.1 exists on
+# PyPI but there is no torch 2.11.1, and 2.11.1's libtorchaudio.so fails to load
+# against torch 2.11.0 (undefined symbol). Keep both at 2.11.0.
+#
+# On a CPU-only machine you can save ~4 GB by installing torch from the CPU index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchaudio==2.11.0
+# (That index was not reachable from the Day-1 environment, so the PyPI build was used.)
+
+torch==2.11.0
+torchaudio==2.11.0
+
+# Audio I/O and signal processing
+# Note: torchaudio.load() now requires TorchCodec; TrustVoice uses soundfile
+# (libsndfile) for I/O instead. See docs/weekly_progress.md, Day 1.
+soundfile==0.14.0
+librosa==0.11.0
+numpy==2.4.6
+scipy==1.17.1
+
+# ML
+scikit-learn==1.9.1
+transformers==5.26.0
+speechbrain==1.1.2
+huggingface-hub==2.6.0
+
+# Data / config / plotting
+pandas==3.1.2
+pyyaml==6.0.4
+matplotlib==3.11.2
+
+# Dev
+pytest==9.2.0
+ruff==0.17.6

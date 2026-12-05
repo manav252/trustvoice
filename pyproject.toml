@@ -1,0 +1,39 @@
+[project]
+name = "trustvoice"
+version = "0.0.1"
+description = "Research framework for real-time voice authenticity, voice-cloning and impersonation risk assessment."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+# Exact pins live in requirements.txt (direct) and requirements.lock.txt (transitive).
+# Ranges here document compatibility; they are not the reproducibility contract.
+dependencies = [
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "soundfile>=0.14,<0.15",
+    "librosa>=0.11,<0.12",
+    "numpy>=2.4,<2.5",
+    "scipy>=1.17,<1.18",
+    "scikit-learn>=1.9,<1.10",
+    "transformers>=5.26,<5.27",
+    "speechbrain>=1.1.2,<1.2",
+    "huggingface-hub>=2.6,<2.7",
+    "pandas>=3.1,<3.2",
+    "pyyaml>=6.0,<7",
+    "matplotlib>=3.11,<3.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+# backend / frontend dependencies will be added when that work starts (not Day 1).
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "backend/tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "external"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

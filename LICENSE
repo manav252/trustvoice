@@ -1,0 +1,11 @@
+TrustVoice — licence not yet selected.
+
+Copyright (c) 2026 the TrustVoice authors. All rights reserved until a licence
+is chosen by the project owner.
+
+Third-party components keep their own licences, which must be checked before
+redistribution, e.g.:
+  - AASIST (clovaai/aasist)        — see its LICENSE / NOTICE
+  - SpeechBrain and its pretrained models — Apache-2.0 (verify per model card)
+  - Datasets (ASVspoof, VoxCeleb, Common Voice, IndicVoices, ...) — per-dataset
+    terms, to be recorded in docs/dataset_protocol.md
