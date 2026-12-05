@@ -167,10 +167,70 @@ python scripts/visualize_samples.py --manifest datasets/manifests/asvspoof5/dev.
 pytest -q && ruff check .
 ```
 
-### Day 4 — planned (awaiting approval)
+### Day 4 — AASIST baseline (awaiting approval)
 
-See `docs/experiment_protocol.md` §3:
-- AASIST reproduction on ASVspoof 2019 LA eval vs the published 0.83% EER, with a timed small batch first and a resumable run.
-- ASVspoof 5 dev as a separate cross-dataset result.
-- CPU time per window.
-- Clean vs simulated 8 kHz μ-law EER on the same seeded two-class subset.
+All numbers below are from command output; result files are in `experiments/baseline/aasist_pretrained/`.
+
+**1. Reproduction: official pretrained AASIST on ASVspoof 2019 LA eval (in-domain)**
+
+| | Reproduced (CPU) | Published |
+|---|---|---|
+| EER | **0.8295 %** | 0.83 % |
+| min t-DCF | **0.02753** | 0.0275 |
+
+- All 71,237 trials (7,355 bona fide, 63,882 spoof). LA.zip MD5 matched Zenodo (`30c98f11…`).
+- Scored with the official model, `pad(64600)` and `evaluation.calculate_tDCF_EER` at commit `a04c986`. Our own `compute_eer` gives the same 0.8295 %.
+- **Gap: none at the reported precision.** The deviations (CPU instead of GPU, the `np.float` alias, batch 8 instead of 24) do not move the result. Scores vary by at most 2.4e-6 with batch size.
+- Per attack, EER ranges from 0.00 % (A09) to 2.61 % (A18). A17 at 1.26 % is the only other attack above 1 %.
+
+**2. Cross-dataset: same model on ASVspoof 5 dev (seeded 10 % subset)**
+
+- 14,093 trials (3,133 bona fide, 10,960 spoof), stratified by label and attack, seed 1234. The id list is committed.
+- **EER 38.43 %.** Per attack: A09 38.9, A10 39.1, **A11 54.5**, A12 11.7, A13 27.2, A14 13.9, **A15 58.5**, A16 40.7 (%).
+- For A11 and A15 the EER is above 50 %: the model scores those spoofs as more bona fide than real speech.
+- The full dev set (140,950 trials) was not scored. It would take about 10 h on this CPU, and is optional.
+
+**3. CPU inference time per window (batch 1, forward only)**
+
+Hardware: 4-core Xeon, no GPU, torch 2.11.0. Measured with 10 warm-up runs and 100 timed runs.
+
+| threads | 1 s window | 2 s window | 4.04 s window |
+|---|---|---|---|
+| 4 | p50 57 ms, p95 73 ms | p50 120 ms, p95 154 ms | p50 248 ms, p95 293 ms |
+| 1 | p50 128 ms, p95 153 ms | p50 262 ms, p95 305 ms | p50 683 ms, p95 757 ms |
+
+- Real-time factor on a 4.04 s window: about 0.06 at 4 threads, 0.17 at 1 thread.
+- Bulk scoring throughput with 4 processes × 1 thread was about 3.8–4 utterances/s. Full LA eval took about 5 h.
+
+**4. μ-law simulation: clean vs 8 kHz μ-law round trip (same 7,119 LA eval trials)**
+
+*Simulation, not real call audio:* resample to 8 kHz, G.711 μ-law encode/decode (ffmpeg-identical), resample back to 16 kHz.
+
+| | EER | EER threshold |
+|---|---|---|
+| clean | 0.95 % | 1.18 |
+| μ-law 8 kHz (simulated) | 1.08 % | −0.27 |
+
+- Subset: 736 bona fide, 6,383 spoof, stratified by attack, seed 1234.
+- The EER barely changes: +0.13 pp, about one bona fide trial at this subset size.
+- **But the scores shift down by 0.84 on average (bona fide −0.92, spoof −0.83), so a fixed threshold breaks.** At the clean full-set EER threshold (1.494), μ-law audio gives FRR 2.99 % and FAR 0.23 %.
+- Conclusion: the model's ranking survives this codec, but its calibration does not. Thresholds must be set on telephony-like audio.
+
+**Issues met**
+- At batch 24 each scoring process peaks at about 5 GB of RAM, so 4 parallel processes ran out of memory. Batch 8 fixed it.
+- The batch-24 timing outputs were set aside, not used.
+
+**Commands used**
+```bash
+bash scripts/fetch_aasist.sh
+python scripts/time_aasist.py --out experiments/baseline/aasist_pretrained/cpu_latency.json
+# x4 shards (i = 0..3), then merge + evaluate
+python scripts/score_aasist.py --dataset asvspoof2019_la_eval --data-root $DATA/ASVspoof2019 \
+    --out experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/scores.shard$i.txt \
+    --threads 1 --batch-size 8 --num-shards 4 --shard-index $i
+python scripts/merge_scores.py --expected 71237 --out .../scores.txt .../scores.shard{0,1,2,3}.txt
+python scripts/evaluate_scores.py --scores .../scores.txt --out .../results.json \
+    --asv-scores $DATA/ASVspoof2019/LA/ASVspoof2019_LA_asv_scores/ASVspoof2019.LA.asv.eval.gi.trl.scores.txt
+# mu-law: same with --degrade mulaw --subset-ids .../asvspoof2019_la_eval_subset10_seed1234.txt, then
+python scripts/evaluate_scores.py --scores <clean scores.txt> --compare <mulaw scores.txt> --names clean mulaw_8k_sim --out ...
+```

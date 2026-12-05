@@ -1,0 +1,41 @@
+{
+  "scores": "experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10/scores.txt",
+  "n_bonafide": 3133,
+  "n_spoof": 10960,
+  "eer_percent": 38.4256,
+  "eer_threshold": -1.542469,
+  "per_attack": {
+    "A09": {
+      "n": 1370,
+      "eer_percent": 38.923
+    },
+    "A10": {
+      "n": 1370,
+      "eer_percent": 39.112
+    },
+    "A11": {
+      "n": 1370,
+      "eer_percent": 54.453
+    },
+    "A12": {
+      "n": 1370,
+      "eer_percent": 11.68
+    },
+    "A13": {
+      "n": 1370,
+      "eer_percent": 27.226
+    },
+    "A14": {
+      "n": 1370,
+      "eer_percent": 13.929
+    },
+    "A15": {
+      "n": 1370,
+      "eer_percent": 58.455
+    },
+    "A16": {
+      "n": 1370,
+      "eer_percent": 40.66
+    }
+  }
+}

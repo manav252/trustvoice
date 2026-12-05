@@ -30,7 +30,7 @@ These rules apply to every TrustVoice experiment. A result that breaks them is n
 ### 3.1 AASIST on ASVspoof 2019 LA eval (in-domain reproduction)
 
 - **Model:** the official `clovaai/aasist` code, pinned to a commit, using its released pretrained AASIST weights (trained on 2019 LA train).
-- **Data:** ASVspoof 2019 LA eval: 71,237 trials per the official protocol (count to be verified against the downloaded protocol).
+- **Data:** ASVspoof 2019 LA eval: 71,237 trials per the official protocol (verified: 7,355 bona fide, 63,882 spoof).
 - **Preprocessing:** follow the official evaluation loader exactly. Any deviation is listed.
 - **Run safety:**
   - Time a small batch first and estimate the full runtime before launching.

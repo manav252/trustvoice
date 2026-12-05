@@ -1,0 +1,7 @@
+{
+ "scores": "experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10/scores.txt",
+ "n_bonafide": 3133,
+ "n_spoof": 10960,
+ "eer_percent": 38.4256,
+ "eer_threshold": -1.542469
+}
