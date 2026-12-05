@@ -62,3 +62,8 @@ frontend/dist/
 # Generated full-size manifests (reproducible from protocols via scripts/build_*_manifest.py;
 # protocol md5s and summaries are versioned in datasets/metadata/)
 datasets/manifests/**/*.csv
+
+# In-progress scoring shards and logs (merged scores + results are committed)
+experiments/**/scores.shard*.txt
+experiments/**/scores.shard*.txt.meta.json
+experiments/**/log.shard*.txt
