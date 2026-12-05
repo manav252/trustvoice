@@ -1,0 +1,65 @@
+{
+  "scores": "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/scores.txt",
+  "n_bonafide": 7355,
+  "n_spoof": 63882,
+  "eer_percent": 0.8295,
+  "eer_threshold": 1.493815,
+  "per_attack": {
+    "A07": {
+      "n": 4914,
+      "eer_percent": 0.53
+    },
+    "A08": {
+      "n": 4914,
+      "eer_percent": 0.424
+    },
+    "A09": {
+      "n": 4914,
+      "eer_percent": 0.0
+    },
+    "A10": {
+      "n": 4914,
+      "eer_percent": 0.856
+    },
+    "A11": {
+      "n": 4914,
+      "eer_percent": 0.18
+    },
+    "A12": {
+      "n": 4914,
+      "eer_percent": 0.71
+    },
+    "A13": {
+      "n": 4914,
+      "eer_percent": 0.146
+    },
+    "A14": {
+      "n": 4914,
+      "eer_percent": 0.163
+    },
+    "A15": {
+      "n": 4914,
+      "eer_percent": 0.553
+    },
+    "A16": {
+      "n": 4914,
+      "eer_percent": 0.652
+    },
+    "A17": {
+      "n": 4914,
+      "eer_percent": 1.263
+    },
+    "A18": {
+      "n": 4914,
+      "eer_percent": 2.608
+    },
+    "A19": {
+      "n": 4914,
+      "eer_percent": 0.652
+    }
+  },
+  "official": {
+    "eer_percent": 0.8295,
+    "min_tdcf": 0.0275
+  }
+}
