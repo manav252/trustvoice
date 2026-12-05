@@ -1,0 +1,70 @@
+# Architecture
+
+Status key: **[built]** implemented and tested · **[planned]** not started.
+
+## 1. Layers
+
+```
+research/      models, datasets, preprocessing, training, evaluation (pure Python, no web code)
+backend/       FastAPI service: imports research/ for inference, owns I/O, auth, storage
+frontend/      React dashboard: talks to backend over REST + WebSocket only
+integrations/  Twilio / WebRTC adapters: convert vendor audio into the common stream format
+```
+
+Rules:
+- Model code lives once in `research/models`. The backend imports it and never copies it.
+- Route handlers contain no inference logic. Services wrap the research code.
+
+## 2. Audio path (shared by research and live inference)
+
+```
+source (file | Twilio | WebRTC)
+  → decode                [built: files via soundfile; planned: Twilio μ-law frames, WebRTC]
+  → standardise           [built: explicit mono down-mix, sinc resample to 16 kHz, logged]
+  → validate              [built: typed issues; errors ⇒ "inconclusive", never scored]
+  → window                [built: offline and streaming windowers, identical output]
+  → detector branches     [planned: AASIST / RawNet2 (spoof), ECAPA (identity), integrity, quality]
+  → adaptive fusion       [planned]
+  → temporal aggregation  [planned: MA / EMA / GRU / TCN, compared]
+  → calibrated risk       [planned: temperature scaling, quality-conditioned thresholds, abstention]
+  → event (WebSocket)     [planned]
+```
+
+**Built components** (`research/preprocessing/`):
+
+| Module | Responsibility |
+|---|---|
+| `audio_io.py` | Load and inspect audio. Keeps the original properties (`AudioInfo`) and a processing log. Rejects missing, corrupt, empty and truncated files, including truncated WAVs that libsndfile would load silently. |
+| `transforms.py` | Mono down-mix, resampling (pinned torchaudio sinc settings), opt-in peak normalisation. |
+| `segmentation.py` | `window_bounds` / `segment` (offline) and `StreamingWindower` (live), with tail policy drop/pad/keep. Windows carry stream sample indices for time alignment. |
+| `quality.py` | Peak/RMS dBFS, DC offset, clipping ratio and longest run, silence ratio, heuristic SNR estimate, 99%-energy bandwidth. |
+| `validation.py` | Turns quality measurements into errors and warnings under a `ValidationPolicy`. |
+| `features.py` | Log-mel, LFCC, MFCC and linear spectrogram, each with a recorded config. |
+| `degradation.py` | Simulated G.711 μ-law telephony channel, byte-identical to ffmpeg. |
+| `visualize.py` | Waveform and spectrogram figures. |
+
+**Design decisions:**
+- No implicit processing (normalisation, trimming, DC removal, pre-emphasis), because spoofing artefacts can live in silence, level and high frequencies.
+- Down-sampling to 16 kHz necessarily removes content above 8 kHz. This is recorded per sample.
+- Streaming and offline windowing are tested to produce identical windows, so offline evaluation is representative of live behaviour.
+
+## 3. Data layer [built]
+
+- `research/datasets/schema.py`: the `MetadataRecord` standard schema (14 required fields plus `extra`), with validation and split-overlap checks.
+- Dataset adapters map native protocols to manifests (CSV). The ASVspoof 5 adapter is built.
+- Raw audio lives under `$TRUSTVOICE_DATA_ROOT`, outside Git. Manifests use relative paths.
+
+## 4. Planned service layer
+
+- **API endpoints:**
+  - `POST /api/v1/calls`, `/voice/enroll`, `/voice/verify`, `/analyze`
+  - `GET /calls/{id}/risk`, `/alerts`, `/health`
+  - `WS /api/v1/stream/{call_id}`
+- **Storage:** PostgreSQL holds tenants, calls, risk events, encrypted speaker embeddings and audit logs. Redis holds stream state, rate limits and pub/sub to dashboards.
+- **Privacy:** consent-gated enrollment, raw audio not retained by default, retention controls, secure deletion, Twilio signature validation.
+
+## 5. Risk output (planned)
+
+The outcomes are *likely human*, *likely synthetic*, *speaker mismatch*, *suspicious manipulation* and *inconclusive*.
+
+Speaker similarity is never treated as evidence of human origin, because a successful clone resembles its target. Nobody is labelled fraudulent automatically.
