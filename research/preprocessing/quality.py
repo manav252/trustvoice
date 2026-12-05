@@ -30,7 +30,9 @@ class QualityReport:
     longest_clip_run: int  # longest run of consecutive clipped samples (any channel)
     silence_ratio: float  # fraction of frames with RMS below silence_threshold_dbfs
     snr_estimate_db: float | None  # heuristic; None if too few frames
-    bandwidth_hz: float | None  # freq below which 99% of spectral energy lies
+    # freq below which 99% of spectral energy lies. On speech this tracks spectral tilt, not the
+    # band edge (a hard 7.7 kHz cutoff can read ~3 kHz); use only to flag 8 kHz-band audio.
+    bandwidth_hz: float | None
     non_finite: int  # count of NaN/inf samples
 
     def to_dict(self) -> dict:

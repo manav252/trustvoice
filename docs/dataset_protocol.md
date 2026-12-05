@@ -51,7 +51,9 @@ Facts were checked by profiling the real protocol files. All protocol md5s match
 - Protocol codec ids are zero-padded (`C05`) while the codec config uses `C5`. C11 entries are recording devices or channels (e.g. `RN8P_bluetooth`), not codecs. The C7 (mp3+encodec) quality table does not map uniquely to a quality index, so only the condition name is kept.
 - **Track 2 (SASV):** dev has 282,456 trials and 398 targets (1,184 enrollment utterances). Eval has 834,536 trials and 367 targets (1,098 utterances). Every trial file is in track 1. Target trials always match the speaker and nontarget trials never do. Every target has enrollment. A few targets have only 1–2 enrollment utterances. Enrollment utterances are **not** in track 1 and have no CM label, so they are kept in a separate enrollment manifest.
 - **Not provided by the protocol, left `None`:** `language`, `attack_type` (TTS/VC/adversarial), `source_speaker_id`, `channel_count`, `noise_condition`. The README says ASVspoof 5 is based on Multilingual LibriSpeech but does not state the language. That still needs confirming from the database paper (arXiv 2502.08857), which was unreachable.
-- `sample_rate = 16000` is **declared** by the README ("The sampling rate is 16 kHz"). Day 3 audio validation will check it against file headers.
+- `sample_rate = 16000` is declared by the README, and the **audit of the dev set confirms it**: all 140,950 track-1 and 1,184 enrollment files are 16 kHz, mono, FLAC/PCM_16 (`datasets/metadata/asvspoof5_dev_audio_audit.json`). Train and eval audio are not downloaded, so they are not yet verified.
+- Dev durations: median about 7.0 s. The minimum is 0.06 s; 20 files are under 0.5 s and 1,832 under 4 s, and the short tail leans towards spoofs (1.5% of spoofs vs 0.6% of bona fide under 4 s).
+- Dev silence ratio (seeded 2,000-file sample, median): bona fide 14.2% vs spoof 8.5%. This is a possible shortcut to control for.
 
 ### Experimental implications (constraints, not results)
 
@@ -63,9 +65,7 @@ Facts were checked by profiling the real protocol files. All protocol md5s match
 
 ## 4. Storage plan
 
-ASVspoof 5 is 142 GB. The current dev container has about 56 GB free, so only the protocols (21 MB) are downloaded, at `$TRUSTVOICE_DATA_ROOT/ASVspoof5/`. Options:
-- (a) Download only dev (20 GB) for baseline reproduction on CPU.
-- (b) Use a machine or volume with ≥200 GB for the full release.
+ASVspoof 5 is 142 GB. Decision: only the **dev set** (20 GB, 142,134 files, MD5-verified) plus the protocols are stored, at `$TRUSTVOICE_DATA_ROOT/ASVspoof5/`. The full release, including train and eval, needs a machine or volume with ≥200 GB.
 
 ## 5. Reproducing the manifests
 

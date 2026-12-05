@@ -1,0 +1,127 @@
+{
+  "manifest": "datasets/manifests/asvspoof5/dev.csv",
+  "records_in_manifest": 140950,
+  "files_present": 140950,
+  "files_missing": 0,
+  "header": {
+    "readable": 140950,
+    "errors": [],
+    "n_errors": 0,
+    "sample_rate": {
+      "16000": 140950
+    },
+    "declared_sample_rate_mismatches": 0,
+    "channels": {
+      "1": 140950
+    },
+    "format": {
+      "FLAC/PCM_16": 140950
+    },
+    "duration_s": {
+      "bonafide": {
+        "p0": 0.08,
+        "p1": 4.03,
+        "p5": 4.293,
+        "p50": 7.05,
+        "p95": 9.715,
+        "p99": 10.065,
+        "p100": 19.915
+      },
+      "spoof": {
+        "p0": 0.06,
+        "p1": 3.845,
+        "p5": 4.27,
+        "p50": 7.035,
+        "p95": 9.815,
+        "p99": 10.305,
+        "p100": 22.435
+      }
+    },
+    "duration_below_s": {
+      "bonafide": {
+        "0.5": 3,
+        "1.0": 3,
+        "4.0": 188
+      },
+      "spoof": {
+        "0.5": 17,
+        "1.0": 112,
+        "4.0": 1644
+      }
+    }
+  },
+  "validation_sample": {
+    "seed": 1234,
+    "requested": 2000,
+    "decoded": {
+      "spoof": 1533,
+      "bonafide": 467
+    },
+    "decode_errors": [],
+    "issue_codes": {
+      "bonafide": {
+        "ok": 467
+      },
+      "spoof": {
+        "ok": 1533
+      }
+    },
+    "quality_percentiles": {
+      "bonafide": {
+        "rms_dbfs": {
+          "p5": -23.852,
+          "p50": -19.359,
+          "p95": -15.208
+        },
+        "silence_ratio": {
+          "p5": 0.0,
+          "p50": 0.142,
+          "p95": 0.325
+        },
+        "bandwidth_hz": {
+          "p5": 1730.999,
+          "p50": 4815.22,
+          "p95": 7373.755
+        },
+        "clipped_ratio": {
+          "p5": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "snr_estimate_db": {
+          "p5": 25.112,
+          "p50": 40.356,
+          "p95": 66.008
+        }
+      },
+      "spoof": {
+        "rms_dbfs": {
+          "p5": -24.498,
+          "p50": -18.524,
+          "p95": -14.607
+        },
+        "silence_ratio": {
+          "p5": 0.0,
+          "p50": 0.085,
+          "p95": 0.263
+        },
+        "bandwidth_hz": {
+          "p5": 1476.795,
+          "p50": 4385.976,
+          "p95": 7067.185
+        },
+        "clipped_ratio": {
+          "p5": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "snr_estimate_db": {
+          "p5": 19.96,
+          "p50": 34.497,
+          "p95": 67.942
+        }
+      }
+    },
+    "note": "descriptive statistics of a random sample; not an experimental result"
+  }
+}

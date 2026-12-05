@@ -114,7 +114,63 @@ python scripts/build_asvspoof5_manifest.py --protocol-dir /home/user/data/ASVspo
 TRUSTVOICE_ASVSPOOF5_PROTOCOLS=/home/user/data/ASVspoof5/protocols pytest -q
 ```
 
-### Day 3 — planned (awaiting approval)
+### Day 3 — Audio pipeline and ASVspoof 5 dev audio audit (2026-12-05) ✅
 
-- Audio loader (soundfile), sample-rate inspection, mono conversion, resampling, segmentation and overlapping windows, signal-quality analysis, and validation, with tests for empty, corrupt, silent, stereo, varied-rate, short, long and clipped audio.
-- Waveform and spectrogram visualisation. Real ASVspoof audio needs at least part of the dev set downloaded (see the storage decision).
+**Data.** ASVspoof 5 dev set downloaded from Zenodo:
+- `flac_D_aa/ab/ac.tar`, 20 GB.
+- The first streaming attempt failed with a connection reset at 4.7 GB. It was replaced by a resumable download (`curl -C -`), with each `.tar` MD5-checked before extraction.
+- All 3 MD5s match the README (`df0be449…`, `1e8cd685…`, `5e0031f0…`).
+- 142,134 files extracted (140,950 track-1 + 1,184 enrollment), matching the README exactly.
+- The verified `.tar` files were then deleted, with approval, to free disk.
+
+**Implemented** (`research/preprocessing/`)
+- `audio_io.py`: soundfile loader with original-property preservation and a processing log.
+- **WAV truncation detection.** libsndfile silently loads a truncated WAV with the missing part dropped, so RIFF headers are now checked and truncated files are rejected by default.
+- `transforms.py`: mono down-mix and pinned sinc resampling.
+- `segmentation.py`: offline windowing plus a `StreamingWindower` that produces identical windows.
+- `quality.py`, `validation.py`: quality report and typed errors and warnings.
+- `features.py`: log-mel, LFCC, MFCC and spectrogram.
+- `degradation.py`: G.711 μ-law telephony simulation, byte-identical to ffmpeg's `pcm_mulaw` encode and decode over all 65,536 inputs. The classic `g711.c` encoder differs from ffmpeg on 512 of them.
+- `visualize.py`, `scripts/audit_audio.py`, `scripts/visualize_samples.py`.
+- Tests: 82 passed + 3 opt-in real-protocol tests. They cover empty, corrupted, truncated, silent, stereo, mixed sample rates, short, long (10 min, streamed), clipped, and streaming/offline equivalence.
+
+**Audit of all 140,950 dev files** (`datasets/metadata/asvspoof5_dev_audio_audit.json`)
+- 0 missing files, 0 header errors. 100% are 16 kHz, mono, FLAC/PCM_16, which confirms the README's declared rate and lets `channel_count = 1` count as verified.
+- The 1,184 enrollment files are also all 16 kHz mono FLAC, 10.0–20.0 s long.
+- **Duration:** median about 7.0 s for both classes, but the short tail is uneven:
+
+| | < 0.5 s | < 1 s | < 4 s | min |
+|---|---|---|---|---|
+| bona fide (31,334) | 3 | 3 | 188 (0.6%) | 0.08 s |
+| spoof (109,616) | 17 | 112 | 1,644 (1.5%) | 0.06 s |
+
+- **Seeded validation sample** (seed 1234, 2,000 files: 467 bona fide, 1,533 spoof): 0 decode errors and 0 issues at the default policy. Clipping is effectively absent (p95 clipped ratio 0).
+- **Silence ratio** (median, sample): bona fide 14.2% vs spoof 8.5%. This is descriptive only, but it marks a possible **shortcut** that later experiments must control for, for example by evaluating with leading and trailing silence trimmed as an ablation.
+
+**Figures:** `docs/figures/asvspoof5_dev/` holds 2 bona fide clips plus one spoof each from A10, A13, A15 and A16 (seed 1234). Regeneration was checked to be reproducible: same samples, identical numbers, byte-identical PNGs.
+
+**Findings and corrections**
+1. A truncated WAV loads silently in libsndfile. This is now detected.
+2. ffmpeg's μ-law encoder is not the `g711.c` truncating encoder, as I had first stated. It rounds to the nearest level.
+3. **Limitation of `bandwidth_hz` (99%-energy bandwidth).** On real speech it tracks spectral tilt, not band edges. Example: spoof A10 in the figures has visible energy up to ~7.7 kHz with a hard edge, yet a BW99 of 3,226 Hz. It still separates 8 kHz telephony audio from wideband audio in tests, but a proper spectral-edge measure is needed before it is used as a quality feature.
+4. Very short clips (min 0.06 s) exist and lean towards spoofs. The Day 4 loader must handle them exactly as the official AASIST code does, which tiles or pads to 64,600 samples, and that handling must be stated.
+
+**Commands used**
+```bash
+curl -L -C - --retry 5 -o tars/flac_D_xx.tar https://zenodo.org/api/records/14498691/files/flac_D_xx.tar/content
+md5sum tars/flac_D_xx.tar && tar -xf tars/flac_D_xx.tar
+python scripts/audit_audio.py --manifest datasets/manifests/asvspoof5/dev.csv \
+    --data-root /home/user/data/ASVspoof5 --validate-sample 2000 --seed 1234 \
+    --out datasets/metadata/asvspoof5_dev_audio_audit.json
+python scripts/visualize_samples.py --manifest datasets/manifests/asvspoof5/dev.csv \
+    --data-root /home/user/data/ASVspoof5 --out-dir docs/figures/asvspoof5_dev --seed 1234
+pytest -q && ruff check .
+```
+
+### Day 4 — planned (awaiting approval)
+
+See `docs/experiment_protocol.md` §3:
+- AASIST reproduction on ASVspoof 2019 LA eval vs the published 0.83% EER, with a timed small batch first and a resumable run.
+- ASVspoof 5 dev as a separate cross-dataset result.
+- CPU time per window.
+- Clean vs simulated 8 kHz μ-law EER on the same seeded two-class subset.

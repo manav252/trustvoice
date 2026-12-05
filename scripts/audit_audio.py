@@ -85,6 +85,10 @@ def main() -> int:
             "channels": {str(k): v for k, v in ch_c.items()},
             "format": dict(fmt_c),
             "duration_s": {k: pct(v) for k, v in durations.items()},
+            "duration_below_s": {
+                k: {str(t): int(sum(d < t for d in v)) for t in (0.5, 1.0, 4.0)}
+                for k, v in durations.items()
+            },
         },
     }
 
