@@ -1,5 +1,14 @@
 # Fusion Architecture Specification (v0.1, end of Week 1)
 
+> **Update after the Day 7 probe** (`experiments/fusion/asvspoof5_dev_probe/results.json`, details in
+> `docs/weekly_progress.md`):
+> - S branch: the organisers' AASIST-ASVspoof5 is the starting point. Calibrated, it gives minDCF 0.306
+>   on `dev_report`.
+> - F1 with the 2019-trained detectors does not help (minDCF 0.313 / 0.374), so F2/F3 need a second
+>   ASVspoof 5-trained branch.
+> - C1 beats ASV-only on a-DCF (0.290 vs 0.353) and C0 is close (0.310), on small samples.
+> - The default a-DCF costs accept 18–19 % of spoofs, so the product cost setting is an open decision (§8).
+
 Status: **specification, not results.** Every design choice below is tied to a measurement we
 already have (cited by file) or marked as a hypothesis to test. Nothing here is implemented yet
 except the branches' pretrained baselines, the metrics, the calibration code and the splits.
