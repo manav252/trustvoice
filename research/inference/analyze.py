@@ -67,8 +67,9 @@ CAVEATS = (
     "On held-out ASVspoof 5 dev speakers it called 5.2% of spoofs 'likely genuine' and 75.7% "
     "'likely synthetic'; only 8.7% of genuine speech was called 'likely genuine' (87.5% "
     "inconclusive). 'Inconclusive' is the expected result for most real voices.",
-    "It never saw codecs or phone audio in training; simulated 8 kHz phone audio shifted "
-    "detector scores towards 'fake' in our tests. Generators newer than ASVspoof 5 are unseen.",
+    "It never saw codecs or phone audio in training. On simulated 8 kHz phone audio it called "
+    "23.8% of genuine speech 'likely synthetic' (3.8% on clean audio), so treat a 'synthetic' "
+    "result on a phone recording with extra caution. Generators newer than ASVspoof 5 are unseen.",
     "The speaker check accepted 54% of ASVspoof 5 spoofs as the claimed speaker: a speaker "
     "match does not mean the voice is real.",
 )

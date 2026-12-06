@@ -1,0 +1,16 @@
+# SIMULATION (not real call audio): 8 kHz G.711 mu-law round trip of the seeded ASVspoof 5 dev
+# subset, scored with the organisers' ASVspoof 5 AASIST and compared with its clean scores.
+# This is the "before" number for the telephony-augmented fine-tuning.
+name: aasist5_asvspoof5_dev_mulaw_subset10
+kind: cm_scoring
+model: aasist5
+dataset: asvspoof5_dev
+data_subdir: ASVspoof5
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10_seed1234.txt
+degrade: mulaw
+expected_trials: 14093
+compute: {num_shards: 4, threads: 1, batch_size: 8, io_workers: 4}
+evaluate:
+  compare_with: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt
+  names: [clean, mulaw_8k_sim]
+out_dir: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_mulaw_subset10

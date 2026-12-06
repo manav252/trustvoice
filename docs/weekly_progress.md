@@ -344,6 +344,21 @@ Started early, alongside Days 5–7; everything below is committed.
 - **Calibrated default detector and fine-tuning path:** see Day 7.
 - **Live analysis** (`research/inference/streaming.py`, `WS /api/v1/stream`, live check on the test page): the browser streams raw microphone samples. The verdict appears after 4 s, updates every 2 s and is final at Stop. It uses the same windows and decision rule as file analysis; tests check that the final live verdict equals the file verdict. Checked end to end in headless Chromium with a fake microphone playing a dev-set bona fide clip: updates at 4.1, 6.1 and 8.1 s, then a final result (inconclusive) after 10 s. That check found a missing dependency, fixed: uvicorn needs `websockets` to accept WebSocket connections, and the FastAPI test client does not.
 
+- **Phone-audio baseline (the "before" number for fine-tuning).** Same 14,093-trial ASVspoof 5 dev subset, after a simulated 8 kHz G.711 μ-law round trip (*simulation, not real call audio*). Results are in `experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_mulaw_subset10/` and `experiments/fusion/asvspoof5_dev_mulaw_probe/`.
+
+  | AASIST-ASVspoof5 | clean | μ-law 8 kHz (sim.) |
+  |---|---|---|
+  | EER, full subset (raw) | 15.1 % | 22.7 % |
+  | minDCF, full subset (raw) | 0.313 | 0.523 |
+  | minDCF, `dev_report`, calibrated in-condition [95 % CI] | 0.306 [0.278, 0.333] | 0.508 [0.470, 0.537] |
+  | genuine called "likely synthetic" with the app's clean calibration | 3.8 % | 23.8 % |
+  | spoofs called "likely synthetic" with the app's clean calibration | 75.7 % | 77.7 % |
+
+  - Bona fide scores drop more than spoof scores (mean shift −2.35 vs −0.45), so on phone audio real voices are pushed towards the "fake" side.
+  - Attacks hit hardest: A16 12.7 → 30.1 % EER, A15 10.1 → 23.8 %, A11 3.6 → 15.6 %. A12 stays at about 73 % in both conditions.
+  - The CIs do not overlap: the degradation is real, not sampling noise. The app's caveat now quotes the 23.8 % figure.
+  - The fine-tuning run is meant to close this gap. `scripts/eval_finetuned.py` reports the fine-tuned model against these exact numbers.
+
 **Open, and needs the project owner:**
 1. A public HTTPS deployment, needed for microphone recording on phones (e.g. Hugging Face Spaces). It publishes the service, so it needs an account decision.
 2. A GPU fine-tuning run on Kaggle or Colab (the notebook needs a GitHub token secret for the private repo).
