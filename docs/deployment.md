@@ -48,8 +48,8 @@ python scripts/analyze_file.py clip.wav --reference ref.wav --json
 
 ## 2. Phone on the same Wi-Fi
 
-Open `http://<laptop-LAN-IP>:8000/` on the phone. **Upload works, but the Record button does
-not.** Browsers allow microphone access only on HTTPS or `localhost`. To record on a phone you
+Open `http://<laptop-LAN-IP>:8000/` on the phone. **Upload works, but the Record and live check
+buttons do not.** Browsers allow microphone access only on HTTPS or `localhost`. To record on a phone you
 need an HTTPS URL, for example from option 3.
 
 ## 3. Hugging Face Spaces (Docker), for a public HTTPS URL

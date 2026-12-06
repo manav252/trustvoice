@@ -29,7 +29,8 @@ source (file | Twilio | WebRTC)
   → temporal aggregation  [planned: MA / EMA / GRU / TCN, compared]
   → calibrated risk       [partial: logistic calibration to LLR on dev_calibration; quality-conditioned
                            thresholds and abstention planned]
-  → event (WebSocket)     [planned]
+  → event (WebSocket)     [partial: WS /api/v1/stream sends a running verdict per window; no call
+                           ids, storage or dashboard fan-out yet]
 ```
 
 **Built components** (`research/preprocessing/`):
@@ -59,17 +60,30 @@ source (file | Twilio | WebRTC)
 ## 4. Service layer
 
 **Built (Week 2 prototype, `backend/`):** `GET /api/v1/health`, `POST /api/v1/analyze` (file
-upload, optional consented reference clips) and a mobile test page at `/`. Stateless: uploads
+upload, optional consented reference clips), `WS /api/v1/stream` (live analysis) and a mobile
+test page at `/` with a live check. Stateless: uploads
 live in a temp directory deleted after each request; nothing is stored. The route handler only
 validates and delegates to `services/analysis.py`, which calls `research/inference/analyze.py`.
 Container: `Dockerfile` (see `docs/deployment.md`).
+
+**Live analysis** (`research/inference/streaming.py`, `WS /api/v1/stream`). The client sends
+`{"type": "start", "sample_rate": N}`, then binary frames of little-endian float32 mono samples
+(at most 1 MB each), then `{"type": "stop"}`. The server answers `ready`, then one `update` per
+scored window (a 4.04 s window every 2 s of audio), then `final` and closes. Every update applies
+the file rule to the windows so far (median score → calibrated LLR → vote → verdict). At stop,
+the leftover tail is scored as in `analysis_windows`, so the final live verdict equals the file
+verdict for the same 16 kHz audio (tested). Other sample rates are resampled one window at a
+time, which can differ slightly from resampling a whole file. Audio is held in memory only for
+the current window and dropped when the session ends. At most 4 concurrent streams, each capped
+at `TRUSTVOICE_MAX_DURATION_S`. Not yet used: the evidence accumulator of
+`docs/fusion_spec.md` §5, whose parameters must first be fitted on `dev_calibration`.
 
 **Planned:**
 
 - **API endpoints:**
   - `POST /api/v1/calls`, `/voice/enroll`, `/voice/verify`, `/analyze`
   - `GET /calls/{id}/risk`, `/alerts`, `/health`
-  - `WS /api/v1/stream/{call_id}`
+  - `WS /api/v1/stream/{call_id}` (per-call streams with stored risk events)
 - **Storage:** PostgreSQL holds tenants, calls, risk events, encrypted speaker embeddings and audit logs. Redis holds stream state, rate limits and pub/sub to dashboards.
 - **Privacy:** consent-gated enrollment, raw audio not retained by default, retention controls, secure deletion, Twilio signature validation.
 

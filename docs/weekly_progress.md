@@ -342,6 +342,7 @@ Started early, alongside Days 5–7; everything below is committed.
 - **Mobile test page** at `/`: records unprocessed audio in the browser (echo cancellation, noise suppression and AGC off) as WAV, or uploads a file. Shows the verdict, per-window scores and caveats.
 - **Container and deployment guide** (`Dockerfile`, `requirements-serve.txt`, `docs/deployment.md`): CPU image with weights fetched and hash-checked at build time, offline at runtime. Not yet built: there is no Docker daemon here. A from-scratch build simulation passed, and it caught one bug, fixed: ECAPA had tried to reach the Hub without an HF cache.
 - **Calibrated default detector and fine-tuning path:** see Day 7.
+- **Live analysis** (`research/inference/streaming.py`, `WS /api/v1/stream`, live check on the test page): the browser streams raw microphone samples. The verdict appears after 4 s, updates every 2 s and is final at Stop. It uses the same windows and decision rule as file analysis; tests check that the final live verdict equals the file verdict. Checked end to end in headless Chromium with a fake microphone playing a dev-set bona fide clip: updates at 4.1, 6.1 and 8.1 s, then a final result (inconclusive) after 10 s. That check found a missing dependency, fixed: uvicorn needs `websockets` to accept WebSocket connections, and the FastAPI test client does not.
 
 **Open, and needs the project owner:**
 1. A public HTTPS deployment, needed for microphone recording on phones (e.g. Hugging Face Spaces). It publishes the service, so it needs an account decision.
