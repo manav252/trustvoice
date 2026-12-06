@@ -1,0 +1,16 @@
+{
+ "scores": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof2019_la_eval_subset10/scores.txt",
+ "n_bonafide": 736,
+ "n_spoof": 6383,
+ "eer_percent": 33.6894,
+ "eer_threshold": 9.848573,
+ "min_cllr_bits": 0.7746,
+ "asvspoof5_track1_raw_scores": {
+  "min_dcf": 0.6186,
+  "eer_percent": 33.6894,
+  "cllr_bits": 5.4568,
+  "act_dcf": 0.9582,
+  "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+  "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+ }
+}

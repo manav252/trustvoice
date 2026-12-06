@@ -1,5 +1,5 @@
 {
-  "command": "python scripts/calibrate_fuse.py --protocol-dir <abs>/protocols --cm aasist5=experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt --cm rawnet2=experiments/baseline/rawnet2_pretrained/asvspoof5_dev_subset10/scores.txt --cm aasist=experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10/scores.txt --fuse aasist5+rawnet2 --fuse aasist5+rawnet2+aasist --out experiments/fusion/asvspoof5_dev_probe/results.json",
+  "command": "python scripts/calibrate_fuse.py --protocol-dir <abs>/protocols --cm aasist5=experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt --cm rawnet2=experiments/baseline/rawnet2_pretrained/asvspoof5_dev_subset10/scores.txt --cm aasist=experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10/scores.txt --fuse aasist5+rawnet2 --fuse aasist5+rawnet2+aasist --sasv-asv experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/scores.tsv --sasv-cm aasist5=experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_sasv_subset/scores.txt --out experiments/fusion/asvspoof5_dev_probe/results.json",
   "split": "datasets/splits/asvspoof5_dev_speaker_split_seed1234.json",
   "protocol": "ASVspoof5.dev.track_1.tsv",
   "score_files": {
@@ -250,5 +250,53 @@
       }
     }
   },
-  "wall_s": 0.7
+  "track2_sasv": {
+    "cm": "aasist5",
+    "n_trials": {
+      "dev_calibration": {
+        "target": 430,
+        "nontarget": 430,
+        "spoof": 430
+      },
+      "dev_report": {
+        "target": 570,
+        "nontarget": 570,
+        "spoof": 570
+      }
+    },
+    "asv_calibration": {
+      "w": [
+        26.664343225160206
+      ],
+      "b": -10.0833161224017,
+      "prior": 0.5
+    },
+    "asv_only": {
+      "report_min_a_dcf": 0.3018,
+      "report_a_dcf_at_cal_threshold": 0.3528,
+      "cal_threshold": 0.7056,
+      "report_spoof_accepted_percent": 8.07,
+      "report_target_rejected_percent": 26.32
+    },
+    "c0_product_rule": {
+      "report_min_a_dcf": 0.2981,
+      "report_a_dcf_at_cal_threshold": 0.3097,
+      "cal_threshold": -0.9373,
+      "report_spoof_accepted_percent": 18.07,
+      "report_target_rejected_percent": 9.82
+    },
+    "c1_two_thresholds": {
+      "cal_thresholds": {
+        "cm_raw": 5.4338,
+        "asv_cosine": 0.4984
+      },
+      "report_a_dcf_at_cal_thresholds": 0.2897,
+      "report_spoof_accepted_percent": 18.95,
+      "report_target_rejected_percent": 7.72,
+      "note": "C1 has no single score, so only the actual a-DCF at the fitted thresholds"
+    },
+    "asv_scores": "experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/scores.tsv",
+    "cm_scores": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_sasv_subset/scores.txt"
+  },
+  "wall_s": 0.9
 }

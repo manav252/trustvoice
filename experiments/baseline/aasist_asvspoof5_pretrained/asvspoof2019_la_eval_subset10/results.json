@@ -1,0 +1,70 @@
+{
+  "scores": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof2019_la_eval_subset10/scores.txt",
+  "n_bonafide": 736,
+  "n_spoof": 6383,
+  "eer_percent": 33.6894,
+  "eer_threshold": 9.848573,
+  "min_cllr_bits": 0.7746,
+  "per_attack": {
+    "A07": {
+      "n": 491,
+      "eer_percent": 15.246
+    },
+    "A08": {
+      "n": 491,
+      "eer_percent": 7.165
+    },
+    "A09": {
+      "n": 491,
+      "eer_percent": 2.683
+    },
+    "A10": {
+      "n": 491,
+      "eer_percent": 20.781
+    },
+    "A11": {
+      "n": 491,
+      "eer_percent": 2.037
+    },
+    "A12": {
+      "n": 491,
+      "eer_percent": 35.212
+    },
+    "A13": {
+      "n": 491,
+      "eer_percent": 46.214
+    },
+    "A14": {
+      "n": 491,
+      "eer_percent": 4.89
+    },
+    "A15": {
+      "n": 491,
+      "eer_percent": 2.037
+    },
+    "A16": {
+      "n": 491,
+      "eer_percent": 54.363
+    },
+    "A17": {
+      "n": 491,
+      "eer_percent": 59.083
+    },
+    "A18": {
+      "n": 491,
+      "eer_percent": 60.068
+    },
+    "A19": {
+      "n": 491,
+      "eer_percent": 58.845
+    }
+  },
+  "asvspoof5_track1_raw_scores": {
+    "min_dcf": 0.6186,
+    "eer_percent": 33.6894,
+    "cllr_bits": 5.4568,
+    "act_dcf": 0.9582,
+    "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+    "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+  }
+}
