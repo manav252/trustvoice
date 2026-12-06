@@ -21,14 +21,19 @@ Field semantics are documented in the `schema.py` docstring. Key conventions:
 | Dataset | Role | Licence (verified?) | Access | Size | Adapter |
 |---|---|---|---|---|---|
 | **ASVspoof 5** v0.1 | Primary anti-spoofing | ODC-By 1.0 (database), CC BY 4.0 (bona fide speech). **Verified**, README/LICENSE in the Zenodo record | Direct download, Zenodo [10.5281/zenodo.14498691](https://doi.org/10.5281/zenodo.14498691) | 142.3 GB | ✅ `asvspoof5.py` |
-| ASVspoof 2019 | Additional anti-spoofing | ODC-By. **Verified** from Zenodo record metadata (record 6906306); LICENSE_text.txt not yet read | Direct download, Zenodo | LA.zip 7.6 GB, PA.zip 17.7 GB | ⏳ |
+| ASVspoof 2019 | Additional anti-spoofing | ODC-By 1.0. **Verified**: Zenodo record metadata (record 6906306), the shipped `LICENSE_text.txt` (ODC-By text) and README line 104 ("free to use this database under Open Data Commons Attribution License (ODC-By)") | Direct download, Zenodo. **LA on disk** (train 25,380, dev 24,986, eval 71,933 files) | LA.zip 7.6 GB, PA.zip 17.7 GB | ⏳ (LA eval scored via `score_aasist.py`) |
+| ASVspoof 2021 LA | Evaluation (eval set only, codec/channel conditions) | ODC-By 1.0. **Verified** from Zenodo record metadata (record 4837263) | Direct download, Zenodo; keys from asvspoof.org | 7.8 GB | ⏳ |
+| ASVspoof 2021 DF | Evaluation (eval set only, compression codecs) | **ODbL 1.0 (ODC Open Database License, share-alike)** per Zenodo record metadata (record 4835108). A 2022 organisers' announcement says ODC-By; the record says ODbL, so the record is followed until clarified | Direct download, Zenodo; keys from asvspoof.org | 34.5 GB | ⏳ |
 | WaveFake | Additional anti-spoofing | CC BY-SA 4.0. **Verified** from Zenodo record metadata (record 5642694); ShareAlike affects redistribution of derived datasets | Direct download, Zenodo | 28.9 GB | ⏳ |
-| In-the-Wild | Real-world generalisation | **UNVERIFIED**: official site not reachable from the dev environment | **UNVERIFIED** | — | ⏳ |
+| In-the-Wild | Real-world generalisation (evaluation) | CC BY-SA 4.0 per the authors' Hugging Face card (`mueller91/In-The-Wild`). **Partly verified**: the Fraunhofer AISEC page is reported (search snippet, not read) to say Apache 2.0 and is unreachable from here; resolve the conflict before any redistribution | Open download, Hugging Face (one ZIP); 58 public figures, 20.8 h bona fide / 17.2 h spoof (as stated by Fraunhofer) | — | ⏳ |
+| MLAAD | Multilingual anti-spoofing (TTS, many languages) | CC BY-NC 4.0 per HF card (`mueller91/MLAAD`), **non-commercial**. Card body gated; whether Hindi is included is **UNVERIFIED** | **Gated** (auto-approve) on Hugging Face | — | ⏳ |
+| IndicSynth | Hindi (and 11 Indian languages) synthetic speech | CC BY-NC 4.0 per HF card (`vdivyasharma/IndicSynth`), **non-commercial**. **Verified** (card): Hindi config present; generators XTTS v2 (fine-tuned), VITS, FreeVC24; mimicry and diversity subsets; bona fide sources from IndicSUPERB | Open download, Hugging Face. Hindi: 107 parquet shards, 56.0 GB | — | ⏳ |
+| AI4Bharat Kathbath (IndicSUPERB) | Hindi genuine speech (IndicSynth's bona fide source) | CC BY 4.0 per HF card (`ai4bharat/Kathbath`). **Verified** (card metadata; terms behind the gate) | **Gated** (auto-approve) on Hugging Face; `hindi` config | — | ⏳ |
 | AI4Bharat IndicVoices | Multilingual genuine speech | CC BY 4.0 per the HF dataset card. **Verified** (card metadata only; full terms are behind the gate) | **Gated** on Hugging Face (`ai4bharat/IndicVoices`): accept terms with an HF account and use an access token. 22 language configs incl. hindi, bengali, tamil, marathi, telugu. **No English** | — | ⏳ |
 | Mozilla Common Voice | Multilingual genuine speech | **UNVERIFIED**: site not reachable | **UNVERIFIED** | — | ⏳ |
 | VoxCeleb | Speaker verification | **UNVERIFIED**: site not reachable | **UNVERIFIED** | — | ⏳ |
 
-Verification date for all "Verified" entries: 2026-12-05.
+Verification date for all "Verified" entries: 2026-12-05, except ASVspoof 2021, In-the-Wild, MLAAD, IndicSynth and Kathbath (2026-12-06). Hugging Face entries are verified from the card's `license` field only; card licences are self-declared by the uploader.
 
 ## 3. ASVspoof 5: verified protocol facts
 
@@ -81,3 +86,23 @@ The generated CSVs (~220 MB) are gitignored. `datasets/metadata/asvspoof5_summar
 ODC-By §4.3 requires a notice when a Produced Work is used publicly: "Contains information from ASVspoof 5 (https://doi.org/10.5281/zenodo.14498691), which is made available under the ODC Attribution License."
 
 Cite Wang et al., ASVspoof 2024 workshop, doi:10.21437/ASVspoof.2024-1. The ASVspoof README ethics section and the ISCA Code of Ethics apply to publications.
+
+## 7. Second training corpus and Hindi strategy (proposal, awaiting owner approval)
+
+**Problem.** The pretrained ASVspoof 5 AASIST reaches 15.1 % EER on ASVspoof 5 dev but 33.7 % on ASVspoof 2019 LA eval, where the 2019-trained AASIST gets 0.95 %. Training on one corpus does not generalise across corpora. No Hindi synthetic speech is in any dataset used so far.
+
+**Proposal, in order. Nothing is downloaded until approved.**
+
+1. **ASVspoof 2019 LA train as the second training corpus (no download, ODC-By).** It is already on disk (25,380 files, attacks A01–A06). Fine-tune on ASVspoof 5 train + 2019 LA train, then evaluate on ASVspoof 5 dev and 2019 LA eval (attacks A07–A19, disjoint from both training sets). This directly tests whether the cross-corpus collapse shrinks. It needs a 2019 LA reader in `finetune_cm.py`, and the 2019 train audio (about 2.5 GB of FLAC) added to the Kaggle notebook as a private dataset, or streamed from Zenodo.
+2. **In-the-Wild as a held-out real-world test (CC BY-SA 4.0 per authors' card).** It is for evaluation only, never training, so it stays an honest generalisation check (Week 3 objective 6). Resolve the Apache-vs-CC BY-SA discrepancy before redistributing anything derived from it.
+3. **Hindi pilot: IndicSynth Hindi (spoof, CC BY-NC 4.0) + Kathbath Hindi (bona fide, CC BY 4.0, gated).** IndicSynth's spoofs are made from IndicSUPERB speakers, so the genuine and synthetic sides share speakers and recording conditions. That reduces (but does not remove) dataset shortcuts. Plan:
+   - first evaluate the current detector on a seeded, speaker-disjoint Hindi subset (a few parquet shards, not all 56 GB), as the Hindi "before" number;
+   - only then decide whether Hindi data goes into training;
+   - controls: per-generator results (XTTS v2 / VITS / FreeVC), the same silence and duration checks as for ASVspoof 5.
+4. **MLAAD (CC BY-NC 4.0, gated):** a candidate third training source, for generator diversity. Request access first, to read the card and confirm the language list.
+
+**Licence consequences the owner must decide on:**
+- IndicSynth and MLAAD are **non-commercial** (CC BY-NC 4.0). Models trained on them would be fine for research. Using such a model in a commercial TrustVoice product needs legal review. Keeping NC data in evaluation only avoids most of that.
+- In-the-Wild (CC BY-SA 4.0) and ASVspoof 2021 DF (ODbL 1.0) are **share-alike**. Redistributing derived datasets would carry the same terms.
+- Gated sets (Kathbath, MLAAD, IndicVoices) need the owner's Hugging Face account to accept the terms. A read token then goes into Kaggle or the environment as a secret, never into the repo.
+- None of this is legal advice. The verified facts above are licence names from official records and cards.
