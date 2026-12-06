@@ -99,6 +99,23 @@ decision** (p50/p95 seconds of audio), and flip rate (stability). Windows overla
 consecutive LLRs are correlated and lambda < 1 is needed to avoid over-confidence; this is
 measured, not assumed.
 
+**Results (2026-12-06, constructed streams, `scripts/temporal_streams.py` + `scripts/temporal_eval.py`, `experiments/temporal/asvspoof5_dev_streams/`).** 800 constructed 20 s streams of ASVspoof 5 dev clips (per split: 160 bona fide, 160 spoof balanced over A09–A16, 80 *switch* streams with 10 s of the speaker's real speech, then 10 s of an attack against them). Nine 4.04 s windows every 2 s, scored with aasist5 and mapped to LLRs with the app's calibration. Each method's three-way band (5 % calibration error rates, all windows pooled) and parameter were chosen on `dev_calibration` streams using pure streams only (share of correct decisive verdicts). Switch streams played no part in the choice. Reported on the 400 `dev_report` streams (95 % speaker-level intervals in `results.json`):
+
+| Method | Real: synthetic at 20 s | Real: ever called synthetic | Spoof: detected at 20 s | Spoof: genuine at 20 s | Flips per real stream | Switch detected by 20 s |
+|---|---|---|---|---|---|---|
+| single window | 1.9 % | 20.6 % | 78.1 % | 6.9 % | 1.36 | 82.5 % [74.1, 90.1] |
+| **cumulative median (the app)** | 3.1 % | 7.5 % | 83.1 % | 6.9 % | 0.46 | **18.8 % [10.8, 28.0]** |
+| cumulative mean | 2.5 % | 8.1 % | 84.4 % | 6.9 % | 0.38 | 38.8 % [28.4, 50.0] |
+| moving average, last 5 windows | 3.8 % | 8.8 % | 85.0 % | 8.1 % | 0.46 | **72.5 % [62.9, 82.1]** |
+| EMA, a = 0.2 | 3.1 % | 6.3 % | 85.0 % | 7.5 % | 0.28 | 51.3 % [40.0, 62.8] |
+| leaky sum, lambda = 0.9 | 3.1 % | 8.1 % | 85.0 % | 10.0 % | 0.51 | 58.8 % [47.2, 69.0] |
+
+- Smoothing matters for false alarms over time: judging each window alone, 20.6 % of real streams are called "synthetic" at some point, against 6–9 % for every aggregate.
+- On pure streams the aggregates are indistinguishable (final detection 83–85 %, real speech flagged 2.5–3.8 %, overlapping intervals).
+- **They differ when a cloned voice takes over mid-call.** The app's cumulative median remembers the genuine first half and detects 18.8 % of switches. A moving average over the last 5 windows (about 12 s of audio) detects 72.5 %, with intervals that do not overlap, at the same pure-stream accuracy. Median latency after the switch is 8 s for both. k = 5 is the largest value in the grid, so a longer window was not tested.
+- The forgetting-factor accumulator proposed above (leaky sum) is not better than a plain moving average here, and it makes more spoofs end "likely genuine" (10.0 %). The GRU/TCN candidates were not tried.
+- Caveats: constructed streams (clip joins are audible discontinuities that real calls lack), one detector, ASVspoof 5 attacks only, and one switch time (10 s).
+
 ## 6. Decision and abstention (hypothesis D)
 
 | Outcome | Rule (thresholds from `dev_calibration`) |

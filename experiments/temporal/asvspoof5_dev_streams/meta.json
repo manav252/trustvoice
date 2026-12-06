@@ -1,0 +1,13 @@
+{
+  "description": "constructed 20 s streams (concatenated ASVspoof 5 dev clips), 9 live windows each, scored with aasist5",
+  "seed": 1234,
+  "per_split": 160,
+  "speaker_split": "datasets/splits/asvspoof5_dev_speaker_split_seed1234.json",
+  "window": {
+    "samples": 64600,
+    "hop": 32000,
+    "n": 9
+  },
+  "switch_at_s": 10.0,
+  "model": "aasist5 (organisers' ASVspoof 5 AASIST, research/inference/analyze.py)"
+}
