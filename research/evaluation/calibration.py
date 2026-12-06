@@ -100,3 +100,48 @@ def min_cllr(bonafide: np.ndarray, spoof: np.ndarray) -> float:
     out = np.empty_like(llr)
     out[order] = llr
     return cllr(out[: bona.size], out[bona.size :])
+
+
+@dataclass
+class LogisticFusion:
+    """Linear fusion of K scores into one LLR: ``llr = w . s + b`` (F1 in docs/fusion_spec.md).
+
+    Same prior-weighted logistic objective as ``LogisticCalibrator`` (K = 1 gives the same
+    model). Inputs are ``[N, K]`` arrays; each column is standardised for conditioning only.
+    """
+
+    prior: float = 0.5
+    w: np.ndarray | None = None
+    b: float = 0.0
+
+    def fit(self, bonafide: np.ndarray, spoof: np.ndarray) -> LogisticFusion:
+        bona = np.atleast_2d(np.asarray(bonafide, dtype=np.float64))
+        spf = np.atleast_2d(np.asarray(spoof, dtype=np.float64))
+        if bona.shape[1] != spf.shape[1] or bona.shape[0] == 0 or spf.shape[0] == 0:
+            raise ValueError("need [N, K] scores of both classes with equal K")
+        k = bona.shape[1]
+        logit_prior = np.log(self.prior / (1 - self.prior))
+        scale = np.maximum(np.concatenate([bona, spf]).std(0), 1e-9)
+
+        def loss(p: np.ndarray) -> float:
+            w, b = p[:k] / scale, p[k]
+            lb = bona @ w + b + logit_prior
+            ls = spf @ w + b + logit_prior
+            return float(
+                self.prior * np.mean(np.logaddexp(0, -lb))
+                + (1 - self.prior) * np.mean(np.logaddexp(0, ls))
+            )
+
+        res = minimize(loss, x0=np.r_[np.ones(k), 0.0], method="L-BFGS-B")
+        if not res.success:
+            raise RuntimeError(f"fusion did not converge: {res.message}")
+        self.w, self.b = res.x[:k] / scale, float(res.x[k])
+        return self
+
+    def transform(self, scores: np.ndarray) -> np.ndarray:
+        if self.w is None:
+            raise RuntimeError("fit() first")
+        return np.atleast_2d(np.asarray(scores, dtype=np.float64)) @ self.w + self.b
+
+    def to_dict(self) -> dict:
+        return {"w": [float(x) for x in self.w], "b": self.b, "prior": self.prior}

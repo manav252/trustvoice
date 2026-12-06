@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from research.evaluation import asvspoof5_metrics as a5
-from research.evaluation.calibration import LogisticCalibrator, cllr, min_cllr
+from research.evaluation.calibration import LogisticCalibrator, LogisticFusion, cllr, min_cllr
 from research.evaluation.metrics import compute_eer
 
 
@@ -38,6 +38,25 @@ def test_calibration_fixes_a_shifted_scale():
     assert cllr(cal.transform(raw_b), cal.transform(raw_s)) < cllr(raw_b, raw_s)
     # calibration cannot beat the optimal monotonic map
     assert min_cllr(raw_b, raw_s) <= cllr(cal.transform(raw_b), cal.transform(raw_s)) + 1e-9
+
+
+def test_fusion_k1_matches_calibrator():
+    b, s = _gauss()
+    f = LogisticFusion().fit(b[:, None], s[:, None])
+    c = LogisticCalibrator().fit(b, s)
+    assert f.w[0] == pytest.approx(c.a, rel=1e-3) and f.b == pytest.approx(c.b, abs=1e-3)
+
+
+def test_fusion_of_two_independent_views_recovers_sum_of_llrs():
+    # two independent views, each bona ~ N(+1,1) / spoof ~ N(-1,1): true LLR = 2*x1 + 2*x2
+    b1, s1 = _gauss(seed=2)
+    b2, s2 = _gauss(seed=3)
+    f = LogisticFusion().fit(np.c_[b1, b2], np.c_[s1, s2])
+    assert f.w == pytest.approx([2.0, 2.0], rel=0.1)
+    single = LogisticCalibrator().fit(b1, s1)
+    fused = cllr(f.transform(np.c_[b1, b2]), f.transform(np.c_[s1, s2]))
+    assert fused < cllr(single.transform(b1), single.transform(s1))
+    assert f.to_dict()["prior"] == 0.5
 
 
 def test_min_cllr_extremes():

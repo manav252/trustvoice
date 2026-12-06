@@ -1,0 +1,303 @@
+#!/usr/bin/env python
+"""Fine-tune the AASIST countermeasure on ASVspoof 5 train (resumable; GPU or CPU).
+
+Starting point: the organisers' ASVspoof 5 AASIST baseline (``AASIST-ASVspoof5``, pinned and
+hash-checked by ``OfficialAASIST``). The model code is imported unmodified from the pinned
+clone. Training recipe from the official ``Baseline-AASIST/main.py`` and config:
+  weighted cross-entropy [0.1 spoof, 0.9 bona fide], Adam (lr 1e-4, betas 0.9/0.999,
+  weight decay 1e-4), per-step cosine decay to 5e-6, random 64,600-sample crops
+  (official ``pad_random``), batch 24.
+TrustVoice additions (ours, not part of the official recipe; off with ``--augment none``):
+  simulated telephony (8 kHz G.711 mu-law round trip), random gain, white noise at a random
+  SNR. These are simulations; ASVspoof 5 train/dev contain no codec conditions.
+
+Validation: a seeded, stratified subset of ``dev_calibration`` speakers only (``dev_report``
+is never touched here). The checkpoint with the lowest official minDCF is kept as best.pt.
+
+Resuming: ``last.pt`` (model, optimiser, scheduler, step, RNG states, best so far) is written
+every ``--ckpt-every`` steps and at each epoch end; rerunning the *same* command continues
+from it (the schedule length is restored from the checkpoint). Use this on Kaggle/Colab
+sessions that can stop at any time.
+
+    python -m research.training.finetune_cm --train-audio-dir <flac_T> \
+        --train-protocol <ASVspoof5.train.tsv> --dev-audio-dir <flac_D> \
+        --dev-protocol <ASVspoof5.dev.track_1.tsv> --out-dir runs/aasist5_ft
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+
+from research.datasets.splits import stratified_subset
+from research.evaluation import asvspoof5_metrics as a5
+from research.models.antispoofing.aasist import NB_SAMP, OfficialAASIST
+from research.preprocessing.degradation import mulaw_roundtrip
+
+ROOT = Path(__file__).resolve().parents[2]
+SPLIT = ROOT / "datasets" / "splits" / "asvspoof5_dev_speaker_split_seed1234.json"
+SR = 16000
+
+
+def read_protocol(path: Path) -> list[tuple[str, str, str, str]]:
+    """ASVspoof 5 track-1 style protocol -> [(utt, speaker, attack, key)]."""
+    rows = []
+    for line in Path(path).read_text().splitlines():
+        f = line.split()
+        rows.append((f[1], f[0], f[7], f[8]))
+    return rows
+
+
+def pad_random(x: np.ndarray, n: int, rng: random.Random) -> np.ndarray:
+    """Official ``pad_random``: tile if short, else a random crop of ``n`` samples."""
+    if x.shape[0] >= n:
+        s = rng.randint(0, x.shape[0] - n)
+        return x[s : s + n]
+    reps = int(n / x.shape[0]) + 1
+    return np.tile(x, reps)[:n]
+
+
+def augment(x: np.ndarray, rng: random.Random, p_tel: float, p_noise: float) -> np.ndarray:
+    if rng.random() < p_tel:
+        x = mulaw_roundtrip(x[None], SR)[0]
+    if rng.random() < p_noise:
+        snr_db = rng.uniform(10.0, 40.0)
+        power = float(np.mean(x**2)) + 1e-12
+        noise = np.random.default_rng(rng.getrandbits(32)).standard_normal(x.shape[0])
+        x = x + noise * np.sqrt(power / 10 ** (snr_db / 10))
+    x = x * 10 ** (rng.uniform(-6.0, 6.0) / 20)
+    return np.clip(x, -1.0, 1.0)
+
+
+class TrainSet(Dataset):
+    def __init__(self, items, audio_dir: Path, aug: str, seed: int):
+        self.items, self.audio_dir, self.aug, self.seed = items, Path(audio_dir), aug, seed
+        self.epoch = 0
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def __getitem__(self, i: int):
+        utt, label = self.items[i]
+        rng = random.Random(hash((self.seed, self.epoch, i)) & 0xFFFFFFFF)
+        x, sr = sf.read(str(self.audio_dir / f"{utt}.flac"), dtype="float32")
+        if sr != SR or x.ndim != 1:
+            raise ValueError(f"{utt}: expected 16 kHz mono, got {sr} Hz shape {x.shape}")
+        if self.aug == "telephony":
+            x = augment(x.astype(np.float64), rng, p_tel=0.3, p_noise=0.3)
+        x = pad_random(x, NB_SAMP, rng)
+        return torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)), label
+
+
+class EvalSet(Dataset):
+    def __init__(self, items, audio_dir: Path, pad_fn):
+        self.items, self.audio_dir, self.pad_fn = items, Path(audio_dir), pad_fn
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def __getitem__(self, i: int):
+        utt, label = self.items[i]
+        x, _ = sf.read(str(self.audio_dir / f"{utt}.flac"))
+        return torch.from_numpy(self.pad_fn(x).astype(np.float32)), label
+
+
+def list_sha256(ids) -> str:
+    return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
+
+
+def build_items(args) -> tuple[list, list, dict]:
+    train = read_protocol(args.train_protocol)
+    present = {p.stem for p in Path(args.train_audio_dir).glob("*.flac")}
+    train = [r for r in train if r[0] in present]
+    if not train:
+        raise SystemExit(f"no protocol files found under {args.train_audio_dir}")
+    if args.train_fraction < 1.0:
+        keep = set(stratified_subset(
+            train, stratum=lambda r: (r[3], r[2]), item_id=lambda r: r[0],
+            fraction=args.train_fraction, seed=args.seed,
+        ))  # fmt: skip
+        train = [r for r in train if r[0] in keep]
+    cal_speakers = set(
+        json.loads(Path(args.split).read_text())["parts"]["dev_calibration"]["speakers"]
+    )
+    dev_present = {p.stem for p in Path(args.dev_audio_dir).glob("*.flac")}
+    dev = [
+        r for r in read_protocol(args.dev_protocol) if r[1] in cal_speakers and r[0] in dev_present
+    ]
+    if not dev:
+        raise SystemExit(f"no dev_calibration files found under {args.dev_audio_dir}")
+    keep = set(stratified_subset(
+        dev, stratum=lambda r: (r[3], r[2]), item_id=lambda r: r[0],
+        fraction=args.val_fraction, seed=args.seed,
+    ))  # fmt: skip
+    dev = [r for r in dev if r[0] in keep]
+    lab = {"bonafide": 1, "spoof": 0}  # official: index 1 = bona fide
+    tr = [(r[0], lab[r[3]]) for r in train]
+    dv = [(r[0], lab[r[3]]) for r in dev]
+    info = {
+        "n_train": len(tr),
+        "n_train_bonafide": sum(y for _, y in tr),
+        "train_ids_sha256": list_sha256(u for u, _ in tr),
+        "n_val": len(dv),
+        "val_ids_sha256": list_sha256(u for u, _ in dv),
+        "val_source": "dev_calibration speakers (files present), stratified subset",
+    }
+    return tr, dv, info
+
+
+@torch.no_grad()
+def validate(model, loader, device) -> dict:
+    model.eval()
+    scores, labels = [], []
+    for x, y in loader:
+        _, out = model(x.to(device))
+        scores.append(out[:, 1].float().cpu().numpy())
+        labels.append(y.numpy())
+    model.train()
+    s, y = np.concatenate(scores), np.concatenate(labels)
+    t1 = a5.track1(s[y == 1], s[y == 0])
+    return {"min_dcf": t1["min_dcf"], "eer_percent": 100 * t1["eer"]}
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--train-audio-dir", type=Path, required=True)
+    ap.add_argument("--train-protocol", type=Path, required=True)
+    ap.add_argument("--dev-audio-dir", type=Path, required=True)
+    ap.add_argument("--dev-protocol", type=Path, required=True)
+    ap.add_argument("--split", type=Path, default=SPLIT)
+    ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--init", default="AASIST-ASVspoof5", choices=["AASIST-ASVspoof5", "AASIST"])
+    ap.add_argument("--augment", default="telephony", choices=["telephony", "none"])
+    ap.add_argument("--epochs", type=int, default=5)
+    ap.add_argument("--max-steps", type=int, default=0, help="stop after this many steps (0: off)")
+    ap.add_argument("--batch-size", type=int, default=24)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--lr-min", type=float, default=5e-6)
+    ap.add_argument("--train-fraction", type=float, default=1.0)
+    ap.add_argument("--val-fraction", type=float, default=0.05)
+    ap.add_argument("--val-every", type=int, default=1000)
+    ap.add_argument("--ckpt-every", type=int, default=250)
+    ap.add_argument("--num-workers", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=1234)
+    ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = ap.parse_args(argv)
+
+    out = args.out_dir
+    out.mkdir(parents=True, exist_ok=True)
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    device = torch.device(args.device)
+
+    base = OfficialAASIST(args.init)
+    model = base.model.to(device).train()
+    tr, dv, info = build_items(args)
+    train_set = TrainSet(tr, args.train_audio_dir, args.augment, args.seed)
+    gen = torch.Generator().manual_seed(args.seed)
+    steps_per_epoch = len(tr) // args.batch_size
+    total = steps_per_epoch * args.epochs
+    if args.max_steps:
+        total = min(total, args.max_steps)
+
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr, betas=(0.9, 0.999), weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+        opt, T_max=max(total, 1), eta_min=args.lr_min
+    )
+    crit = nn.CrossEntropyLoss(weight=torch.tensor([0.1, 0.9], device=device))
+    state = {"step": 0, "epoch": 0, "best_min_dcf": float("inf"), "best_step": None}
+
+    last = out / "last.pt"
+    if last.exists():
+        ck = torch.load(last, map_location=device, weights_only=False)
+        if ck["train_ids_sha256"] != info["train_ids_sha256"]:
+            raise SystemExit("last.pt was trained on a different file list; use a new --out-dir")
+        model.load_state_dict(ck["model"])
+        opt.load_state_dict(ck["opt"])
+        sched.load_state_dict(ck["sched"])
+        state = ck["state"]
+        torch.set_rng_state(ck["torch_rng"])
+        print(f"resumed at step {state['step']} (epoch {state['epoch']})")
+
+    run_info = {
+        **info, "init": args.init, "init_weights_sha256": base.weights_sha256,
+        "augment": args.augment, "batch_size": args.batch_size, "lr": args.lr,
+        "lr_min": args.lr_min, "epochs": args.epochs, "total_steps": total, "seed": args.seed,
+        "device": str(device), "torch": torch.__version__,
+    }  # fmt: skip
+    (out / "run_info.json").write_text(json.dumps(run_info, indent=2) + "\n")
+
+    val_loader = DataLoader(
+        EvalSet(dv, args.dev_audio_dir, base.pad), batch_size=args.batch_size * 2,
+        num_workers=args.num_workers,
+    )  # fmt: skip
+
+    def save_last():
+        tmp = out / "last.pt.tmp"
+        torch.save(
+            {"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+             "state": state, "torch_rng": torch.get_rng_state(),
+             "train_ids_sha256": info["train_ids_sha256"]}, tmp,
+        )  # fmt: skip
+        tmp.replace(last)
+
+    def log(rec):
+        with open(out / "metrics.jsonl", "a") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        print(json.dumps(rec))
+
+    t0 = time.time()
+    while state["step"] < total:
+        train_set.epoch = state["epoch"]
+        gen.manual_seed(args.seed + state["epoch"])
+        order = torch.randperm(len(train_set), generator=gen).tolist()[
+            : steps_per_epoch * args.batch_size
+        ]
+        done = state["step"] - state["epoch"] * steps_per_epoch  # batches done this epoch
+        loader = DataLoader(
+            train_set, batch_size=args.batch_size, sampler=order[done * args.batch_size :],
+            drop_last=True, num_workers=args.num_workers, pin_memory=device.type == "cuda",
+        )  # fmt: skip
+        for x, y in loader:
+            _, logits = model(x.to(device, non_blocking=True), Freq_aug=False)
+            loss = crit(logits, y.to(device))
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            sched.step()
+            state["step"] += 1
+            if state["step"] % 50 == 0:
+                lr = sched.get_last_lr()[0]
+                log({"step": state["step"], "loss": round(loss.item(), 5), "lr": lr,
+                     "elapsed_s": round(time.time() - t0, 1)})  # fmt: skip
+            if state["step"] % args.val_every == 0 or state["step"] == total:
+                v = validate(model, val_loader, device)
+                v.update(step=state["step"])
+                if v["min_dcf"] < state["best_min_dcf"]:
+                    state["best_min_dcf"], state["best_step"] = v["min_dcf"], state["step"]
+                    torch.save(model.state_dict(), out / "best.pt")
+                    v["new_best"] = True
+                log({"val": v})
+            if state["step"] % args.ckpt_every == 0:
+                save_last()
+            if state["step"] >= total:
+                break
+        if state["step"] == (state["epoch"] + 1) * steps_per_epoch:
+            state["epoch"] += 1
+        save_last()
+    log({"done": True, "best_min_dcf": state["best_min_dcf"], "best_step": state["best_step"]})
+
+
+if __name__ == "__main__":
+    main()
