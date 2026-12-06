@@ -138,3 +138,18 @@ def test_fingerprint_pins_weights_calibrations_and_threshold():
     assert fp["band_threshold_db"] == an.load_band_threshold()[0]
     assert {an.PROBE, an.MULAW_PROBE, an.ROUTING} <= set(fp["files_sha256"])
     assert fp["calibrations"]["aasist5"].startswith(an.PROBE)
+
+
+def test_fingerprint_uses_build_commit_without_git(monkeypatch):
+    import subprocess
+
+    def no_git(*a, **k):
+        raise OSError("git not available")
+
+    fa = an.FileAnalyzer(("aasist5",), threads=1)
+    monkeypatch.setattr(subprocess, "run", no_git)
+    monkeypatch.setenv("TRUSTVOICE_CODE_COMMIT", "abc123")
+    fp = fa.fingerprint()
+    assert fp["code_commit"] == "abc123" and fp["code_dirty"] is None
+    monkeypatch.delenv("TRUSTVOICE_CODE_COMMIT")
+    assert fa.fingerprint()["code_commit"] is None

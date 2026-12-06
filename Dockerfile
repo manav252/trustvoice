@@ -24,7 +24,10 @@ RUN bash scripts/fetch_aasist.sh \
  && python scripts/fetch_ecapa.py \
  && chown -R app:app /opt /app
 
-ENV HF_HUB_OFFLINE=1 TRUSTVOICE_THREADS=2
+# Code version for the system fingerprint (the image has no .git):
+#   docker build --build-arg TRUSTVOICE_CODE_COMMIT=$(git rev-parse HEAD) -t trustvoice .
+ARG TRUSTVOICE_CODE_COMMIT=
+ENV HF_HUB_OFFLINE=1 TRUSTVOICE_THREADS=2 TRUSTVOICE_CODE_COMMIT=${TRUSTVOICE_CODE_COMMIT}
 USER app
 EXPOSE 7860
 CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]

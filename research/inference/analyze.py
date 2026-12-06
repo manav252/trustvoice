@@ -34,6 +34,7 @@ Pipeline (no hidden preprocessing; every step is listed in ``processing``):
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -308,7 +309,8 @@ class FileAnalyzer:
                                          "--untracked-files=no", "--", "research", "backend"],
                                         capture_output=True, text=True).stdout.strip())  # fmt: skip
         except (OSError, subprocess.CalledProcessError):
-            commit, dirty = None, None
+            # no git checkout (e.g. the Docker image): the commit passed in at build time, if any
+            commit, dirty = os.environ.get("TRUSTVOICE_CODE_COMMIT") or None, None
         return {
             "detectors": {n: getattr(m, "weights_sha256", None) for n, m in self.detectors.items()},
             "calibrations": {n: c.source for n, c in self.calibrations.items()},
