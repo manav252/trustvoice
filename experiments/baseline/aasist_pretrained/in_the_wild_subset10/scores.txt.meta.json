@@ -1,0 +1,20 @@
+{
+  "model": "AASIST (official pretrained)",
+  "aasist_commit": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+  "weights_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+  "dataset": "in_the_wild",
+  "n_trials": 3178,
+  "degrade": "none",
+  "subset_ids_sha256": "e5ee95262494e3fbf63d3715ab66b0cb052729c4cc874c5cd9f7de4618ecf387",
+  "input": "sf.read -> official pad(64600) -> float32",
+  "score": "out[:, 1] (bona fide logit)",
+  "batch_size": 8,
+  "shard": "0/1",
+  "env": {
+    "torch": "2.11.0+cu130",
+    "python": "3.11.18",
+    "threads": 1,
+    "cpu_count": 4,
+    "device": "cpu"
+  }
+}

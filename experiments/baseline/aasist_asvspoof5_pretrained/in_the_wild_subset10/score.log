@@ -1,0 +1,19 @@
+3178 trials, 0 done, scoring 3178 now (degrade=none, batch=8, threads=1)
+8/3178 scored, 1.1 utt/s, elapsed 0.1 min, eta 50.1 min
+408/3178 scored, 0.9 utt/s, elapsed 7.4 min, eta 50.1 min
+808/3178 scored, 0.8 utt/s, elapsed 16.0 min, eta 46.9 min
+1208/3178 scored, 0.9 utt/s, elapsed 23.2 min, eta 37.8 min
+resuming: 1232 already scored
+3178 trials, 1232 done, scoring 1946 now (degrade=none, batch=8, threads=1)
+8/1946 scored, 0.7 utt/s, elapsed 0.2 min, eta 46.9 min
+resuming: 1488 already scored
+3178 trials, 1488 done, scoring 1690 now (degrade=none, batch=8, threads=1)
+8/1690 scored, 1.1 utt/s, elapsed 0.1 min, eta 26.5 min
+resuming: 1768 already scored
+3178 trials, 1768 done, scoring 1410 now (degrade=none, batch=8, threads=1)
+8/1410 scored, 0.7 utt/s, elapsed 0.2 min, eta 35.5 min
+408/1410 scored, 0.9 utt/s, elapsed 7.3 min, eta 18.0 min
+808/1410 scored, 0.9 utt/s, elapsed 14.4 min, eta 10.8 min
+1208/1410 scored, 0.9 utt/s, elapsed 21.3 min, eta 3.6 min
+1410/1410 scored, 1.0 utt/s, elapsed 24.7 min, eta 0.0 min
+done: 1410 utterances in 1483.2s (0.95 utt/s)

@@ -1,0 +1,225 @@
+{
+  "experiment": "cross-corpus check of the A12 veto rules (itw)",
+  "scores": {
+    "aasist5": "experiments/baseline/aasist_asvspoof5_pretrained/in_the_wild_subset10/scores.txt",
+    "aasist": "experiments/baseline/aasist_pretrained/in_the_wild_subset10/scores.txt"
+  },
+  "rules_from": "experiments/fusion/asvspoof5_dev_a12/results.json",
+  "n": {
+    "bonafide": 1996,
+    "spoof": 1182,
+    "speakers": 54
+  },
+  "caveat": "In-the-Wild is unseen by both detectors and by the rule (seeded 10 % subset, speaker = public figure). Thresholds frozen from ASVspoof 5 dev_calibration.",
+  "bootstrap_method": "speaker-level, 1000 resamples",
+  "rules": {
+    "veto_0pct": {
+      "bonafide": {
+        "genuine": 0.15,
+        "inconclusive": 40.73,
+        "synthetic": 59.12
+      },
+      "spoof": {
+        "genuine": 0.08,
+        "inconclusive": 4.31,
+        "synthetic": 95.6
+      },
+      "per_attack": {
+        "ITW": {
+          "detected_pct": 95.6,
+          "called_genuine_pct": 0.08
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 59.1182,
+          "ci95": [
+            44.4274,
+            70.6142
+          ],
+          "sd": 6.8033
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 0.1503,
+          "ci95": [
+            0.0,
+            0.3647
+          ],
+          "sd": 0.0921
+        },
+        "spoof_detected_pct": {
+          "value": 95.6007,
+          "ci95": [
+            91.6786,
+            98.2884
+          ],
+          "sd": 1.7466
+        },
+        "spoof_called_genuine_pct": {
+          "value": 0.0846,
+          "ci95": [
+            0.0,
+            0.3161
+          ],
+          "sd": 0.0957
+        }
+      }
+    },
+    "veto_1pct": {
+      "bonafide": {
+        "genuine": 0.15,
+        "inconclusive": 43.34,
+        "synthetic": 56.51
+      },
+      "spoof": {
+        "genuine": 0.08,
+        "inconclusive": 5.33,
+        "synthetic": 94.59
+      },
+      "per_attack": {
+        "ITW": {
+          "detected_pct": 94.59,
+          "called_genuine_pct": 0.08
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 56.513,
+          "ci95": [
+            41.5981,
+            67.9671
+          ],
+          "sd": 6.824
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 0.1503,
+          "ci95": [
+            0.0,
+            0.3647
+          ],
+          "sd": 0.0921
+        },
+        "spoof_detected_pct": {
+          "value": 94.5854,
+          "ci95": [
+            89.7434,
+            97.9016
+          ],
+          "sd": 2.1547
+        },
+        "spoof_called_genuine_pct": {
+          "value": 0.0846,
+          "ci95": [
+            0.0,
+            0.3161
+          ],
+          "sd": 0.0957
+        }
+      }
+    },
+    "veto_2pct": {
+      "bonafide": {
+        "genuine": 0.15,
+        "inconclusive": 48.25,
+        "synthetic": 51.6
+      },
+      "spoof": {
+        "genuine": 0.08,
+        "inconclusive": 7.78,
+        "synthetic": 92.13
+      },
+      "per_attack": {
+        "ITW": {
+          "detected_pct": 92.13,
+          "called_genuine_pct": 0.08
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 51.6032,
+          "ci95": [
+            38.1982,
+            63.0091
+          ],
+          "sd": 6.6227
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 0.1503,
+          "ci95": [
+            0.0,
+            0.3647
+          ],
+          "sd": 0.0921
+        },
+        "spoof_detected_pct": {
+          "value": 92.132,
+          "ci95": [
+            85.8856,
+            96.9432
+          ],
+          "sd": 2.9026
+        },
+        "spoof_called_genuine_pct": {
+          "value": 0.0846,
+          "ci95": [
+            0.0,
+            0.3161
+          ],
+          "sd": 0.0957
+        }
+      }
+    },
+    "veto_3pct": {
+      "bonafide": {
+        "genuine": 0.15,
+        "inconclusive": 52.3,
+        "synthetic": 47.55
+      },
+      "spoof": {
+        "genuine": 0.0,
+        "inconclusive": 11.59,
+        "synthetic": 88.41
+      },
+      "per_attack": {
+        "ITW": {
+          "detected_pct": 88.41,
+          "called_genuine_pct": 0.0
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 47.5451,
+          "ci95": [
+            35.0971,
+            58.545
+          ],
+          "sd": 6.2331
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 0.1503,
+          "ci95": [
+            0.0,
+            0.3647
+          ],
+          "sd": 0.0921
+        },
+        "spoof_detected_pct": {
+          "value": 88.4095,
+          "ci95": [
+            80.7814,
+            94.5914
+          ],
+          "sd": 3.6141
+        },
+        "spoof_called_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    }
+  }
+}
