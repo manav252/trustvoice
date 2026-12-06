@@ -23,8 +23,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "ruff==0.17.6"]
-# backend / frontend dependencies will be added when that work starts (not Day 1).
+dev = ["pytest==9.2.0", "ruff==0.17.6", "httpx>=0.29,<0.30"]
+backend = ["fastapi>=0.165,<0.166", "uvicorn>=0.54,<0.55", "python-multipart>=0.0.32,<0.1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "backend/tests"]
