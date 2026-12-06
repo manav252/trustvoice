@@ -33,7 +33,9 @@ sys.path.insert(0, str(ROOT))
 from research.datasets.manifest import read_manifest  # noqa: E402
 from research.models.antispoofing import rawnet2  # noqa: E402
 from research.models.antispoofing.aasist import AASIST_COMMIT, OfficialAASIST  # noqa: E402
+from research.preprocessing.codecs import CODECS, codec_roundtrip, ffmpeg_version  # noqa: E402
 from research.preprocessing.degradation import mulaw_roundtrip  # noqa: E402
+from research.preprocessing.quality import high_band_db  # noqa: E402
 
 LA_PROTOCOL = "LA/ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.eval.trl.txt"
 LA_AUDIO = "LA/ASVspoof2019_LA_eval/flac"
@@ -70,8 +72,18 @@ def main() -> int:
     ap.add_argument("--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev"])
     ap.add_argument("--data-root", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--degrade", default="none", choices=["none", "mulaw"])
+    ap.add_argument(
+        "--degrade",
+        default="none",
+        choices=["none", "mulaw", *CODECS],
+        help="simulated channel: mulaw (our G.711) or an ffmpeg codec round trip",
+    )
     ap.add_argument("--subset-ids", type=Path, help="file with one utt_id per line")
+    ap.add_argument(
+        "--high-band-out",
+        type=Path,
+        help="also write 'utt high_band_db' of the (degraded) clip, for bandwidth routing",
+    )
     ap.add_argument(
         "--weights", type=Path,
         help="fine-tuned state dict for --model aasist/aasist5 (e.g. finetune_cm best.pt)",
@@ -132,6 +144,11 @@ def main() -> int:
         "dataset": args.dataset,
         "n_trials": len(trials),
         "degrade": args.degrade,
+        **(
+            {"codec": CODECS[args.degrade], "ffmpeg": ffmpeg_version()}
+            if args.degrade in CODECS
+            else {}
+        ),  # fmt: skip
         "subset_ids_sha256": file_sha256(args.subset_ids),
         "input": "sf.read -> official pad(64600) -> float32",
         "score": score_desc,
@@ -181,13 +198,15 @@ def main() -> int:
     t_start = time.perf_counter()
     n = 0
 
-    def load(path: Path) -> np.ndarray:
+    def load(path: Path) -> tuple[np.ndarray, float | None]:
         x, sr = sf.read(str(path))  # float64, as in the official loader
         if sr != 16000 or x.ndim != 1:
             raise SystemExit(f"{path}: expected 16 kHz mono, got sr={sr} shape={x.shape}")
         if args.degrade == "mulaw":
             x = mulaw_roundtrip(x[None].astype(np.float32), sr)[0].astype(np.float64)
-        return cm.pad(x)
+        elif args.degrade in CODECS:
+            x = codec_roundtrip(x, sr, args.degrade).astype(np.float64)
+        return cm.pad(x), (high_band_db(x, sr) if args.high_band_out else None)
 
     batches = [todo[i : i + args.batch_size] for i in range(0, len(todo), args.batch_size)]
     # Reads are latency-bound on network disks: load batch b+1 in threads while b is scored.
@@ -197,9 +216,15 @@ def main() -> int:
         return [pool.submit(load, t[3]) for t in batches[b]] if b < len(batches) else []
 
     pending = submit(0)
+    hb_fh = open(args.high_band_out, "a") if args.high_band_out else None  # noqa: SIM115
     with open(args.out, "a") as fh, pool:
         for b, chunk in enumerate(batches):
-            xs = [f.result() for f in pending]
+            loaded = [f.result() for f in pending]
+            xs = [x for x, _ in loaded]
+            if hb_fh:
+                pairs = zip(chunk, loaded, strict=True)
+                hb_fh.write("".join(f"{t[0]} {h}\n" for t, (_, h) in pairs))
+                hb_fh.flush()
             pending = submit(b + 1)
             i = b * args.batch_size
             scores = cm.score_batch(torch.from_numpy(np.stack(xs)).float())

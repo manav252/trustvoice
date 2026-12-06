@@ -1,0 +1,17 @@
+# SIMULATION (not real call audio): ffmpeg g722 round trip (research/preprocessing/codecs.py)
+# of the dev_report speakers in the seeded ASVspoof 5 dev subset, scored with the organisers'
+# ASVspoof 5 AASIST and compared with its clean scores on the same trials.
+name: aasist5_asvspoof5_dev_report_g722_subset10
+kind: cm_scoring
+model: aasist5
+dataset: asvspoof5_dev
+data_subdir: ASVspoof5
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof5_dev_report_subset10_seed1234.txt
+degrade: g722
+expected_trials: 7172
+high_band: true  # record high_band_db of each degraded clip
+compute: {num_shards: 4, threads: 1, batch_size: 8, io_workers: 4}
+evaluate:
+  compare_with: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt
+  names: [clean, g722]
+out_dir: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_report_g722_subset10

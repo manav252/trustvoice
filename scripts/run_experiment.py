@@ -45,8 +45,11 @@ def load(path: Path) -> dict:
     if kind == "cm_scoring":
         if cfg["model"] not in MODELS or cfg["dataset"] not in DATASETS:
             raise SystemExit(f"{path}: unknown model or dataset")
-        if cfg.get("degrade", "none") not in ("none", "mulaw"):
-            raise SystemExit(f"{path}: degrade must be none or mulaw")
+        sys.path.insert(0, str(ROOT))
+        from research.preprocessing.codecs import CODECS
+
+        if cfg.get("degrade", "none") not in ("none", "mulaw", *CODECS):
+            raise SystemExit(f"{path}: degrade must be none, mulaw or one of {sorted(CODECS)}")
     if Path(cfg["out_dir"]).is_absolute():
         raise SystemExit(f"{path}: out_dir must be relative to the repository")
     return cfg
@@ -78,13 +81,17 @@ def cm_commands(cfg: dict, root: Path) -> list[list[list[str]]]:
             raise SystemExit("weights needs a data-root-relative path and its sha256")
         base = Path(os.environ.get("TRUSTVOICE_DATA_ROOT", "$TRUSTVOICE_DATA_ROOT"))
         common += ["--weights", str(base / w["path"]), "--weights-sha256", w["sha256"]]
+    hb = bool(cfg.get("high_band"))  # also record high_band_db per clip (bandwidth routing)
     if n == 1:
         score = [[*common, "--out", str(out / "scores.txt")]]
+        if hb:
+            score[0] += ["--high-band-out", str(out / "high_band.txt")]
         merge: list[list[str]] = []
     else:
         shards = [str(out / f"scores.shard{i}.txt") for i in range(n)]
         score = [
             [*common, "--out", s, "--num-shards", str(n), "--shard-index", str(i)]
+            + (["--high-band-out", str(out / f"high_band.shard{i}.txt")] if hb else [])
             for i, s in enumerate(shards)
         ]
         merge = [[PY, "scripts/merge_scores.py", "--expected", str(cfg["expected_trials"]),
