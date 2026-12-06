@@ -383,3 +383,16 @@ Started early, alongside Days 5–7; everything below is committed.
 1. Fine-tune AASIST-ASVspoof5 with telephony augmentation and report on `dev_report` and simulated phone audio.
 2. Add a second training corpus to reduce the cross-dataset collapse measured above.
 3. Choose a cost setting for the product that reflects clone rejection, and refit the SASV operating point on it.
+
+## Week 3 — Plan (set by the project owner, 2026-12-06)
+
+**Status statement:** TrustVoice is a research-backed prototype, not yet a validated real-time voice authentication product. GPU training, real-call evaluation and deployment are the next major milestones.
+
+1. **GPU execution:** run the fine-tuning notebook on Kaggle or Colab and establish the first TrustVoice-trained checkpoint (evaluate with `scripts/eval_finetuned.py`).
+2. **Model improvement:** investigate why AASIST misses attack A12 (73.6 % EER clean, about 73 % on μ-law) and evaluate architectures that generalise better to unseen generators.
+3. **Phone robustness:** test actual phone recordings, not just simulated 8 kHz μ-law and codec round trips.
+4. **Multilingual coverage:** establish a verified Hindi genuine/synthetic speech dataset strategy.
+5. **Deployment:** build the Docker image and deploy the API with HTTPS.
+6. **Evaluation:** establish a held-out test protocol that measures false acceptance, false rejection, calibration and inconclusive rates.
+
+Carried over from Week 2 and in progress: codec round trips (GSM, Opus, G.722) on `dev_report`; temporal evidence aggregation for live analysis (`docs/fusion_spec.md` §5).
