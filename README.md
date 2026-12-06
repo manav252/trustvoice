@@ -17,6 +17,7 @@ TrustVoice is a research project with a production track. It aims to detect AI-g
 | AASIST (2019 LA) | ASVspoof 5 dev, 10 % subset (14,093) | EER 38.4 %, minDCF 0.875 |
 | RawNet2 (2021 DF) | ASVspoof 5 dev, 10 % subset | EER 34.5 %, minDCF 0.828 |
 | AASIST, ASVspoof 5 organisers' baseline | ASVspoof 5 dev, 10 % subset | EER 15.1 %, minDCF 0.313; A12 73.6 % |
+| A12 veto (exploratory): aasist5 + 2019 AASIST at 1 % of real speech | ASVspoof 5 dev_report | A12 detected 0 → 52.9 %, spoofs called genuine 5.23 → 2.29 %, real speech called synthetic 3.82 → 4.92 %; not adopted |
 | same, calibrated on `dev_calibration` | `dev_report` speakers (7,172) | minDCF 0.306, actDCF 0.316 (raw: 0.974) |
 | same, simulated 8 kHz μ-law phone audio, calibrated on it | `dev_report` speakers | EER 22.8 %, minDCF 0.508 [95 % CI 0.470, 0.537] vs clean 0.306 [0.278, 0.333] |
 | same, phone audio with the app's clean calibration | `dev_report` speakers | 23.8 % of genuine speech called "likely synthetic" (clean: 3.8 %); spoofs caught 77.7 % |

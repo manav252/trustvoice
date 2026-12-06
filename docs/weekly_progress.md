@@ -397,4 +397,22 @@ Started early, alongside Days 5–7; everything below is committed.
 
 **Progress on objective 2 (generalisation):** ASVspoof 2019 LA train can now be added as a second training corpus (`--train2019-*` in `finetune_cm.py`, `USE_LA2019` in the Kaggle notebook, off by default so the running job is unaffected). Without the flags the file list and its hash are unchanged (tested). Licences for the next candidates are verified and listed in `docs/dataset_protocol.md` §7; nothing beyond ASVspoof is downloaded yet.
 
+**A12 analysis** (`scripts/a12_analysis.py`, `experiments/fusion/asvspoof5_dev_a12/results.json`; existing dev 10 % subset scores, no new scoring; `dev_report`, speaker-level 95 % intervals):
+
+- **What fails:** the app's detector (aasist5) detects **0 %** of A12 and calls **40.5 %** of A12 "likely genuine". Its median raw A12 score (11.8) is above the median for real speech (9.5), so A12 is not a borderline case: it looks more genuine than genuine.
+- **Not a subgroup or a trivial cue:** A12 EER is 67–76 % for each attacker adaptation tag (AC1 73.4, AC2 76.1, AC3 67.1) and for both genders (F 73.5, M 71.7). Duration and high-band level do not separate A12 from real speech (AUC 0.49 and 0.52).
+- **Unseen attacks make the verdict band look better than it is:** if the calibration and band are fitted without A12 (a stand-in for a new generator), real speech gets 90 % "likely genuine" instead of 8.7 %, and **99.9 % of A12 is called "likely genuine"**. A band fitted on known attacks can be confidently wrong on a new one.
+- **The 2019-trained detectors cover A12:** AASIST (ASVspoof 2019 LA) has A12 EER 12.9 % and detects 81.0 % [77.8, 84.2] of A12 in its own band, but is weak on the other attacks (25.5 % of all spoofs detected) and calls 8.4 % of real speech synthetic. RawNet2: A12 EER 28.9 %.
+- **Weighted (logistic) fusion does not help:** on A12 the two AASIST scores are negatively correlated (r = −0.21). aasist5 + aasist detects 2.5 % of A12 when the fusion is fitted with A12, and 0.1 % when A12 is held out.
+- **An "either detector" veto does help (exploratory):** "likely synthetic" if aasist5 says so, or if the 2019 AASIST is below its 1st percentile on calibration *real speech*. No spoof is used to place the veto, and aasist5's synthetic cut moves from 5 % to 4 %, so the calibration false-alarm budget stays 5 %. On `dev_report`:
+
+| Rule | Real speech called synthetic | All spoofs detected | Spoofs called genuine | A12 detected |
+|---|---|---|---|---|
+| aasist5 alone (the app) | 3.82 % [2.51, 5.27] | 75.68 % [74.39, 76.84] | 5.23 % [4.49, 6.03] | 0.0 % |
+| + 1 % veto | 4.92 % [3.37, 6.57] | 80.32 % [79.05, 81.64] | 2.29 % [1.81, 2.78] | 52.9 % [48.1, 57.9] |
+| + 2 % veto | 5.89 % [4.27, 7.61] | 77.89 % [76.54, 79.19] | 1.48 % [1.11, 1.86] | 65.4 % [60.9, 69.9] |
+
+  Caveats: the veto size was picked after seeing these `dev_report` results, the other attacks lose a few points of detection (A15 76 → 69 %, A16 68 → 62 % at 1 %), and real-speech false alarms on `dev_report` rise by about 1.1 points. It needs a second model per window, so live analysis would cost roughly twice the CPU. **Not adopted in the app.** Next: test it on attacks neither model nor rule has seen (ASVspoof 2019/2021 LA eval, In-the-Wild), and compare with the planned ASVspoof 5 + 2019 LA fine-tune (`USE_LA2019`), which addresses the same gap in a single model.
+- How A12 was generated is described in the ASVspoof 5 papers. They could not be read from this environment (arXiv blocked), so no generator is named here.
+
 Carried over from Week 2 and in progress: codec round trips (GSM, Opus, G.722) on `dev_report`; temporal evidence aggregation for live analysis (`docs/fusion_spec.md` §5).
