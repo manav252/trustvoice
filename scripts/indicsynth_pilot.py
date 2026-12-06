@@ -6,8 +6,10 @@ language as parquet shards of 100-clip row groups. Instead of downloading the 56
 this script:
 
 1. profiles every shard's metadata columns with HTTP range requests (no audio);
-2. draws a seeded sample of row groups, balanced over the three generators (XTTS v2, VITS,
-   FreeVC24) and spread over shards, and downloads only those row groups (cached under
+2. draws a seeded sample of row groups, balanced over the generators and spread over shards
+   (the dataset lists XTTS v2, VITS and FreeVC24, but profiling found no VITS clips in the Hindi
+   metadata: 101,188 XTTS v2 and 104,650 FreeVC24 clips, so the VITS slot draws nothing), and
+   downloads only those row groups (cached under
    ``$TRUSTVOICE_DATA_ROOT/IndicSynth/Hindi/sample/``, never in git);
 3. runs every clip through ``FileAnalyzer.analyze`` exactly as the app does (original file
    bytes, mono, 16 kHz, windows, median, phone-band routing, calibrated three-way verdict).

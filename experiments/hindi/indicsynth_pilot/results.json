@@ -1,0 +1,133 @@
+{
+  "experiment": "IndicSynth Hindi pilot: app verdicts on synthetic Hindi speech",
+  "dataset": "huggingface.co/datasets/vdivyasharma/IndicSynth (Hindi), CC BY-NC 4.0, research use",
+  "note": "spoof side only; no genuine Hindi yet (Kathbath is gated)",
+  "sample": {
+    "seed": 1234,
+    "groups_per_generator": 4,
+    "clips_per_group": 50,
+    "row_groups": [
+      "Hindi/train-00103-of-00107.parquet#rg2",
+      "Hindi/train-00082-of-00107.parquet#rg18",
+      "Hindi/train-00061-of-00107.parquet#rg1",
+      "Hindi/train-00054-of-00107.parquet#rg18",
+      "Hindi/train-00044-of-00107.parquet#rg11",
+      "Hindi/train-00005-of-00107.parquet#rg7",
+      "Hindi/train-00006-of-00107.parquet#rg0",
+      "Hindi/train-00049-of-00107.parquet#rg0"
+    ],
+    "profile": {
+      "shards": 107,
+      "row_groups": 2140,
+      "clips": 205938
+    }
+  },
+  "detector": "aasist5 via research.inference.analyze.FileAnalyzer.analyze (app path)",
+  "reference_asvspoof5_dev_report_spoofs": {
+    "likely synthetic": 75.68,
+    "likely genuine": 5.23,
+    "source": "experiments/fusion/asvspoof5_dev_probe"
+  },
+  "overall": {
+    "n_clips": 400,
+    "n_target_speakers": 26,
+    "verdicts_pct": {
+      "likely genuine": 0.25,
+      "inconclusive": 84.5,
+      "likely synthetic": 15.25
+    },
+    "routed_to_phone_calibration_pct": 21.75,
+    "median_score": 7.1114,
+    "sample_rates": [
+      24000
+    ],
+    "median_duration_s": 5.85,
+    "bootstrap": {
+      "likely_synthetic_pct": {
+        "value": 15.25,
+        "ci95": [
+          8.527,
+          22.5611
+        ],
+        "sd": 3.7232
+      },
+      "likely_genuine_pct": {
+        "value": 0.25,
+        "ci95": [
+          0.0,
+          0.7752
+        ],
+        "sd": 0.2282
+      }
+    }
+  },
+  "by_generator": {
+    "freevc24": {
+      "n_clips": 200,
+      "n_target_speakers": 23,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 87.5,
+        "likely synthetic": 12.5
+      },
+      "routed_to_phone_calibration_pct": 22.5,
+      "median_score": 7.1879,
+      "sample_rates": [
+        24000
+      ],
+      "median_duration_s": 5.42,
+      "bootstrap": {
+        "likely_synthetic_pct": {
+          "value": 12.5,
+          "ci95": [
+            7.11,
+            17.9841
+          ],
+          "sd": 2.9472
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "xtts_v2": {
+      "n_clips": 200,
+      "n_target_speakers": 4,
+      "verdicts_pct": {
+        "likely genuine": 0.5,
+        "inconclusive": 81.5,
+        "likely synthetic": 18.0
+      },
+      "routed_to_phone_calibration_pct": 21.0,
+      "median_score": 7.0896,
+      "sample_rates": [
+        24000
+      ],
+      "median_duration_s": 5.99,
+      "bootstrap": {
+        "likely_synthetic_pct": {
+          "value": 18.0,
+          "ci95": [
+            8.0,
+            34.025
+          ],
+          "sd": 7.3352
+        },
+        "likely_genuine_pct": {
+          "value": 0.5,
+          "ci95": [
+            0.0,
+            1.5
+          ],
+          "sd": 0.4538
+        }
+      }
+    }
+  },
+  "wall_s": 1625.8
+}
