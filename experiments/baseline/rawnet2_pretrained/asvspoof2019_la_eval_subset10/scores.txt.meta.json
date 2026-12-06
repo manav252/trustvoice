@@ -1,0 +1,20 @@
+{
+  "model": "RawNet2 DF (official pretrained)",
+  "commit": "9b33f5eca887bd3bf629e3fb79428cd9bb7ac972",
+  "weights_sha256": "52d8ad5f524a0f600c7c876d7a157a8f06c44a03504d0b2795c852f5e42c9127",
+  "dataset": "asvspoof2019_la_eval",
+  "n_trials": 7119,
+  "degrade": "none",
+  "subset_ids_sha256": "a582de2627dc539133e3169a5abcf017a4c16503d5115714d8e2f32d1bd2d440",
+  "input": "sf.read -> official pad(64600) -> float32",
+  "score": "out[:, 1] (log P(bona fide))",
+  "batch_size": 16,
+  "shard": "0/1",
+  "env": {
+    "torch": "2.11.0+cu130",
+    "python": "3.11.18",
+    "threads": 4,
+    "cpu_count": 4,
+    "device": "cpu"
+  }
+}

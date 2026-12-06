@@ -1,0 +1,61 @@
+{
+  "scores": "experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10/scores.txt",
+  "n_bonafide": 736,
+  "n_spoof": 6383,
+  "eer_percent": 4.5971,
+  "eer_threshold": -0.002571,
+  "per_attack": {
+    "A07": {
+      "n": 491,
+      "eer_percent": 0.815
+    },
+    "A08": {
+      "n": 491,
+      "eer_percent": 3.26
+    },
+    "A09": {
+      "n": 491,
+      "eer_percent": 0.577
+    },
+    "A10": {
+      "n": 491,
+      "eer_percent": 0.815
+    },
+    "A11": {
+      "n": 491,
+      "eer_percent": 0.577
+    },
+    "A12": {
+      "n": 491,
+      "eer_percent": 1.053
+    },
+    "A13": {
+      "n": 491,
+      "eer_percent": 0.645
+    },
+    "A14": {
+      "n": 491,
+      "eer_percent": 0.645
+    },
+    "A15": {
+      "n": 491,
+      "eer_percent": 0.815
+    },
+    "A16": {
+      "n": 491,
+      "eer_percent": 0.985
+    },
+    "A17": {
+      "n": 491,
+      "eer_percent": 9.134
+    },
+    "A18": {
+      "n": 491,
+      "eer_percent": 14.024
+    },
+    "A19": {
+      "n": 491,
+      "eer_percent": 1.46
+    }
+  }
+}

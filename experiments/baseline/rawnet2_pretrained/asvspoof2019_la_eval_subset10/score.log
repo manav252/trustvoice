@@ -1,0 +1,12 @@
+7119 trials, 0 done, scoring 7119 now (degrade=none, batch=16, threads=4)
+16/7119 scored, 33.6 utt/s, elapsed 0.0 min, eta 3.5 min
+816/7119 scored, 9.8 utt/s, elapsed 1.4 min, eta 10.7 min
+1616/7119 scored, 9.0 utt/s, elapsed 3.0 min, eta 10.2 min
+2416/7119 scored, 6.9 utt/s, elapsed 5.8 min, eta 11.4 min
+3216/7119 scored, 6.2 utt/s, elapsed 8.7 min, eta 10.6 min
+4016/7119 scored, 5.8 utt/s, elapsed 11.4 min, eta 8.8 min
+4816/7119 scored, 5.8 utt/s, elapsed 13.9 min, eta 6.7 min
+5616/7119 scored, 6.3 utt/s, elapsed 14.9 min, eta 4.0 min
+6416/7119 scored, 7.0 utt/s, elapsed 15.3 min, eta 1.7 min
+7119/7119 scored, 7.6 utt/s, elapsed 15.7 min, eta 0.0 min
+done: 7119 utterances in 942.5s (7.55 utt/s)

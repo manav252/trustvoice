@@ -1,0 +1,7 @@
+{
+ "scores": "experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10/scores.txt",
+ "n_bonafide": 736,
+ "n_spoof": 6383,
+ "eer_percent": 4.5971,
+ "eer_threshold": -0.002571
+}
