@@ -55,11 +55,15 @@ baseline detector (see the disclaimer on the page), not a fault.
 ```bash
 cd ~/trustvoice && git pull
 conda create -y -n trustvoice python=3.11 && conda activate trustvoice
-pip install -r requirements-serve.txt
+python -m pip install -r requirements-serve.txt
 bash scripts/fetch_aasist.sh
 export TRUSTVOICE_DATA_ROOT="$HOME/trustvoice-data" && mkdir -p "$TRUSTVOICE_DATA_ROOT"
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
+
+Use `python -m pip` and `python -m uvicorn`, not bare `pip`/`uvicorn`: on a Mac with another
+Python installed (e.g. python.org 3.12 under `/Library/Frameworks`), the shell can pick that
+Python's `uvicorn`, which fails with `No module named 'soundfile'`.
 
 Open `http://localhost:8000/`. Only the aasist5 weights are needed for the page. The speaker
 comparison (optional section) also needs `python scripts/fetch_ecapa.py`.
