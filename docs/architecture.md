@@ -70,14 +70,18 @@ Container: `Dockerfile` (see `docs/deployment.md`).
 **Live analysis** (`research/inference/streaming.py`, `WS /api/v1/stream`). The client sends
 `{"type": "start", "sample_rate": N}`, then binary frames of little-endian float32 mono samples
 (at most 1 MB each), then `{"type": "stop"}`. The server answers `ready`, then one `update` per
-scored window (a 4.04 s window every 2 s of audio), then `final` and closes. Every update applies
-the file rule to the windows so far (median score → calibrated LLR → vote → verdict). At stop,
-the leftover tail is scored as in `analysis_windows`, so the final live verdict equals the file
-verdict for the same 16 kHz audio (tested). Other sample rates are resampled one window at a
+scored window (a 4.04 s window every 2 s of audio), then `final` and closes. Every update uses
+the **mean of the last 5 window scores** (about 12 s of audio) → calibrated LLR → vote →
+verdict, where file analysis uses the median of all windows. The recent mean catches a cloned
+voice taking over mid-call far more often than a running median, at the same accuracy on
+pure recordings (`docs/fusion_spec.md` §5). Each update names its rule in `aggregation`. At
+stop, the leftover tail is scored as in `analysis_windows`, so the live windows equal the file
+windows for the same 16 kHz audio (tested); the final verdict is the recent-mean rule on them,
+which for recordings longer than about 12 s can differ from the file verdict. Other sample rates are resampled one window at a
 time, which can differ slightly from resampling a whole file. Audio is held in memory only for
 the current window and dropped when the session ends. At most 4 concurrent streams, each capped
-at `TRUSTVOICE_MAX_DURATION_S`. Not yet used: the evidence accumulator of
-`docs/fusion_spec.md` §5, whose parameters must first be fitted on `dev_calibration`.
+at `TRUSTVOICE_MAX_DURATION_S`. The forgetting-factor accumulator of `docs/fusion_spec.md` §5
+was compared and did not beat the recent mean.
 
 **Planned:**
 

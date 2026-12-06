@@ -115,6 +115,7 @@ measured, not assumed.
 - **They differ when a cloned voice takes over mid-call.** The app's cumulative median remembers the genuine first half and detects 18.8 % of switches. A moving average over the last 5 windows (about 12 s of audio) detects 72.5 %, with intervals that do not overlap, at the same pure-stream accuracy. Median latency after the switch is 8 s for both. k = 5 is the largest value in the grid, so a longer window was not tested.
 - The forgetting-factor accumulator proposed above (leaky sum) is not better than a plain moving average here, and it makes more spoofs end "likely genuine" (10.0 %). The GRU/TCN candidates were not tried.
 - Caveats: constructed streams (clip joins are audible discontinuities that real calls lack), one detector, ASVspoof 5 attacks only, and one switch time (10 s).
+- **Adopted for live analysis (2026-12-06):** mean of the last 5 window scores, with the app's clip-calibrated band, not the band fitted per method above. Rechecked with that band on the same `dev_report` streams: switch detected 67.5 % (recent mean) vs 10.0 % (running median); real streams ever called synthetic 5.0 % vs 5.0 %; spoofs called genuine at 20 s 5.0 % vs 5.6 %.
 
 ## 6. Decision and abstention (hypothesis D)
 

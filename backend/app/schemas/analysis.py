@@ -10,7 +10,9 @@ class DetectorOut(BaseModel):
     threshold: float
     threshold_source: str = Field(description="committed results file the threshold comes from")
     window_scores: list[float] = Field(description="higher = more likely bona fide")
-    file_score: float = Field(description="median of window scores")
+    file_score: float = Field(
+        description="median of window scores (files) or mean of the last 5 (live updates)"
+    )
     above_threshold: bool = Field(description="true = looks bona fide to this detector")
     file_llr: float | None = Field(
         default=None,

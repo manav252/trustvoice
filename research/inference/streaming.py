@@ -1,11 +1,16 @@
 """Live (streaming) analysis with the same decision rule as file analysis.
 
 Audio arrives in chunks of any size. Every time a full 4.04 s window is available (hop 2 s)
-it is scored, and the running result is recomputed exactly as ``FileAnalyzer`` does for a
-file: median of the window scores so far -> calibrated LLR -> three-way vote -> verdict.
+it is scored, and the running result is recomputed: **mean of the last 5 window scores**
+(about 12 s of audio) -> calibrated LLR -> three-way vote -> verdict. Files use the median of
+all windows instead. The recent mean was chosen in ``docs/fusion_spec.md`` §5: on constructed
+20 s streams it ties with the running median on recordings that are entirely real or entirely
+synthetic, but catches a cloned voice taking over mid-call far more often (67.5 % vs 10.0 %
+of switch streams with the app's calibration band), because it forgets the genuine start.
 At ``finish`` the same leftover-tail window as ``analysis_windows`` is added (or, for a clip
-shorter than one window, the whole clip is scored once), so the final live verdict equals
-the verdict for the same audio analysed as a file (checked in tests at 16 kHz).
+shorter than one window, the whole clip is scored once), so the live windows equal the file
+windows, and the final live verdict equals ``summarize(file windows, recent=5)`` (checked in
+tests at 16 kHz). For recordings of up to 5 windows that is the mean of all windows.
 
 Input at another sample rate is buffered at that rate and each window is resampled to 16 kHz
 on its own; this is listed in ``processing`` and can differ slightly from resampling a whole
@@ -14,8 +19,8 @@ file at once.
 The wideband/narrowband calibration choice is made like file analysis (median high-band
 level of the windows so far), so it can switch while audio arrives.
 
-Not used here yet: the forgetting-factor evidence accumulator of ``docs/fusion_spec.md`` §5
-(hypothesis B). Its parameters must first be fitted on ``dev_calibration``.
+The forgetting-factor accumulator proposed in ``docs/fusion_spec.md`` §5 was compared and did
+not beat the plain recent mean.
 
 Privacy: audio is held in memory only for the current window (plus one window of tail), and
 is discarded when the session ends. Nothing is written to disk.
@@ -31,6 +36,9 @@ from research.inference.analyze import HOP, SR, WIN, DetectorResult, window_high
 from research.preprocessing.segmentation import StreamingWindower
 from research.preprocessing.transforms import resample
 
+LIVE_RECENT_WINDOWS = 5  # live score: mean of the last 5 windows (fusion_spec §5)
+LIVE_AGGREGATION = f"mean of the last {LIVE_RECENT_WINDOWS} window scores"
+
 
 @dataclass
 class StreamUpdate:
@@ -42,6 +50,7 @@ class StreamUpdate:
     verdict: str
     n_windows: int
     channel: dict | None = None  # wideband/narrowband routing over the windows so far
+    aggregation: str = LIVE_AGGREGATION
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -90,7 +99,9 @@ class StreamSession:
         route = getattr(self.analyzer, "channel", None)
         channel = route(self._high_band) if route and self._high_band else None
         if self._scores:
-            dets, verdict = self.analyzer.summarize(self._scores, channel)
+            dets, verdict = self.analyzer.summarize(
+                self._scores, channel, recent=LIVE_RECENT_WINDOWS
+            )
         else:
             dets, verdict = [], "inconclusive"
         win = (round(bounds[0] / self.sr, 3), round(bounds[1] / self.sr, 3)) if bounds else None

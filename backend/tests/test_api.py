@@ -134,10 +134,10 @@ class StreamFake(FakeAnalyzer):
     def score_segments(self, segments):
         return {"toy": [round(float(np.sqrt(np.mean(np.square(s)))), 4) for s in segments]}
 
-    def summarize(self, window_scores, channel=None):
+    def summarize(self, window_scores, channel=None, recent=None):
         from research.inference.analyze import FileAnalyzer
 
-        return FileAnalyzer.summarize(self, window_scores, channel)
+        return FileAnalyzer.summarize(self, window_scores, channel, recent)
 
 
 @pytest.fixture

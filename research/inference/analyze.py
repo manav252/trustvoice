@@ -146,7 +146,7 @@ class DetectorResult:
     threshold: float
     threshold_source: str
     window_scores: list[float]
-    file_score: float  # median of window scores
+    file_score: float  # median of window scores (files) or mean of the last k (live)
     above_threshold: bool  # True = looks bona fide to this detector
     file_llr: float | None = None  # calibrated log-likelihood ratio (bona fide vs spoof)
     vote: str | None = None  # genuine | synthetic | inconclusive
@@ -327,15 +327,20 @@ class FileAnalyzer:
         return route_channel(high_band, self.band_threshold_db, self.band_threshold_source)
 
     def summarize(
-        self, window_scores: dict[str, list[float]], channel: dict | None = None
+        self,
+        window_scores: dict[str, list[float]],
+        channel: dict | None = None,
+        recent: int | None = None,
     ) -> tuple[list[DetectorResult], str]:
-        """Per-detector file results (median of window scores) and the overall verdict.
-        ``channel`` from :meth:`channel`: narrowband recordings use the narrowband calibration
-        where one exists."""
+        """Per-detector results and the overall verdict. The detector score is the median of
+        all window scores (files) or, with ``recent=k``, the mean of the last k window scores
+        (live analysis, see ``streaming.LIVE_RECENT_WINDOWS``). ``channel`` from
+        :meth:`channel`: narrowband recordings use the narrowband calibration where one
+        exists."""
         narrow = channel is not None and channel["band"] == "narrowband"
         results = []
         for name, scores in window_scores.items():
-            med = float(np.median(scores))
+            med = float(np.mean(scores[-recent:])) if recent else float(np.median(scores))
             cal = self.calibrations.get(name)
             if narrow and name in getattr(self, "narrow_calibrations", {}):
                 cal = self.narrow_calibrations[name]

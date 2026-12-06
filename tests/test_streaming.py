@@ -1,4 +1,4 @@
-"""Live analysis: same windows and same final verdict as file analysis."""
+"""Live analysis: same windows as file analysis; verdict from the mean of the last 5 windows."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import pytest
 import soundfile as sf
 
 from research.inference import analyze as an
+from research.inference.streaming import LIVE_RECENT_WINDOWS as LIVE_K
 from research.inference.streaming import StreamSession
 
 
@@ -22,8 +23,8 @@ class ToyAnalyzer:
         self.segments += [len(s) for s in segments]
         return {"toy": [round(float(np.sqrt(np.mean(np.square(s)))), 4) for s in segments]}
 
-    def summarize(self, window_scores, channel=None):
-        return an.FileAnalyzer.summarize(self, window_scores, channel)
+    def summarize(self, window_scores, channel=None, recent=None):
+        return an.FileAnalyzer.summarize(self, window_scores, channel, recent)
 
 
 def _chunks(x, rng):
@@ -96,10 +97,14 @@ def test_final_stream_verdict_equals_file_verdict(tmp_path):
     for c in _chunks(x, rng):
         s.push(c)
     final = s.finish()
-    assert final.verdict == offline.verdict
     for a, b in zip(final.detectors, offline.detectors, strict=True):
         np.testing.assert_allclose(a.window_scores, b.window_scores, atol=1e-3)
-        assert a.vote == b.vote
+    live_rule, verdict = fa.summarize(
+        {d.name: d.window_scores for d in offline.detectors}, offline.channel, recent=LIVE_K
+    )
+    assert final.verdict == verdict
+    assert [d.vote for d in final.detectors] == [d.vote for d in live_rule]
+    assert final.aggregation == "mean of the last 5 window scores"
 
 
 @pytest.mark.skipif(not _models_fetched(), reason="run scripts/fetch_aasist.sh first")
@@ -127,5 +132,34 @@ def test_phone_band_audio_uses_narrowband_calibration_live_and_offline(tmp_path)
     for c in _chunks(x.astype(np.float32), np.random.default_rng(3)):
         s.push(c)
     final = s.finish()
-    assert final.channel["band"] == "narrowband" and final.verdict == offline.verdict
-    assert final.detectors[0].vote == offline.detectors[0].vote
+    live_rule, verdict = fa.summarize(
+        {d.name: d.window_scores for d in offline.detectors}, offline.channel, recent=LIVE_K
+    )
+    assert final.channel["band"] == "narrowband" and final.verdict == verdict
+    assert final.detectors[0].vote == live_rule[0].vote
+    assert final.detectors[0].threshold_source.startswith(an.MULAW_PROBE)
+
+
+def test_live_verdict_follows_the_last_five_windows_not_the_whole_stream():
+    """A loud start (toy 'genuine') then a quiet tail (toy 'synthetic'): the running median
+    would stay 'genuine' while most windows are loud; the recent mean switches once the last
+    five windows are quiet."""
+    rng = np.random.default_rng(4)
+    loud = 0.2 * rng.standard_normal(int(14 * an.SR))
+    quiet = 0.01 * rng.standard_normal(int(12 * an.SR))
+    s = StreamSession(ToyAnalyzer())
+    ups = s.push(np.concatenate([loud, quiet]).astype(np.float32))
+    assert ups[0].verdict == "likely genuine" and ups[0].aggregation.startswith("mean of the last")
+    last = ups[-1]
+    scores = last.detectors[0].window_scores
+    assert np.median(scores) >= 0.05  # the whole-stream median still looks genuine
+    assert last.detectors[0].file_score == round(float(np.mean(scores[-LIVE_K:])), 4)
+    assert last.verdict == "likely synthetic"
+
+
+def test_summarize_recent_mean_uses_only_the_last_k_scores():
+    toy = ToyAnalyzer()
+    res, _ = an.FileAnalyzer.summarize(toy, {"toy": [0.9, 0.9, 0.9, 0.0, 0.0]}, recent=2)
+    assert res[0].file_score == 0.0 and res[0].vote == "synthetic"
+    res, _ = an.FileAnalyzer.summarize(toy, {"toy": [0.9, 0.9, 0.9, 0.0, 0.0]})
+    assert res[0].file_score == 0.9 and res[0].vote == "genuine"
