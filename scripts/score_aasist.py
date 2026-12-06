@@ -72,6 +72,11 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--degrade", default="none", choices=["none", "mulaw"])
     ap.add_argument("--subset-ids", type=Path, help="file with one utt_id per line")
+    ap.add_argument(
+        "--weights", type=Path,
+        help="fine-tuned state dict for --model aasist/aasist5 (e.g. finetune_cm best.pt)",
+    )  # fmt: skip
+    ap.add_argument("--weights-sha256", help="refuse to score unless --weights has this sha256")
     ap.add_argument("--limit", type=int, help="score at most N (more) utterances, e.g. timing")
     ap.add_argument("--batch-size", type=int, default=24)  # official config value
     ap.add_argument("--threads", type=int, default=os.cpu_count())
@@ -109,6 +114,18 @@ def main() -> int:
         cm = rawnet2.OfficialRawNet2()
         model_meta = {"model": "RawNet2 DF (official pretrained)", "commit": rawnet2.COMMIT}
         score_desc = "out[:, 1] (log P(bona fide))"
+    if args.weights:
+        if args.model == "rawnet2":
+            raise SystemExit("--weights is supported for aasist and aasist5 only")
+        digest = cm.load_finetuned(args.weights)
+        if args.weights_sha256 and digest != args.weights_sha256:
+            raise SystemExit(f"{args.weights}: sha256 {digest} != --weights-sha256")
+        model_meta = {
+            **model_meta,
+            "model": model_meta["model"].replace("(official pretrained)", "(fine-tuned)"),
+            "init_weights_sha256": cm.init_weights_sha256,
+            "weights_file": args.weights.name,
+        }
     meta = {
         **model_meta,
         "weights_sha256": cm.weights_sha256,

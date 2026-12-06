@@ -72,6 +72,12 @@ def cm_commands(cfg: dict, root: Path) -> list[list[list[str]]]:
     ]  # fmt: skip
     if cfg.get("subset_ids"):
         common += ["--subset-ids", str(ROOT / cfg["subset_ids"])]
+    if cfg.get("weights"):  # fine-tuned checkpoint under $TRUSTVOICE_DATA_ROOT, pinned by hash
+        w = cfg["weights"]
+        if "path" not in w or "sha256" not in w or Path(w["path"]).is_absolute():
+            raise SystemExit("weights needs a data-root-relative path and its sha256")
+        base = Path(os.environ.get("TRUSTVOICE_DATA_ROOT", "$TRUSTVOICE_DATA_ROOT"))
+        common += ["--weights", str(base / w["path"]), "--weights-sha256", w["sha256"]]
     if n == 1:
         score = [[*common, "--out", str(out / "scores.txt")]]
         merge: list[list[str]] = []

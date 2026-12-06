@@ -112,6 +112,18 @@ class OfficialAASIST:
         self.model.eval()
         self.num_params = sum(p.numel() for p in self.model.parameters())
 
+    def load_finetuned(self, weights: str | Path) -> str:
+        """Replace the official weights with a fine-tuned state dict of the same architecture
+        (e.g. ``best.pt`` from ``research/training/finetune_cm.py``). Returns its sha256; the
+        official weights' hash stays in ``init_weights_sha256``."""
+        weights = Path(weights)
+        state = torch.load(weights, map_location="cpu", weights_only=True)
+        self.model.load_state_dict(state)  # strict: same architecture and keys
+        self.model.eval()
+        self.init_weights_sha256 = self.weights_sha256
+        self.weights_sha256 = _sha256(weights)
+        return self.weights_sha256
+
     def pad(self, x: np.ndarray) -> np.ndarray:
         """Official evaluation padding: first 64,600 samples, or tiled if shorter."""
         return self._data_mod.pad(x, NB_SAMP)

@@ -109,3 +109,33 @@ def test_ecapa_embedding_shape_and_input_checks():
         enc.embed(np.zeros(8000), 8000)
     with pytest.raises(ValueError):
         enc.embed(np.zeros((2, 16000)), 16000)
+
+
+def _have_aasist5() -> bool:
+    return (aasist._EXTERNAL / "asvspoof5" / "Baseline-AASIST" / "models" / "AASIST.py").exists()
+
+
+@pytest.mark.skipif(not _have_aasist5(), reason="run scripts/fetch_aasist.sh")
+def test_load_finetuned_weights(tmp_path):
+    torch.set_num_threads(2)
+    official = aasist.OfficialAASIST("AASIST-ASVspoof5")
+    x = torch.from_numpy(
+        np.stack([official.pad(0.05 * np.random.default_rng(i).standard_normal(48000))
+                  for i in range(2)]).astype(np.float32)
+    )  # fmt: skip
+    ref = official.score_batch(x)
+
+    same = tmp_path / "same.pt"
+    torch.save(official.model.state_dict(), same)
+    m = aasist.OfficialAASIST("AASIST-ASVspoof5")
+    digest = m.load_finetuned(same)
+    assert m.init_weights_sha256 == aasist.WEIGHTS_SHA256["best.pth"] != digest
+    np.testing.assert_allclose(m.score_batch(x), ref, atol=1e-5)
+
+    state = official.model.state_dict()
+    k = next(k for k, v in state.items() if v.dtype.is_floating_point and v.numel() > 100)
+    state[k] = state[k] + 0.1
+    changed = tmp_path / "changed.pt"
+    torch.save(state, changed)
+    m.load_finetuned(changed)
+    assert np.abs(m.score_batch(x) - ref).max() > 1e-3
