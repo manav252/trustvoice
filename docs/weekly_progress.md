@@ -421,6 +421,14 @@ Started early, alongside Days 5–7; everything below is committed.
 | + 1 % veto | 0.95 % [0.00, 2.32] | 56.38 % [54.77, 57.94] | 4.39 % [3.75, 5.11] |
 
   The false-alarm budget does not grow on this corpus. Detection gains are largest on A16 (0.8 → 58.7 %) and A19 (0.8 → 73.9 %), which the LA README describes exactly as train attacks A04 and A06 (waveform concatenation, spectral filtering), the 2019 AASIST's training data. These two are likely optimistic (the README gives types only, not system identity). A17 (1.0 → 47.1 %) and A18 (0.0 → 29.3 %) appear only in LA eval and are unseen by both models. This is supporting evidence, not proof: the 2019 AASIST is in-domain on this corpus.
+- **In-the-Wild, the unseen test** (`scripts/veto_crosscorpus.py --corpus itw`, `experiments/fusion/in_the_wild_veto/results.json`): seeded 10 % subset, 1,996 real and 1,182 fake clips from 54 public figures, unseen by both detectors and by the rule. Raw EER: aasist5 26.8 %, 2019 AASIST 42.7 %. With the frozen ASVspoof 5 thresholds (official one-crop scoring):
+
+| Rule | Real speech called synthetic | Real speech called genuine | Fakes detected | Fakes called genuine |
+|---|---|---|---|---|
+| aasist5 alone | 59.1 % [44.4, 70.6] | 0.15 % | 95.6 % [91.7, 98.3] | 0.08 % |
+| + 1 % veto | 56.5 % [41.6, 68.0] | 0.15 % | 94.6 % [89.7, 97.9] | 0.08 % |
+
+  **The veto does not help on real-world audio, and is dropped.** The bigger finding is domain shift: on In-the-Wild recordings almost everything scores low, so the thresholds fitted on ASVspoof 5 call most *real* voices synthetic. The high detection rate is a side effect of that, not skill. Any real-world use needs calibration on real-world bona fide audio first.
 - How A12 was generated is described in the ASVspoof 5 papers. They could not be read from this environment (arXiv blocked), so no generator is named here.
 
 **Progress on objective 4 (Hindi):** spoof-side pilot on IndicSynth Hindi (400 clips, XTTS v2 and FreeVC24; the Hindi split has no VITS). The app calls 15.3 % [8.5, 22.6] "likely synthetic", 84.5 % "inconclusive", 0.25 % "likely genuine", against 75.7 % detected on ASVspoof 5 `dev_report`. The detector rarely accepts Hindi fakes but mostly abstains on them. False alarms on real Hindi speech are still unmeasured: Kathbath access was requested but not yet granted. Details in `docs/dataset_protocol.md` §7.
