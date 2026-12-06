@@ -29,6 +29,27 @@ Limits come from environment variables:
 | `TRUSTVOICE_DETECTORS` | `aasist5` | which detectors run (`aasist5`, `aasist`, `rawnet2`) |
 | `TRUSTVOICE_THREADS` | 4 | torch CPU threads |
 
+## 0. Demo on a laptop (quickest, microphone included)
+
+Docker, CPU only, the same image that was built and tested on 2026-12-06. Build it the evening
+before: the first build downloads about 1 GB and takes 10-20 minutes.
+
+```bash
+git clone https://github.com/manav252/trustvoice.git && cd trustvoice
+docker build --build-arg TRUSTVOICE_CODE_COMMIT=$(git rev-parse HEAD) -t trustvoice .
+docker run --rm -p 7860:7860 trustvoice
+```
+
+Open `http://localhost:7860/`. The microphone works because the page is on `localhost`.
+Checked in Chromium on 2026-12-06:
+
+- an ASVspoof 5 spoof upload gives "Likely synthetic" and a bona fide one "Inconclusive", about
+  3 s each;
+- the live check updates every 2 s and gives a final verdict on Stop.
+
+Expect most real voices to come out "Inconclusive". That is the honest behaviour of the current
+baseline detector (see the disclaimer on the page), not a fault.
+
 ## 1. Local run
 
 ```bash
