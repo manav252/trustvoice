@@ -1,0 +1,601 @@
+file	speaker	key	duration_s	n_windows	score	llr	verdict	band	high_band_db
+10077.wav	Louis Farrakhan	bonafide	2.045	1	8.6875	0.8179	inconclusive	wideband	-16.26
+10298.wav	Alec Guinness	bonafide	1.985	1	6.3062	-0.4439	inconclusive	wideband	-24.01
+10404.wav	Mark Zuckerberg	bonafide	3.917	1	7.9912	0.4489	inconclusive	wideband	-15.91
+10659.wav	Barack Obama	bonafide	5.255	2	7.8568	0.3777	inconclusive	wideband	-24.79
+10709.wav	Donald Trump	bonafide	3.987	1	3.5322	-1.9137	likely synthetic	wideband	-12.01
+10755.wav	Bernie Sanders	bonafide	5.468	2	7.4798	0.178	inconclusive	wideband	-22.03
+10781.wav	Bill Burr	bonafide	2.99	1	3.3744	-1.9973	likely synthetic	wideband	-15.18
+10936.wav	Donald Trump	bonafide	2.639	1	5.716	-0.7566	likely synthetic	wideband	-11.47
+11119.wav	FDR	bonafide	3.301	1	6.9971	0.6947	inconclusive	narrowband	-63.8
+11222.wav	Barack Obama	bonafide	2.758	1	4.3815	-1.4637	likely synthetic	wideband	-21.9
+11326.wav	Alec Guinness	bonafide	2.164	1	1.8073	-2.8276	likely synthetic	wideband	-14.47
+11365.wav	Ayn Rand	bonafide	1.299	1	6.1273	0.2497	inconclusive	narrowband	-38.13
+11374.wav	Donald Trump	bonafide	2.625	1	2.2649	-2.5852	likely synthetic	wideband	-22.22
+11382.wav	Barack Obama	bonafide	5.177	2	4.6341	-1.3299	likely synthetic	wideband	-21.14
+11456.wav	Bill Clinton	bonafide	3.604	1	5.4327	-0.9067	likely synthetic	wideband	-26.93
+11490.wav	FDR	bonafide	1.092	1	3.8992	-1.7192	likely synthetic	wideband	-15.91
+1155.wav	Donald Trump	bonafide	3.16	1	6.2982	-0.4481	inconclusive	wideband	-25.75
+11556.wav	Barack Obama	bonafide	2.406	1	5.3403	-0.9556	likely synthetic	wideband	-24.4
+11795.wav	Barack Obama	bonafide	4.096	2	7.5315	0.2054	inconclusive	wideband	-26.6
+11938.wav	Louis Farrakhan	bonafide	5.252	2	11.1146	2.1039	inconclusive	wideband	-11.48
+11958.wav	Bill Clinton	bonafide	1.585	1	1.689	-2.8903	likely synthetic	wideband	-19.93
+12072.wav	Alec Guinness	bonafide	2.087	1	3.4521	-1.9561	likely synthetic	wideband	-27.11
+12095.wav	Barack Obama	bonafide	1.866	1	3.5705	-1.8934	likely synthetic	wideband	-29.32
+12113.wav	Bill Clinton	bonafide	6.563	3	5.9891	-0.6119	inconclusive	wideband	-28.79
+12189.wav	Donald Trump	bonafide	5.416	2	4.3216	-1.4954	likely synthetic	wideband	-22.9
+1220.wav	Bill Clinton	bonafide	1.295	1	4.2871	-0.6918	inconclusive	narrowband	-32.45
+12245.wav	FDR	bonafide	2.981	1	2.9858	-2.2032	likely synthetic	wideband	-24.56
+1230.wav	Christopher Hitchens	bonafide	11.681	5	7.4924	0.1847	inconclusive	wideband	-10.42
+12419.wav	Bernie Sanders	bonafide	2.081	1	5.1797	-1.0407	likely synthetic	wideband	-22.61
+12435.wav	Ayn Rand	bonafide	1.514	1	8.2233	0.5719	inconclusive	wideband	-28.35
+12495.wav	Alec Guinness	bonafide	5.721	2	6.8299	-0.1664	inconclusive	wideband	-24.55
+12711.wav	FDR	bonafide	4.295	2	4.8847	-1.1971	likely synthetic	wideband	-20.86
+12811.wav	Barack Obama	bonafide	6.934	3	4.5916	-1.3524	likely synthetic	wideband	-31.13
+12854.wav	Donald Trump	bonafide	8.001	3	5.0556	-1.1065	likely synthetic	wideband	-13.29
+12862.wav	Barack Obama	bonafide	6.817	3	4.9941	-1.1391	likely synthetic	wideband	-30.02
+12871.wav	Barack Obama	bonafide	3.12	1	4.0589	-1.6346	likely synthetic	wideband	-27.14
+12927.wav	Donald Trump	bonafide	8.401	4	4.3535	-1.4785	likely synthetic	wideband	-19.38
+13029.wav	Donald Trump	bonafide	1.609	1	1.531	-2.974	likely synthetic	wideband	-21.17
+13129.wav	Martin Luther King	bonafide	2.749	1	5.0381	-1.1158	likely synthetic	wideband	-25.22
+13179.wav	Alec Guinness	bonafide	1.512	1	1.7812	-2.8415	likely synthetic	wideband	-20.83
+1329.wav	Alec Guinness	bonafide	1.997	1	4.042	-1.6436	likely synthetic	wideband	-19.04
+133.wav	Barack Obama	bonafide	1.196	1	-0.1471	-3.8632	likely synthetic	wideband	-17.36
+13373.wav	Bernie Sanders	bonafide	1.627	1	8.3242	0.6254	inconclusive	wideband	-18.43
+13394.wav	Ayn Rand	bonafide	6.076	3	7.3597	0.8802	inconclusive	narrowband	-43.89
+13476.wav	Barack Obama	bonafide	3.402	1	6.8111	0.5995	inconclusive	narrowband	-35.31
+13561.wav	Barack Obama	bonafide	3.178	1	11.7541	3.1283	likely genuine	narrowband	-35.62
+13734.wav	Donald Trump	bonafide	2.656	1	6.6335	-0.2704	inconclusive	wideband	-27.52
+13945.wav	Alec Guinness	bonafide	2.701	1	3.4095	-1.9787	likely synthetic	wideband	-15.48
+14233.wav	Barack Obama	bonafide	4.574	2	10.5762	1.8187	inconclusive	wideband	-19.13
+14272.wav	Bernie Sanders	bonafide	5.034	2	8.9078	0.9346	inconclusive	wideband	-27.07
+14379.wav	Donald Trump	bonafide	4.392	2	5.7059	-0.7619	likely synthetic	wideband	-13.32
+14384.wav	Bernie Sanders	bonafide	3.831	1	8.6559	0.8011	inconclusive	wideband	-21.04
+14386.wav	Donald Trump	bonafide	8.066	4	7.7574	0.325	inconclusive	wideband	-21.18
+14449.wav	Bernie Sanders	bonafide	4.943	2	9.7851	1.3994	inconclusive	wideband	-23.08
+14475.wav	Bill Clinton	bonafide	2.136	1	2.8621	-1.4208	likely synthetic	narrowband	-37.64
+14542.wav	Ayn Rand	bonafide	0.887	1	3.9927	-0.8424	likely synthetic	narrowband	-43.34
+14586.wav	Barack Obama	bonafide	1.335	1	-0.3895	-3.9916	likely synthetic	wideband	-23.93
+14652.wav	George W. Bush	bonafide	3.735	1	3.6872	-1.8316	likely synthetic	wideband	-15.26
+14656.wav	Alec Guinness	bonafide	1.988	1	6.395	-0.3968	inconclusive	wideband	-6.65
+14727.wav	George Carlin	bonafide	5.208	2	8.1038	0.5086	inconclusive	wideband	-19.51
+14925.wav	FDR	bonafide	2.474	1	5.6881	0.025	inconclusive	narrowband	-61.44
+14947.wav	Barack Obama	bonafide	3.846	1	5.7366	-0.7457	likely synthetic	wideband	-20.32
+14986.wav	Bill Clinton	bonafide	2.596	1	7.4914	0.1841	inconclusive	wideband	-29.22
+15075.wav	Winston Churchill	bonafide	5.144	2	0.582	-3.4769	likely synthetic	wideband	-29.06
+152.wav	Christopher Hitchens	bonafide	1.884	1	3.501	-1.0939	likely synthetic	narrowband	-34.03
+15269.wav	Donald Trump	bonafide	4.109	2	3.5366	-1.9114	likely synthetic	wideband	-20.43
+15380.wav	Richard Nixon	bonafide	4.269	2	8.4748	0.7052	inconclusive	wideband	-22.63
+1565.wav	Bernie Sanders	bonafide	1.888	1	4.3909	-1.4587	likely synthetic	wideband	-25.81
+15748.wav	Alec Guinness	bonafide	2.273	1	3.923	-1.7066	likely synthetic	wideband	-26.46
+15977.wav	Alexandria Ocasio-Cortez	bonafide	8.928	4	5.3834	-0.9328	likely synthetic	wideband	-20.09
+16081.wav	Alec Guinness	bonafide	1.689	1	5.0775	-1.0949	likely synthetic	wideband	-29.02
+16248.wav	Bernie Sanders	bonafide	4.324	2	5.99	-0.6114	inconclusive	wideband	-24.58
+16306.wav	Alec Guinness	bonafide	1.86	1	4.654	-0.5041	inconclusive	narrowband	-34.45
+16350.wav	Barack Obama	bonafide	1.604	1	5.1054	-1.0801	likely synthetic	wideband	-17.89
+16429.wav	Barack Obama	bonafide	2.42	1	4.1796	-1.5707	likely synthetic	wideband	-21.77
+16469.wav	Donald Trump	bonafide	2.287	1	2.358	-2.5358	likely synthetic	wideband	-18.25
+16606.wav	Barack Obama	bonafide	2.279	1	3.0925	-2.1467	likely synthetic	wideband	-23.62
+16638.wav	Donald Trump	bonafide	1.517	1	3.9664	-1.6836	likely synthetic	wideband	-27.65
+16735.wav	Christopher Hitchens	bonafide	2.956	1	7.9642	0.4346	inconclusive	wideband	-18.05
+16823.wav	Winston Churchill	bonafide	7.774	3	0.5967	-3.4691	likely synthetic	wideband	-29.66
+17305.wav	Ronald Reagan	bonafide	1.34	1	3.7774	-1.7838	likely synthetic	wideband	-31.1
+17309.wav	Ayn Rand	bonafide	7.671	3	6.6409	0.5124	inconclusive	narrowband	-40.54
+17784.wav	Bill Clinton	bonafide	2.449	1	3.6297	-1.0281	likely synthetic	narrowband	-32.25
+17795.wav	Christopher Hitchens	bonafide	4.014	1	7.2157	0.038	inconclusive	wideband	-13.53
+17937.wav	Martin Luther King	bonafide	2.263	1	-0.824	-4.2218	likely synthetic	wideband	-21.53
+17988.wav	Alec Guinness	bonafide	1.187	1	3.7078	-1.8206	likely synthetic	wideband	-24.51
+18039.wav	Bill Clinton	bonafide	0.977	1	3.9926	-0.8424	likely synthetic	narrowband	-44.86
+18238.wav	Bernie Sanders	bonafide	2.509	1	9.8886	1.4543	inconclusive	wideband	-17.84
+18347.wav	Bernie Sanders	bonafide	2.98	1	10.4131	1.7322	inconclusive	wideband	-15.04
+18380.wav	Bernie Sanders	bonafide	3.569	1	7.5929	0.2379	inconclusive	wideband	-24.07
+18432.wav	Donald Trump	bonafide	13.803	6	6.7246	-0.2222	inconclusive	wideband	-17.49
+18578.wav	Ayn Rand	bonafide	2.721	1	7.7635	1.0867	inconclusive	narrowband	-47.28
+18606.wav	Barack Obama	bonafide	3.484	1	5.5236	-0.8585	likely synthetic	wideband	-17.77
+18638.wav	Martin Luther King	bonafide	3.587	1	3.7417	-1.8027	likely synthetic	wideband	-19.14
+18677.wav	Bill Clinton	bonafide	2.694	1	5.8244	-0.6991	likely synthetic	wideband	-26.86
+18736.wav	JFK	bonafide	2.966	1	3.3593	-2.0053	likely synthetic	wideband	-28.88
+18950.wav	Barack Obama	bonafide	4.673	2	3.7629	-1.7914	likely synthetic	wideband	-28.36
+19246.wav	Ronald Reagan	bonafide	2.963	1	5.8193	-0.7018	likely synthetic	wideband	-14.75
+1936.wav	Lyndon Johnson	bonafide	1.599	1	2.4033	-2.5118	likely synthetic	wideband	-29.07
+1943.wav	Winston Churchill	bonafide	2.214	1	0.0919	-3.7366	likely synthetic	wideband	-27.81
+19459.wav	Donald Trump	bonafide	3.466	1	5.1301	-1.067	likely synthetic	wideband	-22.67
+19524.wav	Richard Nixon	bonafide	0.806	1	4.4069	-1.4502	likely synthetic	wideband	-11.89
+19568.wav	Ayn Rand	bonafide	3.678	1	7.3593	0.88	inconclusive	narrowband	-40.62
+19910.wav	Ayn Rand	bonafide	3.709	1	6.0953	0.2333	inconclusive	narrowband	-33.85
+20008.wav	FDR	bonafide	4.255	2	8.1844	1.302	inconclusive	narrowband	-63.73
+20127.wav	Barack Obama	bonafide	4.535	2	4.9808	-1.1461	likely synthetic	wideband	-21.98
+20172.wav	Donald Trump	bonafide	1.131	1	2.8357	-2.2827	likely synthetic	wideband	-30.96
+20219.wav	Winston Churchill	bonafide	2.3	1	4.7801	-1.2525	likely synthetic	wideband	-27.05
+20598.wav	Bernie Sanders	bonafide	5.06	2	7.3584	0.1137	inconclusive	wideband	-18.34
+20883.wav	Christopher Hitchens	bonafide	4.047	2	8.4049	0.6682	inconclusive	wideband	-18.8
+21058.wav	Bill Clinton	bonafide	2.013	1	4.6484	-1.3223	likely synthetic	wideband	-29.85
+21082.wav	Bernie Sanders	bonafide	2.9	1	7.5916	0.2372	inconclusive	wideband	-20.24
+21098.wav	Barack Obama	bonafide	5.964	2	3.9745	-1.6794	likely synthetic	wideband	-20.86
+21181.wav	Bill Clinton	bonafide	1.625	1	3.8809	-1.7289	likely synthetic	wideband	-23.93
+21292.wav	Barack Obama	bonafide	2.726	1	4.7441	-0.458	inconclusive	narrowband	-34.55
+21428.wav	JFK	bonafide	2.456	1	4.2494	-0.7111	inconclusive	narrowband	-31.57
+21438.wav	Barack Obama	bonafide	2.191	1	2.8776	-2.2605	likely synthetic	wideband	-18.14
+21591.wav	Boris Johnson	bonafide	1.144	1	4.1422	-1.5905	likely synthetic	wideband	-7.86
+22033.wav	Bernie Sanders	bonafide	4.608	2	9.6166	1.3102	inconclusive	wideband	-20.32
+22073.wav	Alec Guinness	bonafide	1.361	1	2.6593	-1.5245	likely synthetic	narrowband	-37.18
+22074.wav	Barack Obama	bonafide	8.914	4	7.1247	-0.0102	inconclusive	wideband	-12.9
+22133.wav	Barack Obama	bonafide	2.142	1	3.8318	-1.7549	likely synthetic	wideband	-27.15
+22296.wav	George Carlin	bonafide	1.16	1	3.4603	-1.1148	likely synthetic	narrowband	-34.11
+22430.wav	Barack Obama	bonafide	6.586	3	7.512	0.195	inconclusive	wideband	-21.79
+22510.wav	Bernie Sanders	bonafide	2.354	1	9.087	1.0296	inconclusive	wideband	-24.17
+22554.wav	Bernie Sanders	bonafide	3.738	1	6.41	0.3943	inconclusive	narrowband	-32.27
+2261.wav	Adam Driver	bonafide	2.821	1	4.4569	-0.6049	inconclusive	narrowband	-31.91
+22911.wav	Alec Guinness	bonafide	1.9	1	2.5113	-2.4546	likely synthetic	wideband	-13.96
+22994.wav	Barack Obama	bonafide	7.832	3	6.5743	-0.3018	inconclusive	wideband	-24.31
+23090.wav	Barack Obama	bonafide	7.411	3	3.2973	-2.0381	likely synthetic	wideband	-28.91
+23099.wav	Ayn Rand	bonafide	6.939	3	6.8618	0.6254	inconclusive	narrowband	-40.5
+23261.wav	Ayn Rand	bonafide	3.252	1	6.0116	0.1905	inconclusive	narrowband	-48.75
+2350.wav	Winston Churchill	bonafide	4.98	2	1.5267	-2.9763	likely synthetic	wideband	-30.09
+23637.wav	Bernie Sanders	bonafide	8.503	4	9.8657	1.4422	inconclusive	wideband	-16.17
+23663.wav	Norm MacDonald	bonafide	4.43	2	9.3325	1.1596	inconclusive	wideband	-16.83
+23727.wav	Robert Kardashian	bonafide	1.426	1	5.0681	-1.0999	likely synthetic	wideband	-26.71
+2373.wav	Nelson Mandela	bonafide	2.875	1	2.327	-2.5523	likely synthetic	wideband	-28.54
+23869.wav	Christopher Hitchens	bonafide	11.068	5	6.8597	-0.1506	inconclusive	wideband	-22.57
+24034.wav	JFK	bonafide	4.441	2	4.4801	-0.5931	inconclusive	narrowband	-33.32
+24042.wav	Donald Trump	bonafide	2.122	1	1.7601	-2.8526	likely synthetic	wideband	-11.39
+24210.wav	Barack Obama	bonafide	2.986	1	6.0568	-0.576	inconclusive	wideband	-21.32
+24225.wav	Alec Guinness	bonafide	2.989	1	5.3361	-0.9579	likely synthetic	wideband	-11.67
+2430.wav	Christopher Hitchens	bonafide	5.937	2	4.5839	-1.3564	likely synthetic	wideband	-10.71
+24347.wav	Alexandria Ocasio-Cortez	bonafide	7.372	3	6.5505	-0.3144	inconclusive	wideband	-22.94
+24386.wav	Arnold Schwarzenegger	bonafide	4.13	2	5.1784	-1.0414	likely synthetic	wideband	-14.15
+24416.wav	Donald Trump	bonafide	3.486	1	7.3703	0.12	inconclusive	wideband	-13.6
+24478.wav	Bernie Sanders	bonafide	3.79	1	8.0923	0.5025	inconclusive	wideband	-20.04
+24532.wav	Nick Offerman	bonafide	1.768	1	6.4171	-0.3851	inconclusive	wideband	-14.4
+24547.wav	Alexandria Ocasio-Cortez	bonafide	4.151	2	8.7407	0.8461	inconclusive	wideband	-13.33
+24669.wav	Louis Farrakhan	bonafide	6.135	3	11.1396	2.1172	inconclusive	wideband	-15.06
+24804.wav	Barack Obama	bonafide	8.277	4	3.8971	-1.7203	likely synthetic	wideband	-21.64
+24874.wav	Bill Clinton	bonafide	2.119	1	6.1014	0.2364	inconclusive	narrowband	-38.89
+2489.wav	Winston Churchill	bonafide	3.271	1	0.1008	-3.7318	likely synthetic	wideband	-27.67
+24903.wav	Barack Obama	bonafide	1.512	1	4.6334	-1.3302	likely synthetic	wideband	-23.14
+25231.wav	Donald Trump	bonafide	8.307	4	4.8796	-1.1998	likely synthetic	wideband	-18.41
+2524.wav	Ayn Rand	bonafide	4.367	2	7.1864	0.7915	inconclusive	narrowband	-51.92
+25333.wav	Ronald Reagan	bonafide	1.938	1	4.5235	-0.5708	inconclusive	narrowband	-32.45
+25387.wav	Donald Trump	bonafide	4.769	2	5.2943	-0.98	likely synthetic	wideband	-27.56
+25443.wav	Alexandria Ocasio-Cortez	bonafide	1.006	1	4.8107	-1.2363	likely synthetic	wideband	-17.2
+25539.wav	Donald Trump	bonafide	2.751	1	2.2027	-2.6181	likely synthetic	wideband	-9.34
+25550.wav	Milton Friedman	bonafide	2.726	1	4.354	-1.4782	likely synthetic	wideband	-28.87
+25752.wav	Barack Obama	bonafide	6.142	3	4.8226	-1.23	likely synthetic	wideband	-19.37
+25837.wav	Donald Trump	bonafide	2.226	1	4.3741	-1.4676	likely synthetic	wideband	-21.06
+26044.wav	Bernie Sanders	bonafide	6.862	3	8.926	0.9443	inconclusive	wideband	-25.31
+26158.wav	Donald Trump	bonafide	2.166	1	3.3265	-2.0227	likely synthetic	wideband	-24.87
+26164.wav	Ronald Reagan	bonafide	3.872	1	2.8844	-2.2569	likely synthetic	wideband	-10.93
+26214.wav	Mark Zuckerberg	bonafide	7.611	3	6.0463	-0.5816	inconclusive	wideband	-15.94
+26256.wav	Nick Offerman	bonafide	1.799	1	7.6291	0.2571	inconclusive	wideband	-26.01
+26319.wav	Ayn Rand	bonafide	2.337	1	6.2964	0.3362	inconclusive	narrowband	-47.35
+26385.wav	Bernie Sanders	bonafide	2.314	1	7.0756	-0.0362	inconclusive	wideband	-22.97
+26503.wav	Kanye West	bonafide	2.03	1	9.2247	1.1025	inconclusive	wideband	-22.4
+26633.wav	Alec Guinness	bonafide	2.339	1	5.9998	-0.6062	inconclusive	wideband	-20.3
+26766.wav	Alec Guinness	bonafide	4.648	2	5.7696	-0.7282	likely synthetic	wideband	-29.76
+26800.wav	Barack Obama	bonafide	1.241	1	0.6269	-3.4531	likely synthetic	wideband	-18.18
+26970.wav	Donald Trump	bonafide	1.586	1	0.2148	-3.6714	likely synthetic	wideband	-24.69
+26998.wav	Bernie Sanders	bonafide	2.347	1	7.3171	0.0918	inconclusive	wideband	-15.48
+27433.wav	Alexandria Ocasio-Cortez	bonafide	3.187	1	6.0967	-0.5549	inconclusive	wideband	-13.1
+27473.wav	Donald Trump	bonafide	3.497	1	4.6614	-1.3154	likely synthetic	wideband	-12.41
+2749.wav	Barack Obama	bonafide	3.927	1	6.6076	-0.2842	inconclusive	wideband	-24.69
+27502.wav	Barack Obama	bonafide	5.493	2	10.0491	1.5393	inconclusive	wideband	-15.1
+27503.wav	Christopher Hitchens	bonafide	1.17	1	2.6344	-2.3894	likely synthetic	wideband	-24.23
+27556.wav	Donald Trump	bonafide	2.707	1	3.5773	-1.8898	likely synthetic	wideband	-17.89
+27579.wav	Mark Zuckerberg	bonafide	4.114	2	6.389	-0.4	inconclusive	wideband	-18.63
+2766.wav	Donald Trump	bonafide	3.864	1	4.0315	-1.6491	likely synthetic	wideband	-20.66
+27840.wav	Bob Ross	bonafide	2.204	1	7.1245	-0.0103	inconclusive	wideband	-13.31
+28051.wav	Ronald Reagan	bonafide	6.854	3	5.9874	-0.6128	inconclusive	wideband	-21.55
+28480.wav	Donald Trump	bonafide	3.188	1	2.874	-2.2624	likely synthetic	wideband	-9.29
+28670.wav	Bernie Sanders	bonafide	2.216	1	5.6209	-0.807	likely synthetic	wideband	-21.41
+28692.wav	Bernie Sanders	bonafide	2.283	1	5.2817	-0.9867	likely synthetic	wideband	-25.79
+28958.wav	Ayn Rand	bonafide	1.402	1	4.9278	-1.1742	likely synthetic	wideband	-30.22
+29201.wav	Donald Trump	bonafide	5.007	2	6.4438	-0.371	inconclusive	wideband	-16.86
+29234.wav	Donald Trump	bonafide	1.508	1	1.8654	-2.7968	likely synthetic	wideband	-13.83
+29352.wav	Christopher Hitchens	bonafide	2.518	1	6.0545	-0.5772	inconclusive	wideband	-25.84
+29429.wav	Barack Obama	bonafide	2.475	1	7.5076	0.1927	inconclusive	wideband	-22.7
+29647.wav	Barack Obama	bonafide	2.299	1	6.5297	-0.3254	inconclusive	wideband	-30.87
+29694.wav	Ayn Rand	bonafide	11.458	5	7.0884	-0.0294	inconclusive	wideband	-23.23
+29713.wav	Ronald Reagan	bonafide	2.163	1	3.8055	-0.9382	likely synthetic	narrowband	-49.68
+29849.wav	Bill Clinton	bonafide	3.337	1	6.7811	-0.1922	inconclusive	wideband	-25.88
+29929.wav	Nick Offerman	bonafide	2.367	1	3.4521	-1.9561	likely synthetic	wideband	-28.56
+29965.wav	Barack Obama	bonafide	8.352	4	7.1373	-0.0035	inconclusive	wideband	-12.26
+29986.wav	Bernie Sanders	bonafide	1.747	1	9.522	1.2601	inconclusive	wideband	-19.57
+30074.wav	JFK	bonafide	4.272	2	3.806	-1.7686	likely synthetic	wideband	-26.99
+30119.wav	JFK	bonafide	3.78	1	4.7337	-1.2771	likely synthetic	wideband	-27.95
+30178.wav	Ayn Rand	bonafide	2.412	1	6.0813	0.2261	inconclusive	narrowband	-32.18
+30227.wav	Donald Trump	bonafide	1.637	1	2.8871	-2.2555	likely synthetic	wideband	-20.14
+30504.wav	FDR	bonafide	3.473	1	6.494	0.4373	inconclusive	narrowband	-62.08
+30626.wav	Barack Obama	bonafide	2.484	1	7.5652	0.2232	inconclusive	wideband	-13.3
+30729.wav	Martin Luther King	bonafide	1.328	1	1.1718	-3.1644	likely synthetic	wideband	-15.27
+30940.wav	FDR	bonafide	6.205	3	6.1214	0.2466	inconclusive	narrowband	-62.14
+3095.wav	Christopher Hitchens	bonafide	11.034	5	7.3617	0.1154	inconclusive	wideband	-20.31
+30983.wav	Ronald Reagan	bonafide	5.001	2	5.6105	-0.8125	likely synthetic	wideband	-23.1
+30996.wav	Alec Guinness	bonafide	4.228	2	8.7542	1.5936	inconclusive	narrowband	-32.49
+31001.wav	Donald Trump	bonafide	4.674	2	5.8405	-0.6906	likely synthetic	wideband	-17.92
+3103.wav	Bill Clinton	bonafide	1.941	1	6.2862	0.331	inconclusive	narrowband	-34.0
+31198.wav	Donald Trump	bonafide	8.616	4	3.0756	-2.1556	likely synthetic	wideband	-25.48
+31268.wav	Ayn Rand	bonafide	0.773	1	2.6067	-1.5515	likely synthetic	narrowband	-43.52
+3142.wav	Alec Guinness	bonafide	4.057	2	3.3658	-2.0019	likely synthetic	wideband	-19.85
+31444.wav	Martin Luther King	bonafide	1.395	1	-2.3276	-5.0185	likely synthetic	wideband	-25.53
+3232.wav	Barack Obama	bonafide	11.077	5	8.8821	0.921	inconclusive	wideband	-16.7
+336.wav	Robert Kardashian	bonafide	2.163	1	2.668	-1.5201	likely synthetic	narrowband	-36.15
+412.wav	JFK	bonafide	2.962	1	3.3843	-1.992	likely synthetic	wideband	-23.54
+4307.wav	Ronald Reagan	bonafide	1.597	1	6.2972	-0.4486	inconclusive	wideband	-26.07
+4361.wav	Bernie Sanders	bonafide	7.449	3	8.2057	0.5626	inconclusive	wideband	-24.41
+4443.wav	Bob Ross	bonafide	12.956	6	9.6459	1.3257	inconclusive	wideband	-18.7
+452.wav	Bernie Sanders	bonafide	2.961	1	9.8235	1.4198	inconclusive	wideband	-26.56
+4574.wav	Barack Obama	bonafide	3.563	1	7.1322	-0.0062	inconclusive	wideband	-29.23
+4773.wav	Alec Guinness	bonafide	8.316	4	7.9686	0.4369	inconclusive	wideband	-22.33
+478.wav	Donald Trump	bonafide	2.033	1	5.8537	-0.6836	likely synthetic	wideband	-20.38
+4791.wav	Barack Obama	bonafide	3.998	1	9.2467	1.1142	inconclusive	wideband	-22.16
+4847.wav	Barack Obama	bonafide	3.993	1	8.3483	0.6382	inconclusive	wideband	-11.18
+4858.wav	Boris Johnson	bonafide	6.58	3	7.8246	0.3607	inconclusive	wideband	-15.58
+4918.wav	Barack Obama	bonafide	3.445	1	11.7233	2.4264	inconclusive	wideband	-27.65
+4989.wav	Barack Obama	bonafide	5.75	2	5.2407	-1.0084	likely synthetic	wideband	-22.06
+5037.wav	Christopher Hitchens	bonafide	5.846	2	6.0152	-0.5981	inconclusive	wideband	-8.36
+5079.wav	Barack Obama	bonafide	1.554	1	4.7596	-1.2633	likely synthetic	wideband	-13.33
+5099.wav	Arnold Schwarzenegger	bonafide	1.897	1	2.7493	-2.3285	likely synthetic	wideband	-27.05
+5195.wav	Malcolm X	bonafide	6.0	2	8.8066	1.6204	inconclusive	narrowband	-38.1
+5367.wav	Barack Obama	bonafide	5.778	2	4.4327	-0.6173	inconclusive	narrowband	-32.34
+5453.wav	Barack Obama	bonafide	5.965	2	7.9558	0.4302	inconclusive	wideband	-19.96
+5454.wav	Ayn Rand	bonafide	2.021	1	6.2093	-0.4952	inconclusive	wideband	-26.19
+5550.wav	Donald Trump	bonafide	2.198	1	0.7525	-3.3865	likely synthetic	wideband	-12.49
+5701.wav	Barack Obama	bonafide	1.52	1	3.4829	-1.9398	likely synthetic	wideband	-25.54
+5734.wav	Winston Churchill	bonafide	4.083	2	3.2846	-1.2046	likely synthetic	narrowband	-34.77
+5752.wav	Donald Trump	bonafide	1.523	1	1.5336	-2.9727	likely synthetic	wideband	-26.5
+5760.wav	Dwight Eisenhower	bonafide	2.657	1	0.0875	-2.8403	likely synthetic	narrowband	-45.78
+5765.wav	Donald Trump	bonafide	2.736	1	5.2116	-1.0238	likely synthetic	wideband	-12.45
+5774.wav	Barack Obama	bonafide	3.986	1	5.4803	-0.8815	likely synthetic	wideband	-24.67
+5916.wav	Mark Zuckerberg	bonafide	10.37	5	5.8569	-0.6819	likely synthetic	wideband	-15.79
+5928.wav	Bill Clinton	bonafide	2.33	1	4.731	-1.2785	likely synthetic	wideband	-28.87
+6049.wav	Bernie Sanders	bonafide	3.06	1	10.4713	1.763	inconclusive	wideband	-21.48
+6051.wav	Bernie Sanders	bonafide	2.859	1	3.7486	-1.799	likely synthetic	wideband	-22.27
+6142.wav	Donald Trump	bonafide	1.629	1	-0.5675	-4.0859	likely synthetic	wideband	-24.39
+6260.wav	Christopher Hitchens	bonafide	5.401	2	5.1298	-1.0672	likely synthetic	wideband	-4.78
+6296.wav	Martin Luther King	bonafide	1.712	1	-0.547	-4.0751	likely synthetic	wideband	-20.78
+6316.wav	Bernie Sanders	bonafide	5.416	2	8.9029	0.932	inconclusive	wideband	-21.3
+6402.wav	Barack Obama	bonafide	2.117	1	3.7794	-0.9515	likely synthetic	narrowband	-34.63
+6434.wav	Christopher Hitchens	bonafide	4.986	2	7.9527	0.4286	inconclusive	wideband	-17.89
+6437.wav	Ayn Rand	bonafide	4.429	2	6.8803	0.6349	inconclusive	narrowband	-34.46
+6457.wav	Bob Ross	bonafide	8.267	4	5.4154	-0.9159	likely synthetic	wideband	-17.19
+6514.wav	Barack Obama	bonafide	2.023	1	4.4361	-1.4347	likely synthetic	wideband	-19.93
+6736.wav	Donald Trump	bonafide	6.524	3	3.7121	-1.8184	likely synthetic	wideband	-17.59
+6750.wav	Donald Trump	bonafide	3.779	1	5.5731	-0.8323	likely synthetic	wideband	-19.25
+678.wav	Mark Zuckerberg	bonafide	2.009	1	6.5021	-0.3401	inconclusive	wideband	-24.8
+7091.wav	Donald Trump	bonafide	4.735	2	2.7692	-2.318	likely synthetic	wideband	-24.87
+7216.wav	Alexandria Ocasio-Cortez	bonafide	2.713	1	8.3771	0.6534	inconclusive	wideband	-24.53
+7378.wav	Mr. Rogers	bonafide	2.819	1	7.4668	0.1711	inconclusive	wideband	-30.75
+7526.wav	Donald Trump	bonafide	2.647	1	4.2409	-1.5382	likely synthetic	wideband	-17.67
+7548.wav	2Pac	bonafide	1.441	1	11.2322	2.1662	inconclusive	wideband	-25.36
+7687.wav	Alan Watts	bonafide	1.229	1	3.972	-1.6807	likely synthetic	wideband	-7.38
+7701.wav	Bernie Sanders	bonafide	4.012	1	7.0395	-0.0553	inconclusive	wideband	-22.07
+7760.wav	Ayn Rand	bonafide	5.062	2	7.6395	1.0233	inconclusive	narrowband	-42.26
+7909.wav	Dwight Eisenhower	bonafide	2.814	1	0.1214	-2.8229	likely synthetic	narrowband	-43.11
+8210.wav	Bernie Sanders	bonafide	3.427	1	6.9115	-0.1231	inconclusive	wideband	-25.8
+8268.wav	Bill Clinton	bonafide	2.385	1	4.534	-1.3829	likely synthetic	wideband	-24.29
+8410.wav	Bernie Sanders	bonafide	2.861	1	5.4056	-0.921	likely synthetic	wideband	-28.41
+8415.wav	Bernie Sanders	bonafide	2.982	1	8.5365	0.7379	inconclusive	wideband	-26.65
+8510.wav	Barack Obama	bonafide	3.894	1	5.207	-1.0263	likely synthetic	wideband	-25.16
+8520.wav	Donald Trump	bonafide	2.555	1	5.049	-1.11	likely synthetic	wideband	-13.08
+8589.wav	Donald Trump	bonafide	5.749	2	6.2717	-0.4621	inconclusive	wideband	-9.37
+8687.wav	Christopher Hitchens	bonafide	2.521	1	10.1897	1.6138	inconclusive	wideband	-26.24
+878.wav	Donald Trump	bonafide	3.374	1	4.9046	-1.1865	likely synthetic	wideband	-21.12
+885.wav	Louis Farrakhan	bonafide	11.209	5	10.4896	1.7727	inconclusive	wideband	-19.88
+8863.wav	Donald Trump	bonafide	3.264	1	3.6305	-1.8616	likely synthetic	wideband	-17.54
+8926.wav	Ayn Rand	bonafide	5.792	2	7.0338	-0.0583	inconclusive	wideband	-30.86
+8968.wav	Bernie Sanders	bonafide	3.133	1	5.6334	-0.8003	likely synthetic	wideband	-20.73
+8982.wav	Alec Guinness	bonafide	3.567	1	6.5485	-0.3155	inconclusive	wideband	-26.02
+9.wav	Alec Guinness	bonafide	7.937	3	4.809	-1.2372	likely synthetic	wideband	-24.63
+9019.wav	Christopher Hitchens	bonafide	8.966	4	4.7066	-1.2914	likely synthetic	wideband	-18.7
+902.wav	Ronald Reagan	bonafide	2.07	1	5.4494	-0.8978	likely synthetic	wideband	-20.77
+9075.wav	Ayn Rand	bonafide	5.617	2	6.1441	0.2582	inconclusive	narrowband	-35.81
+923.wav	Martin Luther King	bonafide	1.751	1	1.3689	-3.0599	likely synthetic	wideband	-17.07
+9269.wav	Winston Churchill	bonafide	3.017	1	1.6777	-2.8963	likely synthetic	wideband	-26.56
+9300.wav	Alec Guinness	bonafide	4.497	2	9.074	1.0227	inconclusive	wideband	-12.91
+9362.wav	Alan Watts	bonafide	2.906	1	7.9408	0.4222	inconclusive	wideband	-15.3
+9462.wav	Donald Trump	bonafide	3.621	1	2.9357	-2.2297	likely synthetic	wideband	-12.06
+9570.wav	Donald Trump	bonafide	4.724	2	5.5114	-0.865	likely synthetic	wideband	-22.01
+9660.wav	Ronald Reagan	bonafide	2.13	1	6.7522	-0.2075	inconclusive	wideband	-16.17
+9698.wav	Ayn Rand	bonafide	2.461	1	7.1404	0.768	inconclusive	narrowband	-33.24
+9724.wav	Alec Guinness	bonafide	4.663	2	5.2313	-1.0134	likely synthetic	wideband	-11.89
+9915.wav	JFK	bonafide	2.326	1	6.2246	-0.4871	inconclusive	wideband	-28.37
+10168.wav	Alec Guinness	spoof	11.75	5	4.9254	-1.1755	likely synthetic	wideband	-17.48
+10191.wav	Kanye West	spoof	0.911	1	2.2947	-2.5694	likely synthetic	wideband	-20.8
+10446.wav	Bill Burr	spoof	2.903	1	3.9773	-1.6778	likely synthetic	wideband	-15.51
+10464.wav	The Notorious B.I.G.	spoof	3.04	1	2.8027	-2.3002	likely synthetic	wideband	-26.56
+11007.wav	Barack Obama	spoof	4.174	2	2.2093	-2.6146	likely synthetic	wideband	-22.74
+11069.wav	Ronald Reagan	spoof	3.554	1	0.5774	-3.4793	likely synthetic	wideband	-22.58
+11386.wav	Christopher Hitchens	spoof	1.149	1	-1.7276	-4.7006	likely synthetic	wideband	-15.09
+11457.wav	Gilbert Gottfried	spoof	3.058	1	4.8439	-1.2187	likely synthetic	wideband	-17.22
+11559.wav	Alec Guinness	spoof	1.258	1	-0.1241	-3.851	likely synthetic	wideband	-10.99
+1160.wav	Queen Elizabeth II	spoof	4.449	2	0.1098	-2.8288	likely synthetic	narrowband	-35.45
+11617.wav	Queen Elizabeth II	spoof	10.068	5	-2.7781	-5.2572	likely synthetic	wideband	-20.71
+1171.wav	Malcolm X	spoof	1.874	1	2.9477	-1.377	likely synthetic	narrowband	-34.75
+11711.wav	Bernie Sanders	spoof	5.924	2	3.81	-1.7665	likely synthetic	wideband	-16.55
+11825.wav	Ronald Reagan	spoof	3.476	1	3.1024	-2.1414	likely synthetic	wideband	-20.78
+11862.wav	Ayn Rand	spoof	3.268	1	3.84	-0.9205	likely synthetic	narrowband	-36.53
+11963.wav	Bill Clinton	spoof	2.35	1	3.3045	-2.0343	likely synthetic	wideband	-24.54
+1203.wav	Alec Guinness	spoof	5.522	2	4.6775	-1.3069	likely synthetic	wideband	-9.27
+12169.wav	Bernie Sanders	spoof	4.401	2	3.9971	-1.6674	likely synthetic	wideband	-14.92
+12179.wav	Bernie Sanders	spoof	4.167	2	5.0425	-1.1134	likely synthetic	wideband	-14.15
+12221.wav	Alec Guinness	spoof	2.767	1	1.8926	-2.7824	likely synthetic	wideband	-28.4
+12542.wav	Milton Friedman	spoof	9.335	4	-1.1003	-3.448	likely synthetic	narrowband	-41.48
+12646.wav	FDR	spoof	10.338	5	2.4665	-1.6232	likely synthetic	narrowband	-51.24
+12898.wav	Alec Guinness	spoof	4.526	2	-2.5817	-5.1532	likely synthetic	wideband	-17.81
+1315.wav	Alec Guinness	spoof	9.987	4	1.1081	-3.1981	likely synthetic	wideband	-20.98
+13178.wav	Ayn Rand	spoof	8.294	4	1.555	-2.0895	likely synthetic	narrowband	-48.43
+13241.wav	Queen Elizabeth II	spoof	2.874	1	-1.7057	-3.7576	likely synthetic	narrowband	-42.16
+1332.wav	Bill Clinton	spoof	2.988	1	0.3071	-3.6225	likely synthetic	wideband	-16.5
+13353.wav	FDR	spoof	17.691	8	-0.4591	-3.1199	likely synthetic	narrowband	-34.49
+13436.wav	Ronald Reagan	spoof	3.519	1	2.5662	-2.4255	likely synthetic	wideband	-29.75
+13458.wav	Queen Elizabeth II	spoof	2.239	1	-5.3675	-6.6293	likely synthetic	wideband	-18.74
+135.wav	Bernie Sanders	spoof	1.433	1	2.3385	-2.5462	likely synthetic	wideband	-15.13
+13572.wav	Bernie Sanders	spoof	6.074	3	5.4182	-0.9144	likely synthetic	wideband	-20.42
+136.wav	Alec Guinness	spoof	7.228	3	3.8956	-1.7211	likely synthetic	wideband	-17.05
+13669.wav	Alec Guinness	spoof	11.311	5	1.5491	-2.9644	likely synthetic	wideband	-25.34
+13712.wav	Alec Guinness	spoof	5.627	2	2.7486	-2.3289	likely synthetic	wideband	-28.28
+13752.wav	Mark Zuckerberg	spoof	4.94	2	2.6918	-2.3589	likely synthetic	wideband	-30.83
+13893.wav	Nelson Mandela	spoof	3.988	1	4.2444	-1.5363	likely synthetic	wideband	-20.82
+14111.wav	Bill Clinton	spoof	9.557	4	1.4101	-3.0381	likely synthetic	wideband	-23.77
+14227.wav	Alexandria Ocasio-Cortez	spoof	8.316	4	1.2008	-3.149	likely synthetic	wideband	-15.41
+14271.wav	Boris Johnson	spoof	7.346	3	2.1549	-2.6435	likely synthetic	wideband	-14.95
+14700.wav	Nelson Mandela	spoof	1.888	1	3.4477	-1.9585	likely synthetic	wideband	-29.98
+14912.wav	FDR	spoof	6.176	3	1.9886	-1.8677	likely synthetic	narrowband	-38.85
+15064.wav	Bernie Sanders	spoof	4.71	2	4.4783	-1.4124	likely synthetic	wideband	-15.49
+15208.wav	Alan Watts	spoof	2.409	1	-0.3904	-3.9921	likely synthetic	wideband	-29.71
+1522.wav	Ronald Reagan	spoof	1.383	1	1.3052	-3.0937	likely synthetic	wideband	-28.21
+15327.wav	Martin Luther King	spoof	5.733	2	3.1124	-2.1361	likely synthetic	wideband	-22.43
+1536.wav	Bernie Sanders	spoof	6.148	3	5.5102	-0.8656	likely synthetic	wideband	-16.98
+15992.wav	Martin Luther King	spoof	4.688	2	6.238	0.3063	inconclusive	narrowband	-37.73
+16032.wav	Christopher Hitchens	spoof	3.0	1	-4.0978	-5.9565	likely synthetic	wideband	-14.58
+16364.wav	Ronald Reagan	spoof	2.809	1	1.9384	-2.7582	likely synthetic	wideband	-30.79
+16449.wav	Bernie Sanders	spoof	4.339	2	5.4112	-0.9181	likely synthetic	wideband	-16.31
+1656.wav	Ronald Reagan	spoof	5.416	2	2.5154	-2.4524	likely synthetic	wideband	-29.36
+16609.wav	Alec Guinness	spoof	4.212	2	5.7794	-0.723	likely synthetic	wideband	-19.0
+1664.wav	Adam Driver	spoof	3.483	1	3.4494	-1.9576	likely synthetic	wideband	-8.31
+16768.wav	Mark Zuckerberg	spoof	2.41	1	5.7359	-0.746	likely synthetic	wideband	-21.76
+16857.wav	Alec Guinness	spoof	4.693	2	0.7099	-3.4091	likely synthetic	wideband	-23.68
+1699.wav	Alec Guinness	spoof	8.029	3	5.659	-0.7868	likely synthetic	wideband	-9.34
+1700.wav	Bernie Sanders	spoof	4.997	2	5.3336	-0.9592	likely synthetic	wideband	-17.31
+1708.wav	Adam Driver	spoof	2.127	1	4.956	-1.1593	likely synthetic	wideband	-21.25
+17106.wav	Ronald Reagan	spoof	2.424	1	1.0214	-3.244	likely synthetic	wideband	-27.01
+1714.wav	Boris Johnson	spoof	3.649	1	3.8387	-1.7513	likely synthetic	wideband	-25.59
+17219.wav	2Pac	spoof	1.999	1	3.4751	-1.9439	likely synthetic	wideband	-26.91
+17630.wav	Ayn Rand	spoof	6.741	3	3.4366	-1.1269	likely synthetic	narrowband	-41.02
+17668.wav	Bill Clinton	spoof	9.001	4	1.882	-2.7881	likely synthetic	wideband	-22.48
+17766.wav	Queen Elizabeth II	spoof	5.353	2	2.2202	-1.7492	likely synthetic	narrowband	-44.21
+17790.wav	Milton Friedman	spoof	15.14	7	0.8391	-2.4557	likely synthetic	narrowband	-31.73
+17801.wav	William F. Buckley	spoof	1.247	1	1.0787	-2.3332	likely synthetic	narrowband	-37.41
+18058.wav	Ronald Reagan	spoof	8.651	4	0.828	-3.3465	likely synthetic	wideband	-15.88
+18209.wav	Ronald Reagan	spoof	7.729	3	3.3533	-2.0085	likely synthetic	wideband	-11.93
+18213.wav	2Pac	spoof	2.657	1	-0.6909	-4.1513	likely synthetic	wideband	-23.53
+18281.wav	Ronald Reagan	spoof	1.749	1	1.0059	-3.2523	likely synthetic	wideband	-10.43
+18319.wav	JFK	spoof	2.38	1	1.4786	-2.1286	likely synthetic	narrowband	-34.17
+18409.wav	Bill Burr	spoof	7.211	3	-1.1812	-4.4111	likely synthetic	wideband	-10.21
+18473.wav	Christopher Hitchens	spoof	9.826	4	-2.3983	-5.056	likely synthetic	wideband	-11.28
+18636.wav	Norm MacDonald	spoof	3.766	1	7.5473	0.2137	inconclusive	wideband	-27.62
+18773.wav	Orson Welles	spoof	5.528	2	3.9345	-1.7005	likely synthetic	wideband	-5.13
+18933.wav	Bill Clinton	spoof	6.739	3	-0.3828	-3.9881	likely synthetic	wideband	-13.08
+18937.wav	JFK	spoof	10.63	5	3.7537	-0.9647	likely synthetic	narrowband	-50.85
+18949.wav	Bernie Sanders	spoof	14.273	7	6.0321	-0.5891	inconclusive	wideband	-20.98
+19322.wav	Ronald Reagan	spoof	2.208	1	0.2582	-3.6484	likely synthetic	wideband	-24.74
+19537.wav	Bill Burr	spoof	5.485	2	0.9225	-3.2964	likely synthetic	wideband	-15.98
+19630.wav	Donald Trump	spoof	7.435	3	1.6782	-2.896	likely synthetic	wideband	-27.88
+19715.wav	Harry Truman	spoof	8.236	4	5.5229	-0.0596	inconclusive	narrowband	-37.47
+19838.wav	Alec Guinness	spoof	4.075	2	4.9848	-1.144	likely synthetic	wideband	-10.82
+20010.wav	Bernie Sanders	spoof	3.035	1	2.95	-2.2222	likely synthetic	wideband	-12.5
+20020.wav	Norm MacDonald	spoof	10.002	4	3.7641	-1.7908	likely synthetic	wideband	-21.98
+20086.wav	Bernie Sanders	spoof	3.008	1	7.4895	0.1831	inconclusive	wideband	-28.33
+2010.wav	Louis Farrakhan	spoof	1.591	1	2.4205	-2.5027	likely synthetic	wideband	-24.64
+20111.wav	Queen Elizabeth II	spoof	3.723	1	-2.3374	-5.0237	likely synthetic	wideband	-19.44
+20184.wav	Alan Watts	spoof	2.005	1	1.8571	-1.9349	likely synthetic	narrowband	-32.43
+20278.wav	Winston Churchill	spoof	2.417	1	-2.3563	-4.0905	likely synthetic	narrowband	-62.62
+20392.wav	Ronald Reagan	spoof	9.639	4	1.922	-2.7669	likely synthetic	wideband	-23.63
+20585.wav	Milton Friedman	spoof	1.265	1	2.4977	-1.6072	likely synthetic	narrowband	-52.95
+20779.wav	Ronald Reagan	spoof	1.862	1	2.8512	-1.4264	likely synthetic	narrowband	-37.21
+20974.wav	Mr. Rogers	spoof	16.602	8	2.1002	-2.6724	likely synthetic	wideband	-20.0
+21014.wav	Ayn Rand	spoof	5.53	2	1.1264	-3.1884	likely synthetic	wideband	-20.37
+21258.wav	Ayn Rand	spoof	14.8	7	3.6185	-1.868	likely synthetic	wideband	-26.36
+21263.wav	Alec Guinness	spoof	1.827	1	1.1108	-3.1967	likely synthetic	wideband	-29.9
+21311.wav	Alec Guinness	spoof	24.727	12	4.8057	-1.2389	likely synthetic	wideband	-12.63
+21796.wav	Nelson Mandela	spoof	1.367	1	0.8437	-2.4534	likely synthetic	narrowband	-32.11
+21859.wav	Arnold Schwarzenegger	spoof	1.333	1	1.6755	-2.0278	likely synthetic	narrowband	-38.15
+21866.wav	Alec Guinness	spoof	5.295	2	-1.6468	-4.6578	likely synthetic	wideband	-25.12
+22021.wav	Christopher Hitchens	spoof	7.008	3	-1.6932	-4.6824	likely synthetic	wideband	-17.64
+22080.wav	Richard Nixon	spoof	2.394	1	-0.7036	-4.1581	likely synthetic	wideband	-21.93
+22202.wav	Alan Watts	spoof	2.512	1	-0.3923	-3.9931	likely synthetic	wideband	-24.62
+22281.wav	Boris Johnson	spoof	3.0	1	3.2958	-2.0389	likely synthetic	wideband	-24.56
+22438.wav	Bernie Sanders	spoof	1.811	1	3.3133	-2.0297	likely synthetic	wideband	-12.45
+225.wav	Bill Clinton	spoof	2.615	1	-2.4508	-5.0838	likely synthetic	wideband	-12.38
+2252.wav	Bernie Sanders	spoof	12.528	6	2.7089	-2.3499	likely synthetic	wideband	-13.43
+22661.wav	Barack Obama	spoof	1.734	1	3.6007	-1.8774	likely synthetic	wideband	-24.19
+22812.wav	Bill Clinton	spoof	5.928	2	-0.8268	-4.2233	likely synthetic	wideband	-10.68
+22836.wav	Ayn Rand	spoof	2.577	1	2.7119	-1.4976	likely synthetic	narrowband	-38.46
+22894.wav	Ronald Reagan	spoof	2.964	1	0.4158	-3.5649	likely synthetic	wideband	-28.44
+23198.wav	Scarlett Johansson	spoof	2.039	1	-2.2079	-4.9551	likely synthetic	wideband	-4.0
+23393.wav	Mark Zuckerberg	spoof	6.821	3	1.9015	-2.7777	likely synthetic	wideband	-28.19
+23420.wav	Alec Guinness	spoof	1.751	1	2.7975	-2.303	likely synthetic	wideband	-6.52
+23498.wav	Alec Guinness	spoof	4.54	2	0.6258	-3.4537	likely synthetic	wideband	-25.88
+23591.wav	Arnold Schwarzenegger	spoof	1.93	1	3.6696	-1.8409	likely synthetic	wideband	-10.11
+23667.wav	Alan Watts	spoof	0.563	1	3.5025	-1.0932	likely synthetic	narrowband	-32.61
+23851.wav	Louis Farrakhan	spoof	4.81	2	1.5385	-2.9701	likely synthetic	wideband	-17.43
+23956.wav	Nelson Mandela	spoof	2.627	1	1.4059	-3.0403	likely synthetic	wideband	-29.29
+23978.wav	John Cleese	spoof	23.174	11	3.0511	-2.1686	likely synthetic	wideband	-30.23
+24005.wav	Alec Guinness	spoof	10.798	5	3.0327	-2.1783	likely synthetic	wideband	-23.11
+24027.wav	Alec Guinness	spoof	6.168	3	-0.1262	-3.8521	likely synthetic	wideband	-20.95
+24102.wav	Bill Clinton	spoof	1.562	1	1.6064	-2.0632	likely synthetic	narrowband	-33.06
+24142.wav	Milton Friedman	spoof	4.61	2	0.8659	-2.442	likely synthetic	narrowband	-45.44
+24156.wav	Boris Johnson	spoof	3.205	1	4.4903	-1.406	likely synthetic	wideband	-30.03
+24167.wav	John Cleese	spoof	24.141	12	1.4218	-3.0319	likely synthetic	wideband	-24.2
+24379.wav	Milton Friedman	spoof	1.289	1	-3.2236	-4.5342	likely synthetic	narrowband	-42.49
+24421.wav	Alec Guinness	spoof	8.693	4	2.0701	-2.6884	likely synthetic	wideband	-27.09
+24561.wav	Ayn Rand	spoof	11.228	5	1.9348	-1.8952	likely synthetic	narrowband	-48.72
+24693.wav	Tucker Carlson	spoof	7.257	3	0.7743	-3.375	likely synthetic	wideband	-9.33
+24807.wav	Bernie Sanders	spoof	13.048	6	3.607	-1.8741	likely synthetic	wideband	-14.48
+24838.wav	Queen Elizabeth II	spoof	8.696	4	-1.8674	-4.7747	likely synthetic	wideband	-16.59
+24893.wav	Mr. Rogers	spoof	2.77	1	3.0296	-1.3351	likely synthetic	narrowband	-32.02
+24938.wav	Ayn Rand	spoof	5.388	2	1.2345	-3.1311	likely synthetic	wideband	-27.2
+2500.wav	Tucker Carlson	spoof	4.557	2	2.8487	-2.2758	likely synthetic	wideband	-20.21
+25083.wav	Ayn Rand	spoof	3.755	1	5.3138	-0.9697	likely synthetic	wideband	-27.56
+25087.wav	Adam Driver	spoof	9.194	4	4.3869	-1.4608	likely synthetic	wideband	-10.11
+25113.wav	Martin Luther King	spoof	4.309	2	2.9169	-2.2397	likely synthetic	wideband	-23.57
+25431.wav	Boris Johnson	spoof	1.87	1	2.7059	-2.3515	likely synthetic	wideband	-30.48
+2547.wav	Bill Clinton	spoof	1.848	1	-0.7052	-4.1589	likely synthetic	wideband	-24.32
+257.wav	Richard Nixon	spoof	7.379	3	3.8451	-1.7479	likely synthetic	wideband	-20.94
+25745.wav	Alec Guinness	spoof	4.858	2	0.4566	-3.5433	likely synthetic	wideband	-21.81
+25746.wav	Arnold Schwarzenegger	spoof	2.669	1	1.9626	-2.7453	likely synthetic	wideband	-27.39
+25784.wav	Ayn Rand	spoof	1.651	1	2.0604	-2.6935	likely synthetic	wideband	-13.07
+25878.wav	Ayn Rand	spoof	6.465	3	0.6806	-2.5368	likely synthetic	narrowband	-38.57
+26028.wav	Bill Clinton	spoof	2.287	1	3.1852	-1.2555	likely synthetic	narrowband	-34.44
+26039.wav	Alec Guinness	spoof	4.04	2	-0.7527	-4.184	likely synthetic	wideband	-21.18
+26083.wav	JFK	spoof	4.129	2	3.9482	-0.8651	likely synthetic	narrowband	-38.69
+26182.wav	Ayn Rand	spoof	6.449	3	1.3842	-2.1769	likely synthetic	narrowband	-37.86
+26185.wav	George Carlin	spoof	3.647	1	2.1286	-2.6574	likely synthetic	wideband	-22.48
+26187.wav	Adam Driver	spoof	0.965	1	1.3483	-3.0708	likely synthetic	wideband	-16.64
+2623.wav	Nelson Mandela	spoof	5.484	2	3.0839	-2.1512	likely synthetic	wideband	-27.75
+26350.wav	2Pac	spoof	3.839	1	-2.2761	-4.9913	likely synthetic	wideband	-19.48
+26430.wav	Scarlett Johansson	spoof	3.63	1	3.7096	-1.8197	likely synthetic	wideband	-18.8
+26474.wav	Gilbert Gottfried	spoof	4.443	2	2.9289	-2.2333	likely synthetic	wideband	-17.87
+26484.wav	Frank Sinatra	spoof	13.941	6	3.0606	-2.1636	likely synthetic	wideband	-18.55
+26784.wav	Nelson Mandela	spoof	2.585	1	2.0019	-2.7245	likely synthetic	wideband	-19.32
+26816.wav	Alan Watts	spoof	4.595	2	0.1635	-3.6986	likely synthetic	wideband	-25.22
+26911.wav	Bernie Sanders	spoof	3.524	1	3.6069	-1.8741	likely synthetic	wideband	-17.09
+26923.wav	Calvin Coolidge	spoof	2.469	1	0.2409	-2.7618	likely synthetic	narrowband	-53.8
+26938.wav	Alan Watts	spoof	2.225	1	-4.7512	-6.3027	likely synthetic	wideband	-13.43
+27098.wav	Bob Ross	spoof	19.509	9	4.916	-1.1805	likely synthetic	wideband	-7.72
+27129.wav	Alec Guinness	spoof	5.185	2	3.6595	-1.8462	likely synthetic	wideband	-12.13
+27143.wav	Bill Clinton	spoof	1.429	1	2.8733	-1.4151	likely synthetic	narrowband	-34.14
+27167.wav	Alec Guinness	spoof	10.891	5	4.9607	-1.1568	likely synthetic	wideband	-9.67
+2745.wav	Bill Clinton	spoof	2.684	1	1.1721	-3.1642	likely synthetic	wideband	-11.42
+27484.wav	Barack Obama	spoof	3.347	1	2.8559	-2.272	likely synthetic	wideband	-27.75
+27728.wav	Nelson Mandela	spoof	2.601	1	3.8554	-0.9126	likely synthetic	narrowband	-32.19
+27731.wav	Alec Guinness	spoof	5.42	2	1.6344	-2.9192	likely synthetic	wideband	-25.19
+27855.wav	Alec Guinness	spoof	17.925	8	1.6664	-2.9023	likely synthetic	wideband	-25.08
+27886.wav	Alec Guinness	spoof	2.448	1	-1.602	-4.6341	likely synthetic	wideband	-28.88
+27898.wav	Ayn Rand	spoof	4.496	2	2.416	-2.5051	likely synthetic	wideband	-30.49
+2817.wav	Mark Zuckerberg	spoof	2.2	1	2.7705	-1.4677	likely synthetic	narrowband	-33.94
+28197.wav	Ayn Rand	spoof	6.413	3	2.344	-1.6858	likely synthetic	narrowband	-38.85
+28215.wav	Nelson Mandela	spoof	4.7	2	2.2926	-2.5705	likely synthetic	wideband	-24.49
+2836.wav	Malcolm X	spoof	2.243	1	-0.8896	-3.3401	likely synthetic	narrowband	-32.35
+28635.wav	Bernie Sanders	spoof	2.414	1	7.6468	1.027	inconclusive	narrowband	-32.52
+28690.wav	Mark Zuckerberg	spoof	3.624	1	4.4236	-0.6219	inconclusive	narrowband	-34.77
+28822.wav	Alec Guinness	spoof	1.788	1	2.1316	-2.6558	likely synthetic	wideband	-20.73
+28871.wav	Alan Watts	spoof	3.862	1	4.2164	-1.5512	likely synthetic	wideband	-26.37
+28885.wav	Ayn Rand	spoof	6.093	3	-0.4249	-3.1024	likely synthetic	narrowband	-32.92
+28900.wav	Ayn Rand	spoof	2.443	1	3.8804	-0.8998	likely synthetic	narrowband	-37.26
+29055.wav	The Notorious B.I.G.	spoof	1.475	1	-4.2546	-6.0396	likely synthetic	wideband	-27.95
+29059.wav	Boris Johnson	spoof	1.221	1	-1.2913	-4.4694	likely synthetic	wideband	-15.59
+29092.wav	Ronald Reagan	spoof	6.032	2	1.7658	-2.8496	likely synthetic	wideband	-15.24
+29300.wav	Bill Clinton	spoof	1.605	1	-0.1204	-2.9466	likely synthetic	narrowband	-42.9
+29364.wav	Ayn Rand	spoof	2.215	1	1.8588	-2.8003	likely synthetic	wideband	-22.61
+29431.wav	The Notorious B.I.G.	spoof	0.962	1	0.6598	-3.4356	likely synthetic	wideband	-24.57
+29527.wav	Arnold Schwarzenegger	spoof	1.438	1	4.266	-0.7026	inconclusive	narrowband	-32.22
+29549.wav	Bill Clinton	spoof	2.59	1	3.7254	-1.8113	likely synthetic	wideband	-13.74
+2955.wav	Ronald Reagan	spoof	3.062	1	3.3716	-1.1601	likely synthetic	narrowband	-34.85
+30233.wav	Bernie Sanders	spoof	4.323	2	4.2332	-1.5423	likely synthetic	wideband	-15.32
+30263.wav	JFK	spoof	2.525	1	2.8553	-1.4243	likely synthetic	narrowband	-45.38
+30370.wav	Orson Welles	spoof	2.484	1	4.8369	-1.2224	likely synthetic	wideband	-4.63
+30411.wav	Queen Elizabeth II	spoof	1.4	1	-3.3314	-5.5504	likely synthetic	wideband	-23.28
+30455.wav	Alec Guinness	spoof	1.801	1	2.6986	-2.3554	likely synthetic	wideband	-15.46
+30525.wav	Alan Watts	spoof	2.295	1	-4.6407	-6.2442	likely synthetic	wideband	-19.46
+30629.wav	Bill Clinton	spoof	1.351	1	0.7801	-2.4859	likely synthetic	narrowband	-45.38
+30736.wav	Bernie Sanders	spoof	4.02	1	2.2392	-2.5988	likely synthetic	wideband	-19.6
+30756.wav	Alec Guinness	spoof	14.509	7	-0.1108	-3.844	likely synthetic	wideband	-22.69
+30824.wav	Ronald Reagan	spoof	3.908	1	0.6922	-3.4185	likely synthetic	wideband	-30.37
+30954.wav	Bernie Sanders	spoof	6.019	2	3.1259	-2.129	likely synthetic	wideband	-13.22
+31022.wav	George Carlin	spoof	8.025	3	3.2167	-1.2394	likely synthetic	narrowband	-37.41
+31030.wav	Alec Guinness	spoof	5.094	2	3.9863	-1.6731	likely synthetic	wideband	-22.44
+31036.wav	Barack Obama	spoof	15.344	7	3.1647	-2.1084	likely synthetic	wideband	-22.44
+31129.wav	George W. Bush	spoof	1.795	1	3.3942	-1.9868	likely synthetic	wideband	-17.21
+31248.wav	Ronald Reagan	spoof	6.887	3	0.7121	-3.4079	likely synthetic	wideband	-26.03
+31372.wav	Richard Nixon	spoof	3.96	1	-0.8191	-4.2193	likely synthetic	wideband	-20.16
+31685.wav	Christopher Hitchens	spoof	2.386	1	-5.3178	-6.6029	likely synthetic	wideband	-12.73
+3214.wav	Bill Clinton	spoof	1.292	1	2.1294	-1.7956	likely synthetic	narrowband	-37.81
+3310.wav	Mark Zuckerberg	spoof	2.03	1	0.9782	-3.2669	likely synthetic	wideband	-21.97
+3331.wav	Malcolm X	spoof	1.231	1	0.7094	-3.4094	likely synthetic	wideband	-19.94
+3374.wav	Bill Clinton	spoof	0.998	1	-1.7336	-4.7038	likely synthetic	wideband	-15.47
+3430.wav	Winston Churchill	spoof	5.913	2	2.376	-1.6695	likely synthetic	narrowband	-47.1
+3536.wav	George W. Bush	spoof	2.616	1	1.7972	-2.833	likely synthetic	wideband	-17.23
+3547.wav	Ronald Reagan	spoof	2.188	1	-0.0221	-2.8963	likely synthetic	narrowband	-33.11
+3614.wav	Alec Guinness	spoof	8.205	4	2.7944	-2.3046	likely synthetic	wideband	-20.82
+3712.wav	Bill Clinton	spoof	5.306	2	2.2998	-2.5667	likely synthetic	wideband	-15.77
+3794.wav	Ronald Reagan	spoof	5.143	2	-0.8381	-4.2293	likely synthetic	wideband	-12.02
+3802.wav	Ayn Rand	spoof	2.7	1	3.6398	-1.8567	likely synthetic	wideband	-29.17
+3845.wav	Christopher Hitchens	spoof	1.378	1	-6.3352	-7.142	likely synthetic	wideband	-7.71
+3904.wav	Christopher Hitchens	spoof	2.406	1	-2.3071	-5.0077	likely synthetic	wideband	-14.28
+3989.wav	Alan Watts	spoof	1.368	1	-4.0535	-5.933	likely synthetic	wideband	-22.64
+4021.wav	Bernie Sanders	spoof	4.761	2	5.0591	-1.1046	likely synthetic	wideband	-18.47
+4091.wav	Mark Zuckerberg	spoof	2.013	1	5.9902	0.1795	inconclusive	narrowband	-40.24
+4161.wav	Alec Guinness	spoof	3.044	1	0.5264	-3.5063	likely synthetic	wideband	-18.48
+4353.wav	Bernie Sanders	spoof	2.736	1	4.4732	-1.4151	likely synthetic	wideband	-14.48
+4368.wav	Christopher Hitchens	spoof	2.397	1	-4.2254	-6.0241	likely synthetic	wideband	-12.28
+4518.wav	Martin Luther King	spoof	3.908	1	5.2907	-0.9819	likely synthetic	wideband	-25.87
+4532.wav	FDR	spoof	6.672	3	2.4038	-1.6553	likely synthetic	narrowband	-51.5
+4559.wav	Alexandria Ocasio-Cortez	spoof	4.799	2	5.8134	-0.705	likely synthetic	wideband	-25.37
+4702.wav	Queen Elizabeth II	spoof	2.871	1	-0.628	-3.2063	likely synthetic	narrowband	-35.35
+4763.wav	The Notorious B.I.G.	spoof	2.931	1	3.426	-1.97	likely synthetic	wideband	-20.43
+4878.wav	The Notorious B.I.G.	spoof	1.405	1	1.8168	-1.9556	likely synthetic	narrowband	-33.61
+4909.wav	Barack Obama	spoof	1.221	1	3.2552	-2.0605	likely synthetic	wideband	-28.62
+4963.wav	Alec Guinness	spoof	15.637	7	0.8895	-3.3139	likely synthetic	wideband	-21.79
+4994.wav	Milton Friedman	spoof	4.944	2	1.8674	-1.9297	likely synthetic	narrowband	-44.23
+5059.wav	Alec Guinness	spoof	7.22	3	2.3954	-2.516	likely synthetic	wideband	-7.2
+5248.wav	Alec Guinness	spoof	5.898	2	2.0021	-2.7244	likely synthetic	wideband	-21.39
+541.wav	Ayn Rand	spoof	5.213	2	0.1687	-2.7987	likely synthetic	narrowband	-46.04
+5506.wav	Ayn Rand	spoof	4.346	2	2.5592	-1.5758	likely synthetic	narrowband	-35.51
+5520.wav	Richard Nixon	spoof	2.892	1	0.4787	-3.5316	likely synthetic	wideband	-28.06
+5566.wav	JFK	spoof	2.795	1	1.6864	-2.8917	likely synthetic	wideband	-29.49
+5751.wav	Jeff Goldblum	spoof	10.289	5	5.882	-0.6686	likely synthetic	wideband	-23.03
+5770.wav	Bernie Sanders	spoof	1.518	1	3.11	-2.1374	likely synthetic	wideband	-15.74
+5854.wav	Ayn Rand	spoof	4.194	2	3.425	-1.1328	likely synthetic	narrowband	-33.64
+5855.wav	Bill Clinton	spoof	8.613	4	-1.5821	-4.6235	likely synthetic	wideband	-13.46
+5944.wav	Bernie Sanders	spoof	2.283	1	4.2558	-1.5303	likely synthetic	wideband	-10.23
+5980.wav	Ronald Reagan	spoof	4.581	2	0.4116	-3.5672	likely synthetic	wideband	-19.33
+6000.wav	Ayn Rand	spoof	5.296	2	2.1295	-1.7956	likely synthetic	narrowband	-36.32
+6420.wav	Winston Churchill	spoof	3.798	1	0.1692	-2.7985	likely synthetic	narrowband	-58.12
+6516.wav	Ayn Rand	spoof	5.984	2	3.2262	-1.2345	likely synthetic	narrowband	-44.23
+6532.wav	Arnold Schwarzenegger	spoof	1.48	1	1.7965	-2.8334	likely synthetic	wideband	-16.38
+6626.wav	Alec Guinness	spoof	4.822	2	-0.2975	-3.0372	likely synthetic	narrowband	-33.87
+6657.wav	Queen Elizabeth II	spoof	2.548	1	-1.8579	-4.7697	likely synthetic	wideband	-25.83
+6686.wav	JFK	spoof	2.1	1	2.8364	-1.4339	likely synthetic	narrowband	-51.37
+6856.wav	Milton Friedman	spoof	5.464	2	2.5629	-1.5738	likely synthetic	narrowband	-51.03
+6942.wav	Alec Guinness	spoof	8.06	4	5.0635	-1.1023	likely synthetic	wideband	-8.65
+704.wav	Alec Guinness	spoof	8.736	4	-0.7997	-4.209	likely synthetic	wideband	-16.65
+7048.wav	Kanye West	spoof	2.917	1	3.6568	-1.8477	likely synthetic	wideband	-22.79
+7076.wav	Orson Welles	spoof	21.205	10	4.2121	-1.5534	likely synthetic	wideband	-4.08
+708.wav	Ayn Rand	spoof	8.506	4	1.9832	-1.8704	likely synthetic	narrowband	-38.87
+7170.wav	Alec Guinness	spoof	4.296	2	3.5549	-1.9017	likely synthetic	wideband	-7.44
+7173.wav	Alec Guinness	spoof	3.921	1	0.2951	-3.6289	likely synthetic	wideband	-21.52
+7175.wav	John Cleese	spoof	2.602	1	3.7127	-1.818	likely synthetic	wideband	-31.5
+7215.wav	Alec Guinness	spoof	4.489	2	1.7786	-2.8428	likely synthetic	wideband	-22.85
+7312.wav	Nelson Mandela	spoof	3.652	1	2.8394	-2.2808	likely synthetic	wideband	-20.89
+7411.wav	Alec Guinness	spoof	3.868	1	4.4853	-1.4087	likely synthetic	wideband	-22.47
+7478.wav	Alec Guinness	spoof	6.474	3	4.9506	-1.1621	likely synthetic	wideband	-17.07
+7609.wav	Gilbert Gottfried	spoof	4.035	1	0.3116	-3.6201	likely synthetic	wideband	-15.74
+7620.wav	FDR	spoof	8.953	4	0.8635	-3.3277	likely synthetic	wideband	-30.53
+768.wav	Ronald Reagan	spoof	1.962	1	2.0506	-2.6987	likely synthetic	wideband	-30.46
+770.wav	Christopher Hitchens	spoof	4.727	2	-1.17	-4.4052	likely synthetic	wideband	-12.19
+7762.wav	John Cleese	spoof	5.964	2	2.0374	-2.7057	likely synthetic	wideband	-29.18
+7806.wav	Kanye West	spoof	1.853	1	0.673	-3.4287	likely synthetic	wideband	-18.83
+7875.wav	Jerry Seinfeld	spoof	2.212	1	3.2845	-2.0449	likely synthetic	wideband	-18.26
+79.wav	2Pac	spoof	2.35	1	-1.4491	-4.5531	likely synthetic	wideband	-24.09
+8008.wav	Christopher Hitchens	spoof	0.993	1	-0.3773	-3.9852	likely synthetic	wideband	-19.55
+8152.wav	Alec Guinness	spoof	5.125	2	-0.1675	-3.874	likely synthetic	wideband	-21.23
+8200.wav	The Notorious B.I.G.	spoof	8.657	4	2.8084	-2.2972	likely synthetic	wideband	-25.61
+8305.wav	The Notorious B.I.G.	spoof	6.621	3	1.4846	-2.9986	likely synthetic	wideband	-20.97
+8341.wav	Ronald Reagan	spoof	6.793	3	1.3214	-3.0851	likely synthetic	wideband	-19.9
+835.wav	Bernie Sanders	spoof	11.019	5	7.3871	0.1289	inconclusive	wideband	-20.09
+8354.wav	Alec Guinness	spoof	2.454	1	2.0107	-2.7199	likely synthetic	wideband	-22.97
+8404.wav	Ronald Reagan	spoof	4.121	2	2.694	-2.3578	likely synthetic	wideband	-11.01
+8418.wav	Alec Guinness	spoof	7.607	3	3.7819	-1.7814	likely synthetic	wideband	-20.65
+8537.wav	Nelson Mandela	spoof	1.736	1	3.1955	-2.0921	likely synthetic	wideband	-27.29
+9025.wav	Bill Clinton	spoof	5.112	2	-0.1668	-3.8736	likely synthetic	wideband	-15.47
+9180.wav	George W. Bush	spoof	2.125	1	3.5162	-1.9222	likely synthetic	wideband	-26.95
+92.wav	Mitch Hedberg	spoof	2.536	1	-2.0576	-4.8755	likely synthetic	wideband	-13.22
+9241.wav	2Pac	spoof	3.231	1	0.4356	-3.5544	likely synthetic	wideband	-17.12
+9312.wav	Alec Guinness	spoof	3.713	1	6.3044	-0.4448	inconclusive	wideband	-13.82
+9393.wav	Alec Guinness	spoof	6.584	3	0.9229	-3.2962	likely synthetic	wideband	-24.3
+9420.wav	Bernie Sanders	spoof	1.798	1	1.4482	-3.0179	likely synthetic	wideband	-13.8
+9678.wav	Bernie Sanders	spoof	4.445	2	6.2824	-0.4565	inconclusive	wideband	-13.22
+9876.wav	Bill Clinton	spoof	2.512	1	-0.6058	-4.1062	likely synthetic	wideband	-16.31
+9946.wav	Alec Guinness	spoof	3.161	1	0.8091	-3.3565	likely synthetic	wideband	-17.2
+9982.wav	Winston Churchill	spoof	5.594	2	-0.2712	-3.0238	likely synthetic	narrowband	-58.84

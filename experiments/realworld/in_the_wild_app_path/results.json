@@ -1,0 +1,138 @@
+{
+  "experiment": "In-the-Wild through the app's analysis path (FileAnalyzer.analyze)",
+  "dataset": "huggingface.co/datasets/mueller91/In-The-Wild, CC BY-SA 4.0 per card, evaluation only",
+  "sample": {
+    "from": "experiments/baseline/aasist_pretrained/in_the_wild_subset10_seed1234.txt",
+    "seed": 1234,
+    "per_label": 300
+  },
+  "fingerprint": {
+    "detectors": {
+      "aasist5": "8f10fe1d1ce3ac62c19f00b86dfaf79f86f464301d23e08726b16b02edbb601c"
+    },
+    "calibrations": {
+      "aasist5": "experiments/fusion/asvspoof5_dev_probe/results.json:track1.aasist5"
+    },
+    "narrowband_calibrations": {
+      "aasist5": "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json:track1.aasist5"
+    },
+    "band_threshold_db": -31.55,
+    "files_sha256": {
+      "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/results.json": "cd75027b6dd4d108118889c2c98d16b7de4ab637edb17214ec9f9178d904f339",
+      "experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/results.json": "e58e02ae9d410891857e1c324d930db16e5b6ce24c36899bc576e049bdbb5892",
+      "experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10/results.json": "a0da14fae87331ccf655f3401fb2fe2b8cc3699d43952d8123b9e14bc3cd2858",
+      "experiments/fusion/asvspoof5_dev_bandwidth_routing/results.json": "7ca9b21c6e43f5510c55a7b987c77fe54a2688644a6039238ff185b3b515153f",
+      "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json": "59b928333fc88547cfb8803645cbe15f690a4ac54593d5ad0937771fef1d02a6",
+      "experiments/fusion/asvspoof5_dev_probe/results.json": "79ccaf9bcacd83e20298509108b0f0401cbaaa6f7287e686aa2ac36d019c4b47"
+    },
+    "code_commit": "c9261a67bdbb6ba9ce659111178c1c2551a4b8e8",
+    "code_dirty": false
+  },
+  "report": {
+    "n": {
+      "bonafide": 300,
+      "spoof": 300,
+      "clusters": 49
+    },
+    "verdict_pct": {
+      "bonafide": {
+        "likely genuine": 0.33,
+        "inconclusive": 46.0,
+        "likely synthetic": 53.67
+      },
+      "spoof": {
+        "likely genuine": 0.0,
+        "inconclusive": 4.0,
+        "likely synthetic": 96.0
+      }
+    },
+    "rates": {
+      "false_acceptance_pct": 0.0,
+      "detected_pct": 96.0,
+      "spoof_inconclusive_pct": 4.0,
+      "false_alarm_pct": 53.67,
+      "not_accepted_pct": 99.67,
+      "bonafide_inconclusive_pct": 46.0,
+      "coverage_pct": 75.0
+    },
+    "calibration": {
+      "cllr_bits": 1.0513,
+      "min_cllr_bits": 0.6867,
+      "act_dcf": 1.069,
+      "min_dcf": 0.655,
+      "eer_percent": 25.0,
+      "balanced_ece": 0.2615
+    },
+    "bootstrap": {
+      "false_acceptance_pct": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "sd": 0.0
+      },
+      "detected_pct": {
+        "value": 96.0,
+        "ci95": [
+          91.9333,
+          98.9015
+        ],
+        "sd": 1.7718
+      },
+      "spoof_inconclusive_pct": {
+        "value": 4.0,
+        "ci95": [
+          1.0985,
+          8.0667
+        ],
+        "sd": 1.7718
+      },
+      "false_alarm_pct": {
+        "value": 53.6667,
+        "ci95": [
+          37.7111,
+          68.1394
+        ],
+        "sd": 7.7187
+      },
+      "not_accepted_pct": {
+        "value": 99.6667,
+        "ci95": [
+          99.1428,
+          100.0
+        ],
+        "sd": 0.2785
+      },
+      "bonafide_inconclusive_pct": {
+        "value": 46.0,
+        "ci95": [
+          31.7362,
+          62.1216
+        ],
+        "sd": 7.7406
+      },
+      "coverage_pct": {
+        "value": 75.0,
+        "ci95": [
+          67.1413,
+          83.039
+        ],
+        "sd": 4.2072
+      },
+      "cllr_bits": {
+        "value": 1.0513,
+        "ci95": [
+          0.8355,
+          1.2581
+        ],
+        "sd": 0.1058
+      }
+    }
+  },
+  "routed_to_phone_calibration_pct": {
+    "bonafide": 16.33,
+    "spoof": 23.0
+  },
+  "wall_s": 981.9
+}
