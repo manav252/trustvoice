@@ -224,13 +224,20 @@ class FileAnalyzer:
         thr, src = load_threshold("ecapa")
         return SpeakerResult([str(r) for r in references], round(cos, 4), thr, src, cos >= thr)
 
-    def analyze(self, path: str | Path, references: list[str] | None = None) -> Analysis:
-        wav, info, steps = _load_16k_mono(path)
-        bounds = analysis_windows(len(wav))
-        results = []
+    def score_segments(self, segments: list[np.ndarray]) -> dict[str, list[float]]:
+        """16 kHz mono segments (each at most ``WIN`` samples; shorter ones are tiled by the
+        model's official ``pad``) -> per-detector scores, one per segment."""
+        out = {}
         for name, model in self.detectors.items():
-            batch = np.stack([model.pad(wav[s:e]) for s, e in bounds])
+            batch = np.stack([model.pad(np.asarray(s, dtype=np.float64)) for s in segments])
             scores = model.score_batch(torch.from_numpy(batch).float())
+            out[name] = [round(float(x), 4) for x in scores]
+        return out
+
+    def summarize(self, window_scores: dict[str, list[float]]) -> tuple[list[DetectorResult], str]:
+        """Per-detector file results (median of window scores) and the overall verdict."""
+        results = []
+        for name, scores in window_scores.items():
             thr, src = self.thresholds[name]
             med = float(np.median(scores))
             cal = self.calibrations.get(name)
@@ -239,13 +246,22 @@ class FileAnalyzer:
                     name,
                     round(thr, 6),
                     src,
-                    [round(float(x), 4) for x in scores],
+                    list(scores),
                     round(med, 4),
                     med >= thr,
                     round(cal.llr(med), 4) if cal else None,
                     cal.vote(cal.llr(med)) if cal else None,
                 )
             )
+        return results, _verdict(results)
+
+    def speaker_check(self, wav: np.ndarray, references: list[str]) -> SpeakerResult:
+        return self._speaker(wav, references)
+
+    def analyze(self, path: str | Path, references: list[str] | None = None) -> Analysis:
+        wav, info, steps = _load_16k_mono(path)
+        bounds = analysis_windows(len(wav))
+        results, verdict = self.summarize(self.score_segments([wav[s:e] for s, e in bounds]))
         return Analysis(
             path=str(path),
             duration_s=round(len(wav) / SR, 3),
@@ -254,6 +270,6 @@ class FileAnalyzer:
             processing=steps,
             windows=[(round(s / SR, 3), round(e / SR, 3)) for s, e in bounds],
             detectors=results,
-            verdict=_verdict(results),
+            verdict=verdict,
             speaker=self._speaker(wav, references) if references else None,
         )
