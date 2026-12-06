@@ -1,0 +1,33 @@
+{
+  "model": "AASIST ASVspoof 5 baseline (official pretrained)",
+  "commit": "fe23d3053a0889b305d98c9e4cadf418c213d972",
+  "weights_sha256": "8f10fe1d1ce3ac62c19f00b86dfaf79f86f464301d23e08726b16b02edbb601c",
+  "dataset": "asvspoof5_dev",
+  "degrade": "opus_nb12",
+  "codec": {
+    "sr": 8000,
+    "encode": [
+      "-c:a",
+      "libopus",
+      "-b:a",
+      "12k",
+      "-application",
+      "voip"
+    ],
+    "format": "ogg"
+  },
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "subset_ids_sha256": "efef4445129e55f120c6bb151d3f7e3217fd3c387356156900c34ffcbf59bc5a",
+  "input": "sf.read -> official pad(64600) -> float32",
+  "score": "out[:, 1] (bona fide logit)",
+  "batch_size": 8,
+  "shards": 4,
+  "n_trials": 7172,
+  "env": {
+    "torch": "2.11.0+cu130",
+    "python": "3.11.18",
+    "threads": 1,
+    "cpu_count": 4,
+    "device": "cpu"
+  }
+}
