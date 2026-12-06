@@ -1,0 +1,7 @@
+# Pretrained ECAPA-TDNN speaker similarity on ASVspoof 5 Track 2 dev trials (seeded subset).
+name: ecapa_asvspoof5_dev_sasv_subset
+kind: speaker_similarity
+data_subdir: ASVspoof5
+selection: {n_speakers: 100, per_class: 10, seed: 1234}
+compute: {workers: 4}
+out_dir: experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset

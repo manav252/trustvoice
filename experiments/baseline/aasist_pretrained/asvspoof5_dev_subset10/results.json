@@ -4,6 +4,7 @@
   "n_spoof": 10960,
   "eer_percent": 38.4256,
   "eer_threshold": -1.542469,
+  "min_cllr_bits": 0.9156,
   "per_attack": {
     "A09": {
       "n": 1370,
@@ -37,5 +38,13 @@
       "n": 1370,
       "eer_percent": 40.66
     }
+  },
+  "asvspoof5_track1_raw_scores": {
+    "min_dcf": 0.8752,
+    "eer_percent": 38.4256,
+    "cllr_bits": 1.41,
+    "act_dcf": 1.2585,
+    "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+    "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
   }
 }

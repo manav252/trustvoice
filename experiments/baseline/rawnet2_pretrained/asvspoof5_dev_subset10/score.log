@@ -1,0 +1,21 @@
+14093 trials, 0 done, scoring 14093 now (degrade=none, batch=16, threads=4)
+16/14093 scored, 9.4 utt/s, elapsed 0.0 min, eta 25.1 min
+816/14093 scored, 15.7 utt/s, elapsed 0.9 min, eta 14.1 min
+1616/14093 scored, 16.6 utt/s, elapsed 1.6 min, eta 12.5 min
+2416/14093 scored, 16.7 utt/s, elapsed 2.4 min, eta 11.7 min
+3216/14093 scored, 16.7 utt/s, elapsed 3.2 min, eta 10.8 min
+4016/14093 scored, 16.7 utt/s, elapsed 4.0 min, eta 10.1 min
+4816/14093 scored, 16.8 utt/s, elapsed 4.8 min, eta 9.2 min
+5616/14093 scored, 16.8 utt/s, elapsed 5.6 min, eta 8.4 min
+6416/14093 scored, 16.8 utt/s, elapsed 6.4 min, eta 7.6 min
+7216/14093 scored, 16.8 utt/s, elapsed 7.1 min, eta 6.8 min
+8016/14093 scored, 15.9 utt/s, elapsed 8.4 min, eta 6.4 min
+8816/14093 scored, 15.7 utt/s, elapsed 9.4 min, eta 5.6 min
+9616/14093 scored, 15.8 utt/s, elapsed 10.1 min, eta 4.7 min
+10416/14093 scored, 15.8 utt/s, elapsed 11.0 min, eta 3.9 min
+11216/14093 scored, 16.0 utt/s, elapsed 11.7 min, eta 3.0 min
+12016/14093 scored, 16.0 utt/s, elapsed 12.5 min, eta 2.2 min
+12816/14093 scored, 15.9 utt/s, elapsed 13.4 min, eta 1.3 min
+13616/14093 scored, 15.7 utt/s, elapsed 14.4 min, eta 0.5 min
+14093/14093 scored, 15.8 utt/s, elapsed 14.8 min, eta 0.0 min
+done: 14093 utterances in 890.1s (15.83 utt/s)

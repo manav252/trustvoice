@@ -1,0 +1,16 @@
+{
+ "scores": "experiments/baseline/rawnet2_pretrained/asvspoof5_dev_subset10/scores.txt",
+ "n_bonafide": 3133,
+ "n_spoof": 10960,
+ "eer_percent": 34.5351,
+ "eer_threshold": -10.692966,
+ "min_cllr_bits": 0.8825,
+ "asvspoof5_track1_raw_scores": {
+  "min_dcf": 0.8282,
+  "eer_percent": 34.5351,
+  "cllr_bits": 5.5689,
+  "act_dcf": 1.6276,
+  "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+  "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+ }
+}

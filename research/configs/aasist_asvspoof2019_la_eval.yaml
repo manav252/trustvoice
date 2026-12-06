@@ -1,0 +1,13 @@
+# In-domain reproduction of the official pretrained AASIST (published EER 0.83%, min t-DCF 0.0275).
+name: aasist_asvspoof2019_la_eval
+kind: cm_scoring
+model: aasist
+dataset: asvspoof2019_la_eval
+data_subdir: ASVspoof2019
+subset_ids: null          # all 71,237 trials
+degrade: none
+expected_trials: 71237
+compute: {num_shards: 4, threads: 1, batch_size: 8, io_workers: 4}
+evaluate:
+  asv_scores: LA/ASVspoof2019_LA_asv_scores/ASVspoof2019.LA.asv.eval.gi.trl.scores.txt
+out_dir: experiments/baseline/aasist_pretrained/asvspoof2019_la_eval

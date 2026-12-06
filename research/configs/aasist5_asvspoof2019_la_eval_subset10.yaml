@@ -1,0 +1,11 @@
+# ASVspoof 5 organisers' AASIST baseline (trained on ASVspoof 5 train), seeded 10% subset.
+name: aasist5_asvspoof2019_la_eval_subset10
+kind: cm_scoring
+model: aasist5
+dataset: asvspoof2019_la_eval
+data_subdir: ASVspoof2019
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof2019_la_eval_subset10_seed1234.txt
+degrade: none
+expected_trials: 7119
+compute: {num_shards: 4, threads: 1, batch_size: 8, io_workers: 4}
+out_dir: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof2019_la_eval_subset10

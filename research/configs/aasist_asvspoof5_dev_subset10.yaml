@@ -1,0 +1,11 @@
+# CROSS-DATASET: AASIST trained on ASVspoof 2019 LA, scored on a seeded 10% of ASVspoof 5 dev.
+name: aasist_asvspoof5_dev_subset10
+kind: cm_scoring
+model: aasist
+dataset: asvspoof5_dev
+data_subdir: ASVspoof5
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10_seed1234.txt
+degrade: none
+expected_trials: 14093
+compute: {num_shards: 4, threads: 1, batch_size: 24, io_workers: 4}
+out_dir: experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10

@@ -28,6 +28,14 @@ from research.evaluation.calibration import min_cllr  # noqa: E402
 from research.evaluation.metrics import compute_eer  # noqa: E402
 
 
+def _rel(p: Path) -> str:
+    """Path relative to the repository when inside it (no machine paths in results)."""
+    try:
+        return str(p.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(p)
+
+
 def read_scores(path: Path) -> dict[str, tuple[str, str, float]]:
     out = {}
     for line in path.read_text().splitlines():
@@ -88,7 +96,7 @@ def main() -> int:
         if missing:
             raise SystemExit(f"{len(missing)} subset ids missing from {args.scores}")
         a = {u: a[u] for u in keep}
-    report: dict = {"scores": str(args.scores)}
+    report: dict = {"scores": _rel(args.scores)}
 
     if args.compare:
         b = read_scores(args.compare)

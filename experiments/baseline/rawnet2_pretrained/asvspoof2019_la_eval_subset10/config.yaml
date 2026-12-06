@@ -1,0 +1,11 @@
+# Official RawNet2 ASVspoof 2021 DF baseline (trained on ASVspoof 2019 LA train), seeded 10% subset.
+name: rawnet2_asvspoof2019_la_eval_subset10
+kind: cm_scoring
+model: rawnet2
+dataset: asvspoof2019_la_eval
+data_subdir: ASVspoof2019
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof2019_la_eval_subset10_seed1234.txt
+degrade: none
+expected_trials: 7119
+compute: {num_shards: 1, threads: 4, batch_size: 16, io_workers: 16}
+out_dir: experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10
