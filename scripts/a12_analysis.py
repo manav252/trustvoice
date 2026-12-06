@@ -5,7 +5,7 @@ Uses the committed ASVspoof 5 dev 10 % subset scores of three detectors:
 
 - ``aasist5``: organisers' AASIST trained on ASVspoof 5 (the app's detector);
 - ``aasist``: AASIST trained on ASVspoof 2019 LA;
-- ``rawnet2``: RawNet2 trained on ASVspoof 2019 LA;
+- ``rawnet2``: the ASVspoof 2021 DF RawNet2 baseline (trained on ASVspoof 2019 LA);
 
 and the speaker-disjoint ``dev_calibration`` / ``dev_report`` split. Questions:
 
