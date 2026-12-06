@@ -50,6 +50,20 @@ Checked in Chromium on 2026-12-06:
 Expect most real voices to come out "Inconclusive". That is the honest behaviour of the current
 baseline detector (see the disclaimer on the page), not a fault.
 
+## 0b. Demo on a Mac without Docker (conda)
+
+```bash
+cd ~/trustvoice && git pull
+conda create -y -n trustvoice python=3.11 && conda activate trustvoice
+pip install -r requirements-serve.txt
+bash scripts/fetch_aasist.sh
+export TRUSTVOICE_DATA_ROOT="$HOME/trustvoice-data" && mkdir -p "$TRUSTVOICE_DATA_ROOT"
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://localhost:8000/`. Only the aasist5 weights are needed for the page. The speaker
+comparison (optional section) also needs `python scripts/fetch_ecapa.py`.
+
 ## 1. Local run
 
 ```bash

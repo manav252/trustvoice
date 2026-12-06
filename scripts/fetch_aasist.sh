@@ -2,6 +2,8 @@
 # Clone the official AASIST at the pinned commit into external/aasist (gitignored) and verify
 # the pretrained weights. The commit and hashes must match research/models/antispoofing/aasist.py.
 set -euo pipefail
+# macOS has shasum, not sha256sum (same check-file format)
+command -v sha256sum >/dev/null || sha256sum() { shasum -a 256 "$@"; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/external/aasist"
 COMMIT=a04c9863f63d44471dde8a6abcb3b082b07cd1d1

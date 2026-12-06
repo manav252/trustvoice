@@ -3,6 +3,8 @@
 # (gitignored) and download + verify the pretrained DF RawNet2 into $TRUSTVOICE_DATA_ROOT/models.
 # The commit and hashes must match research/models/antispoofing/rawnet2.py.
 set -euo pipefail
+# macOS has shasum, not sha256sum (same check-file format)
+command -v sha256sum >/dev/null || sha256sum() { shasum -a 256 "$@"; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/external/asvspoof2021"
 COMMIT=9b33f5eca887bd3bf629e3fb79428cd9bb7ac972
