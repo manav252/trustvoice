@@ -454,3 +454,14 @@ Started early, alongside Days 5–7; everything below is committed.
 
 
 **Codec augmentation for the next training run (implemented, not yet trained):** `finetune_cm.py --augment codecs` puts half of the training crops through one real ffmpeg codec round trip (G.711 μ-law, GSM full rate or G.722, chosen at random), then noise and gain as before. Opus is never used in training, so the two Opus rows above remain a test on an unseen codec. The cost is about 48 ms per item on CPU (about 0.3 s per batch of 24 over 4 data workers, against about 1.8 s per GPU step on a T4). In the Kaggle notebook: `AUGMENT = "codecs"` (with or without `USE_LA2019`), which trains into its own run folder (`aasist5_codecs_ft`, `aasist5_la19_codecs_ft`). G.722 and GSM results after this run will be on codecs seen in training, so they are not generalisation results; Opus is.
+
+**Real-world recalibration test (In-the-Wild, speaker-disjoint)** (`scripts/itw_recalibration.py`, `experiments/realworld/in_the_wild_recalibration/results.json`): the three-way band refitted on half of the 54 In-the-Wild speakers and measured on the other half, over 200 random speaker splits (median, with the 2.5–97.5 % range over splits). aasist5, one 4 s crop per clip, 1,996 real and 1,182 fake clips. The calibration is affine, so only the thresholds move; ranking (EER 26.8 %) is unchanged.
+
+| Band | Real called synthetic | Real called genuine | Fakes detected | Fakes called genuine |
+|---|---|---|---|---|
+| Frozen (ASVspoof 5, the app's) | 58.6 % [41.9, 69.9] | 0.1 % | 95.7 % | 0.0 % |
+| Refitted on held-out In-the-Wild speakers | 4.8 % [1.3, 14.4] | 44.7 % | 26.0 % [13.3, 44.5] | 5.0 % |
+
+- Refitting restores the 5 % false-alarm target on unseen real-world speakers, and almost half of real voices are then called genuine. The price is detection: only about a quarter of real-world fakes are still called synthetic. In-the-Wild real speech scores about 5 raw units lower than ASVspoof 5 real speech, so the whole band has to move down.
+- How much real speech it takes: fitted on the real clips of only 1, 3 or 10 speakers, the median false-alarm rate on the other speakers is 21.0 %, 7.9 % and 4.9 %, but the range over splits stays wide (up to 85 %, 47 % and 22 %). A recalibration needs real recordings from many speakers, not a handful.
+- Not adopted: In-the-Wild stays evaluation-only, and a band fitted on it would be tuned to one corpus. The direction for the app is a calibration set of consented real-world recordings (objective 3) and a detector trained on more varied real speech.

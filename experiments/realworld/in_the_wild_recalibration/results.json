@@ -1,0 +1,183 @@
+{
+  "experiment": "In-the-Wild: frozen ASVspoof 5 band vs a band refitted on held-out In-the-Wild speakers (aasist5)",
+  "scores": "experiments/baseline/aasist_asvspoof5_pretrained/in_the_wild_subset10/scores.txt",
+  "n": {
+    "bonafide": 1996,
+    "spoof": 1182,
+    "speakers": 54
+  },
+  "eer_percent_all": 26.81,
+  "rate": 0.05,
+  "repeats": 200,
+  "seed": 1234,
+  "frozen_band_raw": [
+    5.9704,
+    12.2964
+  ],
+  "refit_band_raw_median": [
+    0.5966,
+    5.8515
+  ],
+  "summary": "median and 2.5-97.5 percentile over speaker-disjoint half splits, test half only",
+  "results": {
+    "frozen": {
+      "bonafide_called_synthetic_pct": {
+        "median": 58.55,
+        "p2.5": 41.85,
+        "p97.5": 69.9
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 0.14,
+        "p2.5": 0.0,
+        "p97.5": 0.33
+      },
+      "spoof_detected_pct": {
+        "median": 95.74,
+        "p2.5": 92.57,
+        "p97.5": 98.41
+      },
+      "spoof_called_genuine_pct": {
+        "median": 0.0,
+        "p2.5": 0.0,
+        "p97.5": 0.24
+      }
+    },
+    "refit": {
+      "bonafide_called_synthetic_pct": {
+        "median": 4.8,
+        "p2.5": 1.31,
+        "p97.5": 14.43
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 44.73,
+        "p2.5": 28.02,
+        "p97.5": 68.24
+      },
+      "spoof_detected_pct": {
+        "median": 25.98,
+        "p2.5": 13.31,
+        "p97.5": 44.48
+      },
+      "spoof_called_genuine_pct": {
+        "median": 4.97,
+        "p2.5": 0.81,
+        "p97.5": 17.96
+      }
+    },
+    "refit_k1": {
+      "bonafide_called_synthetic_pct": {
+        "median": 21.01,
+        "p2.5": 1.02,
+        "p97.5": 84.92
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 43.52,
+        "p2.5": 15.08,
+        "p97.5": 68.24
+      },
+      "spoof_detected_pct": {
+        "median": 66.52,
+        "p2.5": 11.58,
+        "p97.5": 99.42
+      },
+      "spoof_called_genuine_pct": {
+        "median": 4.14,
+        "p2.5": 0.44,
+        "p97.5": 17.64
+      }
+    },
+    "refit_k2": {
+      "bonafide_called_synthetic_pct": {
+        "median": 11.19,
+        "p2.5": 0.49,
+        "p97.5": 58.21
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 44.37,
+        "p2.5": 27.37,
+        "p97.5": 68.24
+      },
+      "spoof_detected_pct": {
+        "median": 45.54,
+        "p2.5": 7.65,
+        "p97.5": 95.76
+      },
+      "spoof_called_genuine_pct": {
+        "median": 4.88,
+        "p2.5": 0.79,
+        "p97.5": 17.64
+      }
+    },
+    "refit_k3": {
+      "bonafide_called_synthetic_pct": {
+        "median": 7.92,
+        "p2.5": 0.96,
+        "p97.5": 47.25
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 44.73,
+        "p2.5": 28.02,
+        "p97.5": 68.24
+      },
+      "spoof_detected_pct": {
+        "median": 35.99,
+        "p2.5": 8.41,
+        "p97.5": 90.98
+      },
+      "spoof_called_genuine_pct": {
+        "median": 4.97,
+        "p2.5": 0.81,
+        "p97.5": 17.96
+      }
+    },
+    "refit_k5": {
+      "bonafide_called_synthetic_pct": {
+        "median": 5.94,
+        "p2.5": 0.49,
+        "p97.5": 36.95
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 44.73,
+        "p2.5": 28.02,
+        "p97.5": 68.24
+      },
+      "spoof_detected_pct": {
+        "median": 29.55,
+        "p2.5": 9.22,
+        "p97.5": 87.09
+      },
+      "spoof_called_genuine_pct": {
+        "median": 4.97,
+        "p2.5": 0.81,
+        "p97.5": 17.96
+      }
+    },
+    "refit_k10": {
+      "bonafide_called_synthetic_pct": {
+        "median": 4.94,
+        "p2.5": 1.15,
+        "p97.5": 22.48
+      },
+      "bonafide_called_genuine_pct": {
+        "median": 44.73,
+        "p2.5": 28.02,
+        "p97.5": 68.24
+      },
+      "spoof_detected_pct": {
+        "median": 25.53,
+        "p2.5": 10.26,
+        "p97.5": 64.82
+      },
+      "spoof_called_genuine_pct": {
+        "median": 4.97,
+        "p2.5": 0.81,
+        "p97.5": 17.96
+      }
+    }
+  },
+  "caveats": [
+    "one 4 s crop per clip (official scorer), not the app's windowed median",
+    "In-the-Wild is evaluation-only here; a band refitted on it is an experiment, not the app's calibration",
+    "54 speakers with very uneven clip counts: intervals reflect speaker sampling"
+  ]
+}
