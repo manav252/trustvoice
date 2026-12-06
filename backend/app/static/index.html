@@ -222,10 +222,14 @@
       `<p class="muted" style="margin:6px 0 0">One square per 4-second window: green = above threshold, red = below.</p>`;
   }
 
+  function bandNote(c) {
+    return c && c.band === "narrowband" ? " · phone-band audio: phone calibration used" : "";
+  }
+
   function render(r) {
     renderVerdict(r.verdict);
     $("meta").textContent = `${r.duration_s.toFixed(1)} s analysed in ${r.windows.length} window(s) · ` +
-      `${r.original_sample_rate} Hz, ${r.original_channels} ch · ${r.elapsed_s.toFixed(1)} s on server`;
+      `${r.original_sample_rate} Hz, ${r.original_channels} ch · ${r.elapsed_s.toFixed(1)} s on server` + bandNote(r.channel);
     renderDetectors(r);
     $("speaker").innerHTML = r.speaker ? `<div class="verdict ${r.speaker.match ? "v-mid" : "v-bad"}" style="font-size:16px">
       Speaker check: ${r.speaker.match ? "voices match" : "voices do not match"}
@@ -261,7 +265,7 @@
       $("verdict").className = "verdict v-mid";
     } else renderVerdict(u.verdict);
     $("meta").textContent = `${final ? "Final" : "Live"}: ${u.audio_s.toFixed(1)} s heard, ${u.n_windows} window(s) scored` +
-      (u.processing && u.processing.length ? ` · ${u.processing.join(", ")}` : "");
+      (u.processing && u.processing.length ? ` · ${u.processing.join(", ")}` : "") + bandNote(u.channel);
     renderDetectors(u);
     $("speaker").innerHTML = "";
     $("caveats").innerHTML = final ? "" : `<li>Not final: the result can change until you press Stop.</li>`;

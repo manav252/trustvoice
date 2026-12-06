@@ -98,3 +98,34 @@ def test_end_to_end_on_stereo_44k_file(tmp_path):
     d = a.detectors[0]
     assert d.file_llr is not None and d.vote in {"genuine", "synthetic", "inconclusive"}
     assert a.verdict in {"likely genuine", "likely synthetic", "inconclusive"}
+
+
+def test_high_band_db_separates_wideband_from_phone_band():
+    from research.preprocessing.degradation import mulaw_roundtrip
+    from research.preprocessing.quality import high_band_db
+
+    x = (0.1 * np.random.default_rng(0).standard_normal(16000)).astype(np.float32)
+    wide = high_band_db(x, 16000)
+    narrow = high_band_db(mulaw_roundtrip(x[None], 16000)[0], 16000)
+    assert abs(wide) < 1.0  # white noise: equal density in both bands
+    assert narrow < -30.0
+    assert high_band_db(np.zeros(16000), 16000) is None
+    assert high_band_db(x[:100], 16000) is None
+    assert high_band_db(x, 8000) is None  # 8 kHz sampling cannot represent the high band
+
+
+def test_route_channel_rule():
+    r = an.route_channel([-40.0, -45.0, None, -10.0], -31.55, "src")
+    assert r == {"band": "narrowband", "high_band_db": -40.0, "threshold_db": -31.55,
+                 "threshold_source": "src"}  # fmt: skip
+    assert an.route_channel([-20.0, -25.0], -31.55, "src")["band"] == "wideband"
+    assert an.route_channel([None], -31.55, "src")["band"] == "wideband"  # silence: default
+    assert an.route_channel([-50.0], None, "src")["band"] == "wideband"  # no threshold
+
+
+def test_committed_routing_threshold_and_narrowband_calibration():
+    thr, src = an.load_band_threshold()
+    assert -60 < thr < -20 and src.endswith("routing.threshold_db")
+    c = an.load_calibration("aasist5", "narrowband")
+    assert c.a > 0 and c.source.startswith(an.MULAW_PROBE)
+    assert c.synthetic_below_llr <= c.threshold_llr <= c.genuine_above_llr

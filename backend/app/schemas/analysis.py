@@ -27,6 +27,15 @@ class SpeakerOut(BaseModel):
     match: bool
 
 
+class ChannelOut(BaseModel):
+    band: str = Field(description="wideband | narrowband (phone-like, nothing above 4 kHz)")
+    high_band_db: float | None = Field(
+        description="4.5-7.5 kHz vs 0.3-3.4 kHz power density, median over windows"
+    )
+    threshold_db: float | None = Field(description="below this the recording is narrowband")
+    threshold_source: str
+
+
 class AnalysisOut(BaseModel):
     path: str = Field(description="uploaded file name")
     duration_s: float
@@ -38,6 +47,9 @@ class AnalysisOut(BaseModel):
     verdict: str = Field(description="likely genuine | likely synthetic | inconclusive")
     speaker: SpeakerOut | None = None
     caveats: list[str]
+    channel: ChannelOut | None = Field(
+        default=None, description="which calibration was used (wideband or narrowband)"
+    )
     elapsed_s: float
 
 

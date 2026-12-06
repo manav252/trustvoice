@@ -27,8 +27,9 @@ source (file | Twilio | WebRTC)
                            (identity) wrapped and evaluated; integrity, quality branches planned]
   → fusion                [partial: logistic score fusion (F1) and SASV C0/C1 probes; adaptive planned]
   → temporal aggregation  [planned: MA / EMA / GRU / TCN, compared]
-  → calibrated risk       [partial: logistic calibration to LLR on dev_calibration; quality-conditioned
-                           thresholds and abstention planned]
+  → calibrated risk       [partial: logistic calibration to LLR on dev_calibration, routed wideband vs
+                           phone-band by high_band_db; three-way verdict band; learned
+                           quality-conditioned calibration planned]
   → event (WebSocket)     [partial: WS /api/v1/stream sends a running verdict per window; no call
                            ids, storage or dashboard fan-out yet]
 ```

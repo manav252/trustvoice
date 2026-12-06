@@ -19,6 +19,11 @@ Pipeline (no hidden preprocessing; every step is listed in ``processing``):
    ``scripts/calibrate_fuse.py`` on ASVspoof 5 dev_calibration speakers (``PROBE``).
    The 2021 detectors (``aasist``, ``rawnet2``) vote two-way at their ASVspoof 2019 LA EER
    thresholds.
+   Phone audio shifts the scores, so each recording is routed by ``high_band_db`` (median
+   over its windows): below the threshold fitted by ``scripts/bandwidth_routing.py`` on
+   dev_calibration speakers it is treated as narrowband and uses the calibration fitted on
+   simulated 8 kHz mu-law audio (``MULAW_PROBE``); otherwise the clean one. The choice is
+   reported in ``channel``.
 5. Verdict: all detectors vote genuine -> "likely genuine"; all synthetic -> "likely
    synthetic"; otherwise "inconclusive".
 6. With reference clips of the claimed speaker: ECAPA-TDNN cosine between the mean of the
@@ -36,6 +41,7 @@ import numpy as np
 import torch
 
 from research.preprocessing.audio_io import load_audio
+from research.preprocessing.quality import high_band_db
 from research.preprocessing.segmentation import window_bounds
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +53,10 @@ PROBE = "experiments/fusion/asvspoof5_dev_probe/results.json"
 # Calibrated detectors: affine score -> LLR map and decision threshold (in LLR), both fitted on
 # ASVspoof 5 dev_calibration speakers by scripts/calibrate_fuse.py.
 CALIBRATION_SOURCES = {"aasist5": (PROBE, "aasist5")}
+# Same detectors, fitted on dev_calibration after the simulated 8 kHz mu-law round trip.
+MULAW_PROBE = "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json"
+NARROWBAND_CALIBRATION_SOURCES = {"aasist5": (MULAW_PROBE, "aasist5")}
+ROUTING = "experiments/fusion/asvspoof5_dev_bandwidth_routing/results.json"
 THRESHOLD_SOURCES = {
     "aasist": (
         "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/results.json",
@@ -67,9 +77,9 @@ CAVEATS = (
     "On held-out ASVspoof 5 dev speakers it called 5.2% of spoofs 'likely genuine' and 75.7% "
     "'likely synthetic'; only 8.7% of genuine speech was called 'likely genuine' (87.5% "
     "inconclusive). 'Inconclusive' is the expected result for most real voices.",
-    "It never saw codecs or phone audio in training. On simulated 8 kHz phone audio it called "
-    "23.8% of genuine speech 'likely synthetic' (3.8% on clean audio), so treat a 'synthetic' "
-    "result on a phone recording with extra caution. Generators newer than ASVspoof 5 are unseen.",
+    "It never saw codecs or phone audio in training. Phone-band recordings are detected and "
+    "get a calibration fitted on simulated 8 kHz phone audio; real phone codecs other than "
+    "G.711 are untested. Generators newer than ASVspoof 5 are unseen.",
     "The speaker check accepted 54% of ASVspoof 5 spoofs as the claimed speaker: a speaker "
     "match does not mean the voice is real.",
 )
@@ -104,8 +114,16 @@ class Calibration:
         return (self.threshold_llr - self.b) / self.a
 
 
-def load_calibration(name: str) -> Calibration:
-    rel, system = CALIBRATION_SOURCES[name]
+def load_band_threshold() -> tuple[float, str]:
+    """Routing threshold on ``high_band_db``: below it a recording is treated as narrowband."""
+    return float(json.loads((ROOT / ROUTING).read_text())["routing"]["threshold_db"]), (
+        f"{ROUTING}:routing.threshold_db"
+    )
+
+
+def load_calibration(name: str, band: str = "wideband") -> Calibration:
+    sources = NARROWBAND_CALIBRATION_SOURCES if band == "narrowband" else CALIBRATION_SOURCES
+    rel, system = sources[name]
     r = json.loads((ROOT / rel).read_text())["track1"][system]
     (a,), b = r["calibration"]["w"], r["calibration"]["b"]
     if a <= 0:
@@ -158,6 +176,7 @@ class Analysis:
     verdict: str
     speaker: SpeakerResult | None = None
     caveats: list[str] = field(default_factory=lambda: list(CAVEATS))
+    channel: dict | None = None  # wideband/narrowband routing: band, high_band_db, threshold
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -177,6 +196,33 @@ def analysis_windows(n: int, win: int = WIN, hop: int = HOP) -> list[tuple[int, 
     if bounds[-1][1] < n:
         bounds.append((n - win, n))
     return bounds
+
+
+NARROWBAND_CAVEAT = (
+    "This recording has almost no energy above 4 kHz, as in phone calls, so the phone "
+    "calibration was used. On simulated phone audio it called 4.4% of genuine speech 'likely "
+    "synthetic' (23.8% with the clean calibration) but caught only 52% of spoofs as 'likely "
+    "synthetic' (78% before); most others come out 'inconclusive'."
+)
+
+
+def window_high_band(segments: list[np.ndarray]) -> list[float | None]:
+    """``high_band_db`` of each 16 kHz segment (None for silent or very short ones)."""
+    return [high_band_db(s, SR) for s in segments]
+
+
+def route_channel(values: list[float | None], threshold_db: float | None, source: str) -> dict:
+    """Median of the windows' high-band values against the routing threshold. Without a
+    usable value (silence) or without a threshold the recording stays wideband."""
+    vals = [v for v in values if v is not None]
+    med = float(np.median(vals)) if vals else None
+    narrow = med is not None and threshold_db is not None and med < threshold_db
+    return {
+        "band": "narrowband" if narrow else "wideband",
+        "high_band_db": None if med is None else round(med, 2),
+        "threshold_db": threshold_db,
+        "threshold_source": source,
+    }
 
 
 def _verdict(results: list[DetectorResult]) -> str:
@@ -212,6 +258,12 @@ class FileAnalyzer:
         self.thresholds = {n: (c.threshold_raw, c.source) for n, c in self.calibrations.items()} | {
             n: load_threshold(n) for n in self.detectors if n not in CALIBRATION_SOURCES
         }
+        self.narrow_calibrations = {
+            n: load_calibration(n, "narrowband")
+            for n in self.detectors
+            if n in NARROWBAND_CALIBRATION_SOURCES
+        }
+        self.band_threshold_db, self.band_threshold_source = load_band_threshold()
         self._encoder = None
 
     def _speaker(self, wav: np.ndarray, references: list[str]) -> SpeakerResult:
@@ -235,13 +287,23 @@ class FileAnalyzer:
             out[name] = [round(float(x), 4) for x in scores]
         return out
 
-    def summarize(self, window_scores: dict[str, list[float]]) -> tuple[list[DetectorResult], str]:
-        """Per-detector file results (median of window scores) and the overall verdict."""
+    def channel(self, high_band: list[float | None]) -> dict:
+        return route_channel(high_band, self.band_threshold_db, self.band_threshold_source)
+
+    def summarize(
+        self, window_scores: dict[str, list[float]], channel: dict | None = None
+    ) -> tuple[list[DetectorResult], str]:
+        """Per-detector file results (median of window scores) and the overall verdict.
+        ``channel`` from :meth:`channel`: narrowband recordings use the narrowband calibration
+        where one exists."""
+        narrow = channel is not None and channel["band"] == "narrowband"
         results = []
         for name, scores in window_scores.items():
-            thr, src = self.thresholds[name]
             med = float(np.median(scores))
             cal = self.calibrations.get(name)
+            if narrow and name in getattr(self, "narrow_calibrations", {}):
+                cal = self.narrow_calibrations[name]
+            thr, src = (cal.threshold_raw, cal.source) if cal else self.thresholds[name]
             results.append(
                 DetectorResult(
                     name,
@@ -262,7 +324,10 @@ class FileAnalyzer:
     def analyze(self, path: str | Path, references: list[str] | None = None) -> Analysis:
         wav, info, steps = _load_16k_mono(path)
         bounds = analysis_windows(len(wav))
-        results, verdict = self.summarize(self.score_segments([wav[s:e] for s, e in bounds]))
+        segments = [wav[s:e] for s, e in bounds]
+        channel = self.channel(window_high_band(segments))
+        results, verdict = self.summarize(self.score_segments(segments), channel)
+        caveats = list(CAVEATS) + ([NARROWBAND_CAVEAT] if channel["band"] == "narrowband" else [])
         return Analysis(
             path=str(path),
             duration_s=round(len(wav) / SR, 3),
@@ -273,4 +338,6 @@ class FileAnalyzer:
             detectors=results,
             verdict=verdict,
             speaker=self._speaker(wav, references) if references else None,
+            caveats=caveats,
+            channel=channel,
         )

@@ -11,6 +11,9 @@ Input at another sample rate is buffered at that rate and each window is resampl
 on its own; this is listed in ``processing`` and can differ slightly from resampling a whole
 file at once.
 
+The wideband/narrowband calibration choice is made like file analysis (median high-band
+level of the windows so far), so it can switch while audio arrives.
+
 Not used here yet: the forgetting-factor evidence accumulator of ``docs/fusion_spec.md`` §5
 (hypothesis B). Its parameters must first be fitted on ``dev_calibration``.
 
@@ -24,7 +27,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from research.inference.analyze import HOP, SR, WIN, DetectorResult
+from research.inference.analyze import HOP, SR, WIN, DetectorResult, window_high_band
 from research.preprocessing.segmentation import StreamingWindower
 from research.preprocessing.transforms import resample
 
@@ -38,6 +41,7 @@ class StreamUpdate:
     detectors: list[DetectorResult]
     verdict: str
     n_windows: int
+    channel: dict | None = None  # wideband/narrowband routing over the windows so far
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -56,6 +60,7 @@ class StreamSession:
         self._tail = np.zeros(0, dtype=np.float32)  # last window's worth of samples
         self._scores: dict[str, list[float]] = {}
         self._bounds: list[tuple[int, int]] = []
+        self._high_band: list[float | None] = []
         self._total = 0
         self.finished = False
         self.processing = [] if sample_rate == SR else [f"resample per window:{sample_rate}->{SR}"]
@@ -73,20 +78,24 @@ class StreamSession:
         return out[:target] if len(out) >= target else np.pad(out, (0, target - len(out)))
 
     def _score(self, seg: np.ndarray, start: int, end: int, final: bool) -> StreamUpdate:
-        scores = self.analyzer.score_segments([self._to16k(seg)])
+        seg16 = self._to16k(seg)
+        scores = self.analyzer.score_segments([seg16])
+        self._high_band += window_high_band([seg16])
         for name, v in scores.items():
             self._scores.setdefault(name, []).extend(v)
         self._bounds.append((start, end))
         return self._update(final, (start, end), {k: v[0] for k, v in scores.items()})
 
     def _update(self, final, bounds, window_scores) -> StreamUpdate:
+        route = getattr(self.analyzer, "channel", None)
+        channel = route(self._high_band) if route and self._high_band else None
         if self._scores:
-            dets, verdict = self.analyzer.summarize(self._scores)
+            dets, verdict = self.analyzer.summarize(self._scores, channel)
         else:
             dets, verdict = [], "inconclusive"
         win = (round(bounds[0] / self.sr, 3), round(bounds[1] / self.sr, 3)) if bounds else None
         return StreamUpdate(final, round(self.audio_s, 3), win, window_scores, dets, verdict,
-                            len(self._bounds))  # fmt: skip
+                            len(self._bounds), channel)  # fmt: skip
 
     def push(self, chunk: np.ndarray) -> list[StreamUpdate]:
         """Mono float audio in [-1, 1] at ``sample_rate``; returns one update per new window."""

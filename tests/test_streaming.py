@@ -22,8 +22,8 @@ class ToyAnalyzer:
         self.segments += [len(s) for s in segments]
         return {"toy": [round(float(np.sqrt(np.mean(np.square(s)))), 4) for s in segments]}
 
-    def summarize(self, window_scores):
-        return an.FileAnalyzer.summarize(self, window_scores)
+    def summarize(self, window_scores, channel=None):
+        return an.FileAnalyzer.summarize(self, window_scores, channel)
 
 
 def _chunks(x, rng):
@@ -100,3 +100,32 @@ def test_final_stream_verdict_equals_file_verdict(tmp_path):
     for a, b in zip(final.detectors, offline.detectors, strict=True):
         np.testing.assert_allclose(a.window_scores, b.window_scores, atol=1e-3)
         assert a.vote == b.vote
+
+
+@pytest.mark.skipif(not _models_fetched(), reason="run scripts/fetch_aasist.sh first")
+def test_phone_band_audio_uses_narrowband_calibration_live_and_offline(tmp_path):
+    import os
+    from pathlib import Path
+
+    from research.preprocessing.degradation import mulaw_roundtrip
+
+    clip = Path(os.environ.get("TRUSTVOICE_DATA_ROOT", "/nonexistent"))
+    clip = clip / "ASVspoof5" / "flac_D" / "D_0000000190.flac"  # a bona fide dev clip
+    if not clip.exists():
+        pytest.skip("needs TRUSTVOICE_DATA_ROOT with ASVspoof 5 dev audio")
+    x, sr = sf.read(clip)
+    assert sr == an.SR
+    x = mulaw_roundtrip(np.tile(x, 3)[None, : int(7.3 * an.SR)], an.SR)[0]
+    p = tmp_path / "phone.wav"
+    sf.write(p, x, an.SR, subtype="FLOAT")
+    fa = an.FileAnalyzer(threads=2)
+    offline = fa.analyze(p)
+    assert offline.channel["band"] == "narrowband"
+    assert offline.detectors[0].threshold_source.startswith(an.MULAW_PROBE)
+    assert an.NARROWBAND_CAVEAT in offline.caveats
+    s = StreamSession(fa)
+    for c in _chunks(x.astype(np.float32), np.random.default_rng(3)):
+        s.push(c)
+    final = s.finish()
+    assert final.channel["band"] == "narrowband" and final.verdict == offline.verdict
+    assert final.detectors[0].vote == offline.detectors[0].vote

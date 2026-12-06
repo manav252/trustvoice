@@ -111,3 +111,35 @@ def analyze_quality(
         bandwidth_hz=bandwidth,
         non_finite=non_finite,
     )
+
+
+def high_band_db(
+    mono: np.ndarray,
+    sr: int,
+    *,
+    low: tuple[float, float] = (300.0, 3400.0),
+    high: tuple[float, float] = (4500.0, 7500.0),
+    frame: int = 512,
+) -> float | None:
+    """Mean power density in ``high`` relative to ``low``, in dB (Hann frames, 50 % overlap).
+
+    Narrowband telephone audio (8 kHz sampling, then upsampled) has almost nothing above
+    4 kHz, so it reads far below wideband speech. Densities (power per Hz) are compared, so the
+    value does not depend on the band widths. ``high`` starts at 4.5 kHz to stay clear of
+    resampler roll-off around 4 kHz. Returns None if the clip is shorter than one frame, is
+    silent, or ``sr`` cannot represent ``high``.
+    """
+    x = np.asarray(mono, dtype=np.float64).reshape(-1)
+    if x.size < frame or sr < 2 * high[1] or not np.any(x):
+        return None
+    hop = frame // 2
+    n = 1 + (x.size - frame) // hop
+    idx = np.arange(frame)[None, :] + hop * np.arange(n)[:, None]
+    spec = np.abs(np.fft.rfft(x[idx] * np.hanning(frame), axis=1)) ** 2
+    power = spec.mean(axis=0)
+    f = np.fft.rfftfreq(frame, 1 / sr)
+    lo = power[(f >= low[0]) & (f <= low[1])].mean()
+    hi = power[(f >= high[0]) & (f <= high[1])].mean()
+    if lo <= 0:
+        return None
+    return float(10 * np.log10(max(hi, EPS * lo) / lo))

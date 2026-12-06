@@ -359,6 +359,21 @@ Started early, alongside Days 5–7; everything below is committed.
   - The CIs do not overlap: the degradation is real, not sampling noise. The app's caveat now quotes the 23.8 % figure.
   - The fine-tuning run is meant to close this gap. `scripts/eval_finetuned.py` reports the fine-tuned model against these exact numbers.
 
+- **Phone-band routing (stopgap until fine-tuning).** `high_band_db` (4.5–7.5 kHz vs 0.3–3.4 kHz power density, median over windows) decides whether a recording gets the clean calibration or the one fitted on simulated phone audio. The threshold, −31.55 dB, is chosen on `dev_calibration` speakers only (minimum routing errors; the conditions overlap slightly, because some clean ASVspoof 5 recordings are themselves band-limited). The same rule runs in file and live analysis. Results on `dev_report` (`experiments/fusion/asvspoof5_dev_bandwidth_routing/`, `scripts/bandwidth_routing.py`):
+
+  | condition, system | genuine → "synthetic" | spoof → "synthetic" | spoof → "genuine" | actDCF |
+  |---|---|---|---|---|
+  | clean, clean calibration only | 3.82 % | 75.68 % | 5.23 % | 0.316 |
+  | clean, routed | 3.69 % | 75.04 % | 5.35 % | 0.318 |
+  | μ-law (sim.), clean calibration only | 23.80 % | 77.68 % | 0.75 % | 0.663 |
+  | μ-law (sim.), routed | 4.40 % | 52.15 % | 5.56 % | 0.535 |
+  | μ-law (sim.), oracle (condition known) | 3.82 % | 51.90 % | 5.62 % | 0.525 |
+
+  - Routing errors on `dev_report`: 142 of 7,172 clean files went to the phone calibration (2.0 %) and 75 of 7,172 μ-law files to the clean one (1.0 %). Routed results are within 0.6 points of the oracle.
+  - **Trade-off, not a free gain:** five times fewer false alarms on real phone voices, but on phone audio a quarter of the spoofs move from "likely synthetic" to "inconclusive", and slightly more spoofs are called "likely genuine". The underlying detector is unchanged (minDCF 0.508 either way). Only fine-tuning can improve separation itself.
+  - **Abuse case:** low-pass filtering a fake sends it to the phone calibration. There it is called "likely genuine" about as rarely as on clean audio (5.6 % vs 5.2 %), but is flagged "likely synthetic" less often.
+  - Made the app default because actDCF, the cost at the actual decisions, improves on phone audio and is unchanged on clean audio. The phone caveat shown to users quotes the trade-off.
+
 **Open, and needs the project owner:**
 1. A public HTTPS deployment, needed for microphone recording on phones (e.g. Hugging Face Spaces). It publishes the service, so it needs an account decision.
 2. A GPU fine-tuning run on Kaggle or Colab (the notebook needs a GitHub token secret for the private repo).

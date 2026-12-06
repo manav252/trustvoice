@@ -1,0 +1,126 @@
+{
+  "experiment": "bandwidth-routed calibration for aasist5 (wideband vs simulated 8 kHz mu-law)",
+  "note": "mu-law is a SIMULATION (8 kHz G.711 round trip), not real call audio",
+  "subset": "experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10_seed1234.txt",
+  "speaker_split": "datasets/splits/asvspoof5_dev_speaker_split_seed1234.json",
+  "feature": "research.preprocessing.quality.high_band_db (4.5-7.5 kHz vs 0.3-3.4 kHz)",
+  "calibrations": {
+    "wideband": "experiments/fusion/asvspoof5_dev_probe/results.json",
+    "narrowband": "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json"
+  },
+  "routing": {
+    "threshold_db": -31.55,
+    "rule": "narrowband if high_band_db < threshold_db",
+    "how": "minimum routing errors (conditions overlap)",
+    "calibration_wideband_db": {
+      "min": -72.53,
+      "p1": -34.64,
+      "median": -17.03
+    },
+    "calibration_narrowband_db": {
+      "median": -46.14,
+      "p99": -32.28,
+      "max": -25.69
+    },
+    "report_routing_errors": {
+      "clean_sent_to_narrowband": 142,
+      "mulaw_sent_to_wideband": 75,
+      "n_per_condition": 7172
+    }
+  },
+  "n_report": {
+    "bonafide": 1546,
+    "spoof": 5626
+  },
+  "report": {
+    "clean": {
+      "wideband_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 8.67,
+          "inconclusive": 87.52,
+          "synthetic": 3.82
+        },
+        "percent_of_spoof": {
+          "genuine": 5.23,
+          "inconclusive": 19.09,
+          "synthetic": 75.68
+        },
+        "act_dcf": 0.3157,
+        "min_dcf": 0.3063
+      },
+      "routed_by_high_band_db": {
+        "percent_of_bonafide": {
+          "genuine": 9.31,
+          "inconclusive": 87.0,
+          "synthetic": 3.69
+        },
+        "percent_of_spoof": {
+          "genuine": 5.35,
+          "inconclusive": 19.61,
+          "synthetic": 75.04
+        },
+        "act_dcf": 0.318,
+        "min_dcf": 0.3078
+      },
+      "oracle_condition": {
+        "percent_of_bonafide": {
+          "genuine": 8.67,
+          "inconclusive": 87.52,
+          "synthetic": 3.82
+        },
+        "percent_of_spoof": {
+          "genuine": 5.23,
+          "inconclusive": 19.09,
+          "synthetic": 75.68
+        },
+        "act_dcf": 0.3157,
+        "min_dcf": 0.3063
+      }
+    },
+    "mulaw": {
+      "wideband_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 0.52,
+          "inconclusive": 75.68,
+          "synthetic": 23.8
+        },
+        "percent_of_spoof": {
+          "genuine": 0.75,
+          "inconclusive": 21.58,
+          "synthetic": 77.68
+        },
+        "act_dcf": 0.6626,
+        "min_dcf": 0.5079
+      },
+      "routed_by_high_band_db": {
+        "percent_of_bonafide": {
+          "genuine": 9.31,
+          "inconclusive": 86.29,
+          "synthetic": 4.4
+        },
+        "percent_of_spoof": {
+          "genuine": 5.56,
+          "inconclusive": 42.29,
+          "synthetic": 52.15
+        },
+        "act_dcf": 0.535,
+        "min_dcf": 0.5157
+      },
+      "oracle_condition": {
+        "percent_of_bonafide": {
+          "genuine": 9.57,
+          "inconclusive": 86.61,
+          "synthetic": 3.82
+        },
+        "percent_of_spoof": {
+          "genuine": 5.62,
+          "inconclusive": 42.48,
+          "synthetic": 51.9
+        },
+        "act_dcf": 0.5254,
+        "min_dcf": 0.5079
+      }
+    }
+  },
+  "wall_s": 671.0
+}
