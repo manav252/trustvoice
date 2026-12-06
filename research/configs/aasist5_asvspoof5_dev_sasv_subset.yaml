@@ -1,0 +1,11 @@
+# ASVspoof 5 AASIST scores for every test utterance of the ECAPA SASV subset (for CM + ASV fusion).
+name: aasist5_asvspoof5_dev_sasv_subset
+kind: cm_scoring
+model: aasist5
+dataset: asvspoof5_dev
+data_subdir: ASVspoof5
+subset_ids: experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/test_utts.txt
+degrade: none
+expected_trials: 2931
+compute: {num_shards: 4, threads: 1, batch_size: 8, io_workers: 4}
+out_dir: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_sasv_subset
