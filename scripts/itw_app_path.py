@@ -77,7 +77,9 @@ def main() -> None:
 
     def report(sel):
         return verdict_report(
-            [r["key"] for r in sel], [r["verdict"] for r in sel], [r["speaker"] for r in sel],
+            [r["key"] for r in sel],
+            [r["verdict"] for r in sel],
+            [r["speaker"] for r in sel],
             llr=[r["llr"] for r in sel],
         )
 
@@ -89,8 +91,12 @@ def main() -> None:
         "fingerprint": fa.fingerprint(),
         "report": report(rows),
         "routed_to_phone_calibration_pct": {
-            k: round(100 * sum(r["band"] == "narrowband" for r in rows if r["key"] == k)
-                     / max(1, sum(r["key"] == k for r in rows)), 2)
+            k: round(
+                100
+                * sum(r["band"] == "narrowband" for r in rows if r["key"] == k)
+                / max(1, sum(r["key"] == k for r in rows)),
+                2,
+            )
             for k in ("bonafide", "spoof")
         },  # fmt: skip
         "wall_s": round(time.time() - t0, 1),
