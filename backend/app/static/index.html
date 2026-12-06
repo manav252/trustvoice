@@ -85,7 +85,8 @@
   <section class="card">
     <h2>Or: live check</h2>
     <p class="muted">Speak (or play the call) into the microphone. A result appears after 4 s and
-      updates every 2 s; it is final when you press Stop. The speaker check is not available live.</p>
+      updates every 2 s, judging roughly the last 12 s of audio, so a voice that changes mid-call
+      shows up. It is final when you press Stop. The speaker check is not available live.</p>
     <button id="liveBtn" type="button"><span class="rec-dot"></span><span id="liveLabel">Start live check</span></button>
     <p class="muted" id="liveStatus" hidden></p>
   </section>
