@@ -287,6 +287,40 @@ class FileAnalyzer:
             out[name] = [round(float(x), 4) for x in scores]
         return out
 
+    def fingerprint(self) -> dict:
+        """What exactly is being evaluated: weights, calibration files, routing threshold and
+        code version. Recorded with every held-out test result (experiment_protocol §8)."""
+        import hashlib
+        import subprocess
+
+        def sha(rel: str) -> str:
+            return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+        files = {PROBE, MULAW_PROBE, ROUTING} | {r for r, _ in THRESHOLD_SOURCES.values()}
+        try:
+            commit = subprocess.run(
+                ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain",
+                                         "--untracked-files=no", "--", "research", "backend"],
+                                        capture_output=True, text=True).stdout.strip())  # fmt: skip
+        except (OSError, subprocess.CalledProcessError):
+            commit, dirty = None, None
+        return {
+            "detectors": {n: getattr(m, "weights_sha256", None) for n, m in self.detectors.items()},
+            "calibrations": {n: c.source for n, c in self.calibrations.items()},
+            "narrowband_calibrations": {
+                n: c.source for n, c in getattr(self, "narrow_calibrations", {}).items()
+            },
+            "band_threshold_db": getattr(self, "band_threshold_db", None),
+            "files_sha256": {f: sha(f) for f in sorted(files) if (ROOT / f).exists()},
+            "code_commit": commit,
+            "code_dirty": dirty,
+        }
+
     def channel(self, high_band: list[float | None]) -> dict:
         return route_channel(high_band, self.band_threshold_db, self.band_threshold_source)
 

@@ -129,3 +129,12 @@ def test_committed_routing_threshold_and_narrowband_calibration():
     c = an.load_calibration("aasist5", "narrowband")
     assert c.a > 0 and c.source.startswith(an.MULAW_PROBE)
     assert c.synthetic_below_llr <= c.threshold_llr <= c.genuine_above_llr
+
+
+@pytest.mark.skipif(not _models_fetched(), reason="run fetch scripts first")
+def test_fingerprint_pins_weights_calibrations_and_threshold():
+    fp = an.FileAnalyzer(("aasist5",), threads=1).fingerprint()
+    assert len(fp["detectors"]["aasist5"]) == 64
+    assert fp["band_threshold_db"] == an.load_band_threshold()[0]
+    assert {an.PROBE, an.MULAW_PROBE, an.ROUTING} <= set(fp["files_sha256"])
+    assert fp["calibrations"]["aasist5"].startswith(an.PROBE)
