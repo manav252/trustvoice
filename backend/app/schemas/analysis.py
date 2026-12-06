@@ -6,12 +6,16 @@ from pydantic import BaseModel, Field
 
 
 class DetectorOut(BaseModel):
-    name: str = Field(description="aasist or rawnet2")
+    name: str = Field(description="aasist5, aasist or rawnet2")
     threshold: float
     threshold_source: str = Field(description="committed results file the threshold comes from")
     window_scores: list[float] = Field(description="higher = more likely bona fide")
     file_score: float = Field(description="median of window scores")
     above_threshold: bool = Field(description="true = looks bona fide to this detector")
+    file_llr: float | None = Field(
+        default=None,
+        description="calibrated log-likelihood ratio, bona fide vs spoof (calibrated detectors)",
+    )
 
 
 class SpeakerOut(BaseModel):

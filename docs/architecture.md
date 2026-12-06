@@ -1,6 +1,6 @@
 # Architecture
 
-Status key: **[built]** implemented and tested · **[planned]** not started.
+Status key: **[built]** implemented and tested · **[partial]** a working baseline exists · **[planned]** not started.
 
 ## 1. Layers
 
@@ -23,10 +23,12 @@ source (file | Twilio | WebRTC)
   → standardise           [built: explicit mono down-mix, sinc resample to 16 kHz, logged]
   → validate              [built: typed issues; errors ⇒ "inconclusive", never scored]
   → window                [built: offline and streaming windowers, identical output]
-  → detector branches     [planned: AASIST / RawNet2 (spoof), ECAPA (identity), integrity, quality]
-  → adaptive fusion       [planned]
+  → detector branches     [partial: pretrained AASIST, AASIST-ASVspoof5, RawNet2 (spoof) and ECAPA
+                           (identity) wrapped and evaluated; integrity, quality branches planned]
+  → fusion                [partial: logistic score fusion (F1) and SASV C0/C1 probes; adaptive planned]
   → temporal aggregation  [planned: MA / EMA / GRU / TCN, compared]
-  → calibrated risk       [planned: temperature scaling, quality-conditioned thresholds, abstention]
+  → calibrated risk       [partial: logistic calibration to LLR on dev_calibration; quality-conditioned
+                           thresholds and abstention planned]
   → event (WebSocket)     [planned]
 ```
 
@@ -54,7 +56,15 @@ source (file | Twilio | WebRTC)
 - Dataset adapters map native protocols to manifests (CSV). The ASVspoof 5 adapter is built.
 - Raw audio lives under `$TRUSTVOICE_DATA_ROOT`, outside Git. Manifests use relative paths.
 
-## 4. Planned service layer
+## 4. Service layer
+
+**Built (Week 2 prototype, `backend/`):** `GET /api/v1/health`, `POST /api/v1/analyze` (file
+upload, optional consented reference clips) and a mobile test page at `/`. Stateless: uploads
+live in a temp directory deleted after each request; nothing is stored. The route handler only
+validates and delegates to `services/analysis.py`, which calls `research/inference/analyze.py`.
+Container: `Dockerfile` (see `docs/deployment.md`).
+
+**Planned:**
 
 - **API endpoints:**
   - `POST /api/v1/calls`, `/voice/enroll`, `/voice/verify`, `/analyze`

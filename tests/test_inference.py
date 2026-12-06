@@ -51,6 +51,20 @@ def _models_fetched() -> bool:
 
 
 @pytest.mark.skipif(not _models_fetched(), reason="fetch AASIST and RawNet2 first")
+def test_calibration_loaded_from_probe_results(tmp_path, monkeypatch):
+    import json
+
+    res = {"track1": {"aasist5": {"calibration": {"w": [0.5], "b": -1.0, "prior": 0.5},
+                                  "cal_eer_threshold_llr": 0.25}}}  # fmt: skip
+    (tmp_path / "r.json").write_text(json.dumps(res))
+    monkeypatch.setattr(an, "ROOT", tmp_path)
+    monkeypatch.setitem(an.CALIBRATION_SOURCES, "aasist5", ("r.json", "aasist5"))
+    c = an.load_calibration("aasist5")
+    assert c.llr(4.0) == pytest.approx(1.0)
+    assert c.threshold_raw == pytest.approx(2.5)  # 0.5 * 2.5 - 1 = 0.25
+    assert c.source == "r.json:track1.aasist5"
+
+
 def test_end_to_end_on_stereo_44k_file(tmp_path):
     rng = np.random.default_rng(0)
     p = tmp_path / "noise.wav"

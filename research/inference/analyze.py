@@ -38,6 +38,10 @@ SR = 16000
 WIN = 64600
 HOP = 32000
 
+PROBE = "experiments/fusion/asvspoof5_dev_probe/results.json"
+# Calibrated detectors: affine score -> LLR map and decision threshold (in LLR), both fitted on
+# ASVspoof 5 dev_calibration speakers by scripts/calibrate_fuse.py.
+CALIBRATION_SOURCES = {"aasist5": (PROBE, "aasist5")}
 THRESHOLD_SOURCES = {
     "aasist": (
         "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/results.json",
@@ -69,6 +73,30 @@ def load_threshold(name: str) -> tuple[float, str]:
     return float(json.loads((ROOT / rel).read_text())[key]), f"{rel}:{key}"
 
 
+@dataclass(frozen=True)
+class Calibration:
+    a: float
+    b: float
+    threshold_llr: float
+    source: str
+
+    def llr(self, score: float) -> float:
+        return self.a * score + self.b
+
+    @property
+    def threshold_raw(self) -> float:
+        return (self.threshold_llr - self.b) / self.a
+
+
+def load_calibration(name: str) -> Calibration:
+    rel, system = CALIBRATION_SOURCES[name]
+    r = json.loads((ROOT / rel).read_text())["track1"][system]
+    (a,), b = r["calibration"]["w"], r["calibration"]["b"]
+    if a <= 0:
+        raise ValueError(f"{rel}: non-positive calibration slope for {system}")
+    return Calibration(a, b, float(r["cal_eer_threshold_llr"]), f"{rel}:track1.{system}")
+
+
 @dataclass
 class DetectorResult:
     name: str
@@ -77,6 +105,7 @@ class DetectorResult:
     window_scores: list[float]
     file_score: float  # median of window scores
     above_threshold: bool  # True = looks bona fide to this detector
+    file_llr: float | None = None  # calibrated log-likelihood ratio (bona fide vs spoof)
 
 
 @dataclass
@@ -137,17 +166,23 @@ class FileAnalyzer:
         torch.set_num_threads(threads)
         self.detectors = {}
         for name in detectors:
-            if name == "aasist":
+            if name in ("aasist", "aasist5"):
                 from research.models.antispoofing.aasist import OfficialAASIST
 
-                self.detectors[name] = OfficialAASIST("AASIST")
+                variant = "AASIST" if name == "aasist" else "AASIST-ASVspoof5"
+                self.detectors[name] = OfficialAASIST(variant)
             elif name == "rawnet2":
                 from research.models.antispoofing.rawnet2 import OfficialRawNet2
 
                 self.detectors[name] = OfficialRawNet2()
             else:
                 raise ValueError(f"unknown detector {name!r}")
-        self.thresholds = {n: load_threshold(n) for n in self.detectors}
+        self.calibrations = {
+            n: load_calibration(n) for n in self.detectors if n in CALIBRATION_SOURCES
+        }
+        self.thresholds = {n: (c.threshold_raw, c.source) for n, c in self.calibrations.items()} | {
+            n: load_threshold(n) for n in self.detectors if n not in CALIBRATION_SOURCES
+        }
         self._encoder = None
 
     def _speaker(self, wav: np.ndarray, references: list[str]) -> SpeakerResult:
@@ -170,9 +205,16 @@ class FileAnalyzer:
             scores = model.score_batch(torch.from_numpy(batch).float())
             thr, src = self.thresholds[name]
             med = float(np.median(scores))
+            cal = self.calibrations.get(name)
             results.append(
                 DetectorResult(
-                    name, thr, src, [round(float(x), 4) for x in scores], round(med, 4), med >= thr
+                    name,
+                    round(thr, 6),
+                    src,
+                    [round(float(x), 4) for x in scores],
+                    round(med, 4),
+                    med >= thr,
+                    round(cal.llr(med), 4) if cal else None,
                 )
             )
         return Analysis(

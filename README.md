@@ -4,8 +4,34 @@ TrustVoice is a research project with a production track. It aims to detect AI-g
 
 **Working research title:** *Adaptive Real-Time Voice Authenticity and Impersonation Detection Framework Using Multi-Branch Feature Fusion and Temporal Evidence Aggregation.*
 
-> **Status: Week 1, Day 1 (environment and repository setup).**
-> There are no models, datasets, results or product features yet. Nothing in this repository should be read as a performance claim until it appears in `experiments/` with a reproducible configuration.
+> **Status: Week 2 (baselines measured; research prototype API and CLI).**
+> All numbers below come from `experiments/**/results.json`, produced by committed configs in
+> `research/configs/`. These are public pretrained baselines, not the TrustVoice fusion model,
+> and none of them is reliable against current voice generators.
+
+### Measured so far
+
+| System (pretrained, unmodified) | Data | Result |
+|---|---|---|
+| AASIST (2019 LA) | ASVspoof 2019 LA eval, 71,237 trials | EER 0.83 %, min t-DCF 0.0275 (matches the paper) |
+| AASIST (2019 LA) | ASVspoof 5 dev, 10 % subset (14,093) | EER 38.4 %, minDCF 0.875 |
+| RawNet2 (2021 DF) | ASVspoof 5 dev, 10 % subset | EER 34.5 %, minDCF 0.828 |
+| ECAPA-TDNN (VoxCeleb) | ASVspoof 5 Track 2 subset | SV-EER 2.2 %, but accepts 53.8 % of spoofs as the target |
+
+Weekly details: [`docs/weekly_progress.md`](docs/weekly_progress.md). Metric definitions and
+splits: [`docs/experiment_protocol.md`](docs/experiment_protocol.md).
+
+## Try it
+
+```bash
+bash scripts/fetch_aasist.sh && bash scripts/fetch_rawnet2.sh && python scripts/fetch_ecapa.py
+python scripts/analyze_file.py clip.wav [--reference ref.wav] [--json]   # one file
+HF_HUB_OFFLINE=1 uvicorn backend.app.main:app --port 8000                 # API + test page at /
+python scripts/smoke_test.py                                              # lint, tests, regression
+```
+
+Phone access, HTTPS and the container are covered in [`docs/deployment.md`](docs/deployment.md).
+GPU fine-tuning (Kaggle or Colab, resumable): `research/notebooks/finetune_cm_kaggle_colab.ipynb`.
 
 ## Research questions (hypotheses, not claims)
 
@@ -26,7 +52,7 @@ datasets/      versioned manifests and metadata only. Raw audio is never committ
 experiments/   baseline/, fusion/, multilingual/, robustness/
 deployment/    Docker and AWS (later phases)
 docs/          proposal, architecture, dataset and experiment protocols, weekly progress
-scripts/       utility scripts (environment check)
+scripts/       fetch, scoring, evaluation, experiment runner, smoke test, CLI
 tests/         repository-level tests
 ```
 
@@ -61,7 +87,7 @@ pytest
 
 - `torch` and `torchaudio` must be an **exactly matched** pair (2.11.0 / 2.11.0). `torchaudio==2.11.1` fails to load against `torch==2.11.0`.
 - Audio I/O uses **soundfile (libsndfile)** rather than `torchaudio.load`, which now requires TorchCodec. torchaudio is still used for DSP (resampling, spectrograms).
-- Backend and frontend dependencies will be added when those phases begin.
+- Backend dependencies are in `requirements.txt` (`backend` extra in `pyproject.toml`); the container uses `requirements-serve.txt`. The React frontend is not started; the API serves a plain HTML test page.
 
 ## Data and privacy rules
 
