@@ -12,8 +12,8 @@ What this can and cannot show:
 - whether the false alarm budget on real speech carries over to another corpus;
 - how the veto changes detection of the LA eval attacks (A07-A19).
 - It is **not** an unseen-attack test for the veto: the 2019 AASIST was trained on ASVspoof 2019
-  LA train, the same corpus (A16 and A19 reuse train attacks A04 and A06), so its contribution
-  here is optimistic. aasist5 has never seen this corpus.
+  LA train, the same corpus (the LA README describes eval A16 and A19 exactly as train A04 and
+  A06), so its contribution here is optimistic. aasist5 has never seen this corpus.
 
 Output: ``experiments/fusion/asvspoof2019_la_eval_veto/results.json``.
 
