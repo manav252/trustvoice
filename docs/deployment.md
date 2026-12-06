@@ -69,19 +69,26 @@ Deploying to Spaces:
 **This publishes the service.** Decide who may use it before deploying. Uploaded audio passes
 through the Space's hardware.
 
-**Verification status: the image has not been built yet.** The development container has a
-Docker client but no daemon. What was verified instead:
+**Verification status (2026-12-06): the image builds and serves offline.** Built with Docker 29.9.3
+from this `Dockerfile`, unchanged: 3.36 GB on disk, 897 MB compressed. The build sandbox reaches
+the internet only through an HTTPS proxy, so the test build used a local base image (python:3.11-slim
+plus the proxy's CA certificate, apt switched to the HTTPS mirrors), passed in with
+`--build-context`, `--network host` and proxy build arguments. That base was never pushed. Spaces
+needs none of it. Checked with the container started under `--network none`, so no internet:
 
-- A clean venv with only `requirements-serve.txt` installed passes the API calls.
-- A build simulation ran the fetch scripts from scratch into an empty data root (216 MB of
-  weights, 23 MB of code clones).
-- The server then started with `HF_HUB_OFFLINE=1` and no HF cache, and answered a real
-  `/analyze` request.
-- This simulation found and fixed a bug: ECAPA had tried to reach the Hub when no HF cache was
-  present.
+- runs as uid 1000 with `HF_HUB_OFFLINE=1`; health reports the models loaded and ffmpeg present;
+- `/api/v1/analyze` on an ASVspoof 5 dev bona fide FLAC (inconclusive), a spoof FLAC (likely
+  synthetic) and the same spoof as 44.1 kHz MP3 via ffmpeg (likely synthetic), about 2–3 s each;
+- `/api/v1/stream`: ready, three updates, final verdict for 9 s of audio sent in 0.5 s chunks;
+- the same two files give identical raw scores (6.4496 and 2.5027) and identical calibration file
+  hashes inside the image and in the development venv.
 
-The first real `docker build` may still fail on image-specific issues, such as apt package
-names or the CPU torch wheel index.
+To record the code version in the system fingerprint (the image has no `.git`), build with
+`--build-arg TRUSTVOICE_CODE_COMMIT=$(git rev-parse HEAD)`. A Spaces build sets no build arguments,
+so its fingerprint shows `code_commit: null` unless the Space's Dockerfile sets the value.
+
+Not yet verified: a build on Spaces itself, HTTPS and microphone access from a phone through the
+Space URL, and speed on the free 2 vCPU hardware.
 
 Expected CPU cost on free Spaces hardware (2 vCPU): measured on this machine at 4 threads,
 AASIST takes about 250 ms and RawNet2 about 70 ms per 4 s window. The free tier is likely

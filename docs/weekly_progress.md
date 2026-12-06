@@ -417,4 +417,6 @@ Started early, alongside Days 5–7; everything below is committed.
 
 **Progress on objective 4 (Hindi):** spoof-side pilot on IndicSynth Hindi (400 clips, XTTS v2 and FreeVC24; the Hindi split has no VITS). The app calls 15.3 % [8.5, 22.6] "likely synthetic", 84.5 % "inconclusive", 0.25 % "likely genuine", against 75.7 % detected on ASVspoof 5 `dev_report`. The detector rarely accepts Hindi fakes but mostly abstains on them. False alarms on real Hindi speech are still unmeasured: Kathbath access was requested but not yet granted. Details in `docs/dataset_protocol.md` §7.
 
+**Progress on objective 5 (deployment):** the Docker image builds (3.36 GB) and serves file analysis and live streaming with no network access, as user 1000, with scores identical to the development environment. A build argument now records the code commit in the system fingerprint. Not done: deploying to Hugging Face Spaces (needs the owner's approval, because it publishes the service) and checking HTTPS microphone access from a phone. Details in `docs/deployment.md` §3.
+
 Carried over from Week 2 and in progress: codec round trips (GSM, Opus, G.722) on `dev_report`; temporal evidence aggregation for live analysis (`docs/fusion_spec.md` §5).
