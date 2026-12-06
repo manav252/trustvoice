@@ -66,7 +66,7 @@ def file_sha256(path: Path | None) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", default="aasist", choices=["aasist", "rawnet2"])
+    ap.add_argument("--model", default="aasist", choices=["aasist", "aasist5", "rawnet2"])
     ap.add_argument("--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev"])
     ap.add_argument("--data-root", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -95,6 +95,15 @@ def main() -> int:
     if args.model == "aasist":
         cm = OfficialAASIST("AASIST")
         model_meta = {"model": "AASIST (official pretrained)", "aasist_commit": AASIST_COMMIT}
+        score_desc = "out[:, 1] (bona fide logit)"
+    elif args.model == "aasist5":
+        from research.models.antispoofing.aasist import ASVSPOOF5_COMMIT
+
+        cm = OfficialAASIST("AASIST-ASVspoof5")
+        model_meta = {
+            "model": "AASIST ASVspoof 5 baseline (official pretrained)",
+            "commit": ASVSPOOF5_COMMIT,
+        }
         score_desc = "out[:, 1] (bona fide logit)"
     else:
         cm = rawnet2.OfficialRawNet2()

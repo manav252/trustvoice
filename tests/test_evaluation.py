@@ -1,0 +1,72 @@
+"""Tests for calibration and the official ASVspoof 5 metric wrapper."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from research.evaluation import asvspoof5_metrics as a5
+from research.evaluation.calibration import LogisticCalibrator, cllr, min_cllr
+from research.evaluation.metrics import compute_eer
+
+
+def _gauss(n=4000, seed=0):
+    # bona ~ N(+1, 1), spoof ~ N(-1, 1): true LLR = 2 * score
+    rng = np.random.default_rng(seed)
+    return rng.normal(1, 1, n), rng.normal(-1, 1, n)
+
+
+def test_logistic_calibrator_recovers_true_llr():
+    b, s = _gauss()
+    cal = LogisticCalibrator().fit(b, s)
+    assert cal.a == pytest.approx(2.0, rel=0.08)
+    assert cal.b == pytest.approx(0.0, abs=0.08)
+
+
+def test_calibration_is_invariant_to_class_ratio():
+    b, s = _gauss()
+    full = LogisticCalibrator().fit(b, s)
+    skew = LogisticCalibrator().fit(b[:400], s)  # 10x more spoof
+    assert skew.a == pytest.approx(full.a, rel=0.15)
+    assert skew.b == pytest.approx(full.b, abs=0.15)
+
+
+def test_calibration_fixes_a_shifted_scale():
+    b, s = _gauss()
+    raw_b, raw_s = 5 * b - 7, 5 * s - 7  # badly scaled scores, same ranking
+    cal = LogisticCalibrator().fit(raw_b, raw_s)
+    assert cllr(cal.transform(raw_b), cal.transform(raw_s)) < cllr(raw_b, raw_s)
+    # calibration cannot beat the optimal monotonic map
+    assert min_cllr(raw_b, raw_s) <= cllr(cal.transform(raw_b), cal.transform(raw_s)) + 1e-9
+
+
+def test_min_cllr_extremes():
+    assert min_cllr(np.array([2.0, 3.0]), np.array([0.0, 1.0])) == pytest.approx(0.0, abs=1e-6)
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=4000)
+    assert min_cllr(x[:2000], x[2000:]) == pytest.approx(1.0, abs=0.02)  # no information
+    tie = np.zeros(10)
+    assert min_cllr(tie, tie) == pytest.approx(1.0, abs=1e-6)  # ties carry no information
+
+
+def test_cllr_of_zero_llr_is_one_bit():
+    assert cllr(np.zeros(5), np.zeros(5)) == pytest.approx(1.0)
+
+
+@pytest.mark.skipif(not a5.PACKAGE_DIR.exists(), reason="run scripts/fetch_aasist.sh")
+def test_official_track1_matches_our_eer_and_ranges():
+    b, s = _gauss(2000, seed=3)
+    r = a5.track1(b, s)
+    assert r["eer"] == pytest.approx(compute_eer(b, s)[0], abs=1e-12)
+    assert 0 <= r["min_dcf"] <= 1 and r["act_dcf"] >= r["min_dcf"] - 1e-12
+
+
+@pytest.mark.skipif(not a5.PACKAGE_DIR.exists(), reason="run scripts/fetch_aasist.sh")
+def test_official_a_dcf_perfect_and_bounded():
+    t = np.array([3.0, 4.0, 5.0])
+    n = np.array([-1.0, 0.0])
+    s = np.array([0.5, 1.0])
+    assert a5.min_a_dcf(t, n, s)["min_a_dcf"] == pytest.approx(0.0, abs=1e-12)
+    rng = np.random.default_rng(0)
+    r = a5.min_a_dcf(rng.normal(size=300), rng.normal(size=300), rng.normal(size=300))
+    assert 0 < r["min_a_dcf"] <= 1.0 + 1e-9

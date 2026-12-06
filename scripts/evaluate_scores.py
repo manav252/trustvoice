@@ -23,6 +23,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from research.evaluation import asvspoof5_metrics  # noqa: E402
+from research.evaluation.calibration import min_cllr  # noqa: E402
 from research.evaluation.metrics import compute_eer  # noqa: E402
 
 
@@ -48,13 +50,25 @@ def summarise(rows: dict[str, tuple[str, str, float]]) -> dict:
         a: {"n": len(v), "eer_percent": round(100 * compute_eer(bona, np.array(v))[0], 3)}
         for a, v in sorted(by_attack.items())
     }
-    return {
+    out = {
         "n_bonafide": int(bona.size),
         "n_spoof": int(spoof.size),
         "eer_percent": round(100 * eer, 4),
         "eer_threshold": round(thr, 6),
+        "min_cllr_bits": round(min_cllr(bona, spoof), 4),
         "per_attack": per_attack,
     }
+    if asvspoof5_metrics.PACKAGE_DIR.exists():
+        t1 = asvspoof5_metrics.track1(bona, spoof)
+        out["asvspoof5_track1_raw_scores"] = {
+            "min_dcf": round(t1["min_dcf"], 4),
+            "eer_percent": round(100 * t1["eer"], 4),
+            "cllr_bits": round(t1["cllr_bits"], 4),
+            "act_dcf": round(t1["act_dcf"], 4),
+            "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+            "package_commit": t1["package_commit"],
+        }
+    return out
 
 
 def main() -> int:

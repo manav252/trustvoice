@@ -13,6 +13,13 @@ Documented deviations from ``python main.py --eval --config config/AASIST.conf``
    is temporarily set to the builtin ``float``; ``astype(np.float)`` was float64 before the
    removal, so this has no numerical effect.
 3. Inference runs on CPU (published numbers came from a GPU run).
+
+Variant ``AASIST-ASVspoof5``: the ASVspoof 5 organisers' AASIST baseline
+(``asvspoof-challenge/asvspoof5``, ``Baseline-AASIST``, MIT licence, NAVER copyright), trained
+on ASVspoof 5 train per its config; its README reports EER 15.2 % on the ASVspoof 5
+validation (dev) set. ``scripts/fetch_aasist.sh`` also clones that repo at ``ASVSPOOF5_COMMIT``
+into ``external/asvspoof5``. Its evaluation path is the same as above (``sf.read`` ->
+``pad(x, 64600)`` -> ``out[:, 1]``) but its model code differs, so it is imported from there.
 """
 
 from __future__ import annotations
@@ -30,16 +37,31 @@ import torch
 
 AASIST_REPO = "https://github.com/clovaai/aasist"
 AASIST_COMMIT = "a04c9863f63d44471dde8a6abcb3b082b07cd1d1"
+ASVSPOOF5_REPO = "https://github.com/asvspoof-challenge/asvspoof5"
+ASVSPOOF5_COMMIT = "fe23d3053a0889b305d98c9e4cadf418c213d972"
 WEIGHTS_SHA256 = {
     "AASIST.pth": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
     "AASIST-L.pth": "814331d088032bb4c3fa61cc014789eadeed464209dd094ab3a2dd6ffbdce27a",
+    "best.pth": "8f10fe1d1ce3ac62c19f00b86dfaf79f86f464301d23e08726b16b02edbb601c",
 }
-PUBLISHED = {  # from the official README at AASIST_COMMIT
-    "AASIST": {"eer_percent": 0.83, "min_tdcf": 0.0275},
-    "AASIST-L": {"eer_percent": 0.99, "min_tdcf": 0.0309},
+PUBLISHED = {  # from the official READMEs at the pinned commits
+    "AASIST": {"eer_percent": 0.83, "min_tdcf": 0.0275},  # ASVspoof 2019 LA eval
+    "AASIST-L": {"eer_percent": 0.99, "min_tdcf": 0.0309},  # ASVspoof 2019 LA eval
+    "AASIST-ASVspoof5": {"dev_eer_percent": 15.2},  # ASVspoof 5 validation set
 }
 NB_SAMP = 64600
-DEFAULT_REPO_DIR = Path(__file__).resolve().parents[3] / "external" / "aasist"
+_EXTERNAL = Path(__file__).resolve().parents[3] / "external"
+DEFAULT_REPO_DIR = _EXTERNAL / "aasist"
+# variant -> (repo dir relative to external/, config, weights)
+VARIANTS = {
+    "AASIST": ("aasist", "config/AASIST.conf", "models/weights/AASIST.pth"),
+    "AASIST-L": ("aasist", "config/AASIST-L.conf", "models/weights/AASIST-L.pth"),
+    "AASIST-ASVspoof5": (
+        "asvspoof5/Baseline-AASIST",
+        "config/AASIST_ASVspoof5.conf",
+        "models/weights/AASIST/best.pth",
+    ),
+}
 
 
 def _import_file(name: str, path: Path) -> ModuleType:
@@ -63,23 +85,26 @@ def _sha256(path: Path) -> str:
 class OfficialAASIST:
     """Loads the official model + helpers from a pinned checkout."""
 
-    def __init__(self, variant: str = "AASIST", repo_dir: str | Path = DEFAULT_REPO_DIR):
-        self.repo_dir = Path(repo_dir)
+    def __init__(self, variant: str = "AASIST", repo_dir: str | Path | None = None):
+        sub, conf, wpath = VARIANTS[variant]
+        self.repo_dir = Path(repo_dir) if repo_dir else _EXTERNAL / sub
         if not (self.repo_dir / "models" / "AASIST.py").exists():
             raise FileNotFoundError(
                 f"official AASIST not found at {self.repo_dir}; run scripts/fetch_aasist.sh"
             )
         self.variant = variant
-        self.config = json.loads((self.repo_dir / "config" / f"{variant}.conf").read_text())
-        weights = self.repo_dir / "models" / "weights" / f"{variant}.pth"
+        self.config = json.loads((self.repo_dir / conf).read_text())
+        weights = self.repo_dir / wpath
         digest = _sha256(weights)
         if digest != WEIGHTS_SHA256[weights.name]:
             raise RuntimeError(f"{weights.name} sha256 {digest} != pinned value")
         self.weights_sha256 = digest
 
-        self._model_mod = _import_file("aasist_official_model", self.repo_dir / "models/AASIST.py")
-        self._data_mod = _import_file("aasist_official_data", self.repo_dir / "data_utils.py")
-        self._eval_mod = _import_file("aasist_official_eval", self.repo_dir / "evaluation.py")
+        tag = sub.replace("/", "_").replace("-", "_")
+        self._model_mod = _import_file(f"{tag}_model", self.repo_dir / "models/AASIST.py")
+        self._data_mod = _import_file(f"{tag}_data", self.repo_dir / "data_utils.py")
+        ev = self.repo_dir / "evaluation.py"
+        self._eval_mod = _import_file(f"{tag}_eval", ev) if ev.exists() else None
 
         self.model = self._model_mod.Model(self.config["model_config"])
         state = torch.load(weights, map_location="cpu", weights_only=True)
