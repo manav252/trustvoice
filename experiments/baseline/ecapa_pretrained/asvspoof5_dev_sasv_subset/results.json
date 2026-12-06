@@ -33,6 +33,7 @@
       "A16": 60.2
     }
   },
+  "asvspoof5_track2_min_a_dcf_asv_only": 0.3088,
   "mean_cosine": {
     "target": 0.7469,
     "nontarget": 0.1023,

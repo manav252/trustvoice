@@ -234,3 +234,51 @@ python scripts/evaluate_scores.py --scores .../scores.txt --out .../results.json
 # mu-law: same with --degrade mulaw --subset-ids .../asvspoof2019_la_eval_subset10_seed1234.txt, then
 python scripts/evaluate_scores.py --scores <clean scores.txt> --compare <mulaw scores.txt> --names clean mulaw_8k_sim --out ...
 ```
+
+### Day 5 — RawNet2, ECAPA-TDNN, speaker similarity, analysis CLI
+
+**Models set up** (official code at pinned commits, weights hash-checked; nothing copied into the repo)
+
+| Model | Source / licence | Trained on | Params | CPU, 4.04 s window, 4 threads, batch 1 |
+|---|---|---|---|---|
+| AASIST | clovaai/aasist `a04c986`, MIT | ASVspoof 2019 LA train | 297,866 | p50 248 ms |
+| RawNet2 (DF) | asvspoof-challenge/2021 `9b33f5e`, MIT; weights from asvspoof.org | ASVspoof 2019 LA train (per README) | 17,621,410 | p50 66 ms (median of 20, quick check) |
+| ECAPA-TDNN | speechbrain/spkrec-ecapa-voxceleb `0f99f2d`, Apache-2.0 | VoxCeleb1+2 (per model card; card EER 0.80 %) | 20,767,552 | 15 s clip in ~2.4 s while other jobs ran |
+
+- RawNet2's weights have no published checksum; the sha256 recorded at download is pinned in `rawnet2.py`.
+- Hugging Face's Xet storage host is blocked here; `HF_HUB_DISABLE_XET=1` downloads over plain HTTPS.
+
+**RawNet2 on the same seeded subsets as AASIST**
+
+| Subset | AASIST EER | RawNet2 EER |
+|---|---|---|
+| ASVspoof 2019 LA eval, 7,119 trials (in-domain) | 0.95 % | 4.60 % (A17 9.1 %, A18 14.0 %) |
+| ASVspoof 5 dev, 14,093 trials (cross-dataset) | 38.43 % | 34.54 % (A14 6.9 % … A11 46.6 %) |
+
+**Speaker similarity: ECAPA-TDNN on ASVspoof 5 Track 2 dev** (100 seeded speakers of 361 eligible; 1,000 target, 1,000 non-target, 1,000 spoof trials; cosine to the mean of normalised enrollment embeddings)
+
+- SV-EER (target vs non-target) **2.2 %**; target vs spoof EER **14.9 %**; min a-DCF (ASV only) **0.309**.
+- At the SV-EER threshold, **53.8 % of spoofs are accepted** as the claimed speaker: A09 97.8, A10 95.4, A12 97.7, A15 65.5, A16 60.2, A11 4.3, A13 0.0, A14 0.8 (%).
+- The detectors and the speaker model fail on different attacks (e.g. A12: AASIST 11.7 % EER but 97.7 % accepted by ECAPA; A11: AASIST 54.5 % EER but 4.3 % accepted). Early evidence for fusion.
+
+**Engineering**
+- Cold file reads on this disk take ~180 ms (decode < 1 ms). `score_aasist.py` now prefetches the next batch in threads: RawNet2 3 -> 10.4 utt/s, AASIST 2.8 -> 3.8 utt/s; AASIST scores unchanged (max diff 4.8e-7).
+- `scripts/analyze_file.py` (+ `research/inference/analyze.py`): try the baselines on your own WAV/FLAC/MP3: per-window AASIST and RawNet2 scores, a verdict (both above threshold = likely genuine, both below = likely synthetic, else inconclusive) and an optional ECAPA check against reference clips. Prints its caveats every time. Found and fixed during testing: a short leftover tail tiled to 4 s was scored as fake, so the last window now ends at the file end.
+- Speaker embeddings are biometric data derived from dataset audio and are kept out of git.
+
+### Day 6 — Metrics, calibration, splits, configs
+
+- **Official ASVspoof 5 metrics** (`research/evaluation/asvspoof5_metrics.py`): minDCF, actDCF, Cllr (Track 1) and min a-DCF (Track 2), imported unmodified from the organisers' evaluation package at `fe23d30` (the package has no licence file, so no code is copied).
+- **Calibration** (`research/evaluation/calibration.py`): prior-weighted logistic calibration (scores -> LLR), Cllr, min Cllr via PAV. Tested on synthetic data with a known LLR.
+- **Splits** (`research/datasets/splits.py`, `scripts/make_splits.py`): the two committed 10 % subsets regenerate byte for byte; new speaker-disjoint ASVspoof 5 dev split into `dev_calibration` (392 speakers) and `dev_report` (393), both containing all attacks A09–A16 (so `dev_report` is speaker-unseen, not attack-unseen).
+- **Configs** (`research/configs/*.yaml`, `scripts/run_experiment.py`): one config per reported run; re-running all of them reproduced every score file byte for byte (scoring resumed with 0 left).
+- **ASVspoof 5 AASIST baseline found**: the organisers' repo ships an AASIST trained on ASVspoof 5 train (MIT; README: 15.2 % EER on dev). Added as variant `AASIST-ASVspoof5`; scoring the same subsets is running.
+
+Official metrics on raw scores (minDCF does not depend on calibration; Cllr/actDCF do):
+
+| Run | EER | minDCF | min Cllr | Cllr (raw) |
+|---|---|---|---|---|
+| AASIST, 2019 LA eval (full) | 0.83 % | 0.024 | 0.039 | 0.092 |
+| AASIST, ASVspoof 5 dev subset | 38.43 % | 0.875 | 0.916 | 1.410 |
+| RawNet2, 2019 LA eval subset | 4.60 % | 0.104 | 0.169 | 0.620 |
+| RawNet2, ASVspoof 5 dev subset | 34.54 % | 0.828 | 0.883 | 5.569 |

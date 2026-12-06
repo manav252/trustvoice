@@ -31,6 +31,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from research.evaluation import asvspoof5_metrics  # noqa: E402
 from research.evaluation.metrics import compute_eer  # noqa: E402
 from research.models.speaker import ecapa  # noqa: E402
 
@@ -142,6 +143,8 @@ def main() -> int:
                         flush=True,
                     )
     embed_s = time.perf_counter() - t0
+    if not todo and (out / "results.json").exists():  # all cached: keep the original timing
+        embed_s = json.loads((out / "results.json").read_text())["embedding"]["wall_s_this_run"]
 
     models = {s: ecapa.speaker_model(np.stack([emb[u] for u in us])) for s, us in enroll.items()}
     scored = [(s, u, a, k, float(ecapa.cosine(models[s], emb[u]))) for s, u, a, k in trials]
@@ -182,6 +185,10 @@ def main() -> int:
                 for a, v in sorted(by_attack.items())
             },
         },
+        "asvspoof5_track2_min_a_dcf_asv_only": round(
+            asvspoof5_metrics.min_a_dcf(cls["target"], cls["nontarget"], cls["spoof"])["min_a_dcf"],
+            4,
+        ),
         "mean_cosine": {c: round(float(v.mean()), 4) for c, v in cls.items()},
         "embedding": {
             "n_utterances": len(utts),
