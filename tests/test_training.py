@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 
 import numpy as np
 import pytest
@@ -101,6 +102,28 @@ def test_pad_random_and_augment_are_bounded():
     assert finetune_cm.pad_random(x, 64600, rng).shape == (64600,)
     y = finetune_cm.augment(0.5 * np.sin(np.arange(48000) / 10), rng, 1.0, 1.0)
     assert y.shape == (48000,) and np.abs(y).max() <= 1.0
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_codec_augment_uses_only_training_codecs_and_keeps_shape(monkeypatch):
+    import random
+
+    from research.preprocessing import codecs
+
+    used = []
+    real = codecs.codec_roundtrip
+    monkeypatch.setattr(
+        codecs, "codec_roundtrip", lambda x, sr, c: used.append(c) or real(x, sr, c)
+    )
+    finetune_cm.check_codecs()
+    used.clear()
+    rng = random.Random(0)
+    x = 0.5 * np.sin(np.arange(64600) / 10)
+    for _ in range(40):
+        y = finetune_cm.augment_codecs(x, rng)
+        assert y.shape == (64600,) and np.abs(y).max() <= 1.0
+    assert used and set(used) <= {"gsm_fr", "g722"}
+    assert not any(c.startswith("opus") for c in finetune_cm.TRAIN_CODECS)
 
 
 def _fake_la2019(tmp_path, n=8, prefix="LA_T"):

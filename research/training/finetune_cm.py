@@ -10,6 +10,10 @@ clone. Training recipe from the official ``Baseline-AASIST/main.py`` and config:
 TrustVoice additions (ours, not part of the official recipe; off with ``--augment none``):
   simulated telephony (8 kHz G.711 mu-law round trip), random gain, white noise at a random
   SNR. These are simulations; ASVspoof 5 train/dev contain no codec conditions.
+  ``--augment codecs`` adds real ffmpeg codec round trips (``research/preprocessing/codecs.py``):
+  each crop goes through one of mu-law, GSM full rate or G.722 with probability ``P_CODEC``,
+  then noise and gain as above. Opus is never used in training, so the Opus conditions of
+  ``scripts/codec_eval.py`` stay an unseen-codec test. Needs ffmpeg with libgsm.
 
 Optional second training corpus (``--train2019-*``): ASVspoof 2019 LA train (attacks A01-A06,
 ODC-By), concatenated with ASVspoof 5 train. Without these flags the file list, and so the
@@ -100,6 +104,32 @@ def augment(x: np.ndarray, rng: random.Random, p_tel: float, p_noise: float) -> 
     return np.clip(x, -1.0, 1.0)
 
 
+TRAIN_CODECS = ("mulaw", "gsm_fr", "g722")  # Opus held out for testing
+P_CODEC = 0.5
+
+
+def augment_codecs(x: np.ndarray, rng: random.Random) -> np.ndarray:
+    """One training codec (or none) on a crop, then noise and gain as in ``augment``."""
+    if rng.random() < P_CODEC:
+        codec = rng.choice(TRAIN_CODECS)
+        if codec == "mulaw":
+            x = mulaw_roundtrip(x[None], SR)[0]
+        else:
+            from research.preprocessing import codecs
+
+            x = codecs.codec_roundtrip(x, SR, codec).astype(np.float64)
+    return augment(x, rng, p_tel=0.0, p_noise=0.3)
+
+
+def check_codecs() -> None:
+    """Fail before training if ffmpeg cannot run every training codec."""
+    from research.preprocessing import codecs
+
+    x = 0.1 * np.sin(np.arange(SR) * 2 * np.pi * 440 / SR)
+    for c in TRAIN_CODECS[1:]:
+        codecs.codec_roundtrip(x, SR, c)
+
+
 class TrainSet(Dataset):
     """``items``: (utt, label, audio_dir) triples, so corpora in different folders can mix."""
 
@@ -119,6 +149,8 @@ class TrainSet(Dataset):
         if self.aug == "telephony":
             x = augment(x.astype(np.float64), rng, p_tel=0.3, p_noise=0.3)
         x = pad_random(x, NB_SAMP, rng)
+        if self.aug == "codecs":  # on the 4 s crop: ffmpeg cost per item stays small
+            x = augment_codecs(x.astype(np.float64), rng)
         return torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)), label
 
 
@@ -247,7 +279,7 @@ def main(argv=None) -> None:
     ap.add_argument("--split", type=Path, default=SPLIT)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--init", default="AASIST-ASVspoof5", choices=["AASIST-ASVspoof5", "AASIST"])
-    ap.add_argument("--augment", default="telephony", choices=["telephony", "none"])
+    ap.add_argument("--augment", default="telephony", choices=["telephony", "codecs", "none"])
     ap.add_argument("--epochs", type=int, default=5)
     ap.add_argument("--max-steps", type=int, default=0, help="stop after this many steps (0: off)")
     ap.add_argument("--batch-size", type=int, default=24)
@@ -279,6 +311,8 @@ def main(argv=None) -> None:
     if bad:
         ap.error(f"unknown validation conditions {sorted(bad)}")
 
+    if args.augment == "codecs":
+        check_codecs()
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
     random.seed(args.seed)
@@ -327,7 +361,9 @@ def main(argv=None) -> None:
 
     run_info = {
         **info, "init": args.init, "init_weights_sha256": base.weights_sha256,
-        "augment": args.augment, "batch_size": args.batch_size, "lr": args.lr,
+        "augment": args.augment,
+        "train_codecs": list(TRAIN_CODECS) if args.augment == "codecs" else [],
+        "batch_size": args.batch_size, "lr": args.lr,
         "lr_min": args.lr_min, "epochs": args.epochs, "total_steps": total, "seed": args.seed,
         "val_conditions": args.val_conditions,
         "device": str(device), "torch": torch.__version__,
