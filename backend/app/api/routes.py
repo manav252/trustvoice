@@ -13,8 +13,9 @@ from backend.app.services.analysis import AnalysisService, InputError, Upload
 router = APIRouter(prefix="/api/v1")
 
 DISCLAIMER = (
-    "Research prototype using 2021 baseline detectors. Not a reliable deepfake detector: "
-    "verdicts on modern voice clones and on phone audio are often wrong."
+    "Research prototype using a public baseline detector (ASVspoof 5 AASIST). Not a reliable "
+    "deepfake detector: most genuine voices come out inconclusive, some clones pass, and "
+    "phone audio and newer voice generators were not part of its training."
 )
 
 

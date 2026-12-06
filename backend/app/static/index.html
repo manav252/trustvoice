@@ -68,8 +68,8 @@
     <p class="sub">Voice authenticity test page · research prototype</p>
   </header>
 
-  <p class="note" id="disclaimer">Uses 2021 baseline detectors. Verdicts on modern voice clones and on
-    phone-call audio are often wrong. Do not rely on them.</p>
+  <p class="note" id="disclaimer">Uses a public baseline detector. Most genuine voices come out
+    "inconclusive", some clones pass, and phone audio was not in its training. Do not rely on it.</p>
 
   <section class="card">
     <h2>1. Audio to check</h2>
@@ -206,7 +206,7 @@
       `${r.original_sample_rate} Hz, ${r.original_channels} ch · ${r.elapsed_s.toFixed(1)} s on server`;
     $("detRows").innerHTML = r.detectors.map((d) => `<tr><td>${esc(d.name)}</td>
       <td class="num">${d.file_score.toFixed(3)}</td><td class="num">${d.threshold.toFixed(3)}</td>
-      <td>${d.above_threshold ? "genuine" : "synthetic"}</td></tr>`).join("");
+      <td>${esc(d.vote || (d.above_threshold ? "genuine" : "synthetic"))}</td></tr>`).join("");
     $("windows").innerHTML = r.detectors.map((d) => `<div class="row" style="gap:8px">
       <span style="flex:0 0 64px">${esc(d.name)}</span><span class="bars">${d.window_scores.map((s) =>
       `<span class="bar ${s >= d.threshold ? "b-good" : "b-bad"}" title="${s.toFixed(2)}"></span>`).join("")}</span></div>`).join("") +

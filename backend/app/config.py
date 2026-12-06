@@ -22,7 +22,7 @@ class Settings:
         default_factory=lambda: int(os.environ.get("TRUSTVOICE_MAX_REFERENCES", "5"))
     )
     detectors: tuple[str, ...] = field(
-        default_factory=lambda: _env_list("TRUSTVOICE_DETECTORS", "aasist,rawnet2")
+        default_factory=lambda: _env_list("TRUSTVOICE_DETECTORS", "aasist5")
     )
     threads: int = field(default_factory=lambda: int(os.environ.get("TRUSTVOICE_THREADS", "4")))
     # Load models at startup. Tests set this to "0" to exercise the API without weights.

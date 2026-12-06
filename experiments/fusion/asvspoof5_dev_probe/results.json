@@ -1,0 +1,254 @@
+{
+  "command": "python scripts/calibrate_fuse.py --protocol-dir <abs>/protocols --cm aasist5=experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt --cm rawnet2=experiments/baseline/rawnet2_pretrained/asvspoof5_dev_subset10/scores.txt --cm aasist=experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10/scores.txt --fuse aasist5+rawnet2 --fuse aasist5+rawnet2+aasist --out experiments/fusion/asvspoof5_dev_probe/results.json",
+  "split": "datasets/splits/asvspoof5_dev_speaker_split_seed1234.json",
+  "protocol": "ASVspoof5.dev.track_1.tsv",
+  "score_files": {
+    "aasist5": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt",
+    "rawnet2": "experiments/baseline/rawnet2_pretrained/asvspoof5_dev_subset10/scores.txt",
+    "aasist": "experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10/scores.txt"
+  },
+  "n_trials": {
+    "dev_calibration": 6921,
+    "dev_report": 7172
+  },
+  "caveat": "dev_report is speaker-unseen, not attack-unseen (same A09-A16 as calibration)",
+  "official_metrics_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972",
+  "track1": {
+    "aasist5": {
+      "calibration": {
+        "w": [
+          0.5298569885006649
+        ],
+        "b": -3.7852444761597455,
+        "prior": 0.5
+      },
+      "n_report": {
+        "bonafide": 1546,
+        "spoof": 5626
+      },
+      "report": {
+        "min_dcf": 0.3063,
+        "eer_percent": 15.58,
+        "cllr_bits": 0.6277,
+        "min_cllr_bits": 0.4806,
+        "act_dcf": 0.3157
+      },
+      "cal_eer_threshold_llr": 0.1545,
+      "report_at_cal_eer_threshold": {
+        "frr_percent": 15.006,
+        "far_percent": 15.731
+      },
+      "report_at_llr_0": {
+        "frr_percent": 11.708,
+        "far_percent": 17.17
+      },
+      "verdict_band": {
+        "rate": 0.05,
+        "genuine_above_llr": 2.7301,
+        "synthetic_below_llr": -0.6218,
+        "report_percent_of_bonafide": {
+          "likely_genuine": 8.67,
+          "inconclusive": 87.52,
+          "likely_synthetic": 3.82
+        },
+        "report_percent_of_spoof": {
+          "likely_genuine": 5.23,
+          "inconclusive": 19.09,
+          "likely_synthetic": 75.68
+        }
+      },
+      "report_raw": {
+        "eer_percent": 15.58,
+        "cllr_bits_raw_as_llr": 3.4334
+      }
+    },
+    "rawnet2": {
+      "calibration": {
+        "w": [
+          0.15191098011332949
+        ],
+        "b": 1.3566158061516245,
+        "prior": 0.5
+      },
+      "n_report": {
+        "bonafide": 1546,
+        "spoof": 5626
+      },
+      "report": {
+        "min_dcf": 0.8311,
+        "eer_percent": 34.294,
+        "cllr_bits": 0.9262,
+        "min_cllr_bits": 0.878,
+        "act_dcf": 1.0
+      },
+      "cal_eer_threshold_llr": -0.2672,
+      "report_at_cal_eer_threshold": {
+        "frr_percent": 34.67,
+        "far_percent": 34.163
+      },
+      "report_at_llr_0": {
+        "frr_percent": 53.299,
+        "far_percent": 19.819
+      },
+      "verdict_band": {
+        "rate": 0.05,
+        "genuine_above_llr": 1.3505,
+        "synthetic_below_llr": -0.4679,
+        "report_percent_of_bonafide": {
+          "likely_genuine": 13.97,
+          "inconclusive": 80.47,
+          "likely_synthetic": 5.56
+        },
+        "report_percent_of_spoof": {
+          "likely_genuine": 4.25,
+          "inconclusive": 69.59,
+          "likely_synthetic": 26.16
+        }
+      },
+      "report_raw": {
+        "eer_percent": 34.294,
+        "cllr_bits_raw_as_llr": 5.523
+      }
+    },
+    "aasist": {
+      "calibration": {
+        "w": [
+          0.2886020030341155
+        ],
+        "b": 0.3747606246600792,
+        "prior": 0.5
+      },
+      "n_report": {
+        "bonafide": 1546,
+        "spoof": 5626
+      },
+      "report": {
+        "min_dcf": 0.9005,
+        "eer_percent": 39.128,
+        "cllr_bits": 0.9381,
+        "min_cllr_bits": 0.9243,
+        "act_dcf": 0.9246
+      },
+      "cal_eer_threshold_llr": -0.0446,
+      "report_at_cal_eer_threshold": {
+        "frr_percent": 41.591,
+        "far_percent": 36.509
+      },
+      "report_at_llr_0": {
+        "frr_percent": 43.79,
+        "far_percent": 34.021
+      },
+      "verdict_band": {
+        "rate": 0.05,
+        "genuine_above_llr": 1.0248,
+        "synthetic_below_llr": -0.7295,
+        "report_percent_of_bonafide": {
+          "likely_genuine": 12.74,
+          "inconclusive": 78.85,
+          "likely_synthetic": 8.41
+        },
+        "report_percent_of_spoof": {
+          "likely_genuine": 4.0,
+          "inconclusive": 70.51,
+          "likely_synthetic": 25.49
+        }
+      },
+      "report_raw": {
+        "eer_percent": 39.128,
+        "cllr_bits_raw_as_llr": 1.4604
+      }
+    },
+    "F1:aasist5+rawnet2": {
+      "calibration": {
+        "w": [
+          0.5283111943499599,
+          0.15022176370937446
+        ],
+        "b": -2.4869157849429393,
+        "prior": 0.5
+      },
+      "n_report": {
+        "bonafide": 1546,
+        "spoof": 5626
+      },
+      "report": {
+        "min_dcf": 0.3132,
+        "eer_percent": 16.436,
+        "cllr_bits": 0.586,
+        "min_cllr_bits": 0.4869,
+        "act_dcf": 0.318
+      },
+      "cal_eer_threshold_llr": 0.1958,
+      "report_at_cal_eer_threshold": {
+        "frr_percent": 15.718,
+        "far_percent": 16.708
+      },
+      "report_at_llr_0": {
+        "frr_percent": 11.449,
+        "far_percent": 18.041
+      },
+      "verdict_band": {
+        "rate": 0.05,
+        "genuine_above_llr": 2.4164,
+        "synthetic_below_llr": -0.6077,
+        "report_percent_of_bonafide": {
+          "likely_genuine": 20.31,
+          "inconclusive": 75.68,
+          "likely_synthetic": 4.01
+        },
+        "report_percent_of_spoof": {
+          "likely_genuine": 5.07,
+          "inconclusive": 19.02,
+          "likely_synthetic": 75.92
+        }
+      }
+    },
+    "F1:aasist5+rawnet2+aasist": {
+      "calibration": {
+        "w": [
+          0.6041223295925647,
+          0.03376783144727723,
+          0.43951707455346284
+        ],
+        "b": -3.5258457470983373,
+        "prior": 0.5
+      },
+      "n_report": {
+        "bonafide": 1546,
+        "spoof": 5626
+      },
+      "report": {
+        "min_dcf": 0.3739,
+        "eer_percent": 16.952,
+        "cllr_bits": 0.5323,
+        "min_cllr_bits": 0.5088,
+        "act_dcf": 0.385
+      },
+      "cal_eer_threshold_llr": 0.1935,
+      "report_at_cal_eer_threshold": {
+        "frr_percent": 18.305,
+        "far_percent": 16.513
+      },
+      "report_at_llr_0": {
+        "frr_percent": 15.071,
+        "far_percent": 18.219
+      },
+      "verdict_band": {
+        "rate": 0.05,
+        "genuine_above_llr": 1.7316,
+        "synthetic_below_llr": -1.0032,
+        "report_percent_of_bonafide": {
+          "likely_genuine": 46.64,
+          "inconclusive": 48.97,
+          "likely_synthetic": 4.4
+        },
+        "report_percent_of_spoof": {
+          "likely_genuine": 5.12,
+          "inconclusive": 24.83,
+          "likely_synthetic": 70.05
+        }
+      }
+    }
+  },
+  "wall_s": 0.7
+}

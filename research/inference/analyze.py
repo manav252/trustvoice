@@ -1,21 +1,26 @@
-"""Analyse one recording with the pretrained baselines (AASIST, RawNet2, optional ECAPA check).
+"""Analyse one recording with pretrained countermeasures (and an optional ECAPA speaker check).
 
 This is a *baseline* tool for trying the current models on your own audio. It is not the
-TrustVoice fusion model, and its verdicts are not calibrated for phone audio or for voice
-generators newer than the training data (see ``CAVEATS``).
+TrustVoice fusion model (see ``CAVEATS``).
 
 Pipeline (no hidden preprocessing; every step is listed in ``processing``):
 1. Load, down-mix to mono (mean) and resample to 16 kHz only if the file needs it.
-2. Cut into windows of 64,600 samples (~4.04 s, the length both detectors were evaluated on),
+2. Cut into windows of 64,600 samples (~4.04 s, the length the detectors were evaluated on),
    hop 2 s. If audio is left over, one more window is placed to end exactly at the end of the
    file (so it overlaps the previous one) instead of tiling a short leftover fragment, which
    the detectors score as fake. A clip shorter than one window gives one window, filled by
    the models' own official ``pad`` (tiling), exactly as in evaluation.
-3. Score every window with each detector (higher = more likely bona fide).
-4. Per detector, the file score is the median window score, compared with that detector's
-   EER threshold from our committed ASVspoof 2019 LA evaluation.
-5. Verdict: both detectors above threshold -> "likely genuine"; both below -> "likely
-   synthetic"; they disagree -> "inconclusive".
+3. Score every window with each detector (higher = more likely bona fide); the file score is
+   the median window score.
+4. Default detector ``aasist5`` (the ASVspoof 5 organisers' AASIST) is *calibrated*: the file
+   score is mapped to a log-likelihood ratio, and votes "genuine" only above the LLR that 5 %
+   of calibration spoofs exceed, "synthetic" only below the LLR that 5 % of calibration bona
+   fide fall under, otherwise "inconclusive". Map and thresholds come from
+   ``scripts/calibrate_fuse.py`` on ASVspoof 5 dev_calibration speakers (``PROBE``).
+   The 2021 detectors (``aasist``, ``rawnet2``) vote two-way at their ASVspoof 2019 LA EER
+   thresholds.
+5. Verdict: all detectors vote genuine -> "likely genuine"; all synthetic -> "likely
+   synthetic"; otherwise "inconclusive".
 6. With reference clips of the claimed speaker: ECAPA-TDNN cosine between the mean of the
    references' normalised embeddings and the whole test clip, compared with the SV-EER
    threshold from our ASVspoof 5 Track 2 subset run.
@@ -58,11 +63,12 @@ THRESHOLD_SOURCES = {
 }
 
 CAVEATS = (
-    "Baseline models from 2021, not the TrustVoice fusion model.",
-    "Detector thresholds come from ASVspoof 2019 LA (clean, 16 kHz). On the newer ASVspoof 5 "
-    "attacks AASIST's EER was 38%, so 'likely genuine' is weak evidence against modern clones.",
-    "Phone-quality audio shifts detector scores down (simulated 8 kHz mu-law: about -0.84 for "
-    "AASIST), so genuine phone audio is more often flagged.",
+    "Research baseline (the ASVspoof 5 organisers' AASIST), not the TrustVoice fusion model.",
+    "On held-out ASVspoof 5 dev speakers it called 5.2% of spoofs 'likely genuine' and 75.7% "
+    "'likely synthetic'; only 8.7% of genuine speech was called 'likely genuine' (87.5% "
+    "inconclusive). 'Inconclusive' is the expected result for most real voices.",
+    "It never saw codecs or phone audio in training; simulated 8 kHz phone audio shifted "
+    "detector scores towards 'fake' in our tests. Generators newer than ASVspoof 5 are unseen.",
     "The speaker check accepted 54% of ASVspoof 5 spoofs as the claimed speaker: a speaker "
     "match does not mean the voice is real.",
 )
@@ -77,8 +83,17 @@ def load_threshold(name: str) -> tuple[float, str]:
 class Calibration:
     a: float
     b: float
-    threshold_llr: float
+    threshold_llr: float  # calibration-half EER point (reported as the detector threshold)
+    genuine_above_llr: float  # only 5 % of calibration spoofs score higher
+    synthetic_below_llr: float  # only 5 % of calibration bona fide score lower
     source: str
+
+    def vote(self, llr: float) -> str:
+        if llr >= self.genuine_above_llr:
+            return "genuine"
+        if llr < self.synthetic_below_llr:
+            return "synthetic"
+        return "inconclusive"
 
     def llr(self, score: float) -> float:
         return self.a * score + self.b
@@ -94,7 +109,15 @@ def load_calibration(name: str) -> Calibration:
     (a,), b = r["calibration"]["w"], r["calibration"]["b"]
     if a <= 0:
         raise ValueError(f"{rel}: non-positive calibration slope for {system}")
-    return Calibration(a, b, float(r["cal_eer_threshold_llr"]), f"{rel}:track1.{system}")
+    band = r["verdict_band"]
+    return Calibration(
+        a,
+        b,
+        float(r["cal_eer_threshold_llr"]),
+        float(band["genuine_above_llr"]),
+        float(band["synthetic_below_llr"]),
+        f"{rel}:track1.{system}",
+    )
 
 
 @dataclass
@@ -106,6 +129,11 @@ class DetectorResult:
     file_score: float  # median of window scores
     above_threshold: bool  # True = looks bona fide to this detector
     file_llr: float | None = None  # calibrated log-likelihood ratio (bona fide vs spoof)
+    vote: str | None = None  # genuine | synthetic | inconclusive
+
+    def __post_init__(self):
+        if self.vote is None:  # uncalibrated detector: two-way vote at its threshold
+            self.vote = "genuine" if self.above_threshold else "synthetic"
 
 
 @dataclass
@@ -151,10 +179,10 @@ def analysis_windows(n: int, win: int = WIN, hop: int = HOP) -> list[tuple[int, 
 
 
 def _verdict(results: list[DetectorResult]) -> str:
-    votes = {r.above_threshold for r in results}
-    if votes == {True}:
+    votes = {r.vote for r in results}
+    if votes == {"genuine"}:
         return "likely genuine"
-    if votes == {False}:
+    if votes == {"synthetic"}:
         return "likely synthetic"
     return "inconclusive"
 
@@ -162,7 +190,7 @@ def _verdict(results: list[DetectorResult]) -> str:
 class FileAnalyzer:
     """Loads the models once; ``analyze`` can then be called for many files."""
 
-    def __init__(self, detectors: tuple[str, ...] = ("aasist", "rawnet2"), threads: int = 4):
+    def __init__(self, detectors: tuple[str, ...] = ("aasist5",), threads: int = 4):
         torch.set_num_threads(threads)
         self.detectors = {}
         for name in detectors:
@@ -215,6 +243,7 @@ class FileAnalyzer:
                     round(med, 4),
                     med >= thr,
                     round(cal.llr(med), 4) if cal else None,
+                    cal.vote(cal.llr(med)) if cal else None,
                 )
             )
         return Analysis(

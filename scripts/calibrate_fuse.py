@@ -75,6 +75,33 @@ def rates(bona: np.ndarray, spoof: np.ndarray, thr: float) -> dict[str, float]:
     }
 
 
+def verdict_band(cb, cs, rb, rs, rate: float = 0.05) -> dict:
+    """Three-way verdict thresholds fitted on cal; outcome shares measured on report.
+
+    ``genuine_above``: LLR exceeded by only ``rate`` of calibration spoofs.
+    ``synthetic_below``: LLR undercut by only ``rate`` of calibration bona fide.
+    """
+    hi = float(np.quantile(cs, 1 - rate))
+    lo = float(np.quantile(cb, rate))
+    if lo > hi:  # a very good detector: bands would overlap, use one cut
+        lo = hi = float(compute_eer(cb, cs)[1])
+
+    def shares(x):
+        return {
+            "likely_genuine": round(100 * float((x >= hi).mean()), 2),
+            "inconclusive": round(100 * float(((x >= lo) & (x < hi)).mean()), 2),
+            "likely_synthetic": round(100 * float((x < lo).mean()), 2),
+        }
+
+    return {
+        "rate": rate,
+        "genuine_above_llr": round(hi, 4),
+        "synthetic_below_llr": round(lo, 4),
+        "report_percent_of_bonafide": shares(rb),
+        "report_percent_of_spoof": shares(rs),
+    }
+
+
 def track1_report(cal: tuple[np.ndarray, np.ndarray], rep: tuple[np.ndarray, np.ndarray]):
     """Fit on cal ([N,K] bona, [M,K] spoof); report on rep."""
     fus = LogisticFusion().fit(*cal)
@@ -95,6 +122,7 @@ def track1_report(cal: tuple[np.ndarray, np.ndarray], rep: tuple[np.ndarray, np.
         "cal_eer_threshold_llr": round(float(eer_thr_cal), 4),
         "report_at_cal_eer_threshold": rates(rb, rs, eer_thr_cal),
         "report_at_llr_0": rates(rb, rs, 0.0),
+        "verdict_band": verdict_band(cb, cs, rb, rs),
     }
 
 
@@ -231,6 +259,8 @@ def main() -> None:
         return res
 
     results: dict = {
+        "command": "python scripts/calibrate_fuse.py "
+        + " ".join(a if not a.startswith("/") else "<abs>/" + Path(a).name for a in sys.argv[1:]),
         "split": _rel(args.split),
         "protocol": "ASVspoof5.dev.track_1.tsv",
         "score_files": {n: _rel(Path(p)) for n, p in cms.items()},

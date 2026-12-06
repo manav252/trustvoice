@@ -87,8 +87,8 @@ def main() -> int:
 
     steps = [
         ("env", lambda: sh([PY, "scripts/check_environment.py"])),
-        ("lint", lambda: sh(["ruff", "check", "."])),
-        ("format", lambda: sh(["ruff", "format", "--check", "."])),
+        ("lint", lambda: sh([PY, "-m", "ruff", "check", "."])),
+        ("format", lambda: sh([PY, "-m", "ruff", "format", "--check", "."])),
         ("tests", None if args.quick else lambda: sh([PY, "-m", "pytest", "-q"])),
         (
             "splits",

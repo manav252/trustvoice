@@ -33,9 +33,10 @@ def print_report(a) -> None:
     for d in a.detectors:
         side = "above" if d.above_threshold else "BELOW"
         wins = ", ".join(f"{x:.2f}" for x in d.window_scores)
+        llr = f"  LLR {d.file_llr:+.2f} -> {d.vote}" if d.file_llr is not None else ""
         print(
             f"  {d.name:8s} median score {d.file_score:9.4f}  "
-            f"({side} threshold {d.threshold:.4f})  windows: {wins}"
+            f"({side} threshold {d.threshold:.4f}){llr}  windows: {wins}"
         )
     print(f"  VERDICT: {a.verdict.upper()}")
     if a.speaker:
@@ -51,7 +52,7 @@ def main() -> int:
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--reference", nargs="+", help="clips of the claimed speaker's real voice")
     ap.add_argument(
-        "--detectors", nargs="+", default=["aasist", "rawnet2"], choices=["aasist", "rawnet2"]
+        "--detectors", nargs="+", default=["aasist5"], choices=["aasist5", "aasist", "rawnet2"]
     )
     ap.add_argument("--json", type=Path, help="also write full results here")
     ap.add_argument("--threads", type=int, default=4)

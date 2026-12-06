@@ -16,6 +16,7 @@ class DetectorOut(BaseModel):
         default=None,
         description="calibrated log-likelihood ratio, bona fide vs spoof (calibrated detectors)",
     )
+    vote: str | None = Field(default=None, description="genuine | synthetic | inconclusive")
 
 
 class SpeakerOut(BaseModel):

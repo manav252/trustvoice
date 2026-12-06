@@ -50,12 +50,13 @@ def _models_fetched() -> bool:
     )
 
 
-@pytest.mark.skipif(not _models_fetched(), reason="fetch AASIST and RawNet2 first")
 def test_calibration_loaded_from_probe_results(tmp_path, monkeypatch):
     import json
 
-    res = {"track1": {"aasist5": {"calibration": {"w": [0.5], "b": -1.0, "prior": 0.5},
-                                  "cal_eer_threshold_llr": 0.25}}}  # fmt: skip
+    res = {"track1": {"aasist5": {
+        "calibration": {"w": [0.5], "b": -1.0, "prior": 0.5}, "cal_eer_threshold_llr": 0.25,
+        "verdict_band": {"genuine_above_llr": 2.0, "synthetic_below_llr": -0.5},
+    }}}  # fmt: skip
     (tmp_path / "r.json").write_text(json.dumps(res))
     monkeypatch.setattr(an, "ROOT", tmp_path)
     monkeypatch.setitem(an.CALIBRATION_SOURCES, "aasist5", ("r.json", "aasist5"))
@@ -63,8 +64,29 @@ def test_calibration_loaded_from_probe_results(tmp_path, monkeypatch):
     assert c.llr(4.0) == pytest.approx(1.0)
     assert c.threshold_raw == pytest.approx(2.5)  # 0.5 * 2.5 - 1 = 0.25
     assert c.source == "r.json:track1.aasist5"
+    assert [c.vote(x) for x in (2.0, 1.9, -0.5, -0.6)] == [
+        "genuine", "inconclusive", "inconclusive", "synthetic",
+    ]  # fmt: skip
 
 
+def test_committed_probe_calibration_is_usable():
+    c = an.load_calibration("aasist5")
+    assert c.a > 0 and c.synthetic_below_llr <= c.threshold_llr <= c.genuine_above_llr
+
+
+def test_verdict_with_inconclusive_votes():
+    d = an.DetectorResult("aasist5", 0.0, "s", [1.0], 1.0, True, 0.3, "inconclusive")
+    assert an._verdict([d]) == "inconclusive"
+    assert an._verdict([_r(True)]) == "likely genuine"
+
+
+def _models_fetched() -> bool:
+    from research.models.antispoofing import aasist
+
+    return (aasist._EXTERNAL / "asvspoof5" / "Baseline-AASIST" / "models" / "AASIST.py").exists()
+
+
+@pytest.mark.skipif(not _models_fetched(), reason="run scripts/fetch_aasist.sh first")
 def test_end_to_end_on_stereo_44k_file(tmp_path):
     rng = np.random.default_rng(0)
     p = tmp_path / "noise.wav"
@@ -72,5 +94,7 @@ def test_end_to_end_on_stereo_44k_file(tmp_path):
     a = an.FileAnalyzer().analyze(p)
     assert a.processing == ["mono:mean", "resample:44100->16000"]
     assert a.original_channels == 2 and a.duration_s == pytest.approx(5.0, abs=1e-3)
-    assert len(a.windows) == 2 and {d.name for d in a.detectors} == {"aasist", "rawnet2"}
+    assert len(a.windows) == 2 and [d.name for d in a.detectors] == ["aasist5"]
+    d = a.detectors[0]
+    assert d.file_llr is not None and d.vote in {"genuine", "synthetic", "inconclusive"}
     assert a.verdict in {"likely genuine", "likely synthetic", "inconclusive"}

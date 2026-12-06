@@ -105,9 +105,9 @@ def test_503_without_models():
 def _models_fetched() -> bool:
     from research.models.antispoofing import aasist, rawnet2
 
-    return (aasist.DEFAULT_REPO_DIR / "models" / "AASIST.py").exists() and (
-        rawnet2.default_weights_path().exists()
-    )
+    return (
+        aasist._EXTERNAL / "asvspoof5" / "Baseline-AASIST" / "models" / "AASIST.py"
+    ).exists() and (rawnet2.default_weights_path().exists())
 
 
 @pytest.mark.skipif(not _models_fetched(), reason="fetch AASIST and RawNet2 first")
@@ -120,5 +120,6 @@ def test_end_to_end_real_models_stereo_44k():
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["processing"] == ["mono:mean", "resample:44100->16000"]
-    assert {d["name"] for d in body["detectors"]} == {"aasist", "rawnet2"}
+    assert [d["name"] for d in body["detectors"]] == ["aasist5"]
+    assert body["detectors"][0]["vote"] in {"genuine", "synthetic", "inconclusive"}
     assert len(body["windows"]) == 2
