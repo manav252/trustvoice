@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Score a dataset with the official pretrained AASIST. Resumable.
+"""Score a dataset with an official pretrained countermeasure (AASIST or RawNet2). Resumable.
 
 Output: ``<out>`` in the official AASIST score format, one line per utterance:
     ``<utt_id> <attack|-> <bonafide|spoof> <score>``
@@ -20,6 +20,7 @@ import os
 import platform
 import sys
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from research.datasets.manifest import read_manifest  # noqa: E402
+from research.models.antispoofing import rawnet2  # noqa: E402
 from research.models.antispoofing.aasist import AASIST_COMMIT, OfficialAASIST  # noqa: E402
 from research.preprocessing.degradation import mulaw_roundtrip  # noqa: E402
 
@@ -64,6 +66,7 @@ def file_sha256(path: Path | None) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--model", default="aasist", choices=["aasist", "rawnet2"])
     ap.add_argument("--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev"])
     ap.add_argument("--data-root", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -72,6 +75,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, help="score at most N (more) utterances, e.g. timing")
     ap.add_argument("--batch-size", type=int, default=24)  # official config value
     ap.add_argument("--threads", type=int, default=os.cpu_count())
+    ap.add_argument("--io-workers", type=int, default=8, help="threads prefetching audio")
     ap.add_argument("--num-shards", type=int, default=1, help="split trials across processes")
     ap.add_argument("--shard-index", type=int, default=0, help="this process scores trials[i::n]")
     args = ap.parse_args()
@@ -88,17 +92,23 @@ def main() -> int:
         raise SystemExit("need 0 <= --shard-index < --num-shards")
     trials = trials[args.shard_index :: args.num_shards]
 
-    aasist = OfficialAASIST("AASIST")
+    if args.model == "aasist":
+        cm = OfficialAASIST("AASIST")
+        model_meta = {"model": "AASIST (official pretrained)", "aasist_commit": AASIST_COMMIT}
+        score_desc = "out[:, 1] (bona fide logit)"
+    else:
+        cm = rawnet2.OfficialRawNet2()
+        model_meta = {"model": "RawNet2 DF (official pretrained)", "commit": rawnet2.COMMIT}
+        score_desc = "out[:, 1] (log P(bona fide))"
     meta = {
-        "model": "AASIST (official pretrained)",
-        "aasist_commit": AASIST_COMMIT,
-        "weights_sha256": aasist.weights_sha256,
+        **model_meta,
+        "weights_sha256": cm.weights_sha256,
         "dataset": args.dataset,
         "n_trials": len(trials),
         "degrade": args.degrade,
         "subset_ids_sha256": file_sha256(args.subset_ids),
         "input": "sf.read -> official pad(64600) -> float32",
-        "score": "out[:, 1] (bona fide logit)",
+        "score": score_desc,
         "batch_size": args.batch_size,
         "shard": f"{args.shard_index}/{args.num_shards}",
     }
@@ -144,18 +154,29 @@ def main() -> int:
 
     t_start = time.perf_counter()
     n = 0
-    with open(args.out, "a") as fh:
-        for i in range(0, len(todo), args.batch_size):
-            chunk = todo[i : i + args.batch_size]
-            xs = []
-            for _, _, _, path in chunk:
-                x, sr = sf.read(str(path))  # float64, as in the official loader
-                if sr != 16000 or x.ndim != 1:
-                    raise SystemExit(f"{path}: expected 16 kHz mono, got sr={sr} shape={x.shape}")
-                if args.degrade == "mulaw":
-                    x = mulaw_roundtrip(x[None].astype(np.float32), sr)[0].astype(np.float64)
-                xs.append(aasist.pad(x))
-            scores = aasist.score_batch(torch.from_numpy(np.stack(xs)).float())
+
+    def load(path: Path) -> np.ndarray:
+        x, sr = sf.read(str(path))  # float64, as in the official loader
+        if sr != 16000 or x.ndim != 1:
+            raise SystemExit(f"{path}: expected 16 kHz mono, got sr={sr} shape={x.shape}")
+        if args.degrade == "mulaw":
+            x = mulaw_roundtrip(x[None].astype(np.float32), sr)[0].astype(np.float64)
+        return cm.pad(x)
+
+    batches = [todo[i : i + args.batch_size] for i in range(0, len(todo), args.batch_size)]
+    # Reads are latency-bound on network disks: load batch b+1 in threads while b is scored.
+    pool = ThreadPoolExecutor(args.io_workers)
+
+    def submit(b: int) -> list[Future]:
+        return [pool.submit(load, t[3]) for t in batches[b]] if b < len(batches) else []
+
+    pending = submit(0)
+    with open(args.out, "a") as fh, pool:
+        for b, chunk in enumerate(batches):
+            xs = [f.result() for f in pending]
+            pending = submit(b + 1)
+            i = b * args.batch_size
+            scores = cm.score_batch(torch.from_numpy(np.stack(xs)).float())
             fh.write(
                 "".join(
                     f"{u} {a} {k} {s:.8f}\n" for (u, a, k, _), s in zip(chunk, scores, strict=True)
