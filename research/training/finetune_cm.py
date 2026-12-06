@@ -12,7 +12,8 @@ TrustVoice additions (ours, not part of the official recipe; off with ``--augmen
   SNR. These are simulations; ASVspoof 5 train/dev contain no codec conditions.
 
 Validation: a seeded, stratified subset of ``dev_calibration`` speakers only (``dev_report``
-is never touched here). The checkpoint with the lowest official minDCF is kept as best.pt.
+is never touched here), scored clean and through the simulated phone channel; the checkpoint
+with the lowest mean official minDCF over the two is kept as best.pt.
 
 Resuming: ``last.pt`` (model, optimiser, scheduler, step, RNG states, best so far) is written
 every ``--ckpt-every`` steps and at each epoch end; rerunning the *same* command continues
@@ -100,8 +101,9 @@ class TrainSet(Dataset):
 
 
 class EvalSet(Dataset):
-    def __init__(self, items, audio_dir: Path, pad_fn):
+    def __init__(self, items, audio_dir: Path, pad_fn, telephony: bool = False):
         self.items, self.audio_dir, self.pad_fn = items, Path(audio_dir), pad_fn
+        self.telephony = telephony
 
     def __len__(self) -> int:
         return len(self.items)
@@ -109,6 +111,8 @@ class EvalSet(Dataset):
     def __getitem__(self, i: int):
         utt, label = self.items[i]
         x, _ = sf.read(str(self.audio_dir / f"{utt}.flac"))
+        if self.telephony:  # deterministic simulated phone channel (8 kHz G.711 mu-law)
+            x = mulaw_roundtrip(x[None], SR)[0]
         return torch.from_numpy(self.pad_fn(x).astype(np.float32)), label
 
 
@@ -157,17 +161,23 @@ def build_items(args) -> tuple[list, list, dict]:
 
 
 @torch.no_grad()
-def validate(model, loader, device) -> dict:
-    model.eval()
+def _min_dcf(model, loader, device) -> dict:
     scores, labels = [], []
     for x, y in loader:
         _, out = model(x.to(device))
         scores.append(out[:, 1].float().cpu().numpy())
         labels.append(y.numpy())
-    model.train()
     s, y = np.concatenate(scores), np.concatenate(labels)
     t1 = a5.track1(s[y == 1], s[y == 0])
-    return {"min_dcf": t1["min_dcf"], "eer_percent": 100 * t1["eer"]}
+    return {"min_dcf": round(t1["min_dcf"], 4), "eer_percent": round(100 * t1["eer"], 3)}
+
+
+def validate(model, loaders: dict, device) -> dict:
+    """Official minDCF/EER per validation condition; ``min_dcf`` is their mean (model selection)."""
+    model.eval()
+    res = {name: _min_dcf(model, ld, device) for name, ld in loaders.items()}
+    model.train()
+    return {"min_dcf": round(float(np.mean([r["min_dcf"] for r in res.values()])), 4), **res}
 
 
 def main(argv=None) -> None:
@@ -188,9 +198,21 @@ def main(argv=None) -> None:
     ap.add_argument("--train-fraction", type=float, default=1.0)
     ap.add_argument("--val-fraction", type=float, default=0.05)
     ap.add_argument("--val-every", type=int, default=1000)
+    ap.add_argument(
+        "--val-conditions", default="clean,telephony",
+        help="comma list of clean,telephony; best.pt minimises the mean minDCF over them",
+    )  # fmt: skip
     ap.add_argument("--ckpt-every", type=int, default=250)
     ap.add_argument("--num-workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1234)
+    ap.add_argument(
+        "--time-budget-h", type=float, default=0.0,
+        help="stop cleanly (validate + checkpoint) after this many hours of training (0: off)",
+    )  # fmt: skip
+    ap.add_argument(
+        "--resume-from", type=Path, default=None,
+        help="folder with last.pt (and best.pt, metrics.jsonl) from an earlier session",
+    )  # fmt: skip
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args(argv)
 
@@ -216,9 +238,16 @@ def main(argv=None) -> None:
         opt, T_max=max(total, 1), eta_min=args.lr_min
     )
     crit = nn.CrossEntropyLoss(weight=torch.tensor([0.1, 0.9], device=device))
-    state = {"step": 0, "epoch": 0, "best_min_dcf": float("inf"), "best_step": None}
+    state = {"step": 0, "epoch": 0, "best_min_dcf": float("inf"), "best_step": None, "total": total}
 
     last = out / "last.pt"
+    if args.resume_from and not last.exists():
+        import shutil
+
+        for name in ("last.pt", "best.pt", "metrics.jsonl"):
+            if (args.resume_from / name).exists():
+                shutil.copy2(args.resume_from / name, out / name)
+        print(f"copied checkpoint files from {args.resume_from}")
     if last.exists():
         ck = torch.load(last, map_location=device, weights_only=False)
         if ck["train_ids_sha256"] != info["train_ids_sha256"]:
@@ -227,6 +256,9 @@ def main(argv=None) -> None:
         opt.load_state_dict(ck["opt"])
         sched.load_state_dict(ck["sched"])
         state = ck["state"]
+        if state.setdefault("total", total) != total:
+            print(f"keeping the checkpoint's schedule: {state['total']} steps (args give {total})")
+            total = state["total"]
         torch.set_rng_state(ck["torch_rng"])
         print(f"resumed at step {state['step']} (epoch {state['epoch']})")
 
@@ -234,14 +266,19 @@ def main(argv=None) -> None:
         **info, "init": args.init, "init_weights_sha256": base.weights_sha256,
         "augment": args.augment, "batch_size": args.batch_size, "lr": args.lr,
         "lr_min": args.lr_min, "epochs": args.epochs, "total_steps": total, "seed": args.seed,
+        "val_conditions": args.val_conditions,
         "device": str(device), "torch": torch.__version__,
     }  # fmt: skip
     (out / "run_info.json").write_text(json.dumps(run_info, indent=2) + "\n")
 
-    val_loader = DataLoader(
-        EvalSet(dv, args.dev_audio_dir, base.pad), batch_size=args.batch_size * 2,
-        num_workers=args.num_workers,
-    )  # fmt: skip
+    val_loaders = {
+        c: DataLoader(
+            EvalSet(dv, args.dev_audio_dir, base.pad, telephony=c == "telephony"),
+            batch_size=args.batch_size * 2,
+            num_workers=args.num_workers,
+        )  # fmt: skip
+        for c in args.val_conditions.split(",")
+    }
 
     def save_last():
         tmp = out / "last.pt.tmp"
@@ -257,8 +294,22 @@ def main(argv=None) -> None:
             fh.write(json.dumps(rec) + "\n")
         print(json.dumps(rec))
 
+    def run_validation():
+        v = validate(model, val_loaders, device)
+        v.update(step=state["step"])
+        if v["min_dcf"] < state["best_min_dcf"]:
+            state["best_min_dcf"], state["best_step"] = v["min_dcf"], state["step"]
+            torch.save(model.state_dict(), out / "best.pt")
+            v["new_best"] = True
+        log({"val": v})
+
+    if state["step"] == 0:
+        run_validation()  # the starting checkpoint, on the same validation set
+
     t0 = time.time()
-    while state["step"] < total:
+    budget_s = args.time_budget_h * 3600
+    out_of_time = False
+    while state["step"] < total and not out_of_time:
         train_set.epoch = state["epoch"]
         gen.manual_seed(args.seed + state["epoch"])
         order = torch.randperm(len(train_set), generator=gen).tolist()[
@@ -281,21 +332,20 @@ def main(argv=None) -> None:
                 lr = sched.get_last_lr()[0]
                 log({"step": state["step"], "loss": round(loss.item(), 5), "lr": lr,
                      "elapsed_s": round(time.time() - t0, 1)})  # fmt: skip
-            if state["step"] % args.val_every == 0 or state["step"] == total:
-                v = validate(model, val_loader, device)
-                v.update(step=state["step"])
-                if v["min_dcf"] < state["best_min_dcf"]:
-                    state["best_min_dcf"], state["best_step"] = v["min_dcf"], state["step"]
-                    torch.save(model.state_dict(), out / "best.pt")
-                    v["new_best"] = True
-                log({"val": v})
+            out_of_time = bool(budget_s) and time.time() - t0 > budget_s
+            if state["step"] % args.val_every == 0 or state["step"] == total or out_of_time:
+                run_validation()
             if state["step"] % args.ckpt_every == 0:
                 save_last()
-            if state["step"] >= total:
+            if state["step"] >= total or out_of_time:
                 break
         if state["step"] == (state["epoch"] + 1) * steps_per_epoch:
             state["epoch"] += 1
         save_last()
+    if out_of_time:
+        log({"stopped": "time budget", "step": state["step"], "of": total,
+             "best_min_dcf": state["best_min_dcf"], "best_step": state["best_step"]})  # fmt: skip
+        return
     log({"done": True, "best_min_dcf": state["best_min_dcf"], "best_step": state["best_step"]})
 
 

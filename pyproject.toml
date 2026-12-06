@@ -38,3 +38,10 @@ extend-exclude = [".venv", "external"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# notebooks are copy-paste cells: compact argument lists and imports after shell steps
+"*.ipynb" = ["E401", "E402", "E501", "I001"]
+
+[tool.ruff.format]
+exclude = ["*.ipynb"]

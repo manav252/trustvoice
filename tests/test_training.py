@@ -50,24 +50,47 @@ def _args(tmp_path, audio, proto, split, steps):
 def test_train_checkpoint_resume(tmp_path):
     torch.set_num_threads(2)
     audio, proto, split = _fake_corpus(tmp_path)
-    finetune_cm.main(_args(tmp_path, audio, proto, split, steps=2))
+    args = _args(tmp_path, audio, proto, split, steps=5)
+    finetune_cm.main(args + ["--time-budget-h", "1e-9"])  # an interrupted session
     run = tmp_path / "run"
     ck = torch.load(run / "last.pt", weights_only=False)
-    assert ck["state"]["step"] == 2 and ck["state"]["epoch"] == 0
+    assert ck["state"]["step"] == 1 and ck["state"]["epoch"] == 0 and ck["state"]["total"] == 5
     info = json.loads((run / "run_info.json").read_text())
     assert (
         info["n_train"] == 16 and info["n_train_bonafide"] == 8 and info["augment"] == "telephony"
     )
 
-    # resume with a higher budget: continues into epoch 1 (4 steps per epoch); validation runs
-    # every 3 steps and at the end of each invocation
-    finetune_cm.main(_args(tmp_path, audio, proto, split, steps=5))
+    # the same command again continues into epoch 1 (4 steps per epoch). Validation runs on the
+    # starting checkpoint, when time runs out, every 3 steps and at the end
+    finetune_cm.main(args)
     ck = torch.load(run / "last.pt", weights_only=False)
     assert ck["state"]["step"] == 5 and ck["state"]["epoch"] == 1
     recs = [json.loads(x) for x in (run / "metrics.jsonl").read_text().splitlines()]
     vals = [r["val"] for r in recs if "val" in r]
-    assert [v["step"] for v in vals] == [2, 3, 5] and (run / "best.pt").exists()
-    assert recs[-1]["done"] is True
+    assert [v["step"] for v in vals] == [0, 1, 3, 5] and (run / "best.pt").exists()
+    assert {"clean", "telephony"} <= set(vals[0]) and recs[-1]["done"] is True
+
+    # a resumed run keeps its checkpoint's schedule even if the arguments change
+    finetune_cm.main(_args(tmp_path, audio, proto, split, steps=8))
+    assert torch.load(run / "last.pt", weights_only=False)["state"]["step"] == 5
+
+
+def test_time_budget_stops_cleanly_and_resume_from_other_folder(tmp_path):
+    torch.set_num_threads(2)
+    audio, proto, split = _fake_corpus(tmp_path)
+    args = _args(tmp_path, audio, proto, split, steps=5)
+    finetune_cm.main(args + ["--time-budget-h", "1e-9"])  # stops after the first step
+    run = tmp_path / "run"
+    recs = [json.loads(x) for x in (run / "metrics.jsonl").read_text().splitlines()]
+    assert recs[-1]["stopped"] == "time budget" and recs[-1]["step"] == 1
+    assert [r["val"]["step"] for r in recs if "val" in r] == [0, 1]
+    assert torch.load(run / "last.pt", weights_only=False)["state"]["step"] == 1
+
+    # a new session: empty out-dir, checkpoint copied in from the earlier session's folder
+    args2 = [a if a != str(run) else str(tmp_path / "run2") for a in args]
+    finetune_cm.main(args2 + ["--resume-from", str(run)])
+    ck = torch.load(tmp_path / "run2" / "last.pt", weights_only=False)
+    assert ck["state"]["step"] == 5
 
 
 def test_pad_random_and_augment_are_bounded():
