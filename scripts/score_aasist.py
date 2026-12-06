@@ -57,6 +57,14 @@ def load_trials(dataset: str, data_root: Path) -> list[tuple[str, str, str, Path
         for r in read_manifest(ROOT / "datasets/manifests/asvspoof5/dev.csv"):
             utt = r.sample_id.split(":", 1)[1]
             trials.append((utt, r.generator_id or "-", r.label, data_root / r.audio_path))
+    elif dataset == "in_the_wild":  # data_root = $TRUSTVOICE_DATA_ROOT/InTheWild
+        import csv
+
+        with (data_root / "meta.csv").open() as fh:
+            for r in csv.DictReader(fh):
+                key = {"bona-fide": "bonafide", "spoof": "spoof"}[r["label"]]
+                attack = "-" if key == "bonafide" else "ITW"  # generators are not labelled
+                trials.append((r["file"], attack, key, data_root / "wavs" / r["file"]))
     else:
         raise ValueError(dataset)
     return trials
@@ -69,7 +77,9 @@ def file_sha256(path: Path | None) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", default="aasist", choices=["aasist", "aasist5", "rawnet2"])
-    ap.add_argument("--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev"])
+    ap.add_argument(
+        "--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev", "in_the_wild"]
+    )
     ap.add_argument("--data-root", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument(
