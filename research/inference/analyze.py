@@ -1,0 +1,188 @@
+"""Analyse one recording with the pretrained baselines (AASIST, RawNet2, optional ECAPA check).
+
+This is a *baseline* tool for trying the current models on your own audio. It is not the
+TrustVoice fusion model, and its verdicts are not calibrated for phone audio or for voice
+generators newer than the training data (see ``CAVEATS``).
+
+Pipeline (no hidden preprocessing; every step is listed in ``processing``):
+1. Load, down-mix to mono (mean) and resample to 16 kHz only if the file needs it.
+2. Cut into windows of 64,600 samples (~4.04 s, the length both detectors were evaluated on),
+   hop 2 s. If audio is left over, one more window is placed to end exactly at the end of the
+   file (so it overlaps the previous one) instead of tiling a short leftover fragment, which
+   the detectors score as fake. A clip shorter than one window gives one window, filled by
+   the models' own official ``pad`` (tiling), exactly as in evaluation.
+3. Score every window with each detector (higher = more likely bona fide).
+4. Per detector, the file score is the median window score, compared with that detector's
+   EER threshold from our committed ASVspoof 2019 LA evaluation.
+5. Verdict: both detectors above threshold -> "likely genuine"; both below -> "likely
+   synthetic"; they disagree -> "inconclusive".
+6. With reference clips of the claimed speaker: ECAPA-TDNN cosine between the mean of the
+   references' normalised embeddings and the whole test clip, compared with the SV-EER
+   threshold from our ASVspoof 5 Track 2 subset run.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from research.preprocessing.audio_io import load_audio
+from research.preprocessing.segmentation import window_bounds
+
+ROOT = Path(__file__).resolve().parents[2]
+SR = 16000
+WIN = 64600
+HOP = 32000
+
+THRESHOLD_SOURCES = {
+    "aasist": (
+        "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/results.json",
+        "eer_threshold",
+    ),
+    "rawnet2": (
+        "experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10/results.json",
+        "eer_threshold",
+    ),
+    "ecapa": (
+        "experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/results.json",
+        "sv_eer_threshold",
+    ),
+}
+
+CAVEATS = (
+    "Baseline models from 2021, not the TrustVoice fusion model.",
+    "Detector thresholds come from ASVspoof 2019 LA (clean, 16 kHz). On the newer ASVspoof 5 "
+    "attacks AASIST's EER was 38%, so 'likely genuine' is weak evidence against modern clones.",
+    "Phone-quality audio shifts detector scores down (simulated 8 kHz mu-law: about -0.84 for "
+    "AASIST), so genuine phone audio is more often flagged.",
+    "The speaker check accepted 54% of ASVspoof 5 spoofs as the claimed speaker: a speaker "
+    "match does not mean the voice is real.",
+)
+
+
+def load_threshold(name: str) -> tuple[float, str]:
+    rel, key = THRESHOLD_SOURCES[name]
+    return float(json.loads((ROOT / rel).read_text())[key]), f"{rel}:{key}"
+
+
+@dataclass
+class DetectorResult:
+    name: str
+    threshold: float
+    threshold_source: str
+    window_scores: list[float]
+    file_score: float  # median of window scores
+    above_threshold: bool  # True = looks bona fide to this detector
+
+
+@dataclass
+class SpeakerResult:
+    references: list[str]
+    cosine: float
+    threshold: float
+    threshold_source: str
+    match: bool
+
+
+@dataclass
+class Analysis:
+    path: str
+    duration_s: float
+    original_sample_rate: int
+    original_channels: int
+    processing: list[str]
+    windows: list[tuple[float, float]]  # (start_s, end_s) of real audio per window
+    detectors: list[DetectorResult]
+    verdict: str
+    speaker: SpeakerResult | None = None
+    caveats: list[str] = field(default_factory=lambda: list(CAVEATS))
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def _load_16k_mono(path: str | Path) -> tuple[np.ndarray, object, list[str]]:
+    a = load_audio(path, target_sr=SR, mono=True)
+    return a.waveform[0].astype(np.float64), a.original, list(a.processing)
+
+
+def analysis_windows(n: int, win: int = WIN, hop: int = HOP) -> list[tuple[int, int]]:
+    """Full windows at ``hop``; a leftover tail gets one extra window ending at ``n``.
+    Shorter than ``win`` -> a single (0, n) window, to be tiled by the model's pad()."""
+    if n <= win:
+        return [(0, n)]
+    bounds = window_bounds(n, win, hop, tail="drop")
+    if bounds[-1][1] < n:
+        bounds.append((n - win, n))
+    return bounds
+
+
+def _verdict(results: list[DetectorResult]) -> str:
+    votes = {r.above_threshold for r in results}
+    if votes == {True}:
+        return "likely genuine"
+    if votes == {False}:
+        return "likely synthetic"
+    return "inconclusive"
+
+
+class FileAnalyzer:
+    """Loads the models once; ``analyze`` can then be called for many files."""
+
+    def __init__(self, detectors: tuple[str, ...] = ("aasist", "rawnet2"), threads: int = 4):
+        torch.set_num_threads(threads)
+        self.detectors = {}
+        for name in detectors:
+            if name == "aasist":
+                from research.models.antispoofing.aasist import OfficialAASIST
+
+                self.detectors[name] = OfficialAASIST("AASIST")
+            elif name == "rawnet2":
+                from research.models.antispoofing.rawnet2 import OfficialRawNet2
+
+                self.detectors[name] = OfficialRawNet2()
+            else:
+                raise ValueError(f"unknown detector {name!r}")
+        self.thresholds = {n: load_threshold(n) for n in self.detectors}
+        self._encoder = None
+
+    def _speaker(self, wav: np.ndarray, references: list[str]) -> SpeakerResult:
+        from research.models.speaker import ecapa
+
+        if self._encoder is None:
+            self._encoder = ecapa.ECAPASpeakerEncoder()
+        refs = [self._encoder.embed(_load_16k_mono(r)[0], SR) for r in references]
+        model = ecapa.speaker_model(np.stack(refs))
+        cos = float(ecapa.cosine(model, self._encoder.embed(wav, SR)))
+        thr, src = load_threshold("ecapa")
+        return SpeakerResult([str(r) for r in references], round(cos, 4), thr, src, cos >= thr)
+
+    def analyze(self, path: str | Path, references: list[str] | None = None) -> Analysis:
+        wav, info, steps = _load_16k_mono(path)
+        bounds = analysis_windows(len(wav))
+        results = []
+        for name, model in self.detectors.items():
+            batch = np.stack([model.pad(wav[s:e]) for s, e in bounds])
+            scores = model.score_batch(torch.from_numpy(batch).float())
+            thr, src = self.thresholds[name]
+            med = float(np.median(scores))
+            results.append(
+                DetectorResult(
+                    name, thr, src, [round(float(x), 4) for x in scores], round(med, 4), med >= thr
+                )
+            )
+        return Analysis(
+            path=str(path),
+            duration_s=round(len(wav) / SR, 3),
+            original_sample_rate=info.sample_rate,
+            original_channels=info.channels,
+            processing=steps,
+            windows=[(round(s / SR, 3), round(e / SR, 3)) for s, e in bounds],
+            detectors=results,
+            verdict=_verdict(results),
+            speaker=self._speaker(wav, references) if references else None,
+        )
