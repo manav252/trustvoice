@@ -282,3 +282,73 @@ Official metrics on raw scores (minDCF does not depend on calibration; Cllr/actD
 | AASIST, ASVspoof 5 dev subset | 38.43 % | 0.875 | 0.916 | 1.410 |
 | RawNet2, 2019 LA eval subset | 4.60 % | 0.104 | 0.169 | 0.620 |
 | RawNet2, ASVspoof 5 dev subset | 34.54 % | 0.828 | 0.883 | 5.569 |
+
+### Day 7 — ASVspoof 5 baseline, calibration and fusion probe, Week 2 prototype
+
+**The organisers' ASVspoof 5 AASIST** (`AASIST-ASVspoof5`, trained on ASVspoof 5 train), same seeded subsets as the other baselines:
+
+| Subset | EER | minDCF | min Cllr |
+|---|---|---|---|
+| ASVspoof 5 dev, 14,093 trials | **15.12 %** (README, full dev: 15.2 %) | 0.313 | 0.490 |
+
+Per attack (EER, each attack vs all bona fide): A14 1.1, A11 3.6, A09 4.5, A10 4.9, A13 9.9, A15 10.1, A16 12.7, **A12 73.6 %**. A12 is ranked *more* bona fide than real speech. This is the attack ECAPA also accepts 97.7 % of the time (Day 5), so neither branch covers it.
+
+**Calibration and fusion probe** (`scripts/run_probe.sh` → `experiments/fusion/asvspoof5_dev_probe/results.json`). Fitted on the 6,921 subset trials from `dev_calibration` speakers and reported on the 7,172 from `dev_report` speakers (1,546 bona fide, 5,626 spoof). Official metrics:
+
+| System (report half) | minDCF | EER | Cllr | min Cllr | actDCF |
+|---|---|---|---|---|---|
+| AASIST-ASVspoof5, calibrated | **0.306** | 15.6 % | 0.628 | 0.481 | **0.316** |
+| RawNet2 (2021), calibrated | 0.831 | 34.3 % | 0.926 | 0.878 | 1.000 |
+| AASIST (2019), calibrated | 0.901 | 39.1 % | 0.938 | 0.924 | 0.925 |
+| F1 fusion AASIST-ASVspoof5 + RawNet2 | 0.313 | 16.4 % | 0.586 | 0.487 | 0.318 |
+| F1 fusion of all three | 0.374 | 17.0 % | 0.532 | 0.509 | 0.385 |
+
+- **Calibration fixes the operating point.** Raw AASIST-ASVspoof5 logits treated as LLRs give actDCF 0.974 and Cllr 3.39 on the full subset. A two-parameter map fitted on other speakers brings actDCF to 0.316, within 0.01 of the minDCF.
+- **The 2021 detectors add nothing usable.** Fusing them lowers Cllr slightly but makes minDCF and EER worse on unseen speakers. Fusion F2/F3 must therefore wait for a second *ASVspoof 5-trained* branch; it cannot reuse these.
+- **Three-way verdict for the prototype** (`verdict_band`). "Likely genuine" requires an LLR above the value 5 % of calibration spoofs exceed. "Likely synthetic" requires an LLR below the value 5 % of calibration bona fide fall under. On `dev_report`:
+
+| | likely genuine | inconclusive | likely synthetic |
+|---|---|---|---|
+| bona fide | 8.7 % | 87.5 % | 3.8 % |
+| spoof | 5.2 % | 19.1 % | 75.7 % |
+
+  Both 5 % targets held on unseen speakers (5.2 % and 3.8 %). The detector is useful for flagging fakes, but at this strictness it almost never confirms a real voice.
+
+**Cross-dataset, the other way round.** AASIST-ASVspoof5 on the 2019 LA eval subset (7,119 trials) gets **33.7 % EER**, minDCF 0.619. The 2019-trained AASIST gets 0.95 % on the same trials. The worst attacks are A16–A19 at 54–60 %, i.e. ranked as more genuine than real speech. Neither model transfers across datasets in either direction (38.4 % one way, 33.7 % the other). For the spoof branch this means training on more than one corpus and evaluating on an unseen one; ASVspoof 5 alone is not enough.
+
+**Spoofing-aware speaker verification (SASV)**: ECAPA cosine with AASIST-ASVspoof5 (calibrated on Track 1 `dev_calibration`), on the 100-speaker Track 2 subset. Split by enrollment speaker: 430 trials per class for calibration, 570 for reporting. Official a-DCF cost model (Ptrg 0.9, Pnon 0.05, Pspf 0.05).
+
+| System (report half) | min a-DCF | a-DCF at calibration-fitted threshold(s) | spoofs accepted | targets rejected |
+|---|---|---|---|---|
+| ECAPA only | 0.302 | 0.353 | 8.1 % | 26.3 % |
+| C0 product rule | 0.298 | 0.310 | 18.1 % | 9.8 % |
+| C1 two thresholds | n/a (no single score) | **0.290** | 19.0 % | 7.7 % |
+
+- The improvements are small and come from a sample of 570 trials per class, so they may not survive a larger test.
+- Under this cost model a missed target costs most, so every fitted operating point accepts many spoofs: 18–19 % even with the CM in the loop. A product that must reject clones needs a different cost setting, chosen on purpose, not this default.
+- The CM threshold C1 picked (raw 5.43) is far below the Track 1 EER threshold (7.48). With the default costs the CM is used only to veto the most obvious fakes.
+
+**Prototype switched to the calibrated detector.** `scripts/analyze_file.py`, `POST /api/v1/analyze` and the test page now default to `aasist5` with the LLR map and verdict band above. Responses carry `file_llr` and a per-detector `vote`, and the caveats quote the measured verdict rates. The 2019 detectors remain available with `--detectors` / `TRUSTVOICE_DETECTORS`.
+
+**Training path for the spoof branch.** `research/training/finetune_cm.py` follows the official ASVspoof 5 recipe (weighted CE, Adam 1e-4, cosine schedule, random 4 s crops). It adds optional simulated telephony, gain and white-noise augmentation, labelled as ours. It validates on `dev_calibration` only and is resumable to the batch: `last.pt` holds model, optimiser, scheduler, RNG and file-list hash. `research/notebooks/finetune_cm_kaggle_colab.ipynb` streams the chosen Zenodo tar parts with MD5 checks and runs it on a Kaggle or Colab GPU. Status: tested on CPU with synthetic audio (train, checkpoint, resume, validate); **not yet run on a GPU or on real training data**.
+
+**Checks:** 134 tests pass (3 need the protocol env var). `scripts/smoke_test.py` passes all steps, including the score regression for all three detectors (max diff ≤ 1.9e-6 against committed scores).
+
+## Week 2 — Prototype and training path
+
+Started early, alongside Days 5–7; everything below is committed.
+
+- **API** (`backend/`): FastAPI `GET /api/v1/health`, `POST /api/v1/analyze`. Limits on size, length and references; ffmpeg fallback for formats libsndfile cannot read. Reference clips only with `consent=true`. Uploads are deleted after every request and nothing is stored. 7 API tests, one of which runs the real models end to end.
+- **Mobile test page** at `/`: records unprocessed audio in the browser (echo cancellation, noise suppression and AGC off) as WAV, or uploads a file. Shows the verdict, per-window scores and caveats.
+- **Container and deployment guide** (`Dockerfile`, `requirements-serve.txt`, `docs/deployment.md`): CPU image with weights fetched and hash-checked at build time, offline at runtime. Not yet built: there is no Docker daemon here. A from-scratch build simulation passed, and it caught one bug, fixed: ECAPA had tried to reach the Hub without an HF cache.
+- **Calibrated default detector and fine-tuning path:** see Day 7.
+
+**Open, and needs the project owner:**
+1. A public HTTPS deployment, needed for microphone recording on phones (e.g. Hugging Face Spaces). It publishes the service, so it needs an account decision.
+2. A GPU fine-tuning run on Kaggle or Colab (the notebook needs a GitHub token secret for the private repo).
+3. Project licence; verification of the remaining dataset licences; a source of Hindi synthetic speech.
+
+**Next research steps:**
+1. Fine-tune AASIST-ASVspoof5 with telephony augmentation and report on `dev_report` and simulated phone audio.
+2. Add a second training corpus to reduce the cross-dataset collapse measured above.
+3. Choose a cost setting for the product that reflects clone rejection, and refit the SASV operating point on it.

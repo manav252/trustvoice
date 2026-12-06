@@ -32,6 +32,9 @@ LA_PROTOCOL = "ASVspoof2019/LA/ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.e
 REGRESSION = {  # model -> committed score file containing the trials re-scored
     "aasist": "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/scores.txt",
     "rawnet2": "experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10/scores.txt",
+    "aasist5": (
+        "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof2019_la_eval_subset10/scores.txt"
+    ),
 }
 
 

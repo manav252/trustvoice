@@ -16,7 +16,15 @@ TrustVoice is a research project with a production track. It aims to detect AI-g
 | AASIST (2019 LA) | ASVspoof 2019 LA eval, 71,237 trials | EER 0.83 %, min t-DCF 0.0275 (matches the paper) |
 | AASIST (2019 LA) | ASVspoof 5 dev, 10 % subset (14,093) | EER 38.4 %, minDCF 0.875 |
 | RawNet2 (2021 DF) | ASVspoof 5 dev, 10 % subset | EER 34.5 %, minDCF 0.828 |
+| AASIST, ASVspoof 5 organisers' baseline | ASVspoof 5 dev, 10 % subset | EER 15.1 %, minDCF 0.313; A12 73.6 % |
+| same, calibrated on `dev_calibration` | `dev_report` speakers (7,172) | minDCF 0.306, actDCF 0.316 (raw: 0.974) |
+| same | ASVspoof 2019 LA eval subset (7,119) | EER 33.7 % (2019-trained AASIST: 0.95 %) |
 | ECAPA-TDNN (VoxCeleb) | ASVspoof 5 Track 2 subset | SV-EER 2.2 %, but accepts 53.8 % of spoofs as the target |
+| ECAPA + calibrated AASIST (SASV, C1) | Track 2 subset, report speakers | a-DCF 0.290 vs 0.353 ECAPA alone (570 trials per class) |
+
+The CLI and API default to the calibrated ASVspoof 5 AASIST with three outcomes. On held-out
+speakers it called 75.7 % of spoofs "likely synthetic" and 5.2 % "likely genuine". It called
+87.5 % of genuine speech "inconclusive", so it rarely confirms a real voice.
 
 Weekly details: [`docs/weekly_progress.md`](docs/weekly_progress.md). Metric definitions and
 splits: [`docs/experiment_protocol.md`](docs/experiment_protocol.md).
