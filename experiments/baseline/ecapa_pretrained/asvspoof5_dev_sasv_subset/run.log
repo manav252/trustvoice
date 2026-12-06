@@ -1,0 +1,67 @@
+100 speakers (of 361 eligible), 3000 trials, 3229 utterances to embed
+cached 0, embedding 3229 now with 4 workers x 1 thread
+200/3229 embedded, 4.23 utt/s, eta 11.9 min
+400/3229 embedded, 4.44 utt/s, eta 10.6 min
+600/3229 embedded, 4.62 utt/s, eta 9.5 min
+800/3229 embedded, 4.64 utt/s, eta 8.7 min
+1000/3229 embedded, 4.71 utt/s, eta 7.9 min
+1200/3229 embedded, 4.77 utt/s, eta 7.1 min
+1400/3229 embedded, 4.81 utt/s, eta 6.3 min
+1600/3229 embedded, 4.84 utt/s, eta 5.6 min
+1800/3229 embedded, 4.84 utt/s, eta 4.9 min
+2000/3229 embedded, 4.84 utt/s, eta 4.2 min
+2200/3229 embedded, 4.85 utt/s, eta 3.5 min
+2400/3229 embedded, 4.83 utt/s, eta 2.9 min
+2600/3229 embedded, 4.82 utt/s, eta 2.2 min
+2800/3229 embedded, 4.83 utt/s, eta 1.5 min
+3000/3229 embedded, 4.71 utt/s, eta 0.8 min
+3200/3229 embedded, 4.44 utt/s, eta 0.1 min
+3229/3229 embedded, 4.41 utt/s, eta 0.0 min
+{
+ "model": "speechbrain/spkrec-ecapa-voxceleb@0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+ "embedding_sha256": "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2",
+ "data": "ASVspoof 5 dev, Track 2 protocols",
+ "selection": {
+  "n_speakers": 100,
+  "eligible_speakers": 361,
+  "per_class": 10,
+  "seed": 1234
+ },
+ "n_trials": {
+  "target": 1000,
+  "nontarget": 1000,
+  "spoof": 1000
+ },
+ "scoring": "cosine(mean of length-normalised enrollment embeddings, test embedding)",
+ "sv_eer_percent": 2.2,
+ "sv_eer_threshold": 0.3401,
+ "spf_eer_percent": 14.9,
+ "spf_eer_threshold": 0.658,
+ "at_sv_eer_threshold": {
+  "target_rejected_percent": 2.1,
+  "nontarget_accepted_percent": 2.2,
+  "spoof_accepted_percent": 53.8,
+  "spoof_accepted_by_attack_percent": {
+   "A09": 97.8,
+   "A10": 95.4,
+   "A11": 4.3,
+   "A12": 97.7,
+   "A13": 0.0,
+   "A14": 0.8,
+   "A15": 65.5,
+   "A16": 60.2
+  }
+ },
+ "mean_cosine": {
+  "target": 0.7469,
+  "nontarget": 0.1023,
+  "spoof": 0.37
+ },
+ "embedding": {
+  "n_utterances": 3229,
+  "audio_hours": 6.94,
+  "wall_s_this_run": 732.8,
+  "workers": 4,
+  "cpu_count": 4
+ }
+}
