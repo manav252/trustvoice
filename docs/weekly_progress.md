@@ -167,7 +167,7 @@ python scripts/visualize_samples.py --manifest datasets/manifests/asvspoof5/dev.
 pytest -q && ruff check .
 ```
 
-### Day 4 — AASIST baseline (awaiting approval)
+### Day 4 — AASIST baseline ✅
 
 All numbers below are from command output; result files are in `experiments/baseline/aasist_pretrained/`.
 

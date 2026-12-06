@@ -26,7 +26,7 @@ Limits come from environment variables:
 | `TRUSTVOICE_MAX_UPLOAD_MB` | 25 | per-file size limit |
 | `TRUSTVOICE_MAX_DURATION_S` | 180 | per-file length limit |
 | `TRUSTVOICE_MAX_REFERENCES` | 5 | reference clips per request |
-| `TRUSTVOICE_DETECTORS` | `aasist,rawnet2` | which detectors run |
+| `TRUSTVOICE_DETECTORS` | `aasist5` | which detectors run (`aasist5`, `aasist`, `rawnet2`) |
 | `TRUSTVOICE_THREADS` | 4 | torch CPU threads |
 
 ## 1. Local run
