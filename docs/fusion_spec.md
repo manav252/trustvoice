@@ -6,7 +6,8 @@
 >   on `dev_report`.
 > - F1 with the 2019-trained detectors does not help (minDCF 0.313 / 0.374), so F2/F3 need a second
 >   ASVspoof 5-trained branch.
-> - C1 beats ASV-only on a-DCF (0.290 vs 0.353) and C0 is close (0.310), on small samples.
+> - C1 a-DCF 0.290 vs ASV-only 0.353 (C0 0.310), but neither difference is significant
+>   (speaker bootstrap, 57 speakers): hypothesis C is still open.
 > - The default a-DCF costs accept 18–19 % of spoofs, so the product cost setting is an open decision (§8).
 
 Status: **specification, not results.** Every design choice below is tied to a measurement we

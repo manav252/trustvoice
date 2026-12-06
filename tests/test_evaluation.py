@@ -89,3 +89,19 @@ def test_official_a_dcf_perfect_and_bounded():
     rng = np.random.default_rng(0)
     r = a5.min_a_dcf(rng.normal(size=300), rng.normal(size=300), rng.normal(size=300))
     assert 0 < r["min_a_dcf"] <= 1.0 + 1e-9
+
+
+def test_cluster_bootstrap_mean_interval():
+    from research.evaluation.bootstrap import cluster_bootstrap
+
+    rng = np.random.default_rng(0)
+    # 200 clusters of 10 trials sharing a cluster effect: trial-level resampling would be too narrow
+    effect = np.repeat(rng.normal(0, 1, 200), 10)
+    x = effect + rng.normal(0, 0.1, 2000)
+    clusters = np.repeat(np.arange(200), 10)
+    r = cluster_bootstrap(clusters, lambda i: {"mean": x[i].mean()}, n_boot=500)["mean"]
+    se = 1 / np.sqrt(200)  # cluster means have SD ~1
+    assert r["ci95"][0] < x.mean() < r["ci95"][1]
+    assert r["sd"] == pytest.approx(se, rel=0.25)
+    width_trial = 2 * 1.96 * x.std() / np.sqrt(2000)
+    assert r["ci95"][1] - r["ci95"][0] > 2 * width_trial

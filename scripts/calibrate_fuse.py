@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from research.evaluation import asvspoof5_metrics as a5  # noqa: E402
+from research.evaluation.bootstrap import cluster_bootstrap  # noqa: E402
 from research.evaluation.calibration import LogisticFusion, cllr, min_cllr  # noqa: E402
 from research.evaluation.metrics import compute_eer  # noqa: E402
 
@@ -123,6 +124,36 @@ def track1_report(cal: tuple[np.ndarray, np.ndarray], rep: tuple[np.ndarray, np.
         "report_at_cal_eer_threshold": rates(rb, rs, eer_thr_cal),
         "report_at_llr_0": rates(rb, rs, 0.0),
         "verdict_band": verdict_band(cb, cs, rb, rs),
+    }, fus
+
+
+def track1_bootstrap(rep_llr, keys, spk, reference, n_boot):
+    """Speaker-level CIs for report-half minDCF / actDCF (official functions) of every system,
+    and for each system's paired difference from ``reference``."""
+
+    def stat(idx):
+        y = keys[idx]
+        b, s = y == "bonafide", y == "spoof"
+        if not b.any() or not s.any():
+            return {}
+        res = {}
+        for name, llr in rep_llr.items():
+            t1 = a5.track1(llr[idx][b], llr[idx][s])
+            res[f"{name}|min_dcf"] = t1["min_dcf"]
+            res[f"{name}|act_dcf"] = t1["act_dcf"]
+        for name in rep_llr:
+            if name != reference:
+                for m in ("min_dcf", "act_dcf"):
+                    res[f"diff|{name} - {reference}|{m}"] = (
+                        res[f"{name}|{m}"] - res[f"{reference}|{m}"]
+                    )
+        return res
+
+    return {
+        "method": f"speaker-level bootstrap, {n_boot} resamples of dev_report speakers; "
+        "calibration fixed from dev_calibration",
+        "n_speakers": int(np.unique(spk).size),
+        "intervals": cluster_bootstrap(spk, stat, n_boot=n_boot),
     }
 
 
@@ -157,7 +188,7 @@ def best_threshold_2d(cal_cls) -> tuple[float, float]:
     return best[1], best[2]
 
 
-def sasv_probe(asv_path, cm_name, cm_path, cm_cal_llr, spk_part):
+def sasv_probe(asv_path, cm_name, cm_path, cm_cal_llr, spk_part, n_boot=0):
     """cm_cal_llr: LogisticFusion fitted for the CM on Track 1 dev_calibration."""
     cm_scores = read_cm(cm_path)
     rows = {p: {"target": [], "nontarget": [], "spoof": []} for p in PARTS}
@@ -170,10 +201,11 @@ def sasv_probe(asv_path, cm_name, cm_path, cm_cal_llr, spk_part):
         part = spk_part.get(enr)
         if part is None:
             raise SystemExit(f"enrollment speaker {enr} is in neither split part")
-        rows[part][cls].append((cm_scores[utt][1], float(asv)))
+        rows[part][cls].append((cm_scores[utt][1], float(asv), enr))
     if missing:
         raise SystemExit(f"{missing} SASV trials have no CM score in {cm_path}")
-    d = {p: {k: np.array(v) for k, v in r.items()} for p, r in rows.items()}
+    d = {p: {k: np.array([v[:2] for v in r[k]]) for k in r} for p, r in rows.items()}
+    rep_spk = {k: np.array([v[2] for v in rows["dev_report"][k]]) for k in rows["dev_report"]}
     cal, rep = d["dev_calibration"], d["dev_report"]
 
     asv_cal = LogisticFusion().fit(cal["target"][:, 1:], cal["nontarget"][:, 1:])
@@ -218,7 +250,47 @@ def sasv_probe(asv_path, cm_name, cm_path, cm_cal_llr, spk_part):
         "report_target_rejected_percent": round(100 * float(1 - acc(rep["target"]).mean()), 2),
         "note": "C1 has no single score, so only the actual a-DCF at the fitted thresholds",
     }
+    if n_boot:
+        out["bootstrap"] = sasv_bootstrap(rep, rep_spk, systems, cal, (tc, ta), n_boot)
     return out
+
+
+def sasv_bootstrap(rep, rep_spk, systems, cal, c1_thr, n_boot):
+    """Speaker-level CIs for the report-half a-DCFs at the calibration-fitted operating points,
+    and for the paired differences C0 - ASV-only and C1 - ASV-only."""
+    classes = ("target", "nontarget", "spoof")
+    x = np.concatenate([rep[k] for k in classes])
+    cls = np.concatenate([np.full(len(rep[k]), k) for k in classes])
+    spk = np.concatenate([rep_spk[k] for k in classes])
+    thr = {}
+    for name, f in systems.items():
+        thr[name] = best_threshold_1d(*(f(cal[k]) for k in classes))
+    score = {name: f(x) for name, f in systems.items()}
+    tc, ta = c1_thr
+
+    def stat(idx):
+        c = cls[idx]
+        m = [c == k for k in classes]
+        if not all(mm.any() for mm in m):
+            return {}
+        res = {}
+        for name, s in score.items():
+            v = s[idx]
+            res[f"{name}_a_dcf"] = a_dcf_at(*(v[mm] for mm in m), lambda z, t=thr[name]: z >= t)
+        xi = x[idx]
+        res["c1_two_thresholds_a_dcf"] = a_dcf_at(
+            *(xi[mm] for mm in m), lambda z: (z[:, 0] >= tc) & (z[:, 1] >= ta)
+        )
+        res["diff_c0_minus_asv_only"] = res["c0_product_rule_a_dcf"] - res["asv_only_a_dcf"]
+        res["diff_c1_minus_asv_only"] = res["c1_two_thresholds_a_dcf"] - res["asv_only_a_dcf"]
+        return res
+
+    return {
+        "method": f"speaker-level bootstrap, {n_boot} resamples of dev_report enrollment speakers; "
+        "thresholds fixed from dev_calibration",
+        "n_speakers": int(np.unique(spk).size),
+        "a_dcf_at_cal_operating_points": cluster_bootstrap(spk, stat, n_boot=n_boot),
+    }
 
 
 def main() -> None:
@@ -230,6 +302,7 @@ def main() -> None:
     ap.add_argument("--sasv-asv", type=Path, help="ECAPA scores.tsv (enr utt key class score)")
     ap.add_argument("--sasv-cm", help="name=scores.txt for the SASV test utterances")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--bootstrap", type=int, default=1000, help="speaker resamples (0: off)")
     args = ap.parse_args()
     t0 = time.time()
 
@@ -270,9 +343,12 @@ def main() -> None:
         "track1": {},
     }
     fitted = {}
+    rep_llr = {}  # report-half LLR of every system, over the same report trials
+    rep_mask = part == "dev_report"
     for n in cms:
         cal, rep = split_xy([n])
-        results["track1"][n] = track1_report(cal, rep)
+        results["track1"][n], fus = track1_report(cal, rep)
+        rep_llr[n] = fus.transform(mat[n][rep_mask][:, None])
         results["track1"][n]["report_raw"] = {
             "eer_percent": round(100 * compute_eer(rep[0][:, 0], rep[1][:, 0])[0], 3),
             "cllr_bits_raw_as_llr": round(cllr(rep[0][:, 0], rep[1][:, 0]), 4),
@@ -281,13 +357,21 @@ def main() -> None:
     for spec in args.fuse:
         names = spec.split("+")
         cal, rep = split_xy(names)
-        results["track1"]["F1:" + spec] = track1_report(cal, rep)
+        results["track1"]["F1:" + spec], fus = track1_report(cal, rep)
+        rep_llr["F1:" + spec] = fus.transform(np.c_[tuple(mat[k][rep_mask] for k in names)])
+    if args.bootstrap:
+        results["track1_bootstrap"] = track1_bootstrap(
+            rep_llr, keys[rep_mask], np.array([utt_spk[u] for u in np.array(ids)[rep_mask]]),
+            reference=next(iter(cms)), n_boot=args.bootstrap,
+        )  # fmt: skip
 
     if args.sasv_asv and args.sasv_cm:
         name, path = args.sasv_cm.split("=", 1)
         if name not in fitted:
             raise SystemExit(f"--sasv-cm {name} needs a matching --cm for its calibration")
-        results["track2_sasv"] = sasv_probe(args.sasv_asv, name, Path(path), fitted[name], spk_part)
+        results["track2_sasv"] = sasv_probe(
+            args.sasv_asv, name, Path(path), fitted[name], spk_part, n_boot=args.bootstrap
+        )
         results["track2_sasv"]["asv_scores"] = _rel(args.sasv_asv)
         results["track2_sasv"]["cm_scores"] = _rel(Path(path))
 

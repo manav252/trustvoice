@@ -20,7 +20,7 @@ TrustVoice is a research project with a production track. It aims to detect AI-g
 | same, calibrated on `dev_calibration` | `dev_report` speakers (7,172) | minDCF 0.306, actDCF 0.316 (raw: 0.974) |
 | same | ASVspoof 2019 LA eval subset (7,119) | EER 33.7 % (2019-trained AASIST: 0.95 %) |
 | ECAPA-TDNN (VoxCeleb) | ASVspoof 5 Track 2 subset | SV-EER 2.2 %, but accepts 53.8 % of spoofs as the target |
-| ECAPA + calibrated AASIST (SASV, C1) | Track 2 subset, report speakers | a-DCF 0.290 vs 0.353 ECAPA alone (570 trials per class) |
+| ECAPA + calibrated AASIST (SASV, C1) | Track 2 subset, report speakers | a-DCF 0.290 vs 0.353 ECAPA alone; difference not significant (95 % CI −0.140 to +0.006, 57 speakers) |
 
 The CLI and API default to the calibrated ASVspoof 5 AASIST with three outcomes. On held-out
 speakers it called 75.7 % of spoofs "likely synthetic" and 5.2 % "likely genuine". It called

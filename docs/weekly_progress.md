@@ -304,7 +304,7 @@ Per attack (EER, each attack vs all bona fide): A14 1.1, A11 3.6, A09 4.5, A10 4
 | F1 fusion of all three | 0.374 | 17.0 % | 0.532 | 0.509 | 0.385 |
 
 - **Calibration fixes the operating point.** Raw AASIST-ASVspoof5 logits treated as LLRs give actDCF 0.974 and Cllr 3.39 on the full subset. A two-parameter map fitted on other speakers brings actDCF to 0.316, within 0.01 of the minDCF.
-- **The 2021 detectors add nothing usable.** Fusing them lowers Cllr slightly but makes minDCF and EER worse on unseen speakers. Fusion F2/F3 must therefore wait for a second *ASVspoof 5-trained* branch; it cannot reuse these.
+- **The 2021 detectors add nothing usable.** Fusing them lowers Cllr slightly but does not improve minDCF (speaker-level bootstrap over 370 report speakers: F1 with RawNet2 − alone = +0.007, 95 % CI [−0.013, +0.024]). Adding the 2019 AASIST as well is clearly worse (+0.068, CI [+0.039, +0.094]). AASIST-ASVspoof5 calibrated: minDCF 0.306, CI [0.278, 0.333]. Fusion F2/F3 must therefore wait for a second *ASVspoof 5-trained* branch; it cannot reuse these.
 - **Three-way verdict for the prototype** (`verdict_band`). "Likely genuine" requires an LLR above the value 5 % of calibration spoofs exceed. "Likely synthetic" requires an LLR below the value 5 % of calibration bona fide fall under. On `dev_report`:
 
 | | likely genuine | inconclusive | likely synthetic |
@@ -324,7 +324,7 @@ Per attack (EER, each attack vs all bona fide): A14 1.1, A11 3.6, A09 4.5, A10 4
 | C0 product rule | 0.298 | 0.310 | 18.1 % | 9.8 % |
 | C1 two thresholds | n/a (no single score) | **0.290** | 19.0 % | 7.7 % |
 
-- The improvements are small and come from a sample of 570 trials per class, so they may not survive a larger test.
+- **Not significant.** A speaker-level bootstrap (1,000 resamples of the 57 report-half enrollment speakers, thresholds fixed) gives C1 − ASV-only = −0.063, 95 % CI [−0.140, +0.006], and C0 − ASV-only = −0.043, CI [−0.128, +0.030]. Both intervals include 0. The SASV fusion gain is **not established** on this subset; it needs the full Track 2 trial list.
 - Under this cost model a missed target costs most, so every fitted operating point accepts many spoofs: 18–19 % even with the CM in the loop. A product that must reject clones needs a different cost setting, chosen on purpose, not this default.
 - The CM threshold C1 picked (raw 5.43) is far below the Track 1 EER threshold (7.48). With the default costs the CM is used only to veto the most obvious fakes.
 

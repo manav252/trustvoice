@@ -250,6 +250,156 @@
       }
     }
   },
+  "track1_bootstrap": {
+    "method": "speaker-level bootstrap, 1000 resamples of dev_report speakers; calibration fixed from dev_calibration",
+    "n_speakers": 370,
+    "intervals": {
+      "aasist5|min_dcf": {
+        "value": 0.3063,
+        "ci95": [
+          0.2776,
+          0.3325
+        ],
+        "sd": 0.0146
+      },
+      "aasist5|act_dcf": {
+        "value": 0.3157,
+        "ci95": [
+          0.2887,
+          0.3441
+        ],
+        "sd": 0.0144
+      },
+      "rawnet2|min_dcf": {
+        "value": 0.8311,
+        "ci95": [
+          0.7901,
+          0.8593
+        ],
+        "sd": 0.0175
+      },
+      "rawnet2|act_dcf": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "sd": 0.0
+      },
+      "aasist|min_dcf": {
+        "value": 0.9005,
+        "ci95": [
+          0.86,
+          0.9311
+        ],
+        "sd": 0.0179
+      },
+      "aasist|act_dcf": {
+        "value": 0.9246,
+        "ci95": [
+          0.8793,
+          0.9732
+        ],
+        "sd": 0.0232
+      },
+      "F1:aasist5+rawnet2|min_dcf": {
+        "value": 0.3132,
+        "ci95": [
+          0.2836,
+          0.3363
+        ],
+        "sd": 0.0138
+      },
+      "F1:aasist5+rawnet2|act_dcf": {
+        "value": 0.318,
+        "ci95": [
+          0.2914,
+          0.3468
+        ],
+        "sd": 0.0145
+      },
+      "F1:aasist5+rawnet2+aasist|min_dcf": {
+        "value": 0.3739,
+        "ci95": [
+          0.3428,
+          0.4049
+        ],
+        "sd": 0.0166
+      },
+      "F1:aasist5+rawnet2+aasist|act_dcf": {
+        "value": 0.385,
+        "ci95": [
+          0.3519,
+          0.4218
+        ],
+        "sd": 0.0182
+      },
+      "diff|rawnet2 - aasist5|min_dcf": {
+        "value": 0.5248,
+        "ci95": [
+          0.4738,
+          0.5651
+        ],
+        "sd": 0.023
+      },
+      "diff|rawnet2 - aasist5|act_dcf": {
+        "value": 0.6843,
+        "ci95": [
+          0.6559,
+          0.7113
+        ],
+        "sd": 0.0144
+      },
+      "diff|aasist - aasist5|min_dcf": {
+        "value": 0.5941,
+        "ci95": [
+          0.5413,
+          0.6386
+        ],
+        "sd": 0.0241
+      },
+      "diff|aasist - aasist5|act_dcf": {
+        "value": 0.6089,
+        "ci95": [
+          0.5547,
+          0.6632
+        ],
+        "sd": 0.0282
+      },
+      "diff|F1:aasist5+rawnet2 - aasist5|min_dcf": {
+        "value": 0.0069,
+        "ci95": [
+          -0.0133,
+          0.0237
+        ],
+        "sd": 0.0094
+      },
+      "diff|F1:aasist5+rawnet2 - aasist5|act_dcf": {
+        "value": 0.0023,
+        "ci95": [
+          -0.0202,
+          0.0243
+        ],
+        "sd": 0.0113
+      },
+      "diff|F1:aasist5+rawnet2+aasist - aasist5|min_dcf": {
+        "value": 0.0675,
+        "ci95": [
+          0.0392,
+          0.0936
+        ],
+        "sd": 0.0143
+      },
+      "diff|F1:aasist5+rawnet2+aasist - aasist5|act_dcf": {
+        "value": 0.0693,
+        "ci95": [
+          0.0385,
+          0.0979
+        ],
+        "sd": 0.0155
+      }
+    }
+  },
   "track2_sasv": {
     "cm": "aasist5",
     "n_trials": {
@@ -295,8 +445,54 @@
       "report_target_rejected_percent": 7.72,
       "note": "C1 has no single score, so only the actual a-DCF at the fitted thresholds"
     },
+    "bootstrap": {
+      "method": "speaker-level bootstrap, 1000 resamples of dev_report enrollment speakers; thresholds fixed from dev_calibration",
+      "n_speakers": 57,
+      "a_dcf_at_cal_operating_points": {
+        "asv_only_a_dcf": {
+          "value": 0.3528,
+          "ci95": [
+            0.2741,
+            0.4318
+          ],
+          "sd": 0.0411
+        },
+        "c0_product_rule_a_dcf": {
+          "value": 0.3097,
+          "ci95": [
+            0.2493,
+            0.3719
+          ],
+          "sd": 0.031
+        },
+        "c1_two_thresholds_a_dcf": {
+          "value": 0.2897,
+          "ci95": [
+            0.2331,
+            0.3505
+          ],
+          "sd": 0.0297
+        },
+        "diff_c0_minus_asv_only": {
+          "value": -0.0431,
+          "ci95": [
+            -0.1275,
+            0.0304
+          ],
+          "sd": 0.0404
+        },
+        "diff_c1_minus_asv_only": {
+          "value": -0.0632,
+          "ci95": [
+            -0.1404,
+            0.0055
+          ],
+          "sd": 0.0376
+        }
+      }
+    },
     "asv_scores": "experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/scores.tsv",
     "cm_scores": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_sasv_subset/scores.txt"
   },
-  "wall_s": 0.9
+  "wall_s": 17.2
 }
