@@ -1,0 +1,417 @@
+{
+  "experiment": "cross-corpus check of the A12 veto rules on ASVspoof 2019 LA eval",
+  "scores": {
+    "aasist5": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof2019_la_eval_subset10/scores.txt",
+    "aasist": "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/scores.txt"
+  },
+  "rules_from": "experiments/fusion/asvspoof5_dev_a12/results.json",
+  "n": {
+    "bonafide": 736,
+    "spoof": 6383,
+    "speakers": 67
+  },
+  "caveat": "the 2019 AASIST was trained on ASVspoof 2019 LA train (same corpus); not an unseen-attack test for the veto. Thresholds frozen from ASVspoof 5 dev_calibration.",
+  "bootstrap_method": "speaker-level, 1000 resamples",
+  "rules": {
+    "veto_0pct": {
+      "bonafide": {
+        "genuine": 16.85,
+        "inconclusive": 81.93,
+        "synthetic": 1.22
+      },
+      "spoof": {
+        "genuine": 8.74,
+        "inconclusive": 56.54,
+        "synthetic": 34.72
+      },
+      "per_attack": {
+        "A07": {
+          "detected_pct": 24.85,
+          "called_genuine_pct": 0.0
+        },
+        "A08": {
+          "detected_pct": 56.62,
+          "called_genuine_pct": 0.0
+        },
+        "A09": {
+          "detected_pct": 93.08,
+          "called_genuine_pct": 0.0
+        },
+        "A10": {
+          "detected_pct": 17.31,
+          "called_genuine_pct": 0.81
+        },
+        "A11": {
+          "detected_pct": 94.7,
+          "called_genuine_pct": 0.0
+        },
+        "A12": {
+          "detected_pct": 4.07,
+          "called_genuine_pct": 5.5
+        },
+        "A13": {
+          "detected_pct": 1.22,
+          "called_genuine_pct": 7.54
+        },
+        "A14": {
+          "detected_pct": 64.56,
+          "called_genuine_pct": 0.0
+        },
+        "A15": {
+          "detected_pct": 92.26,
+          "called_genuine_pct": 0.0
+        },
+        "A16": {
+          "detected_pct": 0.81,
+          "called_genuine_pct": 17.72
+        },
+        "A17": {
+          "detected_pct": 1.02,
+          "called_genuine_pct": 31.16
+        },
+        "A18": {
+          "detected_pct": 0.0,
+          "called_genuine_pct": 21.59
+        },
+        "A19": {
+          "detected_pct": 0.81,
+          "called_genuine_pct": 29.33
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 1.2228,
+          "ci95": [
+            0.1312,
+            2.8051
+          ],
+          "sd": 0.7023
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 16.8478,
+          "ci95": [
+            12.9564,
+            20.735
+          ],
+          "sd": 1.955
+        },
+        "spoof_detected_pct": {
+          "value": 34.7172,
+          "ci95": [
+            32.722,
+            36.6
+          ],
+          "sd": 0.9626
+        },
+        "spoof_called_genuine_pct": {
+          "value": 8.742,
+          "ci95": [
+            7.6302,
+            9.8506
+          ],
+          "sd": 0.5735
+        }
+      }
+    },
+    "veto_1pct": {
+      "bonafide": {
+        "genuine": 16.85,
+        "inconclusive": 82.2,
+        "synthetic": 0.95
+      },
+      "spoof": {
+        "genuine": 4.39,
+        "inconclusive": 39.23,
+        "synthetic": 56.38
+      },
+      "per_attack": {
+        "A07": {
+          "detected_pct": 25.46,
+          "called_genuine_pct": 0.0
+        },
+        "A08": {
+          "detected_pct": 91.04,
+          "called_genuine_pct": 0.0
+        },
+        "A09": {
+          "detected_pct": 100.0,
+          "called_genuine_pct": 0.0
+        },
+        "A10": {
+          "detected_pct": 13.65,
+          "called_genuine_pct": 0.81
+        },
+        "A11": {
+          "detected_pct": 95.52,
+          "called_genuine_pct": 0.0
+        },
+        "A12": {
+          "detected_pct": 6.31,
+          "called_genuine_pct": 5.5
+        },
+        "A13": {
+          "detected_pct": 7.94,
+          "called_genuine_pct": 6.31
+        },
+        "A14": {
+          "detected_pct": 95.52,
+          "called_genuine_pct": 0.0
+        },
+        "A15": {
+          "detected_pct": 88.59,
+          "called_genuine_pct": 0.0
+        },
+        "A16": {
+          "detected_pct": 58.66,
+          "called_genuine_pct": 7.94
+        },
+        "A17": {
+          "detected_pct": 47.05,
+          "called_genuine_pct": 12.83
+        },
+        "A18": {
+          "detected_pct": 29.33,
+          "called_genuine_pct": 14.66
+        },
+        "A19": {
+          "detected_pct": 73.93,
+          "called_genuine_pct": 8.96
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 0.9511,
+          "ci95": [
+            0.0,
+            2.3192
+          ],
+          "sd": 0.5884
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 16.8478,
+          "ci95": [
+            12.9564,
+            20.735
+          ],
+          "sd": 1.955
+        },
+        "spoof_detected_pct": {
+          "value": 56.3841,
+          "ci95": [
+            54.7713,
+            57.9428
+          ],
+          "sd": 0.8287
+        },
+        "spoof_called_genuine_pct": {
+          "value": 4.3867,
+          "ci95": [
+            3.7462,
+            5.1144
+          ],
+          "sd": 0.352
+        }
+      }
+    },
+    "veto_2pct": {
+      "bonafide": {
+        "genuine": 16.85,
+        "inconclusive": 82.34,
+        "synthetic": 0.82
+      },
+      "spoof": {
+        "genuine": 3.45,
+        "inconclusive": 36.58,
+        "synthetic": 59.97
+      },
+      "per_attack": {
+        "A07": {
+          "detected_pct": 22.81,
+          "called_genuine_pct": 0.0
+        },
+        "A08": {
+          "detected_pct": 91.45,
+          "called_genuine_pct": 0.0
+        },
+        "A09": {
+          "detected_pct": 100.0,
+          "called_genuine_pct": 0.0
+        },
+        "A10": {
+          "detected_pct": 12.42,
+          "called_genuine_pct": 0.81
+        },
+        "A11": {
+          "detected_pct": 95.32,
+          "called_genuine_pct": 0.0
+        },
+        "A12": {
+          "detected_pct": 9.57,
+          "called_genuine_pct": 5.5
+        },
+        "A13": {
+          "detected_pct": 21.59,
+          "called_genuine_pct": 4.48
+        },
+        "A14": {
+          "detected_pct": 96.13,
+          "called_genuine_pct": 0.0
+        },
+        "A15": {
+          "detected_pct": 84.52,
+          "called_genuine_pct": 0.0
+        },
+        "A16": {
+          "detected_pct": 70.88,
+          "called_genuine_pct": 5.5
+        },
+        "A17": {
+          "detected_pct": 56.42,
+          "called_genuine_pct": 9.98
+        },
+        "A18": {
+          "detected_pct": 37.07,
+          "called_genuine_pct": 12.83
+        },
+        "A19": {
+          "detected_pct": 81.47,
+          "called_genuine_pct": 5.7
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 0.8152,
+          "ci95": [
+            0.0,
+            1.967
+          ],
+          "sd": 0.5036
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 16.8478,
+          "ci95": [
+            12.9564,
+            20.735
+          ],
+          "sd": 1.955
+        },
+        "spoof_detected_pct": {
+          "value": 59.9718,
+          "ci95": [
+            58.1805,
+            61.7409
+          ],
+          "sd": 0.9322
+        },
+        "spoof_called_genuine_pct": {
+          "value": 3.4467,
+          "ci95": [
+            2.8065,
+            4.1138
+          ],
+          "sd": 0.3286
+        }
+      }
+    },
+    "veto_3pct": {
+      "bonafide": {
+        "genuine": 16.85,
+        "inconclusive": 82.61,
+        "synthetic": 0.54
+      },
+      "spoof": {
+        "genuine": 3.05,
+        "inconclusive": 35.5,
+        "synthetic": 61.44
+      },
+      "per_attack": {
+        "A07": {
+          "detected_pct": 22.61,
+          "called_genuine_pct": 0.0
+        },
+        "A08": {
+          "detected_pct": 92.67,
+          "called_genuine_pct": 0.0
+        },
+        "A09": {
+          "detected_pct": 100.0,
+          "called_genuine_pct": 0.0
+        },
+        "A10": {
+          "detected_pct": 9.78,
+          "called_genuine_pct": 0.81
+        },
+        "A11": {
+          "detected_pct": 93.28,
+          "called_genuine_pct": 0.0
+        },
+        "A12": {
+          "detected_pct": 12.02,
+          "called_genuine_pct": 5.09
+        },
+        "A13": {
+          "detected_pct": 32.79,
+          "called_genuine_pct": 3.67
+        },
+        "A14": {
+          "detected_pct": 96.13,
+          "called_genuine_pct": 0.0
+        },
+        "A15": {
+          "detected_pct": 78.21,
+          "called_genuine_pct": 0.0
+        },
+        "A16": {
+          "detected_pct": 76.37,
+          "called_genuine_pct": 4.28
+        },
+        "A17": {
+          "detected_pct": 60.08,
+          "called_genuine_pct": 8.55
+        },
+        "A18": {
+          "detected_pct": 40.12,
+          "called_genuine_pct": 12.42
+        },
+        "A19": {
+          "detected_pct": 84.73,
+          "called_genuine_pct": 4.89
+        }
+      },
+      "bootstrap": {
+        "bonafide_called_synthetic_pct": {
+          "value": 0.5435,
+          "ci95": [
+            0.0,
+            1.4006
+          ],
+          "sd": 0.3812
+        },
+        "bonafide_called_genuine_pct": {
+          "value": 16.8478,
+          "ci95": [
+            12.9564,
+            20.735
+          ],
+          "sd": 1.955
+        },
+        "spoof_detected_pct": {
+          "value": 61.4445,
+          "ci95": [
+            59.5068,
+            63.2827
+          ],
+          "sd": 0.9654
+        },
+        "spoof_called_genuine_pct": {
+          "value": 3.055,
+          "ci95": [
+            2.563,
+            3.5594
+          ],
+          "sd": 0.2516
+        }
+      }
+    }
+  }
+}

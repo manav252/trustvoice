@@ -413,6 +413,14 @@ Started early, alongside Days 5–7; everything below is committed.
 | + 2 % veto | 5.89 % [4.27, 7.61] | 77.89 % [76.54, 79.19] | 1.48 % [1.11, 1.86] | 65.4 % [60.9, 69.9] |
 
   Caveats: the veto size was picked after seeing these `dev_report` results, the other attacks lose a few points of detection (A15 76 → 69 %, A16 68 → 62 % at 1 %), and real-speech false alarms on `dev_report` rise by about 1.1 points. It needs a second model per window, so live analysis would cost roughly twice the CPU. **Not adopted in the app.** Next: test it on attacks neither model nor rule has seen (ASVspoof 2019/2021 LA eval, In-the-Wild), and compare with the planned ASVspoof 5 + 2019 LA fine-tune (`USE_LA2019`), which addresses the same gap in a single model.
+- **Cross-corpus check** (`scripts/veto_crosscorpus.py`, `experiments/fusion/asvspoof2019_la_eval_veto/results.json`): the same frozen raw thresholds on ASVspoof 2019 LA eval (7,119 trials both detectors scored, 67 speakers; nothing refitted). LA 2019 attack labels are a different set from ASVspoof 5's: LA "A12" is not ASVspoof 5 A12.
+
+| Rule | Real speech called synthetic | All spoofs detected | Spoofs called genuine |
+|---|---|---|---|
+| aasist5 alone | 1.22 % [0.13, 2.81] | 34.72 % [32.72, 36.60] | 8.74 % [7.63, 9.85] |
+| + 1 % veto | 0.95 % [0.00, 2.32] | 56.38 % [54.77, 57.94] | 4.39 % [3.75, 5.11] |
+
+  The false-alarm budget does not grow on this corpus. Detection gains are largest on A16 (0.8 → 58.7 %) and A19 (0.8 → 73.9 %), which reuse LA *train* attacks the 2019 AASIST was trained on, so they are optimistic. A17 (1.0 → 47.1 %) and A18 (0.0 → 29.3 %) appear only in LA eval and are unseen by both models. This is supporting evidence, not proof: the 2019 AASIST is in-domain on this corpus.
 - How A12 was generated is described in the ASVspoof 5 papers. They could not be read from this environment (arXiv blocked), so no generator is named here.
 
 **Progress on objective 4 (Hindi):** spoof-side pilot on IndicSynth Hindi (400 clips, XTTS v2 and FreeVC24; the Hindi split has no VITS). The app calls 15.3 % [8.5, 22.6] "likely synthetic", 84.5 % "inconclusive", 0.25 % "likely genuine", against 75.7 % detected on ASVspoof 5 `dev_report`. The detector rarely accepts Hindi fakes but mostly abstains on them. False alarms on real Hindi speech are still unmeasured: Kathbath access was requested but not yet granted. Details in `docs/dataset_protocol.md` §7.
