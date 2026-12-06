@@ -20,6 +20,7 @@ TrustVoice is a research project with a production track. It aims to detect AI-g
 | same, calibrated on `dev_calibration` | `dev_report` speakers (7,172) | minDCF 0.306, actDCF 0.316 (raw: 0.974) |
 | A12 veto (exploratory): aasist5 + 2019 AASIST at 1 % of real speech | ASVspoof 5 dev_report | A12 detected 0 → 52.9 %, spoofs called genuine 5.23 → 2.29 %, real speech called synthetic 3.82 → 4.92 %; dropped: no gain on In-the-Wild |
 | AASIST, ASVspoof 5 organisers' baseline, frozen ASVspoof 5 thresholds | In-the-Wild, seeded 10 % (3,178) | EER 26.8 %; **59.1 % of real speech called synthetic**, 95.6 % of fakes detected |
+| App verdict with phone-band routing, simulated codecs | ASVspoof 5 dev_report (7,172) | real speech called synthetic: clean 3.7 %, GSM 5.6 %, Opus 12k 3.0 %, Opus 24k 3.6 %, **G.722 8.9 %**; spoofs detected 75.0 % clean, 38–42 % on narrowband codecs |
 | same, simulated 8 kHz μ-law phone audio, calibrated on it | `dev_report` speakers | EER 22.8 %, minDCF 0.508 [95 % CI 0.470, 0.537] vs clean 0.306 [0.278, 0.333] |
 | same, phone audio with the app's clean calibration | `dev_report` speakers | 23.8 % of genuine speech called "likely synthetic" (clean: 3.8 %); spoofs caught 77.7 % |
 | same, phone audio routed to a phone calibration by high-band energy (app default) | `dev_report` speakers | genuine called "likely synthetic" 4.4 %, but spoofs caught 52.2 % (rest mostly inconclusive); actDCF 0.663 → 0.535; clean audio unchanged |
