@@ -1,0 +1,12 @@
+.git
+.venv
+external
+**/__pycache__
+.env
+datasets/manifests
+experiments/**/scores*.txt
+experiments/**/*.log
+experiments/**/embeddings
+experiments/**/trials.tsv
+docs/figures
+tests/fixtures

@@ -59,8 +59,13 @@ class ECAPASpeakerEncoder:
         if not (self.model_dir / "hyperparams.yaml").exists():
             raise FileNotFoundError(f"{self.model_dir}: run scripts/fetch_ecapa.py first")
         self.embedding_sha256 = _check(self.model_dir)
+        # hyperparams.yaml points ``pretrained_path`` at the Hub repo id; override it with the
+        # local folder so loading never touches the network (and works without an HF cache).
         self.model = EncoderClassifier.from_hparams(
-            source=str(self.model_dir), savedir=str(self.model_dir), run_opts={"device": "cpu"}
+            source=str(self.model_dir),
+            savedir=str(self.model_dir),
+            overrides={"pretrained_path": str(self.model_dir)},
+            run_opts={"device": "cpu"},
         )
         self.model.eval()
         self.num_params = sum(p.numel() for p in self.model.mods.embedding_model.parameters())

@@ -1,0 +1,15 @@
+# Minimal runtime for the API server / container (exact pins, a subset of requirements.txt).
+# torch: on CPU-only hosts install from the CPU index to save ~4 GB:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchaudio==2.11.0
+torch==2.11.0
+torchaudio==2.11.0
+soundfile==0.14.0
+librosa==0.11.0        # imported by the official RawNet2 data_utils
+numpy==2.4.6
+scipy==1.17.1
+pyyaml==6.0.4
+speechbrain==1.1.2
+huggingface-hub==2.6.0
+fastapi==0.165.2
+uvicorn==0.54.0
+python-multipart==0.0.32
