@@ -67,3 +67,5 @@ datasets/manifests/**/*.csv
 experiments/**/scores.shard*.txt
 experiments/**/scores.shard*.txt.meta.json
 experiments/**/log.shard*.txt
+# Speaker embeddings derived from dataset audio (biometric; regenerable)
+experiments/**/embeddings/
