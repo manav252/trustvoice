@@ -438,4 +438,17 @@ Started early, alongside Days 5–7; everything below is committed.
 
 **Temporal aggregation for live analysis (carried over, done):** on 800 constructed 20 s streams, all ways of combining windows tie on recordings that are entirely real or entirely fake. They differ when a cloned voice takes over mid-call: the app's running median detects 18.8 % [10.8, 28.0] of such takeovers by 20 s, and a moving average of the last 5 windows detects 72.5 % [62.9, 82.1], with the same false-alarm and detection rates on pure streams. Judging single windows alone, 20.6 % of real streams get flagged at some point. Full table in `docs/fusion_spec.md` §5. Applied (owner's decision, 2026-12-06): live verdicts now use the mean of the last 5 window scores; file uploads keep the median over the whole file. Each live update names its rule in `aggregation`. With the app's own calibration band the switch-stream detection is 67.5 % (recent mean) vs 10.0 % (median), and 5.0 % of real streams are ever flagged under both.
 
-Carried over from Week 2 and in progress: codec round trips (GSM, Opus, G.722) on `dev_report`.
+**Codec round trips (carried over, done)** (`scripts/codec_eval.py`, `experiments/fusion/asvspoof5_dev_report_codecs/results.json`): the 7,172 `dev_report` subset trials through ffmpeg codecs, scored with aasist5 and given the app's verdict with phone-band routing. All channels are **simulations**, not real calls. 95 % speaker-level intervals.
+
+| Channel | EER | Routed to phone calibration | Real speech called synthetic (app) | same, clean calibration only | Spoofs detected (app) |
+|---|---|---|---|---|---|
+| clean | 15.6 % | 2.0 % | 3.7 % [2.5, 4.9] | 3.8 % | 75.0 % [73.8, 76.2] |
+| G.711 μ-law (8 kHz) | 22.8 % | 99.0 % | 4.4 % [3.1, 5.7] | 23.8 % | 52.2 % [50.4, 53.8] |
+| GSM full rate (8 kHz) | 28.5 % | 99.6 % | 5.6 % [4.3, 7.1] | 32.9 % | 42.0 % [40.0, 43.7] |
+| Opus 12 kb/s narrowband | 26.2 % | 99.7 % | 3.0 % [2.0, 4.0] | 21.7 % | 38.5 % [36.7, 40.1] |
+| Opus 24 kb/s wideband | 16.7 % | 4.3 % | 3.6 % [2.4, 5.0] | 3.9 % | 70.7 % [69.3, 72.1] |
+| G.722 (16 kHz) | 17.1 % | 2.1 % | **8.9 % [7.1, 10.9]** | 9.1 % | 78.4 % [77.2, 79.4] |
+
+- Routing works for every narrowband codec it was not fitted on (GSM, Opus 12k): it picks the phone calibration for over 99 % of trials, and false alarms on real speech fall from 22–33 % to 3–6 %. The price is detection: only 38–42 % of spoofs are called synthetic on these channels.
+- Wideband codecs stay on the clean calibration, correctly. Opus 24k costs little. **G.722 more than doubles false alarms (8.9 %)**, and routing cannot help because the channel is wideband. A wideband-codec calibration, or codec augmentation in training, is needed.
+

@@ -1,0 +1,367 @@
+{
+  "experiment": "app verdicts across simulated channels, ASVspoof 5 dev_report speakers",
+  "note": "all channels are SIMULATIONS (codec round trips), not real call audio",
+  "report_ids": "experiments/baseline/aasist_pretrained/asvspoof5_dev_report_subset10_seed1234.txt",
+  "n_trials": 7172,
+  "n_speakers": 370,
+  "routing_threshold": {
+    "threshold_db": -31.55,
+    "source": "experiments/fusion/asvspoof5_dev_bandwidth_routing/results.json:routing.threshold_db"
+  },
+  "calibrations": {
+    "wideband": "experiments/fusion/asvspoof5_dev_probe/results.json",
+    "narrowband": "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json"
+  },
+  "bootstrap_method": "speaker-level, 1000 resamples; calibration and thresholds fixed",
+  "conditions": {
+    "clean": {
+      "description": "no degradation",
+      "eer_percent": 15.58,
+      "min_dcf": 0.3063,
+      "routed_to_phone_calibration_pct": 1.98,
+      "high_band_db_median": -16.64,
+      "app_routed": {
+        "percent_of_bonafide": {
+          "genuine": 9.31,
+          "inconclusive": 87.0,
+          "synthetic": 3.69
+        },
+        "percent_of_spoof": {
+          "genuine": 5.35,
+          "inconclusive": 19.61,
+          "synthetic": 75.04
+        },
+        "act_dcf": 0.318
+      },
+      "clean_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 8.67,
+          "inconclusive": 87.52,
+          "synthetic": 3.82
+        },
+        "percent_of_spoof": {
+          "genuine": 5.23,
+          "inconclusive": 19.09,
+          "synthetic": 75.68
+        }
+      },
+      "bootstrap": {
+        "min_dcf": {
+          "value": 0.3063,
+          "ci95": [
+            0.2776,
+            0.3325
+          ],
+          "sd": 0.0146
+        },
+        "genuine_called_synthetic_pct": {
+          "value": 3.6869,
+          "ci95": [
+            2.4771,
+            4.9161
+          ],
+          "sd": 0.6358
+        },
+        "spoof_called_synthetic_pct": {
+          "value": 75.0444,
+          "ci95": [
+            73.7538,
+            76.249
+          ],
+          "sd": 0.6525
+        }
+      }
+    },
+    "mulaw": {
+      "description": "G.711 mu-law, 8 kHz (our implementation, ffmpeg-identical)",
+      "eer_percent": 22.837,
+      "min_dcf": 0.5079,
+      "routed_to_phone_calibration_pct": 98.95,
+      "high_band_db_median": -45.72,
+      "app_routed": {
+        "percent_of_bonafide": {
+          "genuine": 9.31,
+          "inconclusive": 86.29,
+          "synthetic": 4.4
+        },
+        "percent_of_spoof": {
+          "genuine": 5.56,
+          "inconclusive": 42.29,
+          "synthetic": 52.15
+        },
+        "act_dcf": 0.535
+      },
+      "clean_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 0.52,
+          "inconclusive": 75.68,
+          "synthetic": 23.8
+        },
+        "percent_of_spoof": {
+          "genuine": 0.75,
+          "inconclusive": 21.58,
+          "synthetic": 77.68
+        }
+      },
+      "bootstrap": {
+        "min_dcf": {
+          "value": 0.5079,
+          "ci95": [
+            0.4703,
+            0.5371
+          ],
+          "sd": 0.0176
+        },
+        "genuine_called_synthetic_pct": {
+          "value": 4.3984,
+          "ci95": [
+            3.123,
+            5.658
+          ],
+          "sd": 0.6438
+        },
+        "spoof_called_synthetic_pct": {
+          "value": 52.1507,
+          "ci95": [
+            50.4355,
+            53.826
+          ],
+          "sd": 0.8674
+        }
+      }
+    },
+    "gsm_fr": {
+      "description": "GSM 06.10 full rate, 8 kHz, 13 kbit/s",
+      "eer_percent": 28.45,
+      "min_dcf": 0.6635,
+      "routed_to_phone_calibration_pct": 99.6,
+      "high_band_db_median": -48.33,
+      "app_routed": {
+        "percent_of_bonafide": {
+          "genuine": 2.52,
+          "inconclusive": 91.85,
+          "synthetic": 5.63
+        },
+        "percent_of_spoof": {
+          "genuine": 2.9,
+          "inconclusive": 55.14,
+          "synthetic": 41.97
+        },
+        "act_dcf": 0.6709
+      },
+      "clean_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 0.06,
+          "inconclusive": 67.08,
+          "synthetic": 32.86
+        },
+        "percent_of_spoof": {
+          "genuine": 0.11,
+          "inconclusive": 25.44,
+          "synthetic": 74.46
+        }
+      },
+      "bootstrap": {
+        "min_dcf": {
+          "value": 0.6635,
+          "ci95": [
+            0.6269,
+            0.6952
+          ],
+          "sd": 0.0175
+        },
+        "genuine_called_synthetic_pct": {
+          "value": 5.6274,
+          "ci95": [
+            4.2644,
+            7.0604
+          ],
+          "sd": 0.714
+        },
+        "spoof_called_synthetic_pct": {
+          "value": 41.9659,
+          "ci95": [
+            40.0165,
+            43.6818
+          ],
+          "sd": 0.9372
+        }
+      }
+    },
+    "opus_nb12": {
+      "description": "Opus narrowband (8 kHz input), 12 kbit/s, VoIP",
+      "eer_percent": 26.198,
+      "min_dcf": 0.6113,
+      "routed_to_phone_calibration_pct": 99.71,
+      "high_band_db_median": -49.39,
+      "app_routed": {
+        "percent_of_bonafide": {
+          "genuine": 7.5,
+          "inconclusive": 89.52,
+          "synthetic": 2.98
+        },
+        "percent_of_spoof": {
+          "genuine": 4.39,
+          "inconclusive": 57.13,
+          "synthetic": 38.48
+        },
+        "act_dcf": 0.6411
+      },
+      "clean_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 0.06,
+          "inconclusive": 78.27,
+          "synthetic": 21.67
+        },
+        "percent_of_spoof": {
+          "genuine": 0.27,
+          "inconclusive": 29.59,
+          "synthetic": 70.14
+        }
+      },
+      "bootstrap": {
+        "min_dcf": {
+          "value": 0.6113,
+          "ci95": [
+            0.5687,
+            0.6421
+          ],
+          "sd": 0.0182
+        },
+        "genuine_called_synthetic_pct": {
+          "value": 2.9754,
+          "ci95": [
+            2.0155,
+            4.0027
+          ],
+          "sd": 0.5133
+        },
+        "spoof_called_synthetic_pct": {
+          "value": 38.482,
+          "ci95": [
+            36.6599,
+            40.1345
+          ],
+          "sd": 0.8814
+        }
+      }
+    },
+    "opus_wb24": {
+      "description": "Opus wideband (16 kHz input), 24 kbit/s, VoIP",
+      "eer_percent": 16.689,
+      "min_dcf": 0.3425,
+      "routed_to_phone_calibration_pct": 4.28,
+      "high_band_db_median": -19.96,
+      "app_routed": {
+        "percent_of_bonafide": {
+          "genuine": 7.57,
+          "inconclusive": 88.81,
+          "synthetic": 3.62
+        },
+        "percent_of_spoof": {
+          "genuine": 4.11,
+          "inconclusive": 25.17,
+          "synthetic": 70.73
+        },
+        "act_dcf": 0.3568
+      },
+      "clean_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 5.82,
+          "inconclusive": 90.3,
+          "synthetic": 3.88
+        },
+        "percent_of_spoof": {
+          "genuine": 3.7,
+          "inconclusive": 24.49,
+          "synthetic": 71.81
+        }
+      },
+      "bootstrap": {
+        "min_dcf": {
+          "value": 0.3425,
+          "ci95": [
+            0.3119,
+            0.3686
+          ],
+          "sd": 0.0152
+        },
+        "genuine_called_synthetic_pct": {
+          "value": 3.6223,
+          "ci95": [
+            2.4026,
+            4.9772
+          ],
+          "sd": 0.6592
+        },
+        "spoof_called_synthetic_pct": {
+          "value": 70.7252,
+          "ci95": [
+            69.2938,
+            72.093
+          ],
+          "sd": 0.729
+        }
+      }
+    },
+    "g722": {
+      "description": "G.722, 16 kHz, 64 kbit/s",
+      "eer_percent": 17.079,
+      "min_dcf": 0.3458,
+      "routed_to_phone_calibration_pct": 2.11,
+      "high_band_db_median": -17.23,
+      "app_routed": {
+        "percent_of_bonafide": {
+          "genuine": 3.17,
+          "inconclusive": 87.9,
+          "synthetic": 8.93
+        },
+        "percent_of_spoof": {
+          "genuine": 3.38,
+          "inconclusive": 18.27,
+          "synthetic": 78.35
+        },
+        "act_dcf": 0.3815
+      },
+      "clean_calibration_only": {
+        "percent_of_bonafide": {
+          "genuine": 2.91,
+          "inconclusive": 87.97,
+          "synthetic": 9.12
+        },
+        "percent_of_spoof": {
+          "genuine": 3.22,
+          "inconclusive": 17.92,
+          "synthetic": 78.87
+        }
+      },
+      "bootstrap": {
+        "min_dcf": {
+          "value": 0.3458,
+          "ci95": [
+            0.3149,
+            0.3746
+          ],
+          "sd": 0.0155
+        },
+        "genuine_called_synthetic_pct": {
+          "value": 8.9263,
+          "ci95": [
+            7.0673,
+            10.8632
+          ],
+          "sd": 0.9959
+        },
+        "spoof_called_synthetic_pct": {
+          "value": 78.3505,
+          "ci95": [
+            77.2095,
+            79.4159
+          ],
+          "sd": 0.5813
+        }
+      }
+    }
+  },
+  "wall_s": 21.2
+}
