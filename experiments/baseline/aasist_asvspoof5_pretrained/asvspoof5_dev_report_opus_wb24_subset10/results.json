@@ -1,0 +1,108 @@
+{
+  "scores": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_subset10/scores.txt",
+  "n_common": 7172,
+  "clean": {
+    "n_bonafide": 1546,
+    "n_spoof": 5626,
+    "eer_percent": 15.5796,
+    "eer_threshold": 7.508541,
+    "min_cllr_bits": 0.4806,
+    "per_attack": {
+      "A09": {
+        "n": 689,
+        "eer_percent": 4.069
+      },
+      "A10": {
+        "n": 702,
+        "eer_percent": 4.407
+      },
+      "A11": {
+        "n": 684,
+        "eer_percent": 3.087
+      },
+      "A12": {
+        "n": 726,
+        "eer_percent": 72.481
+      },
+      "A13": {
+        "n": 711,
+        "eer_percent": 9.839
+      },
+      "A14": {
+        "n": 710,
+        "eer_percent": 0.573
+      },
+      "A15": {
+        "n": 686,
+        "eer_percent": 10.657
+      },
+      "A16": {
+        "n": 718,
+        "eer_percent": 12.407
+      }
+    },
+    "asvspoof5_track1_raw_scores": {
+      "min_dcf": 0.3063,
+      "eer_percent": 15.5796,
+      "cllr_bits": 3.4334,
+      "act_dcf": 0.9732,
+      "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+      "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+    }
+  },
+  "opus_wb24": {
+    "n_bonafide": 1546,
+    "n_spoof": 5626,
+    "eer_percent": 16.6893,
+    "eer_threshold": 7.449084,
+    "min_cllr_bits": 0.5131,
+    "per_attack": {
+      "A09": {
+        "n": 689,
+        "eer_percent": 5.095
+      },
+      "A10": {
+        "n": 702,
+        "eer_percent": 5.423
+      },
+      "A11": {
+        "n": 684,
+        "eer_percent": 5.113
+      },
+      "A12": {
+        "n": 726,
+        "eer_percent": 70.947
+      },
+      "A13": {
+        "n": 711,
+        "eer_percent": 9.704
+      },
+      "A14": {
+        "n": 710,
+        "eer_percent": 0.811
+      },
+      "A15": {
+        "n": 686,
+        "eer_percent": 12.542
+      },
+      "A16": {
+        "n": 718,
+        "eer_percent": 16.298
+      }
+    },
+    "asvspoof5_track1_raw_scores": {
+      "min_dcf": 0.3425,
+      "eer_percent": 16.6893,
+      "cllr_bits": 3.5996,
+      "act_dcf": 0.9787,
+      "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+      "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+    }
+  },
+  "score_shift": {
+    "mean": 0.1451,
+    "median": 0.119,
+    "mean_bonafide": -0.2372,
+    "mean_spoof": 0.2501
+  }
+}
