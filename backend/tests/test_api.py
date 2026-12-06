@@ -123,3 +123,98 @@ def test_end_to_end_real_models_stereo_44k():
     assert [d["name"] for d in body["detectors"]] == ["aasist5"]
     assert body["detectors"][0]["vote"] in {"genuine", "synthetic", "inconclusive"}
     assert len(body["windows"]) == 2
+
+
+class StreamFake(FakeAnalyzer):
+    """Adds the streaming interface: RMS score per segment, the real summarize rule."""
+
+    thresholds = {"toy": (0.05, "toy")}
+    calibrations: dict = {}
+
+    def score_segments(self, segments):
+        return {"toy": [round(float(np.sqrt(np.mean(np.square(s)))), 4) for s in segments]}
+
+    def summarize(self, window_scores):
+        from research.inference.analyze import FileAnalyzer
+
+        return FileAnalyzer.summarize(self, window_scores)
+
+
+@pytest.fixture
+def sclient():
+    settings = Settings(max_duration_s=10, load_models=False)
+    with TestClient(create_app(settings, AnalysisService(settings, analyzer=StreamFake()))) as c:
+        yield c
+
+
+def _f32(seconds, sr=16000, amp=0.1):
+    rng = np.random.default_rng(0)
+    return (amp * rng.standard_normal(int(seconds * sr))).astype("<f4")
+
+
+def test_stream_happy_path(sclient):
+    x = _f32(7.3)
+    with sclient.websocket_connect("/api/v1/stream") as ws:
+        ws.send_json({"type": "start", "sample_rate": 16000})
+        assert ws.receive_json()["type"] == "ready"
+        updates = []
+        for i in range(0, len(x), 4096):
+            ws.send_bytes(x[i : i + 4096].tobytes())
+        ws.send_json({"type": "stop"})
+        while True:
+            m = ws.receive_json()
+            if m["type"] != "update":
+                break
+            updates.append(m)
+    assert [u["n_windows"] for u in updates] == [1, 2]  # full windows at 0 s and 2 s
+    assert m["type"] == "final" and m["n_windows"] == 3 and m["verdict"] == "likely genuine"
+    assert "Research prototype" in m["disclaimer"] and m["processing"] == []
+
+
+def test_stream_errors(sclient):
+    with sclient.websocket_connect("/api/v1/stream") as ws:
+        ws.send_json({"type": "hello"})
+        assert ws.receive_json()["type"] == "error"
+    with sclient.websocket_connect("/api/v1/stream") as ws:
+        ws.send_json({"type": "start", "sample_rate": 1000})
+        assert "sample_rate" in ws.receive_json()["detail"]
+    with sclient.websocket_connect("/api/v1/stream") as ws:
+        ws.send_json({"type": "start", "sample_rate": 16000})
+        ws.receive_json()
+        ws.send_bytes(b"abc")
+        assert "float32" in ws.receive_json()["detail"]
+    with sclient.websocket_connect("/api/v1/stream") as ws:  # longer than max_duration_s
+        ws.send_json({"type": "start", "sample_rate": 16000})
+        ws.receive_json()
+        ws.send_bytes(_f32(11).tobytes())
+        while (m := ws.receive_json())["type"] == "update":
+            pass
+        assert m["type"] == "error" and "longer than" in m["detail"]
+
+
+def test_stream_without_models():
+    settings = Settings(load_models=False)
+    with TestClient(create_app(settings, AnalysisService(settings, analyzer=None))) as c:
+        with c.websocket_connect("/api/v1/stream") as ws:
+            ws.send_json({"type": "start", "sample_rate": 16000})
+            assert "not loaded" in ws.receive_json()["detail"]
+
+
+@pytest.mark.skipif(not _models_fetched(), reason="fetch AASIST and RawNet2 first")
+def test_stream_real_model_48k():
+    settings = Settings(max_duration_s=30)
+    x = _f32(6.0, sr=48000, amp=0.05)
+    with TestClient(create_app(settings)) as c, c.websocket_connect("/api/v1/stream") as ws:
+        ws.send_json({"type": "start", "sample_rate": 48000})
+        assert ws.receive_json()["type"] == "ready"
+        for i in range(0, len(x), 4096):  # browser-sized frames (the server caps a frame at 1 MB)
+            ws.send_bytes(x[i : i + 4096].tobytes())
+        ws.send_json({"type": "stop"})
+        msgs = []
+        while not msgs or msgs[-1]["type"] == "update":
+            msgs.append(ws.receive_json())
+    final = msgs[-1]
+    assert final["type"] == "final" and final["n_windows"] == 2  # one full window + the tail
+    assert final["processing"] == ["resample per window:48000->16000"]
+    assert final["detectors"][0]["name"] == "aasist5"
+    assert final["verdict"] in {"likely genuine", "likely synthetic", "inconclusive"}

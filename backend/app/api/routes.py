@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.schemas.analysis import AnalysisOut, HealthOut
@@ -62,3 +72,51 @@ async def analyze(
     except InputError as exc:
         raise HTTPException(422, str(exc)) from None
     return AnalysisOut(**result)
+
+
+@router.websocket("/stream")
+async def stream(ws: WebSocket) -> None:
+    """Live analysis. Client: text {"type": "start", "sample_rate": N}, then binary frames of
+    little-endian float32 mono samples, then text {"type": "stop"}. Server: {"type": "ready"},
+    one {"type": "update", ...} per scored 4 s window (every 2 s of audio), then
+    {"type": "final", ...} and close. Audio is kept in memory only."""
+    await ws.accept()
+    svc: AnalysisService = ws.app.state.service
+    session = None
+    try:
+        try:
+            start = await asyncio.wait_for(ws.receive_json(), timeout=10)
+        except (TimeoutError, ValueError):
+            await ws.send_json({"type": "error", "detail": "send a start message first"})
+            await ws.close(code=1008)
+            return
+        if start.get("type") != "start":
+            raise InputError('first message must be {"type": "start", "sample_rate": N}')
+        if svc.analyzer is None:
+            await ws.send_json({"type": "error", "detail": "models are not loaded on this server"})
+            await ws.close(code=1011)
+            return
+        session = svc.open_stream(start.get("sample_rate"))
+        await ws.send_json({"type": "ready", "disclaimer": DISCLAIMER})
+        while True:
+            msg = await ws.receive()
+            if msg["type"] == "websocket.disconnect":
+                return
+            if msg.get("bytes") is not None:
+                for upd in await run_in_threadpool(svc.stream_push, session, msg["bytes"]):
+                    await ws.send_json({"type": "update", **upd})
+            elif msg.get("text") is not None:
+                if '"stop"' not in msg["text"]:
+                    raise InputError('text messages other than {"type": "stop"} are not accepted')
+                final = await run_in_threadpool(svc.stream_finish, session)
+                await ws.send_json({"type": "final", "disclaimer": DISCLAIMER, **final})
+                await ws.close(code=1000)
+                return
+    except InputError as exc:
+        await ws.send_json({"type": "error", "detail": str(exc)})
+        await ws.close(code=1008)
+    except WebSocketDisconnect:
+        return
+    finally:
+        if session is not None:
+            svc.close_stream(session)

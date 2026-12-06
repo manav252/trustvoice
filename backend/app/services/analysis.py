@@ -38,6 +38,8 @@ class AnalysisService:
         self.analyzer = analyzer  # research.inference.analyze.FileAnalyzer, or None
         self._lock = threading.Lock()  # one CPU inference at a time
         self.ffmpeg = shutil.which("ffmpeg")
+        self._streams = 0
+        self._streams_lock = threading.Lock()
 
     @classmethod
     def create(cls, settings: Settings) -> AnalysisService:
@@ -127,3 +129,47 @@ class AnalysisService:
         log.info("analysed %.1f s of audio in %.2f s: %s", result["duration_s"],
                  result["elapsed_s"], result["verdict"])  # fmt: skip
         return result
+
+    # ------------------------------------------------------------------ live streams
+
+    MAX_STREAMS = 4
+    MAX_FRAME_BYTES = 1 << 20
+
+    def open_stream(self, sample_rate: int):
+        """A new live session; audio stays in memory and is dropped when it ends."""
+        from research.inference.streaming import StreamSession
+
+        if self.analyzer is None:
+            raise RuntimeError("models are not loaded")
+        if not isinstance(sample_rate, int) or not 8000 <= sample_rate <= 96000:
+            raise InputError("sample_rate must be an integer between 8000 and 96000")
+        with self._streams_lock:
+            if self._streams >= self.MAX_STREAMS:
+                raise InputError("too many live streams on this server; try again shortly")
+            self._streams += 1
+        return StreamSession(self.analyzer, sample_rate, max_s=self.settings.max_duration_s)
+
+    def close_stream(self, session) -> None:
+        with self._streams_lock:
+            self._streams = max(0, self._streams - 1)
+
+    def stream_push(self, session, frame: bytes) -> list[dict]:
+        """``frame``: little-endian float32 mono samples in [-1, 1]."""
+        import numpy as np
+
+        if len(frame) > self.MAX_FRAME_BYTES or len(frame) % 4:
+            raise InputError("audio frames must be float32 samples, at most 1 MB each")
+        x = np.frombuffer(frame, dtype="<f4")
+        try:
+            with self._lock:
+                return [u.to_dict() for u in session.push(x)]
+        except ValueError as exc:
+            raise InputError(str(exc)) from None
+
+    def stream_finish(self, session) -> dict:
+        with self._lock:
+            final = session.finish().to_dict()
+        final["processing"] = list(session.processing)
+        log.info("live stream: %.1f s of audio, %d windows: %s", final["audio_s"],
+                 final["n_windows"], final["verdict"])  # fmt: skip
+        return final
