@@ -28,6 +28,7 @@ huggingface-hub==2.6.0
 
 # Data / config / plotting
 pandas==3.1.2
+pyarrow==26.0.1  # reads parquet datasets (IndicSynth pilot)
 pyyaml==6.0.4
 matplotlib==3.11.2
 
