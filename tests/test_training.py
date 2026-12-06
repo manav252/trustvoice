@@ -101,3 +101,64 @@ def test_pad_random_and_augment_are_bounded():
     assert finetune_cm.pad_random(x, 64600, rng).shape == (64600,)
     y = finetune_cm.augment(0.5 * np.sin(np.arange(48000) / 10), rng, 1.0, 1.0)
     assert y.shape == (48000,) and np.abs(y).max() <= 1.0
+
+
+def _fake_la2019(tmp_path, n=8, prefix="LA_T"):
+    audio = tmp_path / f"{prefix}_flac"
+    audio.mkdir()
+    rng = np.random.default_rng(1)
+    lines = []
+    for i in range(n):
+        utt = f"{prefix}_{i:07d}"
+        attack, key = ("-", "bonafide") if i % 4 == 0 else (f"A0{1 + i % 6}", "spoof")
+        sf.write(audio / f"{utt}.flac", 0.05 * rng.standard_normal(16000 * 2), 16000)
+        lines.append(f"LA_00{i % 3} {utt} - {attack} {key}")
+    proto = tmp_path / f"{prefix}.txt"
+    proto.write_text("\n".join(lines) + "\n")
+    return audio, proto
+
+
+def test_read_protocol_la2019(tmp_path):
+    p = tmp_path / "p.txt"
+    p.write_text("LA_0079 LA_T_1138215 - - bonafide\nLA_0079 LA_T_1000137 - A04 spoof\n")
+    assert finetune_cm.read_protocol_la2019(p) == [
+        ("LA_T_1138215", "LA_0079", "bonafide", "bonafide"),
+        ("LA_T_1000137", "LA_0079", "A04", "spoof"),
+    ]
+    p.write_text("LA_0079 LA_T_1 - A04 bonafide\n")
+    with pytest.raises(ValueError):
+        finetune_cm.read_protocol_la2019(p)
+
+
+def test_second_corpus_mixes_in_and_leaves_default_hash_unchanged(tmp_path):
+    torch.set_num_threads(2)
+    audio, proto, split = _fake_corpus(tmp_path)
+    base = _args(tmp_path, audio, proto, split, steps=1)
+    finetune_cm.main(base)
+    plain = json.loads((tmp_path / "run" / "run_info.json").read_text())
+    # the default hash is the hash of the ASVspoof 5 utterance ids alone, as before
+    assert plain["train_ids_sha256"] == finetune_cm.list_sha256(f"X_{i:04d}" for i in range(16))
+    assert "n_train_la2019" not in plain
+
+    la_audio, la_proto = _fake_la2019(tmp_path)
+    dv_audio, dv_proto = _fake_la2019(tmp_path, prefix="LA_D")
+    out2 = str(tmp_path / "run2")
+    args = [a if a != str(tmp_path / "run") else out2 for a in base] + [
+        "--train2019-audio-dir", str(la_audio), "--train2019-protocol", str(la_proto),
+        "--dev2019-audio-dir", str(dv_audio), "--dev2019-protocol", str(dv_proto),
+        "--val-conditions", "clean,la2019_dev",
+    ]  # fmt: skip
+    finetune_cm.main(args)
+    info = json.loads((tmp_path / "run2" / "run_info.json").read_text())
+    assert info["n_train"] == 24 and info["n_train_asvspoof5"] == 16
+    assert info["n_train_la2019"] == 8 and info["n_train_la2019_bonafide"] == 2
+    assert info["n_train_bonafide"] == 8 + 2 and info["n_val_la2019"] == 8
+    assert info["train_ids_sha256"] != plain["train_ids_sha256"]
+    recs = [json.loads(x) for x in (tmp_path / "run2" / "metrics.jsonl").read_text().splitlines()]
+    v0 = next(r["val"] for r in recs if "val" in r)
+    assert set(v0) >= {"clean", "la2019_dev"} and "telephony" not in v0
+    mean = (v0["clean"]["min_dcf"] + v0["la2019_dev"]["min_dcf"]) / 2
+    assert v0["min_dcf"] == pytest.approx(mean, abs=1e-4)
+
+    with pytest.raises(SystemExit):  # audio dir without protocol
+        finetune_cm.main(base + ["--train2019-audio-dir", str(la_audio)])

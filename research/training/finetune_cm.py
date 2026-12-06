@@ -11,9 +11,15 @@ TrustVoice additions (ours, not part of the official recipe; off with ``--augmen
   simulated telephony (8 kHz G.711 mu-law round trip), random gain, white noise at a random
   SNR. These are simulations; ASVspoof 5 train/dev contain no codec conditions.
 
+Optional second training corpus (``--train2019-*``): ASVspoof 2019 LA train (attacks A01-A06,
+ODC-By), concatenated with ASVspoof 5 train. Without these flags the file list, and so the
+checkpoint's file-list hash, is exactly what it was before this option existed.
+
 Validation: a seeded, stratified subset of ``dev_calibration`` speakers only (``dev_report``
 is never touched here), scored clean and through the simulated phone channel; the checkpoint
-with the lowest mean official minDCF over the two is kept as best.pt.
+with the lowest mean official minDCF over the conditions is kept as best.pt. With
+``la2019_dev`` in ``--val-conditions`` a seeded subset of ASVspoof 2019 LA dev joins the mean
+(same attacks as 2019 train, so it measures fit to that corpus, not generalisation).
 
 Resuming: ``last.pt`` (model, optimiser, scheduler, step, RNG states, best so far) is written
 every ``--ckpt-every`` steps and at each epoch end; rerunning the *same* command continues
@@ -59,6 +65,20 @@ def read_protocol(path: Path) -> list[tuple[str, str, str, str]]:
     return rows
 
 
+def read_protocol_la2019(path: Path) -> list[tuple[str, str, str, str]]:
+    """ASVspoof 2019 LA CM protocol (``SPEAKER UTT - ATTACK KEY``) -> [(utt, speaker, attack,
+    key)], with attack ``bonafide`` for bona fide rows as in ASVspoof 5."""
+    rows = []
+    for line in Path(path).read_text().splitlines():
+        f = line.split()
+        if len(f) != 5 or f[4] not in ("bonafide", "spoof"):
+            raise ValueError(f"{path}: unexpected line {line!r}")
+        if (f[3] == "-") != (f[4] == "bonafide"):
+            raise ValueError(f"{path}: attack/key mismatch in {line!r}")
+        rows.append((f[1], f[0], "bonafide" if f[3] == "-" else f[3], f[4]))
+    return rows
+
+
 def pad_random(x: np.ndarray, n: int, rng: random.Random) -> np.ndarray:
     """Official ``pad_random``: tile if short, else a random crop of ``n`` samples."""
     if x.shape[0] >= n:
@@ -81,17 +101,19 @@ def augment(x: np.ndarray, rng: random.Random, p_tel: float, p_noise: float) -> 
 
 
 class TrainSet(Dataset):
-    def __init__(self, items, audio_dir: Path, aug: str, seed: int):
-        self.items, self.audio_dir, self.aug, self.seed = items, Path(audio_dir), aug, seed
+    """``items``: (utt, label, audio_dir) triples, so corpora in different folders can mix."""
+
+    def __init__(self, items, aug: str, seed: int):
+        self.items, self.aug, self.seed = items, aug, seed
         self.epoch = 0
 
     def __len__(self) -> int:
         return len(self.items)
 
     def __getitem__(self, i: int):
-        utt, label = self.items[i]
+        utt, label, audio_dir = self.items[i]
         rng = random.Random(hash((self.seed, self.epoch, i)) & 0xFFFFFFFF)
-        x, sr = sf.read(str(self.audio_dir / f"{utt}.flac"), dtype="float32")
+        x, sr = sf.read(str(Path(audio_dir) / f"{utt}.flac"), dtype="float32")
         if sr != SR or x.ndim != 1:
             raise ValueError(f"{utt}: expected 16 kHz mono, got {sr} Hz shape {x.shape}")
         if self.aug == "telephony":
@@ -101,16 +123,16 @@ class TrainSet(Dataset):
 
 
 class EvalSet(Dataset):
-    def __init__(self, items, audio_dir: Path, pad_fn, telephony: bool = False):
-        self.items, self.audio_dir, self.pad_fn = items, Path(audio_dir), pad_fn
+    def __init__(self, items, pad_fn, telephony: bool = False):
+        self.items, self.pad_fn = items, pad_fn
         self.telephony = telephony
 
     def __len__(self) -> int:
         return len(self.items)
 
     def __getitem__(self, i: int):
-        utt, label = self.items[i]
-        x, _ = sf.read(str(self.audio_dir / f"{utt}.flac"))
+        utt, label, audio_dir = self.items[i]
+        x, _ = sf.read(str(Path(audio_dir) / f"{utt}.flac"))
         if self.telephony:  # deterministic simulated phone channel (8 kHz G.711 mu-law)
             x = mulaw_roundtrip(x[None], SR)[0]
         return torch.from_numpy(self.pad_fn(x).astype(np.float32)), label
@@ -120,18 +142,39 @@ def list_sha256(ids) -> str:
     return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
 
 
+def _present(rows, audio_dir: Path, fraction: float, seed: int) -> list:
+    """Protocol rows whose audio exists, optionally a seeded subset stratified by key/attack."""
+    have = {p.stem for p in Path(audio_dir).glob("*.flac")}
+    rows = [r for r in rows if r[0] in have]
+    if rows and fraction < 1.0:
+        keep = set(stratified_subset(
+            rows, stratum=lambda r: (r[3], r[2]), item_id=lambda r: r[0],
+            fraction=fraction, seed=seed,
+        ))  # fmt: skip
+        rows = [r for r in rows if r[0] in keep]
+    return rows
+
+
 def build_items(args) -> tuple[list, list, dict]:
-    train = read_protocol(args.train_protocol)
-    present = {p.stem for p in Path(args.train_audio_dir).glob("*.flac")}
-    train = [r for r in train if r[0] in present]
+    lab = {"bonafide": 1, "spoof": 0}  # official: index 1 = bona fide
+    train = _present(read_protocol(args.train_protocol), args.train_audio_dir,
+                     args.train_fraction, args.seed)  # fmt: skip
     if not train:
         raise SystemExit(f"no protocol files found under {args.train_audio_dir}")
-    if args.train_fraction < 1.0:
-        keep = set(stratified_subset(
-            train, stratum=lambda r: (r[3], r[2]), item_id=lambda r: r[0],
-            fraction=args.train_fraction, seed=args.seed,
-        ))  # fmt: skip
-        train = [r for r in train if r[0] in keep]
+    tr = [(r[0], lab[r[3]], str(args.train_audio_dir)) for r in train]
+    extra = {}
+    if args.train2019_protocol:
+        la = _present(read_protocol_la2019(args.train2019_protocol), args.train2019_audio_dir,
+                      args.train2019_fraction, args.seed)  # fmt: skip
+        if not la:
+            raise SystemExit(f"no 2019 LA protocol files found under {args.train2019_audio_dir}")
+        tr += [(r[0], lab[r[3]], str(args.train2019_audio_dir)) for r in la]
+        extra = {
+            "n_train_asvspoof5": len(train),
+            "n_train_la2019": len(la),
+            "n_train_la2019_bonafide": sum(r[3] == "bonafide" for r in la),
+            "train_la2019_attacks": sorted({r[2] for r in la} - {"bonafide"}),
+        }
     cal_speakers = set(
         json.loads(Path(args.split).read_text())["parts"]["dev_calibration"]["speakers"]
     )
@@ -146,18 +189,28 @@ def build_items(args) -> tuple[list, list, dict]:
         fraction=args.val_fraction, seed=args.seed,
     ))  # fmt: skip
     dev = [r for r in dev if r[0] in keep]
-    lab = {"bonafide": 1, "spoof": 0}  # official: index 1 = bona fide
-    tr = [(r[0], lab[r[3]]) for r in train]
-    dv = [(r[0], lab[r[3]]) for r in dev]
+    dv = [(r[0], lab[r[3]], str(args.dev_audio_dir)) for r in dev]
     info = {
         "n_train": len(tr),
-        "n_train_bonafide": sum(y for _, y in tr),
-        "train_ids_sha256": list_sha256(u for u, _ in tr),
+        "n_train_bonafide": sum(y for _, y, _ in tr),
+        "train_ids_sha256": list_sha256(u for u, _, _ in tr),
+        **extra,
         "n_val": len(dv),
-        "val_ids_sha256": list_sha256(u for u, _ in dv),
+        "val_ids_sha256": list_sha256(u for u, _, _ in dv),
         "val_source": "dev_calibration speakers (files present), stratified subset",
     }
     return tr, dv, info
+
+
+def build_la2019_val(args) -> list:
+    if not args.dev2019_protocol:
+        raise SystemExit("la2019_dev validation needs --dev2019-audio-dir and --dev2019-protocol")
+    rows = _present(read_protocol_la2019(args.dev2019_protocol), args.dev2019_audio_dir,
+                    args.val_fraction, args.seed)  # fmt: skip
+    if not rows:
+        raise SystemExit(f"no 2019 LA dev files found under {args.dev2019_audio_dir}")
+    lab = {"bonafide": 1, "spoof": 0}
+    return [(r[0], lab[r[3]], str(args.dev2019_audio_dir)) for r in rows]
 
 
 @torch.no_grad()
@@ -186,6 +239,11 @@ def main(argv=None) -> None:
     ap.add_argument("--train-protocol", type=Path, required=True)
     ap.add_argument("--dev-audio-dir", type=Path, required=True)
     ap.add_argument("--dev-protocol", type=Path, required=True)
+    ap.add_argument("--train2019-audio-dir", type=Path, help="ASVspoof2019_LA_train/flac")
+    ap.add_argument("--train2019-protocol", type=Path, help="ASVspoof2019.LA.cm.train.trn.txt")
+    ap.add_argument("--train2019-fraction", type=float, default=1.0)
+    ap.add_argument("--dev2019-audio-dir", type=Path, help="ASVspoof2019_LA_dev/flac")
+    ap.add_argument("--dev2019-protocol", type=Path, help="ASVspoof2019.LA.cm.dev.trl.txt")
     ap.add_argument("--split", type=Path, default=SPLIT)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--init", default="AASIST-ASVspoof5", choices=["AASIST-ASVspoof5", "AASIST"])
@@ -200,7 +258,7 @@ def main(argv=None) -> None:
     ap.add_argument("--val-every", type=int, default=1000)
     ap.add_argument(
         "--val-conditions", default="clean,telephony",
-        help="comma list of clean,telephony; best.pt minimises the mean minDCF over them",
+        help="comma list of clean,telephony,la2019_dev; best.pt minimises the mean minDCF",
     )  # fmt: skip
     ap.add_argument("--ckpt-every", type=int, default=250)
     ap.add_argument("--num-workers", type=int, default=4)
@@ -215,6 +273,11 @@ def main(argv=None) -> None:
     )  # fmt: skip
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args(argv)
+    if bool(args.train2019_audio_dir) != bool(args.train2019_protocol):
+        ap.error("--train2019-audio-dir and --train2019-protocol go together")
+    bad = set(args.val_conditions.split(",")) - {"clean", "telephony", "la2019_dev"}
+    if bad:
+        ap.error(f"unknown validation conditions {sorted(bad)}")
 
     out = args.out_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -226,7 +289,7 @@ def main(argv=None) -> None:
     base = OfficialAASIST(args.init)
     model = base.model.to(device).train()
     tr, dv, info = build_items(args)
-    train_set = TrainSet(tr, args.train_audio_dir, args.augment, args.seed)
+    train_set = TrainSet(tr, args.augment, args.seed)
     gen = torch.Generator().manual_seed(args.seed)
     steps_per_epoch = len(tr) // args.batch_size
     total = steps_per_epoch * args.epochs
@@ -271,9 +334,14 @@ def main(argv=None) -> None:
     }  # fmt: skip
     (out / "run_info.json").write_text(json.dumps(run_info, indent=2) + "\n")
 
+    la_val = build_la2019_val(args) if "la2019_dev" in args.val_conditions.split(",") else []
+    if la_val:
+        run_info.update(n_val_la2019=len(la_val), val_la2019_ids_sha256=list_sha256(
+            u for u, _, _ in la_val))  # fmt: skip
+        (out / "run_info.json").write_text(json.dumps(run_info, indent=2) + "\n")
     val_loaders = {
         c: DataLoader(
-            EvalSet(dv, args.dev_audio_dir, base.pad, telephony=c == "telephony"),
+            EvalSet(la_val if c == "la2019_dev" else dv, base.pad, telephony=c == "telephony"),
             batch_size=args.batch_size * 2,
             num_workers=args.num_workers,
         )  # fmt: skip

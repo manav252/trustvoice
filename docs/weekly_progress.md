@@ -395,4 +395,6 @@ Started early, alongside Days 5–7; everything below is committed.
 5. **Deployment:** build the Docker image and deploy the API with HTTPS.
 6. **Evaluation:** establish a held-out test protocol that measures false acceptance, false rejection, calibration and inconclusive rates.
 
+**Progress on objective 2 (generalisation):** ASVspoof 2019 LA train can now be added as a second training corpus (`--train2019-*` in `finetune_cm.py`, `USE_LA2019` in the Kaggle notebook, off by default so the running job is unaffected). Without the flags the file list and its hash are unchanged (tested). Licences for the next candidates are verified and listed in `docs/dataset_protocol.md` §7; nothing beyond ASVspoof is downloaded yet.
+
 Carried over from Week 2 and in progress: codec round trips (GSM, Opus, G.722) on `dev_report`; temporal evidence aggregation for live analysis (`docs/fusion_spec.md` §5).
