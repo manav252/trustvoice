@@ -12,4 +12,5 @@ speechbrain==1.1.2
 huggingface-hub==2.6.0
 fastapi==0.165.2
 uvicorn==0.54.0
+websockets==17.4  # WebSocket support for the live endpoint
 python-multipart==0.0.32

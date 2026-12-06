@@ -41,7 +41,7 @@
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .muted { color: var(--ink2); font-size: 14px; }
   .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); display: none; }
-  .recording .rec-dot { display: inline-block; animation: blink 1s infinite; }
+  .recording #recBtn .rec-dot, #liveBtn.recording .rec-dot { display: inline-block; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
   details summary { cursor: pointer; font-weight: 600; min-height: 32px; }
   label.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
@@ -80,6 +80,14 @@
     </div>
     <p class="muted" id="audioStatus">Record 5–30 s of speech, or choose a WAV / FLAC / MP3 file.</p>
     <audio id="player" controls hidden style="width:100%"></audio>
+  </section>
+
+  <section class="card">
+    <h2>Or: live check</h2>
+    <p class="muted">Speak (or play the call) into the microphone. A result appears after 4 s and
+      updates every 2 s; it is final when you press Stop. The speaker check is not available live.</p>
+    <button id="liveBtn" type="button"><span class="rec-dot"></span><span id="liveLabel">Start live check</span></button>
+    <p class="muted" id="liveStatus" hidden></p>
   </section>
 
   <section class="card">
@@ -198,12 +206,13 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-  function render(r) {
+  function renderVerdict(verdict) {
     const v = $("verdict");
-    v.textContent = r.verdict.charAt(0).toUpperCase() + r.verdict.slice(1);
-    v.className = "verdict " + (r.verdict === "likely genuine" ? "v-good" : r.verdict === "likely synthetic" ? "v-bad" : "v-mid");
-    $("meta").textContent = `${r.duration_s.toFixed(1)} s analysed in ${r.windows.length} window(s) · ` +
-      `${r.original_sample_rate} Hz, ${r.original_channels} ch · ${r.elapsed_s.toFixed(1)} s on server`;
+    v.textContent = verdict.charAt(0).toUpperCase() + verdict.slice(1);
+    v.className = "verdict " + (verdict === "likely genuine" ? "v-good" : verdict === "likely synthetic" ? "v-bad" : "v-mid");
+  }
+
+  function renderDetectors(r) {
     $("detRows").innerHTML = r.detectors.map((d) => `<tr><td>${esc(d.name)}</td>
       <td class="num">${d.file_score.toFixed(3)}</td><td class="num">${d.threshold.toFixed(3)}</td>
       <td>${esc(d.vote || (d.above_threshold ? "genuine" : "synthetic"))}</td></tr>`).join("");
@@ -211,6 +220,13 @@
       <span style="flex:0 0 64px">${esc(d.name)}</span><span class="bars">${d.window_scores.map((s) =>
       `<span class="bar ${s >= d.threshold ? "b-good" : "b-bad"}" title="${s.toFixed(2)}"></span>`).join("")}</span></div>`).join("") +
       `<p class="muted" style="margin:6px 0 0">One square per 4-second window: green = above threshold, red = below.</p>`;
+  }
+
+  function render(r) {
+    renderVerdict(r.verdict);
+    $("meta").textContent = `${r.duration_s.toFixed(1)} s analysed in ${r.windows.length} window(s) · ` +
+      `${r.original_sample_rate} Hz, ${r.original_channels} ch · ${r.elapsed_s.toFixed(1)} s on server`;
+    renderDetectors(r);
     $("speaker").innerHTML = r.speaker ? `<div class="verdict ${r.speaker.match ? "v-mid" : "v-bad"}" style="font-size:16px">
       Speaker check: ${r.speaker.match ? "voices match" : "voices do not match"}
       <span class="muted" style="font-weight:400"> (similarity ${r.speaker.cosine.toFixed(2)}, threshold ${r.speaker.threshold.toFixed(2)})</span></div>` : "";
@@ -235,6 +251,92 @@
     } catch (e) { showErr(e.message); }
     finally { $("goBtn").disabled = false; $("goBtn").textContent = "Analyse"; }
   };
+
+  // ---- live check: raw float32 frames over a WebSocket; the server scores each 4 s window
+  let live = null;  // {ws, ctx, stream, node, t0, timer}
+
+  function renderLive(u, final) {
+    if (!u.detectors.length) {
+      $("verdict").textContent = final ? "Too little audio for a result" : "Listening…";
+      $("verdict").className = "verdict v-mid";
+    } else renderVerdict(u.verdict);
+    $("meta").textContent = `${final ? "Final" : "Live"}: ${u.audio_s.toFixed(1)} s heard, ${u.n_windows} window(s) scored` +
+      (u.processing && u.processing.length ? ` · ${u.processing.join(", ")}` : "");
+    renderDetectors(u);
+    $("speaker").innerHTML = "";
+    $("caveats").innerHTML = final ? "" : `<li>Not final: the result can change until you press Stop.</li>`;
+    $("result").hidden = false;
+  }
+
+  function endLive(msg) {
+    if (!live) return;
+    clearInterval(live.timer);
+    if (live.node) live.node.disconnect();
+    if (live.stream) live.stream.getTracks().forEach((t) => t.stop());
+    if (live.ctx) live.ctx.close();
+    live = null;
+    document.body.classList.remove("live");
+    $("liveBtn").classList.remove("recording");
+    $("liveLabel").textContent = "Start live check";
+    $("recBtn").disabled = false; $("goBtn").disabled = !audioBlob;
+    if (msg) { $("liveStatus").textContent = msg; $("liveStatus").hidden = false; }
+  }
+
+  function stopLive() {
+    if (!live) return;
+    if (live.ws.readyState === WebSocket.OPEN) {
+      live.stopping = true;
+      live.ws.send(JSON.stringify({ type: "stop" }));
+      $("liveLabel").textContent = "Finishing…"; $("liveBtn").disabled = true;
+      if (live.node) live.node.onaudioprocess = null;
+    } else endLive();
+  }
+
+  async function startLive() {
+    $("err").hidden = true; $("liveStatus").hidden = true;
+    if (!navigator.mediaDevices?.getUserMedia) { showErr("The live check needs HTTPS (or localhost)."); return; }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: {
+        channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) { showErr("Microphone permission was denied."); return; }
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/v1/stream`);
+    ws.binaryType = "arraybuffer";
+    live = { ws, ctx, stream, node: null, t0: 0, timer: null, stopping: false, done: false };
+    $("recBtn").disabled = true; $("goBtn").disabled = true;
+    $("liveBtn").classList.add("recording"); $("liveLabel").textContent = "Connecting…";
+    ws.onopen = () => ws.send(JSON.stringify({ type: "start", sample_rate: ctx.sampleRate }));
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "ready") {
+        if (m.disclaimer) $("disclaimer").textContent = m.disclaimer;
+        const src = ctx.createMediaStreamSource(stream);
+        const node = ctx.createScriptProcessor(4096, 1, 1);
+        node.onaudioprocess = (e) => {
+          if (ws.readyState === WebSocket.OPEN) ws.send(new Float32Array(e.inputBuffer.getChannelData(0)).buffer);
+        };
+        src.connect(node); node.connect(ctx.destination);
+        live.node = node; live.t0 = Date.now();
+        renderLive({ detectors: [], audio_s: 0, n_windows: 0 }, false);
+        live.timer = setInterval(() => {
+          const s = (Date.now() - live.t0) / 1000;
+          $("liveLabel").textContent = `Stop (${s.toFixed(0)} s)`;
+          if (s >= MAX_S) stopLive();
+        }, 250);
+      } else if (m.type === "update") renderLive(m, false);
+      else if (m.type === "final") { live.done = true; renderLive(m, true); }
+      else if (m.type === "error") { live.done = true; showErr(m.detail); }
+    };
+    ws.onclose = () => {
+      const ok = live && live.done;
+      $("liveBtn").disabled = false;
+      endLive(ok ? "" : "Connection closed before a final result.");
+    };
+    ws.onerror = () => {};
+  }
+
+  $("liveBtn").onclick = () => (live ? stopLive() : startLive());
 
   fetch("/api/v1/health").then((r) => r.json()).then((h) => {
     if (h.disclaimer) $("disclaimer").textContent = h.disclaimer;
