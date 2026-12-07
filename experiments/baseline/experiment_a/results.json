@@ -1,0 +1,446 @@
+{
+  "experiment": "A: zero-shot XLS-R + AASIST vs aasist5 on unseen data",
+  "protocol": "docs/VOICE_CLONING_RESEARCH.md section 5",
+  "systems": {
+    "aasist5": "AASIST, ASVspoof 5 organisers' baseline, trained on ASVspoof 5 train",
+    "w2v2_aasist": "wav2vec 2.0 XLS-R 300M + AASIST, Tak et al. 2022, trained on ASVspoof 2019 LA (ONNX FP32 export of LA_model.pth)"
+  },
+  "scores": {
+    "aasist5": "experiments/baseline/aasist_asvspoof5_pretrained",
+    "w2v2_aasist": "experiments/baseline/w2v2_aasist_pretrained"
+  },
+  "input": "one crop: first 64,600 samples at 16 kHz, tiled if shorter",
+  "bootstrap": "speaker-level, 1000 resamples, seed 1234; diff = w2v2_aasist - aasist5",
+  "asvspoof5_dev": {
+    "n_calibration": {
+      "bonafide": 1587,
+      "spoof": 5334
+    },
+    "n_report": {
+      "bonafide": 1546,
+      "spoof": 5626,
+      "speakers": 370
+    },
+    "systems": {
+      "aasist5": {
+        "calibration": {
+          "a": 0.5298569885006649,
+          "b": -3.7852444761597455,
+          "prior": 0.5
+        },
+        "report": {
+          "min_dcf": 0.3063,
+          "eer_percent": 15.58,
+          "roc_auc": 0.8789,
+          "min_cllr_bits": 0.4806,
+          "cllr_bits": 0.6277,
+          "act_dcf": 0.3157
+        },
+        "verdict_band": {
+          "rate": 0.05,
+          "genuine_above_llr": 2.7301,
+          "synthetic_below_llr": -0.6218,
+          "report_percent_of_bonafide": {
+            "likely_genuine": 8.67,
+            "inconclusive": 87.52,
+            "likely_synthetic": 3.82
+          },
+          "report_percent_of_spoof": {
+            "likely_genuine": 5.23,
+            "inconclusive": 19.09,
+            "likely_synthetic": 75.68
+          }
+        },
+        "per_attack_eer_percent": {
+          "A09": 4.07,
+          "A10": 4.41,
+          "A11": 3.09,
+          "A12": 72.48,
+          "A13": 9.84,
+          "A14": 0.57,
+          "A15": 10.66,
+          "A16": 12.41
+        }
+      },
+      "w2v2_aasist": {
+        "calibration": {
+          "a": 1.276726119165214,
+          "b": 5.094513692027326,
+          "prior": 0.5
+        },
+        "report": {
+          "min_dcf": 0.1474,
+          "eer_percent": 6.723,
+          "roc_auc": 0.9737,
+          "min_cllr_bits": 0.2461,
+          "cllr_bits": 0.3599,
+          "act_dcf": 0.2081
+        },
+        "verdict_band": {
+          "rate": 0.05,
+          "genuine_above_llr": 0.9495,
+          "synthetic_below_llr": -0.7073,
+          "report_percent_of_bonafide": {
+            "likely_genuine": 80.08,
+            "inconclusive": 12.35,
+            "likely_synthetic": 7.57
+          },
+          "report_percent_of_spoof": {
+            "likely_genuine": 4.0,
+            "inconclusive": 2.35,
+            "likely_synthetic": 93.65
+          }
+        },
+        "per_attack_eer_percent": {
+          "A09": 2.63,
+          "A10": 2.14,
+          "A11": 13.9,
+          "A12": 1.93,
+          "A13": 1.82,
+          "A14": 0.14,
+          "A15": 17.79,
+          "A16": 3.89
+        }
+      }
+    },
+    "bootstrap_report": {
+      "aasist5.min_dcf": {
+        "value": 0.3063,
+        "ci95": [
+          0.2776,
+          0.3325
+        ],
+        "sd": 0.0146
+      },
+      "aasist5.eer_percent": {
+        "value": 15.5796,
+        "ci95": [
+          14.6605,
+          16.5477
+        ],
+        "sd": 0.4797
+      },
+      "aasist5.bonafide_called_synthetic_pct": {
+        "value": 3.8163,
+        "ci95": [
+          2.4935,
+          5.1737
+        ],
+        "sd": 0.6939
+      },
+      "aasist5.spoof_detected_pct": {
+        "value": 75.6843,
+        "ci95": [
+          74.4518,
+          76.8765
+        ],
+        "sd": 0.6289
+      },
+      "w2v2_aasist.min_dcf": {
+        "value": 0.1474,
+        "ci95": [
+          0.1232,
+          0.1744
+        ],
+        "sd": 0.013
+      },
+      "w2v2_aasist.eer_percent": {
+        "value": 6.7229,
+        "ci95": [
+          5.8826,
+          7.4575
+        ],
+        "sd": 0.3925
+      },
+      "w2v2_aasist.bonafide_called_synthetic_pct": {
+        "value": 7.5679,
+        "ci95": [
+          5.6336,
+          9.8504
+        ],
+        "sd": 1.0667
+      },
+      "w2v2_aasist.spoof_detected_pct": {
+        "value": 93.6545,
+        "ci95": [
+          93.0168,
+          94.2656
+        ],
+        "sd": 0.3175
+      },
+      "diff.min_dcf": {
+        "value": -0.1589,
+        "ci95": [
+          -0.1981,
+          -0.1176
+        ],
+        "sd": 0.02
+      },
+      "diff.eer_percent": {
+        "value": -8.8567,
+        "ci95": [
+          -10.0905,
+          -7.6796
+        ],
+        "sd": 0.6176
+      }
+    }
+  },
+  "in_the_wild": {
+    "n": {
+      "bonafide": 1996,
+      "spoof": 1182,
+      "speakers": 54
+    },
+    "note": "calibration and band frozen from ASVspoof 5 dev_calibration",
+    "systems": {
+      "aasist5": {
+        "min_dcf": 0.7457,
+        "eer_percent": 26.811,
+        "roc_auc": 0.8093,
+        "min_cllr_bits": 0.7453,
+        "cllr_bits": 1.1675,
+        "verdict_at_frozen_band": {
+          "spoof_detected_pct": 95.6,
+          "spoof_called_genuine_pct": 0.08,
+          "spoof_inconclusive_pct": 4.31,
+          "bonafide_called_synthetic_pct": 59.12,
+          "bonafide_called_genuine_pct": 0.15,
+          "bonafide_inconclusive_pct": 40.73
+        }
+      },
+      "w2v2_aasist": {
+        "min_dcf": 0.262,
+        "eer_percent": 11.355,
+        "roc_auc": 0.9578,
+        "min_cllr_bits": 0.3589,
+        "cllr_bits": 0.4604,
+        "verdict_at_frozen_band": {
+          "spoof_detected_pct": 83.16,
+          "spoof_called_genuine_pct": 10.91,
+          "spoof_inconclusive_pct": 5.92,
+          "bonafide_called_synthetic_pct": 5.76,
+          "bonafide_called_genuine_pct": 88.18,
+          "bonafide_inconclusive_pct": 6.06
+        }
+      }
+    },
+    "bootstrap": {
+      "aasist5.min_dcf": {
+        "value": 0.7457,
+        "ci95": [
+          0.5527,
+          0.8874
+        ],
+        "sd": 0.0853
+      },
+      "aasist5.eer_percent": {
+        "value": 26.8113,
+        "ci95": [
+          20.1442,
+          32.6675
+        ],
+        "sd": 3.2516
+      },
+      "aasist5.bonafide_called_synthetic_pct": {
+        "value": 59.1182,
+        "ci95": [
+          44.4274,
+          70.6142
+        ],
+        "sd": 6.8033
+      },
+      "aasist5.spoof_detected_pct": {
+        "value": 95.6007,
+        "ci95": [
+          91.6786,
+          98.2884
+        ],
+        "sd": 1.7466
+      },
+      "w2v2_aasist.min_dcf": {
+        "value": 0.262,
+        "ci95": [
+          0.1729,
+          0.364
+        ],
+        "sd": 0.05
+      },
+      "w2v2_aasist.eer_percent": {
+        "value": 11.3547,
+        "ci95": [
+          7.4768,
+          16.23
+        ],
+        "sd": 2.3695
+      },
+      "w2v2_aasist.bonafide_called_synthetic_pct": {
+        "value": 5.7615,
+        "ci95": [
+          2.9,
+          10.478
+        ],
+        "sd": 1.9527
+      },
+      "w2v2_aasist.spoof_detected_pct": {
+        "value": 83.1641,
+        "ci95": [
+          74.7238,
+          89.6396
+        ],
+        "sd": 3.8748
+      },
+      "diff.min_dcf": {
+        "value": -0.4838,
+        "ci95": [
+          -0.6501,
+          -0.2775
+        ],
+        "sd": 0.098
+      },
+      "diff.eer_percent": {
+        "value": -15.4565,
+        "ci95": [
+          -23.3293,
+          -6.6637
+        ],
+        "sd": 4.3263
+      }
+    },
+    "load_check_w2v2_vs_published": {
+      "reference": "SpeechAntiSpoofingBenchmarks/W2V2-AASIST@28cd1839f4b5c85ba7c5f09c2e12c3b1a835c4cc .eval_results/.../InTheWild/scores.txt (PyTorch, published)",
+      "n": 3178,
+      "max_abs_diff": 0.67341,
+      "median_abs_diff": 0.005197,
+      "spearman": 0.999808
+    }
+  },
+  "indicsynth_hindi_spoof_only": {
+    "note": "pilot clips, resampled 24 -> 16 kHz, one crop; frozen band; no real Hindi",
+    "systems": {
+      "aasist5": {
+        "n": 400,
+        "all": {
+          "spoof_detected_pct": 19.25,
+          "spoof_called_genuine_pct": 0.0,
+          "spoof_inconclusive_pct": 80.75
+        },
+        "freevc24": {
+          "spoof_detected_pct": 14.0,
+          "spoof_called_genuine_pct": 0.0,
+          "spoof_inconclusive_pct": 86.0
+        },
+        "xtts_v2": {
+          "spoof_detected_pct": 24.5,
+          "spoof_called_genuine_pct": 0.0,
+          "spoof_inconclusive_pct": 75.5
+        }
+      },
+      "w2v2_aasist": {
+        "n": 400,
+        "all": {
+          "spoof_detected_pct": 25.0,
+          "spoof_called_genuine_pct": 61.75,
+          "spoof_inconclusive_pct": 13.25
+        },
+        "freevc24": {
+          "spoof_detected_pct": 0.0,
+          "spoof_called_genuine_pct": 99.5,
+          "spoof_inconclusive_pct": 0.5
+        },
+        "xtts_v2": {
+          "spoof_detected_pct": 50.0,
+          "spoof_called_genuine_pct": 24.0,
+          "spoof_inconclusive_pct": 26.0
+        }
+      }
+    },
+    "bootstrap": {
+      "aasist5.spoof_detected_pct": {
+        "value": 19.25,
+        "ci95": [
+          10.02,
+          30.3259
+        ],
+        "sd": 5.5157
+      },
+      "w2v2_aasist.spoof_detected_pct": {
+        "value": 25.0,
+        "ci95": [
+          7.0665,
+          36.5791
+        ],
+        "sd": 7.958
+      },
+      "diff.spoof_detected_pct": {
+        "value": 5.75,
+        "ci95": [
+          -14.8493,
+          22.0216
+        ],
+        "sd": 9.2529
+      }
+    }
+  },
+  "latency_cpu_batch1": {
+    "aasist5": [
+      {
+        "n": 100,
+        "p50_ms": 328.29,
+        "p95_ms": 388.44,
+        "mean_ms": 329.27,
+        "max_ms": 426.87,
+        "threads": 4,
+        "window_s": 4.0375,
+        "real_time_factor_p50": 0.0813,
+        "peak_rss_mb": 798.9
+      },
+      {
+        "n": 100,
+        "p50_ms": 831.65,
+        "p95_ms": 973.53,
+        "mean_ms": 848.05,
+        "max_ms": 1134.99,
+        "threads": 1,
+        "window_s": 4.0375,
+        "real_time_factor_p50": 0.206,
+        "peak_rss_mb": 826.5
+      }
+    ],
+    "w2v2_aasist": [
+      {
+        "n": 100,
+        "p50_ms": 540.77,
+        "p95_ms": 1096.95,
+        "mean_ms": 598.11,
+        "max_ms": 1222.43,
+        "threads": 4,
+        "window_s": 4.0375,
+        "real_time_factor_p50": 0.1339,
+        "peak_rss_mb": 3117.1
+      },
+      {
+        "n": 100,
+        "p50_ms": 1575.27,
+        "p95_ms": 1865.94,
+        "mean_ms": 1573.86,
+        "max_ms": 2166.21,
+        "threads": 1,
+        "window_s": 4.0375,
+        "real_time_factor_p50": 0.3902,
+        "peak_rss_mb": 3116.5
+      }
+    ]
+  },
+  "host": {
+    "cpu_count": 4,
+    "python": "3.11.18"
+  },
+  "decision": {
+    "rule": "adopt XLS-R + AASIST for fine-tuning iff minDCF on In-the-Wild is significantly lower and minDCF on ASVspoof 5 dev_report is not significantly higher",
+    "in_the_wild_min_dcf_diff": "lower",
+    "asvspoof5_dev_report_min_dcf_diff": "lower",
+    "adopt": true
+  },
+  "peak_rss_mb_analysis": 601.1
+}

@@ -128,6 +128,11 @@ The DF number matters most. That evaluation contains compression codecs and voco
 2. Pin it with a sha256 hash.
 3. Reproduce its published 2021 LA or 2019 LA number on a subset to confirm it loads correctly.
 
+**Result (2026-12-07):** the rule says adopt. XLS-R + AASIST had significantly lower minDCF on
+both In-the-Wild and ASVspoof 5 `dev_report`, but it ranked Qwen3-TTS clones of a real
+speaker above that speaker's own voice (T7 pilot1). So it becomes the fine-tuning base, not
+the deployed detector. Numbers: `docs/MODEL_BENCHMARK.md`; run record: `docs/EXPERIMENT_LOG.md`.
+
 ## 6. Experiments 1–3 (feature level): feasibility
 
 These answer the brief's scientific questions and can run on CPU alongside Experiment A.
