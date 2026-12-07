@@ -1,0 +1,22 @@
+{
+  "scores": "experiments/baseline/w2v2_aasist_pretrained/in_the_wild_subset10/scores.txt",
+  "n_bonafide": 1996,
+  "n_spoof": 1182,
+  "eer_percent": 11.3547,
+  "eer_threshold": -3.300649,
+  "min_cllr_bits": 0.3589,
+  "per_attack": {
+    "ITW": {
+      "n": 1182,
+      "eer_percent": 11.355
+    }
+  },
+  "asvspoof5_track1_raw_scores": {
+    "min_dcf": 0.262,
+    "eer_percent": 11.3547,
+    "cllr_bits": 0.9899,
+    "act_dcf": 0.8028,
+    "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+    "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+  }
+}

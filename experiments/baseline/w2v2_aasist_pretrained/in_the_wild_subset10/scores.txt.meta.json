@@ -1,0 +1,22 @@
+{
+  "model": "wav2vec 2.0 XLS-R + AASIST, LA (Tak et al. 2022), ONNX FP32",
+  "hf_repo": "SpeechAntiSpoofingBenchmarks/W2V2-AASIST",
+  "revision": "28cd1839f4b5c85ba7c5f09c2e12c3b1a835c4cc",
+  "onnxruntime": "1.32.0",
+  "weights_sha256": "837169def567cd68d94f7b5a6bd7ef55a7b64ea9cec61364944bcb66521e92d3",
+  "dataset": "in_the_wild",
+  "n_trials": 3178,
+  "degrade": "none",
+  "subset_ids_sha256": "e5ee95262494e3fbf63d3715ab66b0cb052729c4cc874c5cd9f7de4618ecf387",
+  "input": "sf.read -> official pad(64600) -> float32",
+  "score": "logits[:, 1] (bona fide logit)",
+  "batch_size": 8,
+  "shard": "0/1",
+  "env": {
+    "torch": "2.11.0+cu130",
+    "python": "3.11.18",
+    "threads": 4,
+    "cpu_count": 4,
+    "device": "cpu"
+  }
+}
