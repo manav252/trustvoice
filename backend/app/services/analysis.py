@@ -132,6 +132,20 @@ class AnalysisService:
                 "Run `python scripts/fetch_ecapa.py` once (needs internet), then restart the "
                 "server. Without reference clips the analysis works as before."
             ) from None
+        except InputError:
+            raise
+        except Exception as exc:
+            if not references:
+                raise
+            # Any other failure in the speaker path (library or model problem): say what it was
+            # instead of a bare 500, and keep the full traceback in the server log.
+            log.exception("speaker check failed")
+            msg = str(exc).replace(str(workdir), "<upload>")[:300]
+            raise Unavailable(
+                f"The speaker check failed on this server ({type(exc).__name__}: {msg}). "
+                "The full error is printed in the terminal running the server. "
+                "Without reference clips the analysis works as before."
+            ) from None
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
         result["path"] = audio.filename  # never expose server paths

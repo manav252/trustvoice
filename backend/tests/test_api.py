@@ -101,6 +101,23 @@ def test_missing_speaker_model_is_a_clear_503_not_a_500(fake):
         assert r.status_code == 200
 
 
+def test_any_speaker_failure_is_explained_not_a_bare_500(fake):
+    class BrokenSpeaker(FakeAnalyzer):
+        def analyze(self, path, references=None):
+            if references:
+                raise OSError("symlink not permitted")
+            return super().analyze(path, references)
+
+    settings = Settings(max_upload_mb=1, max_duration_s=10, load_models=False)
+    svc = AnalysisService(settings, analyzer=BrokenSpeaker())
+    files = [("audio", ("a.wav", wav_bytes(), "audio/wav")),
+             ("references", ("r.wav", wav_bytes(), "audio/wav"))]  # fmt: skip
+    with TestClient(create_app(settings, svc)) as c:
+        r = c.post("/api/v1/analyze", files=files, data={"consent": "true"})
+        assert r.status_code == 503
+        assert "OSError: symlink not permitted" in r.json()["detail"]
+
+
 def test_data_root_defaults_to_home_folder(monkeypatch, tmp_path):
     from research import paths
 
