@@ -1,6 +1,6 @@
 # Real-world recording collection (test set T7)
 
-Status: protocol and scoring script ready (`scripts/score_realworld.py`); no recordings collected.
+Status: protocol, scoring script (`scripts/score_realworld.py`) and clone generator (`scripts/make_clone_set.py`) ready; no recordings collected.
 Owner decisions still open are marked **Decision**.
 
 ## 1. Why
@@ -31,6 +31,13 @@ call paths. It can later supply a real-world calibration set.
   consent on the form. Without it, use only stock voices of a TTS system for the spoof side.
 - **Decision:** which TTS/cloning systems to use, and that their terms allow this use. Record
   each generator's name and version in the manifest (`generator`).
+- **First generator (decided 2026-12-07):** Qwen3-TTS-12Hz-0.6B-Base (Apache-2.0, revision
+  `5d83992`), voice cloning from a reference recording. `scripts/make_clone_set.py` renders the
+  read sentences 01-10 of `datasets/realworld/sentences_en.txt` in the participant's voice,
+  cloned from their recording of sentence R, and appends the manifest rows. It supports 10
+  languages, not Hindi. Smoke test on CPU (2 threads, a public ASVspoof 2019 training voice,
+  speaker-embedding-only mode): 5.5 s of audio in 53 s; ECAPA cosine 0.48 to the reference
+  versus 0.22 to another speaker. Pipeline check only, not a result.
 
 Consent form, minimum content (to be checked by the institution's ethics process if one applies):
 

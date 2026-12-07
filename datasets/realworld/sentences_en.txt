@@ -1,0 +1,14 @@
+# T7 read sentences (English). Line 1 (R) is the cloning reference: recorded once, never scored.
+# Lines 01-10 are recorded by the participant AND rendered by each generator, so real and fake
+# clips share their text and differ only in source.
+R	The north wind and the sun were arguing about which of them was stronger, when a traveller came along wrapped in a warm cloak.
+01	Hi, it's me. I'm calling from a different number because my phone is not working.
+02	Can you send the money to this account today? I will explain everything later.
+03	The meeting has moved to Thursday afternoon, so please update the calendar.
+04	I left my keys at the office, could you check if they are on my desk?
+05	Please don't tell anyone about this call, it's a bit urgent.
+06	The weather has been strange this week, sunny in the morning and raining at night.
+07	I need the one-time password that just arrived on your phone.
+08	We are planning to visit our grandparents during the holidays next month.
+09	Remember to bring the documents and a copy of your identity card.
+10	Thanks for your help, I really appreciate it. Talk to you soon.
