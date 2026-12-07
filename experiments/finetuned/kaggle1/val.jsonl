@@ -1,0 +1,18 @@
+{"val": {"min_dcf": 0.433, "clean": {"min_dcf": 0.3304, "eer_percent": 15.198}, "telephony": {"min_dcf": 0.5357, "eer_percent": 22.914}, "step": 0, "new_best": true}}
+{"val": {"min_dcf": 0.4156, "clean": {"min_dcf": 0.3338, "eer_percent": 19.365}, "telephony": {"min_dcf": 0.4975, "eer_percent": 24.806}, "step": 1000, "new_best": true}}
+{"val": {"min_dcf": 0.4296, "clean": {"min_dcf": 0.3512, "eer_percent": 19.543}, "telephony": {"min_dcf": 0.5081, "eer_percent": 25.695}, "step": 2000}}
+{"val": {"min_dcf": 0.4335, "clean": {"min_dcf": 0.3642, "eer_percent": 19.693}, "telephony": {"min_dcf": 0.5029, "eer_percent": 25.901}, "step": 3000}}
+{"val": {"min_dcf": 0.4542, "clean": {"min_dcf": 0.3829, "eer_percent": 20.255}, "telephony": {"min_dcf": 0.5255, "eer_percent": 26.791}, "step": 4000}}
+{"val": {"min_dcf": 0.4356, "clean": {"min_dcf": 0.3726, "eer_percent": 20.077}, "telephony": {"min_dcf": 0.4986, "eer_percent": 25.545}, "step": 5000}}
+{"val": {"min_dcf": 0.4143, "clean": {"min_dcf": 0.3487, "eer_percent": 19.693}, "telephony": {"min_dcf": 0.4799, "eer_percent": 25.339}, "step": 6000, "new_best": true}}
+{"val": {"min_dcf": 0.4602, "clean": {"min_dcf": 0.3863, "eer_percent": 20.667}, "telephony": {"min_dcf": 0.5341, "eer_percent": 26.791}, "step": 7000}}
+{"val": {"min_dcf": 0.4273, "clean": {"min_dcf": 0.3596, "eer_percent": 20.077}, "telephony": {"min_dcf": 0.495, "eer_percent": 25.901}, "step": 8000}}
+{"val": {"min_dcf": 0.4394, "clean": {"min_dcf": 0.367, "eer_percent": 20.255}, "telephony": {"min_dcf": 0.5117, "eer_percent": 26.285}, "step": 9000}}
+{"val": {"min_dcf": 0.4324, "clean": {"min_dcf": 0.3641, "eer_percent": 20.077}, "telephony": {"min_dcf": 0.5006, "eer_percent": 25.695}, "step": 10000}}
+{"val": {"min_dcf": 0.4333, "clean": {"min_dcf": 0.3689, "eer_percent": 20.433}, "telephony": {"min_dcf": 0.4976, "eer_percent": 25.901}, "step": 11000}}
+{"val": {"min_dcf": 0.4381, "clean": {"min_dcf": 0.3732, "eer_percent": 20.227}, "telephony": {"min_dcf": 0.503, "eer_percent": 25.901}, "step": 12000}}
+{"val": {"min_dcf": 0.4342, "clean": {"min_dcf": 0.3676, "eer_percent": 20.405}, "telephony": {"min_dcf": 0.5008, "eer_percent": 25.873}, "step": 13000}}
+{"val": {"min_dcf": 0.4342, "clean": {"min_dcf": 0.3663, "eer_percent": 20.227}, "telephony": {"min_dcf": 0.5021, "eer_percent": 25.545}, "step": 14000}}
+{"val": {"min_dcf": 0.4289, "clean": {"min_dcf": 0.3655, "eer_percent": 20.255}, "telephony": {"min_dcf": 0.4922, "eer_percent": 26.051}, "step": 15000}}
+{"val": {"min_dcf": 0.4302, "clean": {"min_dcf": 0.3652, "eer_percent": 20.227}, "telephony": {"min_dcf": 0.4952, "eer_percent": 25.929}, "step": 15205}}
+{"done": true, "best_min_dcf": 0.4143, "best_step": 6000}

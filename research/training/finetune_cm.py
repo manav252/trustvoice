@@ -21,7 +21,9 @@ checkpoint's file-list hash, is exactly what it was before this option existed.
 
 Validation: a seeded, stratified subset of ``dev_calibration`` speakers only (``dev_report``
 is never touched here), scored clean and through the simulated phone channel; the checkpoint
-with the lowest mean official minDCF over the conditions is kept as best.pt. With
+with the lowest mean official minDCF over the conditions is kept as best.pt, provided its clean
+EER is no worse than the starting model's (``--no-clean-eer-guard`` turns this off; added after
+the first Kaggle run, whose minDCF-best checkpoint had a clean EER 4.5 points worse). With
 ``la2019_dev`` in ``--val-conditions`` a seeded subset of ASVspoof 2019 LA dev joins the mean
 (same attacks as 2019 train, so it measures fit to that corpus, not generalisation).
 
@@ -292,6 +294,11 @@ def main(argv=None) -> None:
         "--val-conditions", default="clean,telephony",
         help="comma list of clean,telephony,la2019_dev; best.pt minimises the mean minDCF",
     )  # fmt: skip
+    ap.add_argument(
+        "--clean-eer-guard", action=argparse.BooleanOptionalAction, default=True,
+        help="keep a checkpoint as best.pt only if its clean EER is no worse than the starting "
+        "model's (step-0 validation)",
+    )  # fmt: skip
     ap.add_argument("--ckpt-every", type=int, default=250)
     ap.add_argument("--num-workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1234)
@@ -401,7 +408,13 @@ def main(argv=None) -> None:
     def run_validation():
         v = validate(model, val_loaders, device)
         v.update(step=state["step"])
-        if v["min_dcf"] < state["best_min_dcf"]:
+        clean = v.get("clean", {}).get("eer_percent")
+        if state["step"] == 0 and clean is not None:
+            state["start_clean_eer"] = clean  # the starting model's clean EER
+        ref = state.get("start_clean_eer")
+        if args.clean_eer_guard and ref is not None and clean is not None and clean > ref:
+            v["clean_eer_worse_than_start"] = True  # never kept as best (run 1 lesson)
+        elif v["min_dcf"] < state["best_min_dcf"]:
             state["best_min_dcf"], state["best_step"] = v["min_dcf"], state["step"]
             torch.save(model.state_dict(), out / "best.pt")
             v["new_best"] = True

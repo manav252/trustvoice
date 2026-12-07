@@ -465,3 +465,17 @@ Started early, alongside Days 5–7; everything below is committed.
 - Refitting restores the 5 % false-alarm target on unseen real-world speakers, and almost half of real voices are then called genuine. The price is detection: only about a quarter of real-world fakes are still called synthetic. In-the-Wild real speech scores about 5 raw units lower than ASVspoof 5 real speech, so the whole band has to move down.
 - How much real speech it takes: fitted on the real clips of only 1, 3 or 10 speakers, the median false-alarm rate on the other speakers is 21.0 %, 7.9 % and 4.9 %, but the range over splits stays wide (up to 85 %, 47 % and 22 %). A recalibration needs real recordings from many speakers, not a handful.
 - Not adopted: In-the-Wild stays evaluation-only, and a band fitted on it would be tuned to one corpus. The direction for the app is a calibration set of consented real-world recordings (objective 3) and a detector trained on more varied real speech.
+
+**First GPU fine-tune (Kaggle T4, run 1) — negative result, not adopted** (`experiments/finetuned/kaggle1/`: `run_info.json`, and the validation records of `metrics.jsonl` as `val.jsonl`). AASIST-ASVspoof5 fine-tuned on the full ASVspoof 5 train set (73,000 files) with telephony augmentation, lr 2e-5, 15,205 steps (5 epochs, about 8 h). Validation: 2,316 `dev_calibration` files, clean and simulated μ-law.
+
+| Checkpoint | Clean EER | Clean minDCF | Phone EER | Phone minDCF |
+|---|---|---|---|---|
+| Starting model (step 0) | **15.2 %** | **0.330** | **22.9 %** | 0.536 |
+| Kept as best.pt (step 6000, lowest mean minDCF) | 19.7 % | 0.349 | 25.3 % | **0.480** |
+| Final (step 15,205) | 20.2 % | 0.365 | 25.9 % | 0.495 |
+
+- Clean EER rose to 19.4 % by step 1,000 and stayed between 19.4 % and 20.7 % at all 16 checkpoints. Only phone-channel minDCF improved; phone EER got worse.
+- Likely cause (not tested): the starting model was trained on this same training set, so training loss was near 0 from the start and further training fits the training attacks (A01–A08) at the expense of the unseen validation attacks (A09–A16).
+- The selection rule (mean minDCF over clean and phone) kept a checkpoint worse on clean audio than the start. It now also requires clean EER to be no worse than the starting model's (`--clean-eer-guard`, on by default), so a run that never beats the start keeps the starting model as best.pt.
+- The app keeps the pretrained model. The validation set chose the checkpoint, so these numbers are not a pristine test; no `dev_report` evaluation was run for this checkpoint.
+- Run 2 plan: new attacks from ASVspoof 2019 LA train (`USE_LA2019`), codec augmentation (`AUGMENT = "codecs"`), lr 5e-6, with the guard.

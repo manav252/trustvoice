@@ -185,3 +185,20 @@ def test_second_corpus_mixes_in_and_leaves_default_hash_unchanged(tmp_path):
 
     with pytest.raises(SystemExit):  # audio dir without protocol
         finetune_cm.main(base + ["--train2019-audio-dir", str(la_audio)])
+
+
+def test_clean_eer_guard_never_keeps_a_checkpoint_worse_on_clean(tmp_path, monkeypatch):
+    """Lower mean minDCF but worse clean EER than the start (run 1) is not kept as best."""
+    torch.set_num_threads(2)
+    audio, proto, split = _fake_corpus(tmp_path)
+    seq = iter([
+        {"min_dcf": 0.43, "clean": {"min_dcf": 0.33, "eer_percent": 15.2}},  # start
+        {"min_dcf": 0.41, "clean": {"min_dcf": 0.35, "eer_percent": 19.7}},  # worse on clean
+        {"min_dcf": 0.42, "clean": {"min_dcf": 0.32, "eer_percent": 15.0}},  # truly better
+    ])  # fmt: skip
+    monkeypatch.setattr(finetune_cm, "validate", lambda *a, **k: dict(next(seq)))
+    finetune_cm.main(_args(tmp_path, audio, proto, split, steps=6))
+    recs = [json.loads(x) for x in (tmp_path / "run" / "metrics.jsonl").read_text().splitlines()]
+    vals = [r["val"] for r in recs if "val" in r]
+    assert vals[1].get("clean_eer_worse_than_start") and "new_best" not in vals[1]
+    assert vals[2].get("new_best") and recs[-1]["best_step"] == vals[2]["step"]

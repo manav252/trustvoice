@@ -1,0 +1,20 @@
+{
+  "n_train": 73000,
+  "n_train_bonafide": 7594,
+  "train_ids_sha256": "7d580982ccc688b119e306338d0e41c0b28fff4d9fe71a475c186bd840f9bbbe",
+  "n_val": 2316,
+  "val_ids_sha256": "38189f821ac85959dca1e448ebda9fa265e6b632b71e5382b2024585fe1d01e9",
+  "val_source": "dev_calibration speakers (files present), stratified subset",
+  "init": "AASIST-ASVspoof5",
+  "init_weights_sha256": "8f10fe1d1ce3ac62c19f00b86dfaf79f86f464301d23e08726b16b02edbb601c",
+  "augment": "telephony",
+  "batch_size": 24,
+  "lr": 2e-05,
+  "lr_min": 1.0000000000000002e-06,
+  "epochs": 5,
+  "total_steps": 15205,
+  "seed": 1234,
+  "val_conditions": "clean,telephony",
+  "device": "cuda",
+  "torch": "2.11.0+cu130"
+}
