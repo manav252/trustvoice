@@ -1,0 +1,22 @@
+# XLS-R 300M + AASIST (ONNX, w2v2_aasist.py), raw bona fide logit, first 64,600 samples at 16 kHz (ffmpeg resample), uncalibrated. Clips keyed as in clips.tsv.
+clip	key	score
+d2f2dcef077f	bonafide	-0.635
+6c9d8cd2a9fd	bonafide	4.155
+913eff30bc6c	bonafide	0.429
+d75b5ba645b4	bonafide	-0.109
+ba6dbff2d5d6	bonafide	4.007
+bf74fda80bc0	bonafide	1.218
+ca2130051660	bonafide	0.258
+31691dc40c22	bonafide	3.3
+b7a66696859b	bonafide	0.416
+b8c23a5d372b	bonafide	4.611
+e5753b706c76	spoof	1.214
+7598ec72b082	spoof	6.41
+73395c91b081	spoof	3.554
+9e5f0b316749	spoof	5.826
+3ee521b14263	spoof	2.493
+89b4f414c30a	spoof	3.042
+c10cb2e74a2b	spoof	-0.547
+901c424ad2fd	spoof	5.871
+cf3bd631c1ee	spoof	5.217
+e863d5cec0cd	spoof	4.31

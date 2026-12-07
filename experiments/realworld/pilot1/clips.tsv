@@ -1,0 +1,21 @@
+clip	participant	key	channel	device	language	generator	duration_s	score	llr	verdict	band	high_band_db	ffmpeg_decoded
+d2f2dcef077f	P01	bonafide	direct	laptop_mic	en		4.864	3.3996	-1.1458	likely synthetic	narrowband	-38.78	False
+6c9d8cd2a9fd	P01	bonafide	direct	laptop_mic	en		5.248	4.4467	-0.6101	inconclusive	narrowband	-37.86	False
+913eff30bc6c	P01	bonafide	direct	laptop_mic	en		5.184	4.8681	-0.3946	inconclusive	narrowband	-37.31	False
+d75b5ba645b4	P01	bonafide	direct	laptop_mic	en		4.352	4.2895	-0.6905	inconclusive	narrowband	-35.04	False
+ba6dbff2d5d6	P01	bonafide	direct	laptop_mic	en		4.181	5.4167	-0.1139	inconclusive	narrowband	-37.24	False
+bf74fda80bc0	P01	bonafide	direct	laptop_mic	en		5.056	5.0107	-1.1303	likely synthetic	wideband	-30.27	False
+ca2130051660	P01	bonafide	direct	laptop_mic	en		4.203	4.4597	-0.6034	inconclusive	narrowband	-36.59	False
+31691dc40c22	P01	bonafide	direct	laptop_mic	en		4.907	4.6012	-0.5311	inconclusive	narrowband	-35.13	False
+b7a66696859b	P01	bonafide	direct	laptop_mic	en		4.352	2.9884	-1.3562	likely synthetic	narrowband	-31.74	False
+b8c23a5d372b	P01	bonafide	direct	laptop_mic	en		4.352	4.3459	-0.6617	inconclusive	narrowband	-37.34	False
+e5753b706c76	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	5.44	2.3211	-1.6976	likely synthetic	narrowband	-39.53	False
+7598ec72b082	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	5.68	1.2807	-2.2298	likely synthetic	narrowband	-35.69	False
+73395c91b081	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	4.8	2.6705	-1.5188	likely synthetic	narrowband	-33.11	False
+9e5f0b316749	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	4.96	1.1749	-3.1627	likely synthetic	wideband	-30.16	False
+3ee521b14263	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	4.64	3.5255	-1.0814	likely synthetic	narrowband	-35.28	False
+89b4f414c30a	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	5.44	1.6683	-2.9013	likely synthetic	wideband	-31.11	False
+c10cb2e74a2b	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	3.44	0.3123	-2.7253	likely synthetic	narrowband	-40.97	False
+901c424ad2fd	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	5.12	1.2373	-2.252	likely synthetic	narrowband	-36.11	False
+cf3bd631c1ee	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	4.32	2.0143	-1.8545	likely synthetic	narrowband	-39.65	False
+e863d5cec0cd	P01	spoof	direct	generated	en	qwen3-tts-12hz-0.6b-base@5d83992	4.16	3.7824	-0.95	likely synthetic	narrowband	-35.76	False

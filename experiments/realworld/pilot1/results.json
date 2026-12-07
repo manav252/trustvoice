@@ -1,0 +1,232 @@
+{
+  "experiment": "T7 real-world recordings, set 'pilot1' (FileAnalyzer.analyze)",
+  "protocol": "docs/realworld_collection.md",
+  "fingerprint": {
+    "detectors": {
+      "aasist5": "8f10fe1d1ce3ac62c19f00b86dfaf79f86f464301d23e08726b16b02edbb601c"
+    },
+    "calibrations": {
+      "aasist5": "experiments/fusion/asvspoof5_dev_probe/results.json:track1.aasist5"
+    },
+    "narrowband_calibrations": {
+      "aasist5": "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json:track1.aasist5"
+    },
+    "band_threshold_db": -31.55,
+    "files_sha256": {
+      "experiments/baseline/aasist_pretrained/asvspoof2019_la_eval/results.json": "cd75027b6dd4d108118889c2c98d16b7de4ab637edb17214ec9f9178d904f339",
+      "experiments/baseline/ecapa_pretrained/asvspoof5_dev_sasv_subset/results.json": "e58e02ae9d410891857e1c324d930db16e5b6ce24c36899bc576e049bdbb5892",
+      "experiments/baseline/rawnet2_pretrained/asvspoof2019_la_eval_subset10/results.json": "a0da14fae87331ccf655f3401fb2fe2b8cc3699d43952d8123b9e14bc3cd2858",
+      "experiments/fusion/asvspoof5_dev_bandwidth_routing/results.json": "7ca9b21c6e43f5510c55a7b987c77fe54a2688644a6039238ff185b3b515153f",
+      "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json": "59b928333fc88547cfb8803645cbe15f690a4ac54593d5ad0937771fef1d02a6",
+      "experiments/fusion/asvspoof5_dev_probe/results.json": "79ccaf9bcacd83e20298509108b0f0401cbaaa6f7287e686aa2ac36d019c4b47"
+    },
+    "code_commit": "93eed60ba9b48eb43dede022b18d26bc5f159d50",
+    "code_dirty": false
+  },
+  "overall": {
+    "n": {
+      "bonafide": 10,
+      "spoof": 10,
+      "clusters": 1
+    },
+    "verdict_pct": {
+      "bonafide": {
+        "likely genuine": 0.0,
+        "inconclusive": 70.0,
+        "likely synthetic": 30.0
+      },
+      "spoof": {
+        "likely genuine": 0.0,
+        "inconclusive": 0.0,
+        "likely synthetic": 100.0
+      }
+    },
+    "rates": {
+      "false_acceptance_pct": 0.0,
+      "detected_pct": 100.0,
+      "spoof_inconclusive_pct": 0.0,
+      "false_alarm_pct": 30.0,
+      "not_accepted_pct": 100.0,
+      "bonafide_inconclusive_pct": 70.0,
+      "coverage_pct": 65.0
+    },
+    "calibration": {
+      "cllr_bits": 0.9249,
+      "min_cllr_bits": 0.2427,
+      "act_dcf": 0.95,
+      "min_dcf": 0.2,
+      "eer_percent": 20.0,
+      "balanced_ece": 0.3485
+    },
+    "bootstrap": {
+      "false_acceptance_pct": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "sd": 0.0
+      },
+      "detected_pct": {
+        "value": 100.0,
+        "ci95": [
+          100.0,
+          100.0
+        ],
+        "sd": 0.0
+      },
+      "spoof_inconclusive_pct": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "sd": 0.0
+      },
+      "false_alarm_pct": {
+        "value": 30.0,
+        "ci95": [
+          30.0,
+          30.0
+        ],
+        "sd": 0.0
+      },
+      "not_accepted_pct": {
+        "value": 100.0,
+        "ci95": [
+          100.0,
+          100.0
+        ],
+        "sd": 0.0
+      },
+      "bonafide_inconclusive_pct": {
+        "value": 70.0,
+        "ci95": [
+          70.0,
+          70.0
+        ],
+        "sd": 0.0
+      },
+      "coverage_pct": {
+        "value": 65.0,
+        "ci95": [
+          65.0,
+          65.0
+        ],
+        "sd": 0.0
+      },
+      "cllr_bits": {
+        "value": 0.9249,
+        "ci95": [
+          0.9249,
+          0.9249
+        ],
+        "sd": 0.0
+      }
+    }
+  },
+  "per_channel": {
+    "direct": {
+      "n": {
+        "bonafide": 10,
+        "spoof": 10,
+        "clusters": 1
+      },
+      "verdict_pct": {
+        "bonafide": {
+          "likely genuine": 0.0,
+          "inconclusive": 70.0,
+          "likely synthetic": 30.0
+        },
+        "spoof": {
+          "likely genuine": 0.0,
+          "inconclusive": 0.0,
+          "likely synthetic": 100.0
+        }
+      },
+      "rates": {
+        "false_acceptance_pct": 0.0,
+        "detected_pct": 100.0,
+        "spoof_inconclusive_pct": 0.0,
+        "false_alarm_pct": 30.0,
+        "not_accepted_pct": 100.0,
+        "bonafide_inconclusive_pct": 70.0,
+        "coverage_pct": 65.0
+      },
+      "calibration": {
+        "cllr_bits": 0.9249,
+        "min_cllr_bits": 0.2427,
+        "act_dcf": 0.95,
+        "min_dcf": 0.2,
+        "eer_percent": 20.0,
+        "balanced_ece": 0.3485
+      },
+      "bootstrap": {
+        "false_acceptance_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        },
+        "detected_pct": {
+          "value": 100.0,
+          "ci95": [
+            100.0,
+            100.0
+          ],
+          "sd": 0.0
+        },
+        "spoof_inconclusive_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        },
+        "false_alarm_pct": {
+          "value": 30.0,
+          "ci95": [
+            30.0,
+            30.0
+          ],
+          "sd": 0.0
+        },
+        "not_accepted_pct": {
+          "value": 100.0,
+          "ci95": [
+            100.0,
+            100.0
+          ],
+          "sd": 0.0
+        },
+        "bonafide_inconclusive_pct": {
+          "value": 70.0,
+          "ci95": [
+            70.0,
+            70.0
+          ],
+          "sd": 0.0
+        },
+        "coverage_pct": {
+          "value": 65.0,
+          "ci95": [
+            65.0,
+            65.0
+          ],
+          "sd": 0.0
+        },
+        "cllr_bits": {
+          "value": 0.9249,
+          "ci95": [
+            0.9249,
+            0.9249
+          ],
+          "sd": 0.0
+        }
+      }
+    }
+  }
+}
