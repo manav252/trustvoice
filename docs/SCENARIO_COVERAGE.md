@@ -25,6 +25,7 @@ Numbers are for the deployed detector (`aasist5`) unless stated; see `docs/MODEL
 | U4 | Forwarded voice note ("listen to what he said") | WhatsApp voice note, re-forwarded, re-encoded | Missed fake, or a real person wrongly accused |
 | U5 | Public clip of a politician or celebrity | Social media video, background music | Wrongly accusing a real clip |
 | U6 | Checking your own voice (consented testing, demos) | Laptop or phone mic | Low trust if real voices come out "synthetic" |
+| U7 | A child (or an elderly or unwell person) picks up and shares details | Any call | The listener cannot judge a percentage or a warning; harm happens during the call |
 
 U5 and U6 make the cost of a **false alarm** (a real voice called fake) as important as a
 missed fake. The three-way verdict (with "inconclusive") is kept for that reason.
@@ -43,6 +44,30 @@ missed fake. The three-way verdict (with "inconclusive") is kept for that reason
 | C8 | Bluetooth headset or car | SBC / mSBC, 16 kHz | **Untested** | — |
 | C9 | Social media (Instagram, YouTube, reels) | AAC/MP3, music, editing | **Corpus only** (In-the-Wild) | In-the-Wild: EER 26.8 %; 59 % of real voices called "likely synthetic" |
 | C10 | Voicemail / IVR | Narrowband, strong compression | **Untested** | — |
+
+For U7 a verdict on a page is not enough:
+- **Plain warning:** the warning must be a plain one on the call screen ("this voice may be AI; do not share codes or money").
+- **Guardian alert:** a trusted adult may need an alert.
+- **Real scammers:** many scam calls use a real human voice, which a deepfake detector correctly calls real. Scam-intent cues in the conversation (asking for an OTP, money or secrecy) are a separate detector the product would need.
+- **Legal:** recording or analysing a call with a minor needs a legal check on children's data and consent (for example India's DPDP Act, 2023) before any trial.
+
+## 2b. Devices: what records the audio
+
+Each device has its own microphone, noise suppression and, over Bluetooth, its own codec. A
+detector can mistake that processing for synthesis (a false alarm) or have it hide a fake.
+
+| # | Device | What changes | Status |
+|---|---|---|---|
+| D1 | MacBook / laptop mic | Mic colouring, room | **Measured (real)**, 1 speaker (pilot1) |
+| D2 | Android phones (cheap and flagship) | Different mics, noise suppression per maker | Untested |
+| D3 | iPhone | Voice isolation, wind reduction | Untested |
+| D4 | AirPods and other Bluetooth earbuds | Beamforming, heavy noise suppression; Bluetooth call codec (narrowband or 16 kHz wideband) | **Untested** |
+| D5 | Wired earphones with mic | Cheap capsule, cable noise | Untested |
+| D6 | Car Bluetooth / smart speaker | Far-field mic, echo cancelling | Untested |
+| D7 | Landline / feature phone | Narrowband, old codecs | Untested |
+
+T7 already records the device per clip (`device` column), so results can be reported per
+device once several devices are collected. Plan step 2 should cover at least D1–D4.
 
 ## 3. Acoustic conditions
 
