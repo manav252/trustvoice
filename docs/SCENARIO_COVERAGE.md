@@ -165,10 +165,44 @@ Still to build for deployment:
 Release gate: the app is released for a scenario only when T7 has a measured result for it,
 and the result is shown in the page's caveats.
 
+## 8b. Two products on one engine (decided 2026-12-07: both)
+
+The supervisor wants both an everyday-user product and a business product. They share one
+detection engine (the current backend: detectors, channel routing, calibration, verdict) and
+differ in how audio arrives and what the user sees.
+
+| | Everyday users (family, children, elderly) | Businesses (banks, call centres, KYC) |
+|---|---|---|
+| Use cases | U1, U4, U6, U7 | U2, U3 |
+| How audio arrives | Shared voice notes and recordings; the live check; later the call itself | Call audio streamed from their phone system (SIP / contact-centre platform), or recordings in batches |
+| Main channel | Mobile and WhatsApp audio, many devices (D1–D7) | Narrowband call-centre audio (C2), a few known setups |
+| What the user sees | A plain warning, no numbers; an optional alert to a guardian | Chance real, scores, per-call audit record, dashboards |
+| Calibration | Per channel and device, from T7 | Per client, fitted on that client's own consented calls |
+| Extra detector needed | Scam-intent cues (OTP, money, secrecy) | Replay and liveness (F6), speaker check against enrolled customers |
+| Privacy | Personal and children's data (DPDP Act); audio never stored | Client contract and data-processing agreement; retention set by the client |
+
+Platform limits that shape the everyday product:
+- **iPhone:** iOS gives apps no access to the audio of a normal phone call.
+- **Android:** recent versions keep call audio for system and dialler apps.
+- **What that leaves:**
+  - analysing shared voice notes and recordings;
+  - the speakerphone with the live check;
+  - becoming the phone's dialler app;
+  - integration with a mobile operator (the route some call-protection apps take).
+
+Verify the current platform rules before building the call feature.
+
+Order:
+1. **Engine first:** close the gaps in §7. Both products need them.
+2. **Business pilot:** one partner, streamed calls, narrowband. Audio access is simpler and
+   consented by contract.
+3. **Everyday app:** start with shared voice notes, recordings and the live check, plus plain
+   warnings; then decide on the call route.
+
 ## 9. Decisions needed (owner / supervisor)
 
 1. **Priority use cases:** which of U1–U6 is the first deployment for?
 2. **Participants:** how many, recruited how, and the retention period for their recordings.
-3. **Platforms:** web page only, or also an Android app that can receive shared voice notes.
+3. **Platforms:** both products (decided); still open: Android app first or web first, and which call route (see §8b).
 4. **Commercial cloning services (F4):** allowed for testing or not.
 5. **Real-time voice conversion (F5) and replay (F6):** in scope for version 1 or later.
