@@ -1,0 +1,12 @@
+# Experiment A: XLS-R + AASIST (2019 LA-trained, Tak et al. 2022), zero-shot on the seeded
+# ASVspoof 5 dev 10 % subset (both speaker halves), the same trials as aasist5.
+name: w2v2_aasist_asvspoof5_dev_subset10
+kind: cm_scoring
+model: w2v2_aasist
+dataset: asvspoof5_dev
+data_subdir: ASVspoof5
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10_seed1234.txt
+degrade: none
+expected_trials: 14093
+compute: {num_shards: 1, threads: 4, batch_size: 1, io_workers: 4}
+out_dir: experiments/baseline/w2v2_aasist_pretrained/asvspoof5_dev_subset10
