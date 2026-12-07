@@ -24,13 +24,14 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
-import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 import yaml
+
+from research.paths import data_root
 
 REPO = "https://github.com/asvspoof-challenge/2021"
 COMMIT = "9b33f5eca887bd3bf629e3fb79428cd9bb7ac972"
@@ -43,7 +44,7 @@ DEFAULT_REPO_DIR = Path(__file__).resolve().parents[3] / "external" / "asvspoof2
 
 
 def default_weights_path() -> Path:
-    root = Path(os.environ.get("TRUSTVOICE_DATA_ROOT", "/home/user/data"))
+    root = data_root()
     return root / "models" / "rawnet2_df" / "pre_trained_DF_RawNet2.pth"
 
 

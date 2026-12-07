@@ -18,7 +18,7 @@ from fastapi import (
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.schemas.analysis import AnalysisOut, HealthOut
-from backend.app.services.analysis import AnalysisService, InputError, Upload
+from backend.app.services.analysis import AnalysisService, InputError, Unavailable, Upload
 
 router = APIRouter(prefix="/api/v1")
 
@@ -71,6 +71,8 @@ async def analyze(
         result = await run_in_threadpool(svc.analyze, up, refs, consent)
     except InputError as exc:
         raise HTTPException(422, str(exc)) from None
+    except Unavailable as exc:
+        raise HTTPException(503, str(exc)) from None
     return AnalysisOut(**result)
 
 

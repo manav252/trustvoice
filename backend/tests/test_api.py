@@ -82,6 +82,35 @@ def test_references_need_consent(client):
     assert r.status_code == 200
 
 
+def test_missing_speaker_model_is_a_clear_503_not_a_500(fake):
+    class NoSpeakerModel(FakeAnalyzer):
+        def analyze(self, path, references=None):
+            if references:
+                raise FileNotFoundError("/x/models/spkrec: run scripts/fetch_ecapa.py first")
+            return super().analyze(path, references)
+
+    settings = Settings(max_upload_mb=1, max_duration_s=10, load_models=False)
+    svc = AnalysisService(settings, analyzer=NoSpeakerModel())
+    files = [("audio", ("a.wav", wav_bytes(), "audio/wav")),
+             ("references", ("r.wav", wav_bytes(), "audio/wav"))]  # fmt: skip
+    with TestClient(create_app(settings, svc)) as c:
+        r = c.post("/api/v1/analyze", files=files, data={"consent": "true"})
+        assert r.status_code == 503 and "fetch_ecapa.py" in r.json()["detail"]
+        assert "/x/models" not in r.text, "server paths must not leak"
+        r = c.post("/api/v1/analyze", files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+        assert r.status_code == 200
+
+
+def test_data_root_defaults_to_home_folder(monkeypatch, tmp_path):
+    from research import paths
+
+    monkeypatch.delenv("TRUSTVOICE_DATA_ROOT", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert paths.data_root() == tmp_path / "trustvoice-data"
+    monkeypatch.setenv("TRUSTVOICE_DATA_ROOT", "/srv/tv")
+    assert str(paths.data_root()) == "/srv/tv"
+
+
 def test_rejects_bad_type_size_length_and_garbage(client):
     r = client.post("/api/v1/analyze", files={"audio": ("x.txt", b"hello", "text/plain")})
     assert r.status_code == 422 and "unsupported" in r.json()["detail"]

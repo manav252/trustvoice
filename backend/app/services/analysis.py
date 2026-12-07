@@ -26,6 +26,10 @@ class InputError(ValueError):
     """The client sent something we will not analyse (format, size, length, consent)."""
 
 
+class Unavailable(RuntimeError):
+    """A part of the analysis is not set up on this server (e.g. missing model weights)."""
+
+
 @dataclass
 class Upload:
     filename: str
@@ -119,6 +123,15 @@ class AnalysisService:
                 result = self.analyzer.analyze(path, refs or None).to_dict()
         except AudioLoadError as exc:
             raise InputError(str(exc).replace(str(workdir), "<upload>")) from None
+        except FileNotFoundError as exc:
+            if "fetch_ecapa" not in str(exc):
+                raise
+            log.warning("speaker check requested but the ECAPA model is missing: %s", exc)
+            raise Unavailable(
+                "The speaker check is not set up on this server: its model is not downloaded. "
+                "Run `python scripts/fetch_ecapa.py` once (needs internet), then restart the "
+                "server. Without reference clips the analysis works as before."
+            ) from None
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
         result["path"] = audio.filename  # never expose server paths

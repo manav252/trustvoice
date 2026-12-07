@@ -16,11 +16,12 @@ own (no padding inside a batch), over its full length, so no crop or pad choice 
 from __future__ import annotations
 
 import hashlib
-import os
 from pathlib import Path
 
 import numpy as np
 import torch
+
+from research.paths import data_root
 
 REPO_ID = "speechbrain/spkrec-ecapa-voxceleb"
 REVISION = "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286"
@@ -30,7 +31,7 @@ PUBLISHED = {"voxceleb1_test_cleaned_eer_percent": 0.80}
 
 
 def default_model_dir() -> Path:
-    root = Path(os.environ.get("TRUSTVOICE_DATA_ROOT", "/home/user/data"))
+    root = data_root()
     return root / "models" / "spkrec-ecapa-voxceleb"
 
 

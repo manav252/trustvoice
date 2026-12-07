@@ -97,9 +97,12 @@
       <div style="display:grid;gap:12px;margin-top:10px">
         <p class="muted">Add 1–5 clips of the person's real voice. The check says whether the voices
           match. A match does not mean the voice is real: good clones match too.</p>
-        <label class="filebtn" for="refIn">Add reference clips</label>
+        <div class="row">
+          <label class="filebtn" for="refIn">Add reference clips</label>
+          <button id="refClear" type="button" hidden>Clear</button>
+        </div>
         <input id="refIn" type="file" accept="audio/*,.wav,.flac,.mp3,.ogg,.m4a" multiple>
-        <p class="muted" id="refStatus">No reference clips.</p>
+        <p class="muted" id="refStatus">No reference clips. Add them one at a time or several at once (up to 5).</p>
         <label class="check"><input type="checkbox" id="consent">
           <span>I have this speaker's permission to analyse these recordings of their voice.</span></label>
       </div>
@@ -198,10 +201,27 @@
     const f = e.target.files[0];
     if (f) setAudio(f, f.name, `${f.name} · ${f.size < 1e6 ? Math.max(1, Math.round(f.size / 1e3)) + " KB" : (f.size / 1e6).toFixed(1) + " MB"}`);
   };
+  const MAX_REFS = 5;
+  function showRefs(note) {
+    $("refStatus").textContent = refFiles.length
+      ? `${refFiles.length} reference clip${refFiles.length > 1 ? "s" : ""}: ${refFiles.map((f) => f.name).join(", ")}${note || ""}`
+      : "No reference clips. Add them one at a time or several at once (up to 5).";
+    $("refClear").hidden = !refFiles.length;
+  }
   $("refIn").onchange = (e) => {
-    refFiles = [...e.target.files].slice(0, 5);
-    $("refStatus").textContent = refFiles.length ? refFiles.map((f) => f.name).join(", ") : "No reference clips.";
+    // each pick adds to the list (same file twice is ignored), so clips can be added one by one
+    const key = (f) => `${f.name}|${f.size}`;
+    const have = new Set(refFiles.map(key));
+    let dropped = 0;
+    for (const f of e.target.files) {
+      if (have.has(key(f))) continue;
+      if (refFiles.length >= MAX_REFS) { dropped++; continue; }
+      refFiles.push(f); have.add(key(f));
+    }
+    e.target.value = "";  // lets the same file be picked again after Clear
+    showRefs(dropped ? ` (limit is ${MAX_REFS}; ${dropped} not added)` : "");
   };
+  $("refClear").onclick = () => { refFiles = []; showRefs(); };
 
   function showErr(msg) { $("err").textContent = msg; $("err").hidden = false; }
 
