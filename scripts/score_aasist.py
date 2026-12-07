@@ -76,7 +76,9 @@ def file_sha256(path: Path | None) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", default="aasist", choices=["aasist", "aasist5", "rawnet2"])
+    ap.add_argument(
+        "--model", default="aasist", choices=["aasist", "aasist5", "rawnet2", "w2v2_aasist"]
+    )
     ap.add_argument(
         "--dataset", required=True, choices=["asvspoof2019_la_eval", "asvspoof5_dev", "in_the_wild"]
     )
@@ -132,12 +134,23 @@ def main() -> int:
             "commit": ASVSPOOF5_COMMIT,
         }
         score_desc = "out[:, 1] (bona fide logit)"
+    elif args.model == "w2v2_aasist":
+        from research.models.antispoofing import w2v2_aasist
+
+        cm = w2v2_aasist.W2V2AASIST(threads=args.threads)
+        model_meta = {
+            "model": "wav2vec 2.0 XLS-R + AASIST, LA (Tak et al. 2022), ONNX FP32",
+            "hf_repo": w2v2_aasist.HF_REPO,
+            "revision": w2v2_aasist.REVISION,
+            "onnxruntime": cm.onnxruntime_version,
+        }
+        score_desc = "logits[:, 1] (bona fide logit)"
     else:
         cm = rawnet2.OfficialRawNet2()
         model_meta = {"model": "RawNet2 DF (official pretrained)", "commit": rawnet2.COMMIT}
         score_desc = "out[:, 1] (log P(bona fide))"
     if args.weights:
-        if args.model == "rawnet2":
+        if args.model in ("rawnet2", "w2v2_aasist"):
             raise SystemExit("--weights is supported for aasist and aasist5 only")
         digest = cm.load_finetuned(args.weights)
         if args.weights_sha256 and digest != args.weights_sha256:

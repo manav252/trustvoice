@@ -30,8 +30,8 @@ REQUIRED = {
     "cm_scoring": {"name", "kind", "model", "dataset", "data_subdir", "out_dir", "expected_trials"},
     "speaker_similarity": {"name", "kind", "data_subdir", "out_dir", "selection"},
 }
-MODELS = {"aasist", "aasist5", "rawnet2"}
-DATASETS = {"asvspoof2019_la_eval", "asvspoof5_dev"}
+MODELS = {"aasist", "aasist5", "rawnet2", "w2v2_aasist"}
+DATASETS = {"asvspoof2019_la_eval", "asvspoof5_dev", "in_the_wild"}
 
 
 def load(path: Path) -> dict:

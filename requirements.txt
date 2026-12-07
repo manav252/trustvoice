@@ -25,6 +25,7 @@ scikit-learn==1.9.1
 transformers==5.26.0
 speechbrain==1.1.2
 huggingface-hub==2.6.0
+onnxruntime==1.32.0  # XLS-R + AASIST benchmark (research only)
 
 # Data / config / plotting
 pandas==3.1.2

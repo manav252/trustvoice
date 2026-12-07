@@ -139,3 +139,44 @@ def test_load_finetuned_weights(tmp_path):
     torch.save(state, changed)
     m.load_finetuned(changed)
     assert np.abs(m.score_batch(x) - ref).max() > 1e-3
+
+
+def test_w2v2_aasist_pad_matches_source_eval_padding():
+    from research.models.antispoofing import w2v2_aasist as w
+
+    long = np.arange(70000, dtype=np.float64)
+    assert np.array_equal(w.pad(long), long[: w.NB_SAMP])  # first samples, no random crop
+    short = np.arange(3, dtype=np.float64)
+    p = w.pad(short)
+    assert p.shape == (w.NB_SAMP,) and np.array_equal(p[:6], [0, 1, 2, 0, 1, 2])  # tiled
+
+
+def test_w2v2_aasist_missing_model_says_how_to_fetch(tmp_path):
+    pytest.importorskip("onnxruntime")
+    from research.models.antispoofing import w2v2_aasist as w
+
+    with pytest.raises(FileNotFoundError, match="fetch_w2v2_aasist.py"):
+        w.W2V2AASIST(tmp_path)
+
+
+def _have_w2v2_and_la() -> bool:
+    from research.models.antispoofing import w2v2_aasist as w
+    from research.paths import data_root
+
+    la = data_root() / "ASVspoof2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5849185.flac"
+    return (w.default_model_dir() / w.ONNX_FILE).exists() and la.exists()
+
+
+@pytest.mark.skipif(not _have_w2v2_and_la(), reason="run scripts/fetch_w2v2_aasist.py")
+def test_w2v2_aasist_reproduces_published_pytorch_score():
+    import soundfile as sf
+
+    from research.models.antispoofing import w2v2_aasist as w
+    from research.paths import data_root
+
+    x, _ = sf.read(data_root() / "ASVspoof2019/LA/ASVspoof2019_LA_eval/flac/LA_E_5849185.flac")
+    cm = w.W2V2AASIST(threads=2)
+    # published by the mirror (.eval_results/.../ASVspoof2019_LA/scores.txt): 6.240396
+    assert cm.score_batch(cm.pad(x)[None].astype(np.float32))[0] == pytest.approx(
+        6.240396, abs=0.01
+    )

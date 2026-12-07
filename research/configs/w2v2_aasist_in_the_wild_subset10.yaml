@@ -1,0 +1,12 @@
+# Experiment A: XLS-R + AASIST (2019 LA-trained, Tak et al. 2022), zero-shot on the seeded
+# In-the-Wild 10 % subset, the same trials as aasist5 in experiments/baseline/.
+name: w2v2_aasist_in_the_wild_subset10
+kind: cm_scoring
+model: w2v2_aasist
+dataset: in_the_wild
+data_subdir: InTheWild
+subset_ids: experiments/baseline/aasist_pretrained/in_the_wild_subset10_seed1234.txt
+degrade: none
+expected_trials: 3178
+compute: {num_shards: 1, threads: 4, batch_size: 8, io_workers: 4}
+out_dir: experiments/baseline/w2v2_aasist_pretrained/in_the_wild_subset10
