@@ -3,6 +3,32 @@
 One entry per run, newest first. Each points at its committed outputs. The narrative log stays in
 `docs/weekly_progress.md`; numbers are in `docs/MODEL_BENCHMARK.md`.
 
+## 2026-12-07 · Scenario test bench: simulated everyday conditions
+
+- **Question:** how do both detectors hold up under phone codecs, Bluetooth, noise, echo,
+  level problems and short clips, before any end-to-end deployment?
+- **Code:** `research/preprocessing/scenarios.py` (21 scenarios, tests in
+  `tests/test_scenarios.py`); `scripts/scenario_eval.py`.
+- **Outputs:** `experiments/robustness/scenarios/{<scenario>.tsv,results.json}`; tables in
+  `docs/MODEL_BENCHMARK.md`.
+- **Trials:** 200 bona fide + 200 spoof from ASVspoof 5 `dev_report` (seed 1234), plus pilot1.
+  Calibration frozen. All conditions are **simulated**.
+- **Result:**
+  - aasist5 is reliable only on clean or lightly compressed wideband audio (clean, Opus 24k,
+    mSBC, AAC, MP3, light echo: minDCF 0.23–0.28);
+  - steady noise (pink SNR 10, white SNR 20, car + Bluetooth) makes aasist5 call almost
+    everything synthetic: 92–96 % of real voices flagged;
+  - babble (crowd) noise does the opposite: aasist5 catches only 15–22 % of fakes;
+  - narrowband phone codecs: aasist5 catches 11–51 % of fakes (GSM with 5 % packet loss: 11 %);
+  - w2v2_aasist has lower minDCF than aasist5 in every scenario except `quiet`, but flags 0 of 10 pilot1 clones in every scenario, and flags 55 % of real
+    voices on GSM and 82 % on the simulated street call;
+  - a −30 dB level change hurts both (aasist5 orders 8 % of pilot1 pairs correctly), which
+    points to missing loudness normalisation in the input path (hypothesis, not yet tested);
+  - 1 s clips: real voices flagged 35 % (aasist5) and 54 % (w2v2).
+- **Limits:** simulated conditions only; 400 trials per scenario; pilot1 is one speaker.
+- **Next:** loudness normalisation before scoring (re-run `quiet`, `clipped`); noise and codec
+  augmentation in the XLS-R fine-tune; per-channel calibration; real recordings (T7, replay).
+
 ## 2026-12-07 · Experiment A: zero-shot XLS-R + AASIST against aasist5
 
 - **Question:** does a pretrained SSL detector generalise better than the deployed aasist5 to

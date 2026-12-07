@@ -38,10 +38,10 @@ missed fake. The three-way verdict (with "inconclusive") is kept for that reason
 | C2 | Normal mobile call (2G/3G, GSM / AMR-NB, 8 kHz) | Narrowband codec, packet loss | **Simulated** (GSM-FR, G.711) | GSM-FR: spoofs caught 42 % (75 % clean), EER 28.5 %. AMR-NB untested |
 | C3 | VoLTE / HD call (AMR-WB, EVS, 16 kHz) | Wideband codec | **Untested** | (closest: G.722 simulated, EER 17.1 %) |
 | C4 | WhatsApp / Telegram call | Opus, network adaptation, echo cancelling | **Simulated** (Opus) | Opus 12 kbit/s narrowband: spoofs caught 38 %; Opus 24 kbit/s wideband: 71 % |
-| C5 | WhatsApp voice note, possibly forwarded many times | Opus, re-encoded each forward | **Untested** (single encode simulated as C4) | — |
+| C5 | WhatsApp voice note, possibly forwarded many times | Opus, re-encoded each forward | **Simulated** (Opus 24k ×3) | aasist5 catches 48 % of fakes (81 % single encode); w2v2 99 % |
 | C6 | Zoom / Meet / Teams | Opus + noise suppression + automatic gain | **Untested** | — |
 | C7 | Speakerphone, or a recording played from another device (replay) | Loudspeaker + room + second mic | **Untested** | Planned: replay pilot1 clones |
-| C8 | Bluetooth headset or car | SBC / mSBC, 16 kHz | **Untested** | — |
+| C8 | Bluetooth headset or car | SBC / mSBC, 16 kHz | **Simulated** (mSBC; car noise + mSBC) | mSBC alone: no loss. Car noise + mSBC: aasist5 flags 95 % of real voices |
 | C9 | Social media (Instagram, YouTube, reels) | AAC/MP3, music, editing | **Corpus only** (In-the-Wild) | In-the-Wild: EER 26.8 %; 59 % of real voices called "likely synthetic" |
 | C10 | Voicemail / IVR | Narrowband, strong compression | **Untested** | — |
 
@@ -61,7 +61,7 @@ detector can mistake that processing for synthesis (a false alarm) or have it hi
 | D1 | MacBook / laptop mic | Mic colouring, room | **Measured (real)**, 1 speaker (pilot1) |
 | D2 | Android phones (cheap and flagship) | Different mics, noise suppression per maker | Untested |
 | D3 | iPhone | Voice isolation, wind reduction | Untested |
-| D4 | AirPods and other Bluetooth earbuds | Beamforming, heavy noise suppression; Bluetooth call codec (narrowband or 16 kHz wideband) | **Untested** |
+| D4 | AirPods and other Bluetooth earbuds | Beamforming, heavy noise suppression; Bluetooth call codec (narrowband or 16 kHz wideband) | Codec only simulated (mSBC: no loss); noise suppression untested |
 | D5 | Wired earphones with mic | Cheap capsule, cable noise | Untested |
 | D6 | Car Bluetooth / smart speaker | Far-field mic, echo cancelling | Untested |
 | D7 | Landline / feature phone | Narrowband, old codecs | Untested |
@@ -74,18 +74,18 @@ device once several devices are collected. Plan step 2 should cover at least D1�
 | # | Condition | Status | How to cover |
 |---|---|---|---|
 | A1 | Quiet room | Measured (C1 pilot) | — |
-| A2 | Street, traffic, market | Untested | Simulate (mix in noise recordings) and record real |
-| A3 | Inside a car, bus or train | Untested | Same |
+| A2 | Street, traffic, market | **Simulated** (babble, pink, white, street call) | Babble: aasist5 misses most fakes; steady noise: flags most real voices. Record real next |
+| A3 | Inside a car, bus or train | **Simulated** (car noise + mSBC) | aasist5 flags 95 % of real voices; w2v2 19 % |
 | A4 | TV / music in the background | Untested | Same; In-the-Wild partly |
-| A5 | Echoey room or hall | Untested | Simulate with room impulse responses |
+| A5 | Echoey room or hall | **Simulated** (synthetic RT60 0.3 s, 0.8 s) | Small loss at 0.3 s; moderate at 0.8 s |
 | A6 | Wind, outdoor phone | Untested | Record real |
-| A7 | Very loud or clipped audio | Untested | Simulate |
+| A7 | Very loud, clipped or very quiet audio | **Simulated** (+20 dB clip, −30 dB) | Both hurt badly; loudness normalisation needed |
 
 ## 4. Speaker and speech conditions
 
 | # | Condition | Status | Note |
 |---|---|---|---|
-| S1 | Clip shorter than 4 s | Partly: works, less reliable (tiled) | Show a "too short" note under 4 s |
+| S1 | Clip shorter than 4 s | **Simulated** (2 s, 1 s) | 1 s: 35 % (aasist5) / 54 % (w2v2) of real voices flagged. Show a "too short" note under 2 s |
 | S2 | Long call where only part is fake (spliced) | **Untested** | The live check judges about the last 12 s; needs a partial-fake test set |
 | S3 | Distressed, crying, shouting, whispering (scam style) | Untested | Collect acted emotional speech, with consent |
 | S4 | Children, elderly speakers | Untested | Consent rules are stricter for children |
@@ -123,6 +123,11 @@ device once several devices are collected. Plan step 2 should cover at least D1�
   - phone codecs halve the share of fakes caught (75 % → 38–52 %);
   - real voices on social media are often called synthetic (59 % on In-the-Wild);
   - Hindi fakes are mostly missed (19 %).
+- **Scenario bench (simulated, 2026-12-07; numbers in `docs/MODEL_BENCHMARK.md`):**
+  - aasist5 holds up only on clean or lightly compressed wideband audio;
+  - steady noise makes it flag most real voices, crowd noise makes it miss most fakes;
+  - very quiet or clipped input breaks both detectors;
+  - w2v2_aasist is more robust on ASVspoof 5 but never flags the pilot1 clones.
 
 ## 7. Plan to close the gaps, in priority order
 

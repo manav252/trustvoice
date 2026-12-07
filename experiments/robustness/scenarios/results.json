@@ -1,0 +1,1682 @@
+{
+  "experiment": "scenario test bench: simulated everyday conditions, both detectors",
+  "note": "all scenarios are SIMULATIONS; see research/preprocessing/scenarios.py",
+  "trials": {
+    "asvspoof5_dev_report": {
+      "bonafide": 200,
+      "spoof": 200,
+      "seed": 1234,
+      "from": "experiments/baseline/aasist_pretrained/asvspoof5_dev_report_subset10_seed1234.txt"
+    },
+    "pilot1": 20
+  },
+  "input": "one crop: first 64,600 samples at 16 kHz, tiled if shorter",
+  "calibration": {
+    "aasist5": "app routing (wideband / narrowband), frozen",
+    "w2v2_aasist": "experiment_a dev_calibration fit, wideband only, frozen",
+    "routing_threshold_db": -31.55,
+    "routing_source": "experiments/fusion/asvspoof5_dev_bandwidth_routing/results.json:routing.threshold_db"
+  },
+  "bootstrap": "speaker-level, 1000 resamples, seed 1234",
+  "scenarios": {
+    "clean": {
+      "covers": "A1",
+      "desc": "no change",
+      "routed_to_phone_calibration_pct": 2.2,
+      "aasist5": {
+        "eer_percent": 13.0,
+        "min_dcf": 0.2315,
+        "spoof_called_genuine_pct": 5.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2315,
+            "ci95": [
+              0.1544,
+              0.2895
+            ],
+            "sd": 0.0341
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 82.5,
+            "ci95": [
+              76.7564,
+              87.3701
+            ],
+            "sd": 2.6217
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 3.5,
+            "ci95": [
+              1.0525,
+              6.5665
+            ],
+            "sd": 1.3415
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 94.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "3/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 6.5,
+        "min_dcf": 0.1535,
+        "spoof_called_genuine_pct": 4.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.1535,
+            "ci95": [
+              0.0797,
+              0.2097
+            ],
+            "sd": 0.033
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 95.0,
+            "ci95": [
+              91.8473,
+              97.6609
+            ],
+            "sd": 1.5217
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 8.5,
+            "ci95": [
+              4.3269,
+              13.4
+            ],
+            "sd": 2.3214
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 26.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "gsm_fr": {
+      "covers": "C2",
+      "desc": "GSM full rate, 8 kHz (2G call)",
+      "routed_to_phone_calibration_pct": 99.8,
+      "aasist5": {
+        "eer_percent": 25.0,
+        "min_dcf": 0.5495,
+        "spoof_called_genuine_pct": 3.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.5495,
+            "ci95": [
+              0.4451,
+              0.6492
+            ],
+            "sd": 0.0532
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 51.0,
+            "ci95": [
+              43.8911,
+              58.22
+            ],
+            "sd": 3.6029
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 5.0,
+            "ci95": [
+              2.1161,
+              8.6299
+            ],
+            "sd": 1.6664
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 87.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "9/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 8.5,
+        "min_dcf": 0.2265,
+        "spoof_called_genuine_pct": 0.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2265,
+            "ci95": [
+              0.1391,
+              0.2896
+            ],
+            "sd": 0.0389
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 99.0,
+            "ci95": [
+              97.3091,
+              100.0
+            ],
+            "sd": 0.7167
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 55.0,
+            "ci95": [
+              48.042,
+              62.7569
+            ],
+            "sd": 3.7195
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 12.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "gsm_fr_loss5": {
+      "covers": "C2",
+      "desc": "GSM full rate with 5 % of 20 ms frames lost (no concealment)",
+      "routed_to_phone_calibration_pct": 99.0,
+      "aasist5": {
+        "eer_percent": 30.0,
+        "min_dcf": 0.768,
+        "spoof_called_genuine_pct": 10.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.768,
+            "ci95": [
+              0.6423,
+              0.8552
+            ],
+            "sd": 0.0557
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 11.0,
+            "ci95": [
+              6.7698,
+              15.423
+            ],
+            "sd": 2.2823
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 1.0,
+            "ci95": [
+              0.0,
+              2.5644
+            ],
+            "sd": 0.7098
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 76.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "8/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 11.0,
+        "min_dcf": 0.2755,
+        "spoof_called_genuine_pct": 0.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2755,
+            "ci95": [
+              0.1842,
+              0.3353
+            ],
+            "sd": 0.0385
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 99.0,
+            "ci95": [
+              97.3091,
+              100.0
+            ],
+            "sd": 0.7167
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 54.0,
+            "ci95": [
+              46.8418,
+              61.9289
+            ],
+            "sd": 3.948
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 23.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "1/10",
+          "real_called_genuine": "7/10"
+        }
+      }
+    },
+    "opus_nb12": {
+      "covers": "C4",
+      "desc": "Opus 12 kbit/s narrowband (WhatsApp call, weak link)",
+      "routed_to_phone_calibration_pct": 99.5,
+      "aasist5": {
+        "eer_percent": 22.5,
+        "min_dcf": 0.4865,
+        "spoof_called_genuine_pct": 5.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.4865,
+            "ci95": [
+              0.388,
+              0.5778
+            ],
+            "sd": 0.0488
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 40.5,
+            "ci95": [
+              32.5097,
+              47.8884
+            ],
+            "sd": 3.8427
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 2.5,
+            "ci95": [
+              0.5208,
+              4.7858
+            ],
+            "sd": 1.0836
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 94.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "6/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 8.0,
+        "min_dcf": 0.196,
+        "spoof_called_genuine_pct": 1.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.196,
+            "ci95": [
+              0.114,
+              0.2439
+            ],
+            "sd": 0.0323
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 98.5,
+            "ci95": [
+              96.651,
+              100.0
+            ],
+            "sd": 0.8608
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 30.5,
+            "ci95": [
+              24.0907,
+              38.021
+            ],
+            "sd": 3.5456
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 17.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "opus_wb24": {
+      "covers": "C4",
+      "desc": "Opus 24 kbit/s wideband (WhatsApp call)",
+      "routed_to_phone_calibration_pct": 5.5,
+      "aasist5": {
+        "eer_percent": 14.0,
+        "min_dcf": 0.2585,
+        "spoof_called_genuine_pct": 3.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2585,
+            "ci95": [
+              0.184,
+              0.3156
+            ],
+            "sd": 0.0334
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 80.5,
+            "ci95": [
+              74.4561,
+              85.7161
+            ],
+            "sd": 2.8054
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 4.0,
+            "ci95": [
+              1.4925,
+              7.0016
+            ],
+            "sd": 1.3844
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 92.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "3/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 4.5,
+        "min_dcf": 0.126,
+        "spoof_called_genuine_pct": 2.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.126,
+            "ci95": [
+              0.0592,
+              0.1812
+            ],
+            "sd": 0.0308
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 96.5,
+            "ci95": [
+              93.6499,
+              98.8307
+            ],
+            "sd": 1.285
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 14.0,
+            "ci95": [
+              9.449,
+              19.8925
+            ],
+            "sd": 2.675
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 24.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "opus_wb24_x3": {
+      "covers": "C5",
+      "desc": "Opus 24 kbit/s wideband, encoded 3 times (voice note forwarded twice)",
+      "routed_to_phone_calibration_pct": 13.8,
+      "aasist5": {
+        "eer_percent": 16.0,
+        "min_dcf": 0.3415,
+        "spoof_called_genuine_pct": 3.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.3415,
+            "ci95": [
+              0.2457,
+              0.416
+            ],
+            "sd": 0.042
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 47.5,
+            "ci95": [
+              40.2058,
+              54.5896
+            ],
+            "sd": 3.7311
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.596
+            ],
+            "sd": 0.5051
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 86.0,
+          "clones_called_synthetic": "6/10",
+          "real_called_synthetic": "2/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 4.5,
+        "min_dcf": 0.125,
+        "spoof_called_genuine_pct": 0.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.125,
+            "ci95": [
+              0.0625,
+              0.1674
+            ],
+            "sd": 0.027
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 98.5,
+            "ci95": [
+              96.651,
+              100.0
+            ],
+            "sd": 0.8608
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 19.5,
+            "ci95": [
+              13.9626,
+              25.8906
+            ],
+            "sd": 3.0706
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 15.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "msbc": {
+      "covers": "C8, D4",
+      "desc": "Bluetooth mSBC, 16 kHz (earbuds or car on a call)",
+      "routed_to_phone_calibration_pct": 2.2,
+      "aasist5": {
+        "eer_percent": 14.0,
+        "min_dcf": 0.2465,
+        "spoof_called_genuine_pct": 5.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2465,
+            "ci95": [
+              0.1704,
+              0.3191
+            ],
+            "sd": 0.0369
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 83.0,
+            "ci95": [
+              77.2716,
+              87.8553
+            ],
+            "sd": 2.6984
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 4.5,
+            "ci95": [
+              1.8519,
+              7.7678
+            ],
+            "sd": 1.5071
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 94.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "4/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 5.5,
+        "min_dcf": 0.1455,
+        "spoof_called_genuine_pct": 3.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.1455,
+            "ci95": [
+              0.0772,
+              0.2062
+            ],
+            "sd": 0.0341
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 95.0,
+            "ci95": [
+              91.7098,
+              97.7886
+            ],
+            "sd": 1.5808
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 10.5,
+            "ci95": [
+              6.5109,
+              15.2728
+            ],
+            "sd": 2.29
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 30.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "aac64": {
+      "covers": "C9",
+      "desc": "AAC 64 kbit/s (social media video)",
+      "routed_to_phone_calibration_pct": 2.2,
+      "aasist5": {
+        "eer_percent": 12.5,
+        "min_dcf": 0.23,
+        "spoof_called_genuine_pct": 5.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.23,
+            "ci95": [
+              0.1561,
+              0.2901
+            ],
+            "sd": 0.0349
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 81.5,
+            "ci95": [
+              75.5852,
+              86.5807
+            ],
+            "sd": 2.782
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 3.0,
+            "ci95": [
+              0.9613,
+              5.7154
+            ],
+            "sd": 1.2048
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 89.0,
+          "clones_called_synthetic": "9/10",
+          "real_called_synthetic": "3/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 6.5,
+        "min_dcf": 0.1625,
+        "spoof_called_genuine_pct": 4.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.1625,
+            "ci95": [
+              0.0921,
+              0.2094
+            ],
+            "sd": 0.0305
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 95.5,
+            "ci95": [
+              92.3067,
+              98.1481
+            ],
+            "sd": 1.4988
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 9.5,
+            "ci95": [
+              5.6122,
+              14.2857
+            ],
+            "sd": 2.1907
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 23.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "mp3_64": {
+      "covers": "C9",
+      "desc": "MP3 64 kbit/s (shared audio file)",
+      "routed_to_phone_calibration_pct": 2.5,
+      "aasist5": {
+        "eer_percent": 12.5,
+        "min_dcf": 0.2315,
+        "spoof_called_genuine_pct": 5.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2315,
+            "ci95": [
+              0.1615,
+              0.3011
+            ],
+            "sd": 0.0357
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 83.5,
+            "ci95": [
+              78.0459,
+              88.3721
+            ],
+            "sd": 2.6289
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 4.0,
+            "ci95": [
+              1.4704,
+              7.0762
+            ],
+            "sd": 1.4058
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 88.0,
+          "clones_called_synthetic": "8/10",
+          "real_called_synthetic": "3/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 6.5,
+        "min_dcf": 0.1615,
+        "spoof_called_genuine_pct": 3.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.1615,
+            "ci95": [
+              0.0941,
+              0.2251
+            ],
+            "sd": 0.0348
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 95.0,
+            "ci95": [
+              91.6645,
+              97.7657
+            ],
+            "sd": 1.5804
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 11.5,
+            "ci95": [
+              7.4623,
+              16.4899
+            ],
+            "sd": 2.3474
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 26.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "babble_snr10": {
+      "covers": "A2",
+      "desc": "4 other talkers at 10 dB SNR (busy place)",
+      "routed_to_phone_calibration_pct": 0.0,
+      "aasist5": {
+        "eer_percent": 27.5,
+        "min_dcf": 0.641,
+        "spoof_called_genuine_pct": 3.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.641,
+            "ci95": [
+              0.5228,
+              0.7104
+            ],
+            "sd": 0.0491
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 21.5,
+            "ci95": [
+              14.9748,
+              27.6503
+            ],
+            "sd": 3.2475
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 1.5,
+            "ci95": [
+              0.0,
+              3.5542
+            ],
+            "sd": 0.8967
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 53.0,
+          "clones_called_synthetic": "2/10",
+          "real_called_synthetic": "3/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 18.5,
+        "min_dcf": 0.4885,
+        "spoof_called_genuine_pct": 9.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.4885,
+            "ci95": [
+              0.3819,
+              0.5787
+            ],
+            "sd": 0.051
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 67.5,
+            "ci95": [
+              60.9298,
+              73.1849
+            ],
+            "sd": 3.2032
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 11.0,
+            "ci95": [
+              6.9505,
+              15.5083
+            ],
+            "sd": 2.1529
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 22.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "babble_snr5": {
+      "covers": "A2",
+      "desc": "4 other talkers at 5 dB SNR (crowd, market)",
+      "routed_to_phone_calibration_pct": 0.0,
+      "aasist5": {
+        "eer_percent": 32.5,
+        "min_dcf": 0.798,
+        "spoof_called_genuine_pct": 1.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.798,
+            "ci95": [
+              0.6833,
+              0.8515
+            ],
+            "sd": 0.0443
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 15.5,
+            "ci95": [
+              10.6971,
+              20.2024
+            ],
+            "sd": 2.4196
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 0.5,
+            "ci95": [
+              0.0,
+              1.6488
+            ],
+            "sd": 0.5074
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 57.0,
+          "clones_called_synthetic": "2/10",
+          "real_called_synthetic": "2/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 34.0,
+        "min_dcf": 0.756,
+        "spoof_called_genuine_pct": 5.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.756,
+            "ci95": [
+              0.6394,
+              0.8084
+            ],
+            "sd": 0.0428
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 71.0,
+            "ci95": [
+              64.3511,
+              77.6598
+            ],
+            "sd": 3.4141
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 37.5,
+            "ci95": [
+              31.2492,
+              44.7239
+            ],
+            "sd": 3.4414
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 44.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "pink_snr10": {
+      "covers": "A2, A3",
+      "desc": "pink noise at 10 dB SNR (traffic, vehicle rumble)",
+      "routed_to_phone_calibration_pct": 0.0,
+      "aasist5": {
+        "eer_percent": 39.0,
+        "min_dcf": 0.8495,
+        "spoof_called_genuine_pct": 0.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.8495,
+            "ci95": [
+              0.7401,
+              0.9156
+            ],
+            "sd": 0.0456
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ],
+            "sd": 0.0
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 95.5,
+            "ci95": [
+              92.2685,
+              98.1936
+            ],
+            "sd": 1.5405
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 100.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "10/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 16.5,
+        "min_dcf": 0.39,
+        "spoof_called_genuine_pct": 14.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.39,
+            "ci95": [
+              0.2953,
+              0.4729
+            ],
+            "sd": 0.045
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 69.5,
+            "ci95": [
+              62.8866,
+              75.863
+            ],
+            "sd": 3.3382
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 5.0,
+            "ci95": [
+              2.0406,
+              8.4291
+            ],
+            "sd": 1.7142
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 23.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "white_snr20": {
+      "covers": "A2",
+      "desc": "white noise at 20 dB SNR (hiss)",
+      "routed_to_phone_calibration_pct": 0.0,
+      "aasist5": {
+        "eer_percent": 28.5,
+        "min_dcf": 0.6875,
+        "spoof_called_genuine_pct": 0.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.6875,
+            "ci95": [
+              0.5749,
+              0.7786
+            ],
+            "sd": 0.0534
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 97.0,
+            "ci95": [
+              94.4444,
+              98.9641
+            ],
+            "sd": 1.1248
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 92.0,
+            "ci95": [
+              87.5,
+              95.8717
+            ],
+            "sd": 2.1092
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 98.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "10/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 12.5,
+        "min_dcf": 0.2985,
+        "spoof_called_genuine_pct": 8.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2985,
+            "ci95": [
+              0.21,
+              0.3606
+            ],
+            "sd": 0.0375
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 81.0,
+            "ci95": [
+              75.4096,
+              85.9296
+            ],
+            "sd": 2.6733
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 6.0,
+            "ci95": [
+              2.8431,
+              10.057
+            ],
+            "sd": 1.8608
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 20.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "reverb_rt03": {
+      "covers": "A5",
+      "desc": "synthetic room, RT60 0.3 s (small room)",
+      "routed_to_phone_calibration_pct": 2.2,
+      "aasist5": {
+        "eer_percent": 13.0,
+        "min_dcf": 0.279,
+        "spoof_called_genuine_pct": 4.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.279,
+            "ci95": [
+              0.1919,
+              0.3581
+            ],
+            "sd": 0.0415
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 78.0,
+            "ci95": [
+              72.0379,
+              83.9846
+            ],
+            "sd": 3.0916
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 4.5,
+            "ci95": [
+              1.8602,
+              7.8541
+            ],
+            "sd": 1.5124
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 92.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "7/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 7.5,
+        "min_dcf": 0.2055,
+        "spoof_called_genuine_pct": 4.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2055,
+            "ci95": [
+              0.1219,
+              0.2701
+            ],
+            "sd": 0.0365
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 93.0,
+            "ci95": [
+              89.5833,
+              96.4116
+            ],
+            "sd": 1.757
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 9.0,
+            "ci95": [
+              5.0223,
+              13.7065
+            ],
+            "sd": 2.3068
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 25.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "reverb_rt08": {
+      "covers": "A5",
+      "desc": "synthetic room, RT60 0.8 s (hall, bathroom)",
+      "routed_to_phone_calibration_pct": 2.2,
+      "aasist5": {
+        "eer_percent": 15.5,
+        "min_dcf": 0.385,
+        "spoof_called_genuine_pct": 2.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.385,
+            "ci95": [
+              0.2863,
+              0.4644
+            ],
+            "sd": 0.0457
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 72.5,
+            "ci95": [
+              65.751,
+              78.8667
+            ],
+            "sd": 3.341
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 7.5,
+            "ci95": [
+              3.9206,
+              11.5198
+            ],
+            "sd": 1.9872
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 85.0,
+          "clones_called_synthetic": "9/10",
+          "real_called_synthetic": "6/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 13.0,
+        "min_dcf": 0.271,
+        "spoof_called_genuine_pct": 8.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.271,
+            "ci95": [
+              0.1928,
+              0.3431
+            ],
+            "sd": 0.0382
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 81.0,
+            "ci95": [
+              75.8028,
+              86.1111
+            ],
+            "sd": 2.6339
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 5.5,
+            "ci95": [
+              2.4138,
+              9.2317
+            ],
+            "sd": 1.7634
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 18.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "clipped": {
+      "covers": "A7",
+      "desc": "+20 dB gain, clipped (shouting, mic too close)",
+      "routed_to_phone_calibration_pct": 0.0,
+      "aasist5": {
+        "eer_percent": 22.0,
+        "min_dcf": 0.586,
+        "spoof_called_genuine_pct": 2.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.586,
+            "ci95": [
+              0.4474,
+              0.6726
+            ],
+            "sd": 0.0584
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 57.0,
+            "ci95": [
+              50.2412,
+              63.9034
+            ],
+            "sd": 3.5233
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 9.5,
+            "ci95": [
+              4.9704,
+              14.3559
+            ],
+            "sd": 2.4087
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 39.0,
+          "clones_called_synthetic": "1/10",
+          "real_called_synthetic": "1/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 11.0,
+        "min_dcf": 0.2925,
+        "spoof_called_genuine_pct": 0.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.2925,
+            "ci95": [
+              0.1972,
+              0.3826
+            ],
+            "sd": 0.0466
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 98.0,
+            "ci95": [
+              95.7664,
+              99.5392
+            ],
+            "sd": 1.0056
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 62.5,
+            "ci95": [
+              55.3289,
+              69.7162
+            ],
+            "sd": 3.6843
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 27.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "quiet": {
+      "covers": "A7",
+      "desc": "-30 dB (far from the mic)",
+      "routed_to_phone_calibration_pct": 2.2,
+      "aasist5": {
+        "eer_percent": 23.5,
+        "min_dcf": 0.549,
+        "spoof_called_genuine_pct": 1.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.549,
+            "ci95": [
+              0.4333,
+              0.617
+            ],
+            "sd": 0.0458
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 75.0,
+            "ci95": [
+              68.8474,
+              80.5691
+            ],
+            "sd": 3.0302
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 19.0,
+            "ci95": [
+              13.3681,
+              24.301
+            ],
+            "sd": 2.9082
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 8.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "1/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 35.0,
+        "min_dcf": 0.747,
+        "spoof_called_genuine_pct": 61.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.747,
+            "ci95": [
+              0.623,
+              0.8013
+            ],
+            "sd": 0.0469
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 30.5,
+            "ci95": [
+              24.4237,
+              37.5741
+            ],
+            "sd": 3.3756
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 4.5,
+            "ci95": [
+              1.7529,
+              8.0223
+            ],
+            "sd": 1.6642
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 95.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "short_2s": {
+      "covers": "S1",
+      "desc": "first 2 s only (tiled to 4 s by the model input)",
+      "routed_to_phone_calibration_pct": 5.2,
+      "aasist5": {
+        "eer_percent": 14.5,
+        "min_dcf": 0.3195,
+        "spoof_called_genuine_pct": 4.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.3195,
+            "ci95": [
+              0.2356,
+              0.4008
+            ],
+            "sd": 0.0437
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 82.5,
+            "ci95": [
+              76.7436,
+              87.6783
+            ],
+            "sd": 2.8395
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 11.0,
+            "ci95": [
+              6.5973,
+              16.2166
+            ],
+            "sd": 2.4193
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 96.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "4/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 8.0,
+        "min_dcf": 0.226,
+        "spoof_called_genuine_pct": 3.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.226,
+            "ci95": [
+              0.1372,
+              0.287
+            ],
+            "sd": 0.0377
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 96.0,
+            "ci95": [
+              92.7534,
+              98.4536
+            ],
+            "sd": 1.3966
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 24.5,
+            "ci95": [
+              18.2628,
+              30.8791
+            ],
+            "sd": 3.1089
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 22.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "short_1s": {
+      "covers": "S1",
+      "desc": "first 1 s only",
+      "routed_to_phone_calibration_pct": 12.0,
+      "aasist5": {
+        "eer_percent": 24.5,
+        "min_dcf": 0.5455,
+        "spoof_called_genuine_pct": 2.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.5455,
+            "ci95": [
+              0.4329,
+              0.6317
+            ],
+            "sd": 0.0523
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 78.0,
+            "ci95": [
+              72.2222,
+              83.6464
+            ],
+            "sd": 2.9361
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 34.5,
+            "ci95": [
+              27.6993,
+              41.4304
+            ],
+            "sd": 3.5878
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 87.0,
+          "clones_called_synthetic": "9/10",
+          "real_called_synthetic": "4/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 15.5,
+        "min_dcf": 0.4035,
+        "spoof_called_genuine_pct": 2.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.4035,
+            "ci95": [
+              0.2973,
+              0.4953
+            ],
+            "sd": 0.0509
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 95.5,
+            "ci95": [
+              92.4324,
+              98.0682
+            ],
+            "sd": 1.4152
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 53.5,
+            "ci95": [
+              46.426,
+              60.503
+            ],
+            "sd": 3.6009
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 34.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "10/10"
+        }
+      }
+    },
+    "street_call": {
+      "covers": "U1, A2 + C2",
+      "desc": "babble at 10 dB, then a GSM call",
+      "routed_to_phone_calibration_pct": 99.5,
+      "aasist5": {
+        "eer_percent": 37.0,
+        "min_dcf": 0.799,
+        "spoof_called_genuine_pct": 0.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.799,
+            "ci95": [
+              0.707,
+              0.8887
+            ],
+            "sd": 0.047
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 32.0,
+            "ci95": [
+              25.1308,
+              38.7757
+            ],
+            "sd": 3.4662
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 7.5,
+            "ci95": [
+              3.9409,
+              11.5001
+            ],
+            "sd": 1.9737
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 62.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "10/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 32.5,
+        "min_dcf": 0.7645,
+        "spoof_called_genuine_pct": 1.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.7645,
+            "ci95": [
+              0.6731,
+              0.84
+            ],
+            "sd": 0.043
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 97.5,
+            "ci95": [
+              95.0973,
+              99.4624
+            ],
+            "sd": 1.1026
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 81.5,
+            "ci95": [
+              75.5967,
+              87.3098
+            ],
+            "sd": 3.0288
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 8.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "3/10",
+          "real_called_genuine": "4/10"
+        }
+      }
+    },
+    "car_bluetooth": {
+      "covers": "A3 + C8",
+      "desc": "small room, pink noise at 10 dB, then Bluetooth mSBC",
+      "routed_to_phone_calibration_pct": 0.0,
+      "aasist5": {
+        "eer_percent": 36.0,
+        "min_dcf": 0.8705,
+        "spoof_called_genuine_pct": 0.0,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.8705,
+            "ci95": [
+              0.7733,
+              0.9281
+            ],
+            "sd": 0.04
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 100.0,
+            "ci95": [
+              100.0,
+              100.0
+            ],
+            "sd": 0.0
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 95.0,
+            "ci95": [
+              91.3871,
+              98.0587
+            ],
+            "sd": 1.655
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 100.0,
+          "clones_called_synthetic": "10/10",
+          "real_called_synthetic": "10/10",
+          "real_called_genuine": "0/10"
+        }
+      },
+      "w2v2_aasist": {
+        "eer_percent": 19.0,
+        "min_dcf": 0.493,
+        "spoof_called_genuine_pct": 9.5,
+        "bootstrap": {
+          "min_dcf": {
+            "value": 0.493,
+            "ci95": [
+              0.3766,
+              0.5468
+            ],
+            "sd": 0.0422
+          },
+          "spoof_called_synthetic_pct": {
+            "value": 81.0,
+            "ci95": [
+              74.8883,
+              86.4488
+            ],
+            "sd": 2.9602
+          },
+          "bonafide_called_synthetic_pct": {
+            "value": 18.5,
+            "ci95": [
+              13.0873,
+              25.2368
+            ],
+            "sd": 3.0965
+          }
+        },
+        "pilot1": {
+          "pairs_ordered_correctly_pct": 19.0,
+          "clones_called_synthetic": "0/10",
+          "real_called_synthetic": "0/10",
+          "real_called_genuine": "9/10"
+        }
+      }
+    }
+  }
+}
