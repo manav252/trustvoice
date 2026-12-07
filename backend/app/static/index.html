@@ -89,6 +89,11 @@
       shows up. It is final when you press Stop. The speaker check is not available live.</p>
     <button id="liveBtn" type="button"><span class="rec-dot"></span><span id="liveLabel">Start live check</span></button>
     <p class="muted" id="liveStatus" hidden></p>
+    <div id="liveRec" hidden>
+      <audio id="livePlayer" controls style="width:100%"></audio>
+      <p class="muted" style="margin:6px 0 0"><a id="liveDownload" download="live_check.wav">Download this recording</a>.
+        It is kept only in this browser tab and is gone when you refresh or start a new live check.</p>
+    </div>
   </section>
 
   <section class="card">
@@ -116,16 +121,33 @@
     <h2>Result</h2>
     <div class="verdict" id="verdict"></div>
     <p class="muted" id="meta"></p>
+    <p id="scoreLine"></p>
     <table>
-      <thead><tr><th>Detector</th><th>Score</th><th>Threshold</th><th>Says</th></tr></thead>
+      <thead><tr><th>Detector</th><th>Score</th><th>Threshold</th><th>Chance real</th><th>Says</th></tr></thead>
       <tbody id="detRows"></tbody>
     </table>
     <div id="windows" class="muted"></div>
     <div id="speaker"></div>
     <details><summary>Caveats</summary><ul id="caveats"></ul></details>
+    <details><summary>What the numbers mean</summary><ul>
+      <li><b>Score</b>: the detector's raw output. Higher = sounds more real. It has no fixed scale.</li>
+      <li><b>Threshold</b>: the score where the detector switches from "synthetic" to "genuine".</li>
+      <li><b>Chance real</b>: the score turned into a probability by the calibration (fitted on ASVspoof 5
+        studio recordings), assuming real and fake were equally likely beforehand. It reads laptop-mic
+        speech as less real than it is, so treat it as a guide, not a measurement.</li>
+    </ul></details>
   </section>
 
-  <p class="muted">Audio is analysed and deleted immediately; nothing is stored.</p>
+  <section class="card" id="history" hidden>
+    <h2>Checks in this tab</h2>
+    <table>
+      <thead><tr><th>#</th><th>Audio</th><th>Verdict</th><th>Score</th><th>Chance real</th></tr></thead>
+      <tbody id="histRows"></tbody>
+    </table>
+    <p class="muted" style="margin:6px 0 0">Kept only in this page; cleared when you refresh.</p>
+  </section>
+
+  <p class="muted">The server analyses audio and deletes it immediately; nothing is stored there. A live recording stays only in this browser tab.</p>
 </main>
 
 <script>
@@ -233,14 +255,31 @@
     v.className = "verdict " + (verdict === "likely genuine" ? "v-good" : verdict === "likely synthetic" ? "v-bad" : "v-mid");
   }
 
+  // calibrated LLR (bona fide vs spoof) -> probability of bona fide at a 50/50 prior
+  const chanceReal = (d) => (d.file_llr == null ? null : 1 / (1 + Math.exp(-d.file_llr)));
+  const pct = (p) => (p == null ? "–" : `${(100 * p).toFixed(0)} %`);
+
   function renderDetectors(r) {
+    const d0 = r.detectors[0];
+    $("scoreLine").innerHTML = d0 ? `Score <b>${d0.file_score.toFixed(2)}</b> (threshold ${d0.threshold.toFixed(2)})` +
+      (chanceReal(d0) == null ? "" : ` · chance real <b>${pct(chanceReal(d0))}</b>`) : "";
     $("detRows").innerHTML = r.detectors.map((d) => `<tr><td>${esc(d.name)}</td>
       <td class="num">${d.file_score.toFixed(3)}</td><td class="num">${d.threshold.toFixed(3)}</td>
-      <td>${esc(d.vote || (d.above_threshold ? "genuine" : "synthetic"))}</td></tr>`).join("");
+      <td class="num">${pct(chanceReal(d))}</td><td>${esc(d.vote || (d.above_threshold ? "genuine" : "synthetic"))}</td></tr>`).join("");
     $("windows").innerHTML = r.detectors.map((d) => `<div class="row" style="gap:8px">
       <span style="flex:0 0 64px">${esc(d.name)}</span><span class="bars">${d.window_scores.map((s) =>
       `<span class="bar ${s >= d.threshold ? "b-good" : "b-bad"}" title="${s.toFixed(2)}"></span>`).join("")}</span></div>`).join("") +
       `<p class="muted" style="margin:6px 0 0">One square per 4-second window: green = above threshold, red = below.</p>`;
+  }
+
+  let nHist = 0;
+  function addHistory(label, r) {
+    const d0 = r.detectors[0];
+    if (!d0) return;
+    nHist += 1;
+    $("histRows").insertAdjacentHTML("afterbegin", `<tr><td>${nHist}</td><td>${esc(label)}</td>
+      <td>${esc(r.verdict)}</td><td class="num">${d0.file_score.toFixed(2)}</td><td class="num">${pct(chanceReal(d0))}</td></tr>`);
+    $("history").hidden = false;
   }
 
   function bandNote(c) {
@@ -273,12 +312,14 @@
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.detail || `Server error ${res.status}`);
       render(body);
+      addHistory(`File: ${audioName}`, body);
     } catch (e) { showErr(e.message); }
     finally { $("goBtn").disabled = false; $("goBtn").textContent = "Analyse"; }
   };
 
   // ---- live check: raw float32 frames over a WebSocket; the server scores each 4 s window
-  let live = null;  // {ws, ctx, stream, node, t0, timer}
+  let live = null;  // {ws, ctx, stream, node, t0, timer, frames, sr}
+  let liveUrl = null;  // object URL of the last live recording (this tab only)
 
   function renderLive(u, final) {
     if (!u.detectors.length) {
@@ -299,6 +340,12 @@
     if (live.node) live.node.disconnect();
     if (live.stream) live.stream.getTracks().forEach((t) => t.stop());
     if (live.ctx) live.ctx.close();
+    if (live.frames && live.frames.length) {
+      const wav = encodeWav(live.frames, live.sr);
+      if (liveUrl) URL.revokeObjectURL(liveUrl);
+      liveUrl = URL.createObjectURL(wav);
+      $("livePlayer").src = liveUrl; $("liveDownload").href = liveUrl; $("liveRec").hidden = false;
+    }
     live = null;
     document.body.classList.remove("live");
     $("liveBtn").classList.remove("recording");
@@ -328,7 +375,9 @@
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/v1/stream`);
     ws.binaryType = "arraybuffer";
-    live = { ws, ctx, stream, node: null, t0: 0, timer: null, stopping: false, done: false };
+    live = { ws, ctx, stream, node: null, t0: 0, timer: null, stopping: false, done: false,
+             frames: [], sr: ctx.sampleRate };
+    $("liveRec").hidden = true;
     $("recBtn").disabled = true; $("goBtn").disabled = true;
     $("liveBtn").classList.add("recording"); $("liveLabel").textContent = "Connecting…";
     ws.onopen = () => ws.send(JSON.stringify({ type: "start", sample_rate: ctx.sampleRate }));
@@ -339,7 +388,10 @@
         const src = ctx.createMediaStreamSource(stream);
         const node = ctx.createScriptProcessor(4096, 1, 1);
         node.onaudioprocess = (e) => {
-          if (ws.readyState === WebSocket.OPEN) ws.send(new Float32Array(e.inputBuffer.getChannelData(0)).buffer);
+          if (ws.readyState !== WebSocket.OPEN) return;
+          const f = new Float32Array(e.inputBuffer.getChannelData(0));
+          live.frames.push(f);
+          ws.send(f.buffer);
         };
         src.connect(node); node.connect(ctx.destination);
         live.node = node; live.t0 = Date.now();
@@ -350,7 +402,10 @@
           if (s >= MAX_S) stopLive();
         }, 250);
       } else if (m.type === "update") renderLive(m, false);
-      else if (m.type === "final") { live.done = true; renderLive(m, true); }
+      else if (m.type === "final") {
+        live.done = true; renderLive(m, true);
+        addHistory(`Live check (${m.audio_s.toFixed(0)} s)`, m);
+      }
       else if (m.type === "error") { live.done = true; showErr(m.detail); }
     };
     ws.onclose = () => {
