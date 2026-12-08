@@ -38,6 +38,27 @@ class ChannelOut(BaseModel):
     threshold_source: str
 
 
+class ContextFeatureOut(BaseModel):
+    key: str = Field(description="duration_s | lufs | sil_ratio")
+    label: str
+    unit: str
+    value: float | None = Field(description="this recording, as uploaded (before level correction)")
+    position: str = Field(description="in_range | below | above the real clips' 1..99 % range")
+    edges: list[float] = Field(description="histogram bin edges")
+    real: list[float] = Field(description="share of real calibration clips per bin")
+    fake: list[float] = Field(description="share of fake calibration clips per bin")
+    real_range: list[float] = Field(description="1st and 99th percentile of the real clips")
+    band_rule_eer_percent: float = Field(
+        description="how well this feature alone separates real from fake (50 = not at all)"
+    )
+
+
+class ContextOut(BaseModel):
+    source: str
+    n: dict[str, int]
+    features: list[ContextFeatureOut]
+
+
 class AnalysisOut(BaseModel):
     path: str = Field(description="uploaded file name")
     duration_s: float
@@ -51,6 +72,9 @@ class AnalysisOut(BaseModel):
     caveats: list[str]
     channel: ChannelOut | None = Field(
         default=None, description="which calibration was used (wideband or narrowband)"
+    )
+    context: ContextOut | None = Field(
+        default=None, description="trivial features vs the calibration data; not in the verdict"
     )
     elapsed_s: float
 

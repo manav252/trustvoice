@@ -10,12 +10,14 @@
     --bg: #f7f7f4; --card: #ffffff; --ink: #1c2320; --ink2: #56605b; --rule: #dfe3df;
     --accent: #1f6f55; --accent-ink: #ffffff; --warn: #8a5a12; --warn-bg: #fbf2e1;
     --bad: #a3322a; --bad-bg: #fbe9e7; --good: #1f6f55; --good-bg: #e6f1ec; --mid-bg: #eef0f3;
+    --real: #257de0; --fake: #f47230;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #121614; --card: #1a1f1c; --ink: #e5eae6; --ink2: #a9b3ad; --rule: #2c3430;
       --accent: #5cc79c; --accent-ink: #0d1411; --warn: #f0c27a; --warn-bg: #33281a;
       --bad: #f19a90; --bad-bg: #3a1f1c; --good: #5cc79c; --good-bg: #1b3229; --mid-bg: #242a27;
+      --real: #338ced; --fake: #e76624;
     }
   }
   * { box-sizing: border-box; }
@@ -58,6 +60,15 @@
   .b-good { background: var(--good); } .b-bad { background: var(--bad); }
   ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink2); }
   .err { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 10px 12px; }
+  .ctx { display: grid; gap: 14px; }
+  .ctx figure { margin: 0; position: relative; }
+  .ctx figcaption { font-size: 14px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctx svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .ctx .tip { position: absolute; pointer-events: none; background: var(--card); color: var(--ink);
+              border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; font-size: 12.5px;
+              white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink2); align-items: center; }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -128,6 +139,21 @@
     </table>
     <div id="windows" class="muted"></div>
     <div id="speaker"></div>
+    <details id="ctxBox" hidden><summary>How this recording compares with the calibration data</summary>
+      <div class="ctx" style="margin-top:10px">
+        <p class="muted" style="margin:0">Real and fake clips the detector's calibration was fitted on
+          (ASVspoof 5), against this recording as uploaded. A recording far outside the real clips' range is
+          less like what the detector was tested on, so its score is less reliable. These are context only;
+          they do not change the verdict.</p>
+        <div class="legend"><span><i style="background:var(--real)"></i>real clips</span>
+          <span><i style="background:var(--fake)"></i>fake clips</span>
+          <span><i style="background:var(--ink)"></i>this recording</span></div>
+        <div id="ctxCharts" class="ctx"></div>
+        <details><summary>Table view</summary>
+          <table><thead><tr><th>Feature</th><th>This recording</th><th>Real clips (1–99 %)</th><th>Separates real/fake?</th></tr></thead>
+          <tbody id="ctxRows"></tbody></table></details>
+      </div>
+    </details>
     <details><summary>Caveats</summary><ul id="caveats"></ul></details>
     <details><summary>What the numbers mean</summary><ul>
       <li><b>Score</b>: the detector's raw output. Higher = sounds more real. It has no fixed scale.</li>
@@ -286,6 +312,70 @@
     return c && c.band === "narrowband" ? " · phone-band audio: phone calibration used" : "";
   }
 
+  // ---- recording context: trivial features vs the calibration data (arXiv 2612.07089 style)
+  const fmtVal = (f, v) => v == null ? "–" : f.key === "sil_ratio" ? `${(100 * v).toFixed(0)} %`
+    : f.key === "lufs" ? `${v.toFixed(1)} LUFS` : `${v.toFixed(1)} s`;
+  const fmtRange = (f, a, b) => { const s = fmtVal(f, a), e = fmtVal(f, b), u = s.replace(/^[-−\d.]+\s*/, "");
+    return `${s.slice(0, s.length - u.length).trim()} to ${e}`; };
+  const sepWord = (e) => e >= 47 ? "no" : e >= 40 ? "weakly" : "partly";
+  function ctxChart(f) {
+    const W = 320, H = 96, L = 4, R = 4, T = 14, B = 18, n = f.real.length;
+    const x0 = f.edges[0], x1 = f.edges[n];
+    const sx = (v) => L + (W - L - R) * (v - x0) / (x1 - x0);
+    const ymax = Math.max(...f.real, ...f.fake) || 1;
+    const sy = (h) => H - B - (H - B - T) * h / ymax;
+    const path = (h) => h.map((y, i) => `${i ? "L" : "M"}${sx(f.edges[i]).toFixed(1)},${sy(y).toFixed(1)}H${sx(f.edges[i + 1]).toFixed(1)}`).join("");
+    // direct labels where each class most exceeds the other, so they never sit on top of each other
+    const lab = (h, o, txt) => { let i = 0; h.forEach((y, j) => { if (y - o[j] > h[i] - o[i]) i = j; });
+      const cx = Math.min(Math.max(sx((f.edges[i] + f.edges[i + 1]) / 2), L + 12), W - R - 12);
+      const top = Math.max(...[i - 1, i, i + 1].filter((j) => j >= 0 && j < n).flatMap((j) => [h[j], o[j]]));
+      return `<text x="${cx.toFixed(1)}" y="${(sy(top) - 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--ink2)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${txt}</text>`; };
+    let marker = "";
+    if (f.value != null) {
+      const v = Math.min(Math.max(f.value, x0), x1), mx = sx(v), out = f.value < x0 || f.value > x1;
+      const anchor = mx > W * 0.7 ? "end" : mx < W * 0.3 ? "start" : "middle";
+      marker = `<line x1="${mx}" x2="${mx}" y1="${T - 4}" y2="${H - B}" stroke="var(--ink)" stroke-width="2"/>` +
+        `<text x="${mx}" y="${T - 6}" text-anchor="${anchor}" font-size="10.5" font-weight="600" fill="var(--ink)">${out ? (f.value < x0 ? "◀ " : "") : ""}this recording${out && f.value > x1 ? " ▶" : ""}</text>`;
+    }
+    const ticks = [x0, (x0 + x1) / 2, x1].map((v, i) => `<text x="${sx(v)}" y="${H - 4}" text-anchor="${["start", "middle", "end"][i]}" font-size="10" fill="var(--ink2)">${fmtVal(f, v)}</text>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.label)}: real and fake distributions, this recording ${esc(fmtVal(f, f.value))}">
+      <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--rule)"/>
+      <path d="${path(f.real)}" fill="none" stroke="var(--real)" stroke-width="2"/>
+      <path d="${path(f.fake)}" fill="none" stroke="var(--fake)" stroke-width="2"/>
+      ${lab(f.real, f.fake, "real")}${lab(f.fake, f.real, "fake")}
+      ${marker}${ticks}
+      <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H - B}" fill="transparent"/></svg>`;
+  }
+  function renderContext(c) {
+    $("ctxBox").hidden = !c;
+    if (!c) return;
+    $("ctxCharts").innerHTML = c.features.map((f, k) => {
+      const warn = f.position === "below" || f.position === "above";
+      return `<figure data-k="${k}"><figcaption><b>${esc(f.label)}: ${esc(fmtVal(f, f.value))}</b>
+        <span class="muted">real clips: ${esc(fmtRange(f, ...f.real_range))}</span></figcaption>
+        ${ctxChart(f)}${warn ? `<p class="note" style="margin:4px 0 0">${f.position === "below" ? "Lower" : "Higher"} than 99 % of the real clips the calibration was fitted on. The score may be less reliable for this recording.</p>` : ""}
+        <div class="tip" hidden></div></figure>`;
+    }).join("");
+    $("ctxCharts").querySelectorAll("figure").forEach((fig) => {
+      const f = c.features[+fig.dataset.k], svg = fig.querySelector("svg"), tip = fig.querySelector(".tip");
+      const n = f.real.length;
+      svg.addEventListener("pointermove", (e) => {
+        const r = svg.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * 320;
+        const i = Math.max(0, Math.min(n - 1, Math.floor((u - 4) / (312 / n))));
+        tip.innerHTML = `${esc(fmtRange(f, f.edges[i], f.edges[i + 1]))}<br>` +
+          `<span style="color:var(--real)">■</span> real ${(100 * f.real[i]).toFixed(1)} % · <span style="color:var(--fake)">■</span> fake ${(100 * f.fake[i]).toFixed(1)} % of clips`;
+        tip.hidden = false;
+        const fr = fig.getBoundingClientRect(), left = e.clientX - fr.left;
+        tip.style.left = `${Math.min(Math.max(left - tip.offsetWidth / 2, 0), fr.width - tip.offsetWidth)}px`;
+        tip.style.top = `${e.clientY - fr.top - tip.offsetHeight - 10}px`;
+      });
+      svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+    });
+    $("ctxRows").innerHTML = c.features.map((f) => `<tr><td>${esc(f.label)}</td><td>${esc(fmtVal(f, f.value))}${f.position === "in_range" || f.position === "unknown" ? "" : ` (${f.position} range)`}</td>
+      <td>${esc(fmtRange(f, ...f.real_range))}</td>
+      <td>${sepWord(f.band_rule_eer_percent)} (a rule using only this feature errs ${f.band_rule_eer_percent.toFixed(0)} % of the time; 50 % = chance)</td></tr>`).join("");
+  }
+
   function render(r) {
     renderVerdict(r.verdict);
     $("meta").textContent = `${r.duration_s.toFixed(1)} s analysed in ${r.windows.length} window(s) · ` +
@@ -295,6 +385,7 @@
       Speaker check: ${r.speaker.match ? "voices match" : "voices do not match"}
       <span class="muted" style="font-weight:400"> (similarity ${r.speaker.cosine.toFixed(2)}, threshold ${r.speaker.threshold.toFixed(2)})</span></div>` : "";
     $("caveats").innerHTML = r.caveats.map((c) => `<li>${esc(c)}</li>`).join("");
+    renderContext(r.context);
     $("result").hidden = false;
     $("result").scrollIntoView({ behavior: "smooth" });
   }
@@ -322,6 +413,7 @@
   let liveUrl = null;  // object URL of the last live recording (this tab only)
 
   function renderLive(u, final) {
+    $("ctxBox").hidden = true;
     if (!u.detectors.length) {
       $("verdict").textContent = final ? "Too little audio for a result" : "Listening…";
       $("verdict").className = "verdict v-mid";

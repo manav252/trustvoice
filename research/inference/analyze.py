@@ -44,6 +44,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from research.inference.context import load_reference, recording_context
 from research.preprocessing.audio_io import load_audio
 from research.preprocessing.loudness import LevelRange, correct_level
 from research.preprocessing.quality import high_band_db
@@ -211,6 +212,7 @@ class Analysis:
     speaker: SpeakerResult | None = None
     caveats: list[str] = field(default_factory=lambda: list(CAVEATS))
     channel: dict | None = None  # wideband/narrowband routing: band, high_band_db, threshold
+    context: dict | None = None  # trivial features vs the calibration data (not in the verdict)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -299,6 +301,7 @@ class FileAnalyzer:
         }
         self.band_threshold_db, self.band_threshold_source = load_band_threshold()
         self.level_target_db, self.level_source = load_level_target()
+        self.reference = load_reference()
         self._encoder = None
 
     def _speaker(self, wav: np.ndarray, references: list[str]) -> SpeakerResult:
@@ -438,4 +441,5 @@ class FileAnalyzer:
             speaker=self._speaker(wav, references) if references else None,
             caveats=caveats,
             channel=channel,
+            context=recording_context(wav, SR, self.reference),
         )
