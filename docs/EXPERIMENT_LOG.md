@@ -55,6 +55,17 @@ One entry per run, newest first. Each points at its committed outputs. The narra
     points to missing loudness normalisation in the input path (hypothesis, not yet tested);
   - 1 s clips: real voices flagged 35 % (aasist5) and 54 % (w2v2).
 - **Limits:** simulated conditions only; 400 trials per scenario; pilot1 is one speaker.
+- **Audit, 2026-12-08:**
+  - **Reproducibility:** clean scores match the earlier ASVspoof 5 runs to 3e-6, the loader
+    matches the app, and no babble talker overlaps a test speaker.
+  - **Two simulation bugs fixed, 5 scenarios re-scored:**
+    - AAC, MP3 and mSBC kept 1,024 / 1,105 / 73 samples of encoder priming, which shifted the
+      audio. With the fix, the pilot1 clones are caught 10/10 under AAC and MP3 (was 9/10 and
+      8/10).
+    - Pink noise had a DC offset and half its power below 100 Hz; it is now high-passed at
+      50 Hz. That makes `pink_snr10` and `car_bluetooth` harsher than first reported.
+  - **App-path check:** the app takes the median over windows instead of the first 4 s. It
+    gives the same verdict in 89.8–99.5 % of clips (see `docs/MODEL_BENCHMARK.md`).
 - **Next:** loudness normalisation before scoring (re-run `quiet`, `clipped`); noise and codec
   augmentation in the XLS-R fine-tune; per-channel calibration; real recordings (T7, replay).
 

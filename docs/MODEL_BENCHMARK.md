@@ -137,6 +137,14 @@ Pilot1 (one speaker, 10 real / 10 Qwen3-TTS clones) under the same scenarios:
 | `street_call` | 62 | 10/10 | 10/10 | 8 | 0/10 |
 | `car_bluetooth` | 100 | 10/10 | 10/10 | 17 | 0/10 |
 
+App-path check (`experiments/robustness/scenarios/app_parity/results.json`,
+`scripts/scenario_app_parity.py`): the bench scores the first 4 s of each clip; the app takes the
+median over 4 s windows (2 s hop). On 6 scenarios × the same 400 ASVspoof 5 trials, aasist5 gives
+the same verdict in 89.8–99.5 % of clips, and the "fakes caught" / "real flagged" shares move by
+at most 4.5 points (GSM fakes caught 51.0 % → 47.0 %, street call 32.0 % → 27.5 %). Pilot1
+verdicts are identical in 5 of 6 scenarios (babble: 16 of 20). The bench conclusions hold for
+the app path.
+
 ### CPU latency per 4 s window (batch 1, this container: 4 vCPU)
 
 Source: `experiments/baseline/experiment_a/results.json` (`latency_cpu_batch1`), 100 runs.

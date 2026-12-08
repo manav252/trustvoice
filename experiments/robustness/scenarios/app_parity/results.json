@@ -1,0 +1,188 @@
+{
+  "experiment": "scenario bench vs app scoring path (aasist5)",
+  "first_crop": "scripts/scenario_eval.py: first 64,600 samples, tiled if shorter",
+  "app_windows_median": "FileAnalyzer: 4 s windows, 2 s hop, median score, median routing",
+  "note": "same trials, same simulated audio; SIMULATIONS",
+  "scenarios": {
+    "clean": {
+      "asvspoof5": {
+        "n": 400,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 82.5,
+          "bonafide_called_synthetic_pct": 3.5,
+          "bonafide_called_genuine_pct": 10.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 81.5,
+          "bonafide_called_synthetic_pct": 3.5,
+          "bonafide_called_genuine_pct": 8.5
+        },
+        "same_verdict_pct": 94.0
+      },
+      "pilot1": {
+        "n": 20,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 30.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 30.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 100.0
+      }
+    },
+    "gsm_fr": {
+      "asvspoof5": {
+        "n": 400,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 51.0,
+          "bonafide_called_synthetic_pct": 5.0,
+          "bonafide_called_genuine_pct": 1.5
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 47.0,
+          "bonafide_called_synthetic_pct": 3.0,
+          "bonafide_called_genuine_pct": 0.5
+        },
+        "same_verdict_pct": 89.8
+      },
+      "pilot1": {
+        "n": 20,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 90.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 90.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 100.0
+      }
+    },
+    "babble_snr10": {
+      "asvspoof5": {
+        "n": 400,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 21.5,
+          "bonafide_called_synthetic_pct": 1.5,
+          "bonafide_called_genuine_pct": 5.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 22.5,
+          "bonafide_called_synthetic_pct": 1.5,
+          "bonafide_called_genuine_pct": 3.0
+        },
+        "same_verdict_pct": 92.5
+      },
+      "pilot1": {
+        "n": 20,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 20.0,
+          "bonafide_called_synthetic_pct": 30.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 30.0,
+          "bonafide_called_synthetic_pct": 40.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 80.0
+      }
+    },
+    "pink_snr10": {
+      "asvspoof5": {
+        "n": 400,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 99.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 100.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 99.5
+      },
+      "pilot1": {
+        "n": 20,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 100.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 100.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 100.0
+      }
+    },
+    "street_call": {
+      "asvspoof5": {
+        "n": 400,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 32.0,
+          "bonafide_called_synthetic_pct": 7.5,
+          "bonafide_called_genuine_pct": 1.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 27.5,
+          "bonafide_called_synthetic_pct": 9.5,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 91.8
+      },
+      "pilot1": {
+        "n": 20,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 100.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 100.0,
+          "bonafide_called_synthetic_pct": 100.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 100.0
+      }
+    },
+    "quiet": {
+      "asvspoof5": {
+        "n": 400,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 75.0,
+          "bonafide_called_synthetic_pct": 19.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 76.5,
+          "bonafide_called_synthetic_pct": 19.5,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 91.8
+      },
+      "pilot1": {
+        "n": 20,
+        "first_crop": {
+          "spoof_called_synthetic_pct": 0.0,
+          "bonafide_called_synthetic_pct": 10.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "app_windows_median": {
+          "spoof_called_synthetic_pct": 0.0,
+          "bonafide_called_synthetic_pct": 10.0,
+          "bonafide_called_genuine_pct": 0.0
+        },
+        "same_verdict_pct": 100.0
+      }
+    }
+  }
+}
