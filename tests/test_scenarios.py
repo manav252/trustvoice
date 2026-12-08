@@ -63,3 +63,50 @@ def test_pink_noise_has_no_dc_or_sub_50hz_power():
     f = np.fft.rfftfreq(n, 1 / sc.SR)
     assert spec[f < 50].sum() < 1e-9 * spec.sum()
     assert abs(nz.mean()) < 1e-9
+
+
+SR = sc.SR
+
+
+def _tone(f, seconds=1.0, amp=0.1):
+    t = np.arange(int(seconds * SR)) / SR
+    return amp * np.sin(2 * np.pi * f * t)
+
+
+def _power_at(y, f):
+    spec = np.abs(np.fft.rfft(y))
+    return spec[np.argmin(abs(np.fft.rfftfreq(y.size, 1 / SR) - f))]
+
+
+def test_mic_response_cuts_low_and_high_frequencies():
+    x = _tone(60) + _tone(1000) + _tone(7800)
+    y = sc.mic_response(x, 200, 6500, 3000, 5)[4000:]
+    ref = _power_at(x[4000:], 1000)
+    assert _power_at(y, 60) < 0.1 * _power_at(y, 1000)
+    assert _power_at(y, 7800) < 0.1 * _power_at(y, 1000)
+    assert _power_at(y, 1000) > 0.3 * ref
+
+
+def test_noise_suppression_lowers_noise_more_than_speech():
+    rng = np.random.default_rng(0)
+    x = 0.01 * rng.standard_normal(2 * SR)
+    x[SR:] += _tone(500, 1.0, 0.2)  # first second noise only, then tone + noise
+    y = sc.noise_suppress(x, -20)
+    assert y.size == x.size and np.all(np.isfinite(y))
+    assert sc.rms(y[2000 : SR - 2000]) < 0.3 * sc.rms(x[2000 : SR - 2000])
+    assert sc.rms(y[SR + 2000 : -2000]) > 0.8 * sc.rms(x[SR + 2000 : -2000])
+
+
+def test_agc_brings_quiet_speech_up_and_leaves_silence():
+    x = np.concatenate([np.zeros(SR), _tone(300, 2.0, 0.003)])  # about -53 dBFS
+    y = sc.agc(x)
+    assert np.all(y[:SR] == 0)
+    assert 20 * np.log10(sc.rms(y[2 * SR :])) > -40  # raised by up to 20 dB
+    assert np.max(np.abs(y)) <= 10 ** (-1 / 20) + 1e-12
+
+
+def test_device_scenarios_are_deterministic():
+    x = np.random.default_rng(1).standard_normal(2 * SR) * 0.05
+    for name in ("dev_budget_mic", "dev_noise_suppression", "dev_agc", "dev_flagship_isolation"):
+        a, b = sc.apply(name, x, 7, {}), sc.apply(name, x, 7, {})
+        assert a.shape == x.shape and np.array_equal(a, b) and np.all(np.isfinite(a))

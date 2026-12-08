@@ -7,7 +7,10 @@ Each scenario turns a clean 16 kHz clip into an approximation of one situation i
   cancellation or noise suppression);
 - rooms are synthetic exponential-decay impulse responses, not measured rooms;
 - "babble" is a mix of other ASVspoof 5 bona fide speakers, not recorded crowds;
-- pink noise is a stand-in for broadband traffic or vehicle rumble.
+- pink noise is a stand-in for broadband traffic or vehicle rumble;
+- device profiles (``dev_*``) are illustrative: microphone response, noise suppression and
+  automatic gain control with parameters we chose to resemble typical phone processing. They
+  are not measured from any real phone model.
 
 They show which conditions move the detectors, not how a real phone or room behaves. Real
 recordings (T7) remain the evidence.
@@ -21,7 +24,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 
 import numpy as np
-from scipy.signal import fftconvolve
+from scipy.signal import butter, fftconvolve, istft, lfilter, sosfilt, stft
 
 from research.preprocessing.codecs import _run, codec_roundtrip
 from research.preprocessing.transforms import resample
@@ -124,6 +127,59 @@ def gain_db(x: np.ndarray, db: float, clip: bool = True) -> np.ndarray:
 
 def crop(x: np.ndarray, seconds: float) -> np.ndarray:
     return x[: int(seconds * SR)]
+
+
+# ---- device profiles (illustrative, see module docstring)
+
+
+def mic_response(
+    x: np.ndarray, hp_hz: float, lp_hz: float, peak_hz: float, peak_db: float
+) -> np.ndarray:
+    """Phone-microphone-like colouring: high pass, presence peak (Q 1), low pass."""
+    y = sosfilt(butter(2, hp_hz, "highpass", fs=SR, output="sos"), x)
+    a_ = 10 ** (peak_db / 40)
+    w0 = 2 * np.pi * peak_hz / SR
+    alpha = np.sin(w0) / 2.0
+    b = [1 + alpha * a_, -2 * np.cos(w0), 1 - alpha * a_]
+    a = [1 + alpha / a_, -2 * np.cos(w0), 1 - alpha / a_]
+    y = lfilter(np.array(b) / a[0], np.array(a) / a[0], y)
+    y = sosfilt(butter(4, lp_hz, "lowpass", fs=SR, output="sos"), y)
+    return y * (rms(x) / rms(y))
+
+
+def noise_suppress(x: np.ndarray, floor_db: float, quantile: float = 0.1) -> np.ndarray:
+    """Spectral-gating noise suppressor: noise spectrum = mean power of the quietest
+    ``quantile`` of frames, over-subtracted (x2) Wiener-style gain with a floor (stronger
+    suppression = lower ``floor_db``)."""
+    nper = 512
+    _, _, z = stft(x, fs=SR, nperseg=nper, noverlap=nper * 3 // 4)
+    p = np.abs(z) ** 2
+    energy = p.sum(axis=0)
+    quiet = energy <= np.quantile(energy, quantile)
+    noise = p[:, quiet].mean(axis=1, keepdims=True)
+    gain = np.maximum(1 - 2 * noise / np.maximum(p, 1e-20), 10 ** (floor_db / 20))
+    _, y = istft(z * gain, fs=SR, nperseg=nper, noverlap=nper * 3 // 4)
+    y = np.pad(y, (0, max(0, x.size - y.size)))[: x.size]
+    return y
+
+
+def agc(x: np.ndarray, target_db: float = -20.0, max_gain_db: float = 20.0) -> np.ndarray:
+    """Automatic gain control: 20 ms frame gain towards ``target_db`` RMS, smoothed (fast
+    attack, slow release), capped at ``max_gain_db``, then a hard limit at -1 dBFS."""
+    f = int(0.02 * SR)
+    n = int(np.ceil(x.size / f))
+    pad = np.pad(x, (0, n * f - x.size))
+    lvl = 10 * np.log10(np.mean(pad.reshape(n, f) ** 2, axis=1) + 1e-12)
+    want = np.clip(target_db - lvl, -max_gain_db, max_gain_db)
+    want[lvl < -60] = 0.0  # do not pump up silence
+    g = np.empty(n)
+    cur = 0.0
+    for i, w in enumerate(want):
+        cur += (0.5 if w < cur else 0.05) * (w - cur)  # attack on loud, slow release
+        g[i] = cur
+    gs = np.repeat(10 ** (g / 20), f)[: x.size]
+    lim = 10 ** (-1 / 20)
+    return np.clip(x * gs, -lim, lim)
 
 
 Ctx = dict  # {"babble": [np.ndarray, ...]}: other speakers' clean speech for babble
@@ -244,6 +300,36 @@ SCENARIOS: dict[str, dict] = {
         "desc": "small room, pink noise at 10 dB, then Bluetooth mSBC",
         "fn": lambda x, rng, ctx: _e("msbc")(
             mix_at_snr(reverb(x, 0.3, rng), pink_noise(x.size, rng), 10), rng, ctx
+        ),
+    },
+    # devices (illustrative profiles, not measured phones)
+    "dev_budget_mic": {
+        "covers": "D2",
+        "desc": "budget-phone mic: high pass 200 Hz, +5 dB at 3 kHz, low pass 6.5 kHz, "
+        "self-noise at 35 dB SNR",
+        "fn": lambda x, rng, ctx: mix_at_snr(
+            mic_response(x, 200, 6500, 3000, 5), rng.standard_normal(x.size), 35
+        ),
+    },
+    "dev_noise_suppression": {
+        "covers": "D2, D3",
+        "desc": "room noise at 15 dB SNR, then phone noise suppression (floor -20 dB)",
+        "fn": lambda x, rng, ctx: noise_suppress(mix_at_snr(x, pink_noise(x.size, rng), 15), -20),
+    },
+    "dev_agc": {
+        "covers": "D1-D4",
+        "desc": "automatic gain control towards -20 dBFS (max +20 dB) with limiter",
+        "fn": lambda x, rng, ctx: agc(x),
+    },
+    "dev_flagship_isolation": {
+        "covers": "D3",
+        "desc": "flagship voice isolation: mic colouring, room noise at 15 dB, strong noise "
+        "suppression (floor -30 dB), AGC",
+        "fn": lambda x, rng, ctx: agc(
+            noise_suppress(
+                mix_at_snr(mic_response(x, 100, 7500, 4000, 3), pink_noise(x.size, rng), 15),
+                -30,
+            )
         ),
     },
 }
