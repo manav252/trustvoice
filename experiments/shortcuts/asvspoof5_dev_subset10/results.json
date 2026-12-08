@@ -1,102 +1,152 @@
 {
-  "audit": "single-feature shortcut EERs, ASVspoof 5 dev seeded 10 % subset",
-  "motivation": "arXiv 2612.07089 (feature definitions here are our own)",
+  "audit": "single-feature shortcut EERs (Eq. 1 band rule), asvspoof5_dev_subset10",
+  "method": "arXiv 2612.07089 Eq. 1, EER on the ROC convex hull, fitted in-sample",
+  "differences_from_paper": [
+    "energy-gate silence, not WebRTC VAD",
+    "band edges on 200 quantiles",
+    "seeded 10 % subset"
+  ],
   "n": {
-    "dev_calibration": 6921,
-    "dev_report": 7172
+    "bonafide": 3133,
+    "spoof": 10960
   },
-  "sign_chosen_on": "dev_calibration",
-  "reported_on": "dev_report",
-  "bootstrap": "speaker-level, 1000 resamples",
   "features": {
     "duration_s": {
-      "direction": "lower = bona fide",
-      "report_eer_percent": 50.91,
-      "bootstrap": {
-        "eer_percent": {
-          "value": 50.906,
-          "ci95": [
-            49.4617,
-            52.195
-          ],
-          "sd": 0.7362
-        }
-      },
+      "in_sample_band_eer_percent": 47.58,
+      "band": [
+        5.795,
+        8.725
+      ],
+      "inside": "spoof",
       "median": {
         "bonafide": 7.045,
         "spoof": 7.062
+      },
+      "paper_eer_percent": 46.5,
+      "held_out": {
+        "band": [
+          4.61,
+          7.53
+        ],
+        "inside": "bonafide",
+        "report_frr_percent": 52.26,
+        "report_far_percent": 48.47,
+        "report_mean_error_percent": 50.37
+      }
+    },
+    "lufs": {
+      "in_sample_band_eer_percent": 46.58,
+      "band": [
+        -24.055538000000002,
+        -18.451259999999998
+      ],
+      "inside": "bonafide",
+      "median": {
+        "bonafide": -18.757,
+        "spoof": -18.517
+      },
+      "paper_eer_percent": 44.4,
+      "held_out": {
+        "band": [
+          -23.8972196,
+          -18.516527200000002
+        ],
+        "inside": "bonafide",
+        "report_frr_percent": 51.62,
+        "report_far_percent": 45.5,
+        "report_mean_error_percent": 48.56
       }
     },
     "level_db": {
-      "direction": "lower = bona fide",
-      "report_eer_percent": 48.7,
-      "bootstrap": {
-        "eer_percent": {
-          "value": 48.6955,
-          "ci95": [
-            46.8145,
-            50.5069
-          ],
-          "sd": 0.9457
-        }
-      },
+      "in_sample_band_eer_percent": 45.75,
+      "band": [
+        -23.011657200000002,
+        -17.5266546
+      ],
+      "inside": "bonafide",
       "median": {
         "bonafide": -18.12,
         "spoof": -17.756
+      },
+      "paper_eer_percent": null,
+      "held_out": {
+        "band": [
+          -24.364812,
+          -17.767456
+        ],
+        "inside": "bonafide",
+        "report_frr_percent": 48.97,
+        "report_far_percent": 45.56,
+        "report_mean_error_percent": 47.26
       }
     },
     "lead_sil_s": {
-      "direction": "lower = bona fide",
-      "report_eer_percent": 64.17,
-      "bootstrap": {
-        "eer_percent": {
-          "value": 64.1749,
-          "ci95": [
-            62.7781,
-            65.6789
-          ],
-          "sd": 0.7394
-        }
-      },
+      "in_sample_band_eer_percent": 47.26,
+      "band": [
+        0.02,
+        2.52
+      ],
+      "inside": "spoof",
       "median": {
         "bonafide": 0.0,
         "spoof": 0.0
+      },
+      "paper_eer_percent": 46.0,
+      "held_out": {
+        "band": [
+          0.02,
+          1.18
+        ],
+        "inside": "spoof",
+        "report_frr_percent": 34.41,
+        "report_far_percent": 64.22,
+        "report_mean_error_percent": 49.32
       }
     },
     "trail_sil_s": {
-      "direction": "lower = bona fide",
-      "report_eer_percent": 65.47,
-      "bootstrap": {
-        "eer_percent": {
-          "value": 65.4705,
-          "ci95": [
-            64.1717,
-            66.8262
-          ],
-          "sd": 0.6707
-        }
-      },
+      "in_sample_band_eer_percent": 47.0,
+      "band": [
+        0.02,
+        4.9
+      ],
+      "inside": "spoof",
       "median": {
         "bonafide": 0.0,
         "spoof": 0.0
+      },
+      "paper_eer_percent": 48.7,
+      "held_out": {
+        "band": [
+          0.02,
+          4.9
+        ],
+        "inside": "spoof",
+        "report_frr_percent": 28.27,
+        "report_far_percent": 65.48,
+        "report_mean_error_percent": 46.87
       }
     },
     "sil_ratio": {
-      "direction": "higher = bona fide",
-      "report_eer_percent": 40.88,
-      "bootstrap": {
-        "eer_percent": {
-          "value": 40.8807,
-          "ci95": [
-            38.855,
-            43.196
-          ],
-          "sd": 1.0748
-        }
-      },
+      "in_sample_band_eer_percent": 39.53,
+      "band": [
+        0.00203,
+        0.1152718
+      ],
+      "inside": "spoof",
       "median": {
         "bonafide": 0.115,
         "spoof": 0.068
+      },
+      "paper_eer_percent": 43.3,
+      "held_out": {
+        "band": [
+          0.002576000000000001,
+          0.11816400000000003
+        ],
+        "inside": "spoof",
+        "report_frr_percent": 40.88,
+        "report_far_percent": 40.44,
+        "report_mean_error_percent": 40.66
       }
     }
   }

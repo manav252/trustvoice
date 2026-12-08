@@ -1,0 +1,93 @@
+{
+  "audit": "single-feature shortcut EERs (Eq. 1 band rule), in_the_wild_subset10",
+  "method": "arXiv 2612.07089 Eq. 1, EER on the ROC convex hull, fitted in-sample",
+  "differences_from_paper": [
+    "energy-gate silence, not WebRTC VAD",
+    "band edges on 200 quantiles",
+    "seeded 10 % subset"
+  ],
+  "n": {
+    "bonafide": 1996,
+    "spoof": 1182
+  },
+  "features": {
+    "duration_s": {
+      "in_sample_band_eer_percent": 39.16,
+      "band": [
+        0.7697181,
+        3.485
+      ],
+      "inside": "bonafide",
+      "median": {
+        "bonafide": 2.933,
+        "spoof": 4.331
+      },
+      "paper_eer_percent": 41.7
+    },
+    "lufs": {
+      "in_sample_band_eer_percent": 35.67,
+      "band": [
+        -34.76352755,
+        -26.5358212
+      ],
+      "inside": "spoof",
+      "median": {
+        "bonafide": -25.305,
+        "spoof": -28.316
+      },
+      "paper_eer_percent": 36.5
+    },
+    "level_db": {
+      "in_sample_band_eer_percent": 37.7,
+      "band": [
+        -33.414793599999996,
+        -25.484833
+      ],
+      "inside": "spoof",
+      "median": {
+        "bonafide": -24.987,
+        "spoof": -27.421
+      },
+      "paper_eer_percent": null
+    },
+    "lead_sil_s": {
+      "in_sample_band_eer_percent": 34.19,
+      "band": [
+        -Infinity,
+        0.02
+      ],
+      "inside": "bonafide",
+      "median": {
+        "bonafide": 0.0,
+        "spoof": 0.12
+      },
+      "paper_eer_percent": 29.3
+    },
+    "trail_sil_s": {
+      "in_sample_band_eer_percent": 35.46,
+      "band": [
+        0.02,
+        Infinity
+      ],
+      "inside": "spoof",
+      "median": {
+        "bonafide": 0.0,
+        "spoof": 0.06
+      },
+      "paper_eer_percent": 39.2
+    },
+    "sil_ratio": {
+      "in_sample_band_eer_percent": 31.77,
+      "band": [
+        0.03297999999999999,
+        0.32468
+      ],
+      "inside": "spoof",
+      "median": {
+        "bonafide": 0.0,
+        "spoof": 0.093
+      },
+      "paper_eer_percent": 46.0
+    }
+  }
+}

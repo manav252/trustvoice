@@ -3,35 +3,43 @@
 One entry per run, newest first. Each points at its committed outputs. The narrative log stays in
 `docs/weekly_progress.md`; numbers are in `docs/MODEL_BENCHMARK.md`.
 
-## 2026-12-08 · Shortcut audit on the ASVspoof 5 dev subset
+## 2026-12-08 · Shortcut audit with the paper's band rule (ASVspoof 5 dev, In-the-Wild)
 
-- **Question:** can one trivial feature tell bona fide from spoof in our evaluation data? Motivated
-  by arXiv 2612.07089 ("Right for the Wrong Reasons: Trivial Shortcuts in Audio Deepfake
-  Datasets", AAAI 2027). The feature definitions are our own; the paper's text was not available,
-  so the numbers are not comparable with it.
-- **Code / outputs:** `scripts/shortcut_audit.py`;
-  `experiments/shortcuts/asvspoof5_dev_subset10/{features.tsv,results.json}`.
-- **Design:** each feature's direction is chosen on `dev_calibration` (6,921 trials); EER is
-  reported on `dev_report` (7,172), with a speaker-level bootstrap.
-- **Result** (EER near 50 % = no shortcut):
+- **Question:** can one trivial feature tell bona fide from spoof in our evaluation data? Method
+  of arXiv 2612.07089 ("Right for the Wrong Reasons", Müller, Kawa et al., AAAI 2027): Eq. 1 band
+  classifier on one feature, EER on the ROC convex hull, fitted in-sample.
+- **Code / outputs:** `research/evaluation/shortcuts.py` (BS.1770 loudness, band-rule EER;
+  `tests/test_shortcuts.py`), `scripts/shortcut_audit.py`,
+  `experiments/shortcuts/<set>/{features.tsv,results.json}`, figure `docs/figures/shortcuts.png`
+  (`scripts/plot_shortcuts.py`).
+- **Sets:** seeded 10 % subsets. ASVspoof 5 dev: 3,133 bona fide, 10,960 spoof. In-the-Wild:
+  1,996 bona fide, 1,182 spoof.
+- **Differences from the paper:** silence comes from a 30 dB energy gate on 20 ms frames, not
+  WebRTC VAD; band edges are searched on 200 quantiles; subsets, not full sets.
+- **Result** (band-rule EER %, ours / paper; 50 = no shortcut):
 
-  | Feature | EER % [95 % CI] | Median bona fide / spoof |
+  | Feature | ASVspoof 5 dev | In-the-Wild |
   |---|---|---|
-  | duration | 50.9 [49.5, 52.2] | 7.05 / 7.06 s |
-  | active speech level | 48.7 [46.8, 50.5] | −18.1 / −17.8 dBFS |
-  | share of silent frames | 40.9 [38.9, 43.2] | 11.5 % / 6.8 % |
-  | leading / trailing silence | 64.2 / 65.5 | 0 / 0 s |
+  | duration | 47.6 / 46.5 | 39.2 / 41.7 |
+  | loudness (LUFS) | 46.6 / 44.4 | 35.7 / 36.5 |
+  | active speech level (ours only) | 45.8 / – | 37.7 / – |
+  | leading silence | 47.3 / 46.0 | 34.2 / 29.3 |
+  | trailing silence | 47.0 / 48.7 | 35.5 / 39.2 |
+  | silence ratio | 39.5 / 43.3 | 31.8 / 46.0 |
 
-  - duration and loudness carry no usable class information on this set;
-  - the share of silent frames is a weak shortcut: genuine clips have more pauses;
-  - leading/trailing silence is exactly 0 in about two thirds of clips (the files are
-    trimmed), so those EERs come from ties and mean "no usable signal", not an inverted cue.
-- **Reading with the level experiment:** loudness is not a shortcut across the whole set. The
-  quiet-voice false alarms come from the tails: spoofs reach lower levels (1st percentile
-  −32.7 dBFS against −26.2 for bona fide), and real recordings far below the training range,
-  such as pilot1 at about −40 dBFS, are out of distribution.
-- **Limits:** dev only. The ASVspoof 5 train audio, which aasist5 learned from, is not on this
-  machine, so the training set is not audited.
+  - Our numbers are within 5 points of the paper's, except silence ratio on In-the-Wild:
+    52 % of its real clips have no gated-silent frame (16 % of fakes), so our energy gate
+    separates them better than the paper's VAD. Treat that row as specific to the feature definition.
+  - ASVspoof 5 has only weak shortcuts. Held out (band chosen on `dev_calibration` speakers,
+    errors on `dev_report`), every feature is at 47–50 % except silence ratio, at 40.7 %.
+  - In-the-Wild is strongly shortcut-prone: fakes are longer, about 3 LU quieter and more often
+    start with silence. Its EERs for content-blind rules are 32–39 %, so a detector's In-the-Wild
+    score can partly reflect these cues.
+- **For the product:** the level shortcut matches our quiet-voice false alarms. The level
+  correction removes level as a cue at inference. Duration and silence cues remain, so the
+  analysis tab will show where a recording sits on these distributions.
+- **Limits:** the ASVspoof 5 train audio is not on this machine, so the training set aasist5
+  learned from is not audited.
 
 ## 2026-12-08 · Kaggle run 2: aasist5 fine-tune with codec augmentation (validation only)
 
