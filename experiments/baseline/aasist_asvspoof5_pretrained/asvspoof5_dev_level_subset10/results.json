@@ -1,0 +1,50 @@
+{
+  "scores": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_level_subset10/scores.txt",
+  "n_bonafide": 3133,
+  "n_spoof": 10960,
+  "eer_percent": 15.4774,
+  "eer_threshold": 6.676761,
+  "min_cllr_bits": 0.4642,
+  "per_attack": {
+    "A09": {
+      "n": 1370,
+      "eer_percent": 1.464
+    },
+    "A10": {
+      "n": 1370,
+      "eer_percent": 1.754
+    },
+    "A11": {
+      "n": 1370,
+      "eer_percent": 1.243
+    },
+    "A12": {
+      "n": 1370,
+      "eer_percent": 76.707
+    },
+    "A13": {
+      "n": 1370,
+      "eer_percent": 15.477
+    },
+    "A14": {
+      "n": 1370,
+      "eer_percent": 1.311
+    },
+    "A15": {
+      "n": 1370,
+      "eer_percent": 8.974
+    },
+    "A16": {
+      "n": 1370,
+      "eer_percent": 7.952
+    }
+  },
+  "asvspoof5_track1_raw_scores": {
+    "min_dcf": 0.2903,
+    "eer_percent": 15.4774,
+    "cllr_bits": 2.4911,
+    "act_dcf": 0.8597,
+    "note": "cllr/act_dcf treat raw scores as LLRs (not calibrated)",
+    "package_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972"
+  }
+}

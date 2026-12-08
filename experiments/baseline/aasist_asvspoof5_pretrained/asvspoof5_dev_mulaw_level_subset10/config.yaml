@@ -1,0 +1,16 @@
+# ASVspoof 5 organisers' AASIST baseline, seeded 10% dev subset, SIMULATED 8 kHz G.711 mu-law
+# round trip, with the app's level correction: each scored crop set to -21.05 dBFS active
+# level, the midpoint of the dev_calibration level range in
+# experiments/robustness/loudness/level_range.json.
+# Input to the level-corrected calibration (scripts/calibrate_fuse.py).
+name: aasist5_asvspoof5_dev_mulaw_level_subset10
+kind: cm_scoring
+model: aasist5
+dataset: asvspoof5_dev
+data_subdir: ASVspoof5
+subset_ids: experiments/baseline/aasist_pretrained/asvspoof5_dev_subset10_seed1234.txt
+degrade: mulaw
+level_target_db: -21.05
+expected_trials: 14093
+compute: {num_shards: 4, threads: 1, batch_size: 8, io_workers: 4}
+out_dir: experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_mulaw_level_subset10

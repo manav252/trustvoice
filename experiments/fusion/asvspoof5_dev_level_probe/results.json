@@ -1,0 +1,87 @@
+{
+  "command": "python scripts/calibrate_fuse.py --protocol-dir <abs>/protocols --cm aasist5=experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_level_subset10/scores.txt --out experiments/fusion/asvspoof5_dev_level_probe/results.json",
+  "split": "datasets/splits/asvspoof5_dev_speaker_split_seed1234.json",
+  "protocol": "ASVspoof5.dev.track_1.tsv",
+  "score_files": {
+    "aasist5": "experiments/baseline/aasist_asvspoof5_pretrained/asvspoof5_dev_level_subset10/scores.txt"
+  },
+  "n_trials": {
+    "dev_calibration": 6921,
+    "dev_report": 7172
+  },
+  "caveat": "dev_report is speaker-unseen, not attack-unseen (same A09-A16 as calibration)",
+  "official_metrics_commit": "fe23d3053a0889b305d98c9e4cadf418c213d972",
+  "track1": {
+    "aasist5": {
+      "calibration": {
+        "w": [
+          0.492318994251065
+        ],
+        "b": -2.963768260068186,
+        "prior": 0.5
+      },
+      "n_report": {
+        "bonafide": 1546,
+        "spoof": 5626
+      },
+      "report": {
+        "min_dcf": 0.2813,
+        "eer_percent": 15.851,
+        "cllr_bits": 0.6166,
+        "min_cllr_bits": 0.4563,
+        "act_dcf": 0.2845
+      },
+      "cal_eer_threshold_llr": 0.3148,
+      "report_at_cal_eer_threshold": {
+        "frr_percent": 15.265,
+        "far_percent": 15.944
+      },
+      "report_at_llr_0": {
+        "frr_percent": 8.926,
+        "far_percent": 18.29
+      },
+      "verdict_band": {
+        "rate": 0.05,
+        "genuine_above_llr": 2.8115,
+        "synthetic_below_llr": -0.4378,
+        "report_percent_of_bonafide": {
+          "likely_genuine": 5.95,
+          "inconclusive": 90.69,
+          "likely_synthetic": 3.36
+        },
+        "report_percent_of_spoof": {
+          "likely_genuine": 4.87,
+          "inconclusive": 17.72,
+          "likely_synthetic": 77.41
+        }
+      },
+      "report_raw": {
+        "eer_percent": 15.851,
+        "cllr_bits_raw_as_llr": 2.5378
+      }
+    }
+  },
+  "track1_bootstrap": {
+    "method": "speaker-level bootstrap, 1000 resamples of dev_report speakers; calibration fixed from dev_calibration",
+    "n_speakers": 370,
+    "intervals": {
+      "aasist5|min_dcf": {
+        "value": 0.2813,
+        "ci95": [
+          0.261,
+          0.2989
+        ],
+        "sd": 0.0102
+      },
+      "aasist5|act_dcf": {
+        "value": 0.2845,
+        "ci95": [
+          0.2668,
+          0.3038
+        ],
+        "sd": 0.0098
+      }
+    }
+  },
+  "wall_s": 6.5
+}

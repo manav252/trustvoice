@@ -132,7 +132,29 @@ def run(cond, trials, ctx, scorers, rng: LevelRange) -> None:
     print(f"{cond}: done", flush=True)
 
 
-def summarise(cond, cals, thr_db) -> dict:
+OLD_PROBES = {
+    "wideband": "experiments/fusion/asvspoof5_dev_probe/results.json",
+    "narrowband": "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json",
+}
+LEVEL_PROBES = {
+    "wideband": "experiments/fusion/asvspoof5_dev_level_probe/results.json",
+    "narrowband": "experiments/fusion/asvspoof5_dev_mulaw_level_probe/results.json",
+}
+
+
+def calibrations_for(variant: str) -> dict:
+    """aasist5 votes use the calibration fitted on matching scores: level-corrected ("always",
+    when its refit exists) or unchanged ("none", "range")."""
+    from research.inference.analyze import load_calibration
+
+    cals = se.calibrations()
+    probes = LEVEL_PROBES if variant == "always" else OLD_PROBES
+    if all((ROOT / p).exists() for p in probes.values()):
+        cals["aasist5"] = {b: load_calibration("aasist5", b, rel) for b, rel in probes.items()}
+    return cals
+
+
+def summarise(cond, thr_db) -> dict:
     lines = (OUT / f"{cond}.tsv").read_text().splitlines()
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"), strict=True)) for ln in lines[1:]]
@@ -140,7 +162,7 @@ def summarise(cond, cals, thr_db) -> dict:
     for v in VARIANTS:
         conv = [[r["utt"], r["key"], r["speaker"], r["high_band_db"],
                  r[f"{v}_aasist5"], r[f"{v}_w2v2_aasist"]] for r in rows]  # fmt: skip
-        res = se.evaluate(conv, cals, thr_db)
+        res = se.evaluate(conv, calibrations_for(v), thr_db)
         asv = [r for r in rows if not r["utt"].startswith("pilot1_")]
         res["clips_changed_pct"] = round(
             100 * float(np.mean([float(r[f"{v}_gain_db"]) != 0.0 for r in asv])), 1
@@ -171,14 +193,13 @@ def main() -> None:
         scorers = se.Scorers(args.threads)
         for cond in args.conditions:
             run(cond, trials, ctx, scorers, rng)
-    cals = se.calibrations()
     thr_db, _ = se.load_band_threshold()
     want = len(trials)
     res = {}
     for cond in CONDITIONS:
         p = OUT / f"{cond}.tsv"
         if p.exists() and len(p.read_text().splitlines()) - 1 >= want:
-            res[cond] = summarise(cond, cals, thr_db)
+            res[cond] = summarise(cond, thr_db)
             a = {v: res[cond][v]["aasist5"]["min_dcf"] for v in VARIANTS}
             print(cond, "aasist5 minDCF", a, flush=True)
     (OUT / "results.json").write_text(json.dumps({
@@ -186,7 +207,8 @@ def main() -> None:
         "level_range": spec,
         "variants": {"none": "unchanged",
                      "range": "outside the range -> nearest edge; inside unchanged",
-                     "always": "every clip to the range midpoint; calibrations not refitted"},
+                     "always": "every clip to the range midpoint; aasist5 votes use calibrations "
+                               "refitted on level-corrected scores (LEVEL_PROBES)"},
         "conditions": {k: {"scenario": s, "extra_gain_db": g} for k, (s, g) in CONDITIONS.items()},
         "note": "SIMULATIONS; one crop per clip as in scripts/scenario_eval.py",
         "results": res,

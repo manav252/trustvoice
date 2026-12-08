@@ -156,9 +156,11 @@ def load_level_target() -> tuple[float, str]:
     return round((r["low_db"] + r["high_db"]) / 2, 2), f"{LEVEL_RANGE}:midpoint(low_db,high_db)"
 
 
-def load_calibration(name: str, band: str = "wideband") -> Calibration:
+def load_calibration(name: str, band: str = "wideband", rel: str | None = None) -> Calibration:
+    """Deployed calibration of ``name`` for ``band``; ``rel`` reads another probe file instead."""
     sources = NARROWBAND_CALIBRATION_SOURCES if band == "narrowband" else CALIBRATION_SOURCES
-    rel, system = sources[name]
+    default_rel, system = sources[name]
+    rel = rel or default_rel
     r = json.loads((ROOT / rel).read_text())["track1"][system]
     (a,), b = r["calibration"]["w"], r["calibration"]["b"]
     if a <= 0:
