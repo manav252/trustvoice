@@ -10,8 +10,11 @@ Pipeline (no hidden preprocessing; every step is listed in ``processing``):
    file (so it overlaps the previous one) instead of tiling a short leftover fragment, which
    the detectors score as fake. A clip shorter than one window gives one window, filled by
    the models' own official ``pad`` (tiling), exactly as in evaluation.
-3. Score every window with each detector (higher = more likely bona fide); the file score is
-   the median window score.
+3. Set each window to one active speech level (``LEVEL_RANGE`` midpoint; upward gain capped
+   below clipping, silence never amplified; listed in ``processing``) for the calibrated
+   detectors, whose calibrations were fitted on level-corrected scores; the 2021 detectors get
+   the window as it is. Score every window with each detector (higher = more likely bona
+   fide); the file score is the median window score.
 4. Default detector ``aasist5`` (the ASVspoof 5 organisers' AASIST) is *calibrated*: the file
    score is mapped to a log-likelihood ratio, and votes "genuine" only above the LLR that 5 %
    of calibration spoofs exceed, "synthetic" only below the LLR that 5 % of calibration bona
@@ -42,6 +45,7 @@ import numpy as np
 import torch
 
 from research.preprocessing.audio_io import load_audio
+from research.preprocessing.loudness import LevelRange, correct_level
 from research.preprocessing.quality import high_band_db
 from research.preprocessing.segmentation import window_bounds
 
@@ -50,12 +54,16 @@ SR = 16000
 WIN = 64600
 HOP = 32000
 
-PROBE = "experiments/fusion/asvspoof5_dev_probe/results.json"
+# Level correction: every scored window is set to one active speech level before the model
+# (research.preprocessing.loudness), the midpoint of the dev_calibration level range. The
+# detectors are not level-invariant and flagged quiet genuine speech as synthetic.
+LEVEL_RANGE = "experiments/robustness/loudness/level_range.json"
+PROBE = "experiments/fusion/asvspoof5_dev_level_probe/results.json"
 # Calibrated detectors: affine score -> LLR map and decision threshold (in LLR), both fitted on
-# ASVspoof 5 dev_calibration speakers by scripts/calibrate_fuse.py.
+# ASVspoof 5 dev_calibration speakers by scripts/calibrate_fuse.py, on level-corrected scores.
 CALIBRATION_SOURCES = {"aasist5": (PROBE, "aasist5")}
 # Same detectors, fitted on dev_calibration after the simulated 8 kHz mu-law round trip.
-MULAW_PROBE = "experiments/fusion/asvspoof5_dev_mulaw_probe/results.json"
+MULAW_PROBE = "experiments/fusion/asvspoof5_dev_mulaw_level_probe/results.json"
 NARROWBAND_CALIBRATION_SOURCES = {"aasist5": (MULAW_PROBE, "aasist5")}
 ROUTING = "experiments/fusion/asvspoof5_dev_bandwidth_routing/results.json"
 THRESHOLD_SOURCES = {
@@ -73,11 +81,30 @@ THRESHOLD_SOURCES = {
     ),
 }
 
+
+def _band_shares(rel: str) -> dict:
+    """Report-half verdict shares (% of bona fide / spoof) of aasist5 in a calibration probe."""
+    vb = json.loads((ROOT / rel).read_text())["track1"]["aasist5"]["verdict_band"]
+    b, s = vb["report_percent_of_bonafide"], vb["report_percent_of_spoof"]
+    return {
+        "bona_genuine": b["likely_genuine"],
+        "bona_inconclusive": b["inconclusive"],
+        "bona_synthetic": b["likely_synthetic"],
+        "spoof_genuine": s["likely_genuine"],
+        "spoof_synthetic": s["likely_synthetic"],
+    }
+
+
+_WB, _NB = _band_shares(PROBE), _band_shares(MULAW_PROBE)
 CAVEATS = (
     "Research baseline (the ASVspoof 5 organisers' AASIST), not the TrustVoice fusion model.",
-    "On held-out ASVspoof 5 dev speakers it called 5.2% of spoofs 'likely genuine' and 75.7% "
-    "'likely synthetic'; only 8.7% of genuine speech was called 'likely genuine' (87.5% "
-    "inconclusive). 'Inconclusive' is the expected result for most real voices.",
+    f"On held-out ASVspoof 5 dev speakers it called {_WB['spoof_genuine']:.1f}% of spoofs "
+    f"'likely genuine' and {_WB['spoof_synthetic']:.1f}% 'likely synthetic'; only "
+    f"{_WB['bona_genuine']:.1f}% of genuine speech was called 'likely genuine' "
+    f"({_WB['bona_inconclusive']:.1f}% inconclusive). 'Inconclusive' is the expected result for "
+    "most real voices.",
+    "Each 4 s window is set to the same speech level before scoring; recordings that were "
+    "clipped (distorted) stay distorted.",
     "It never saw codecs or phone audio in training. Phone-band recordings are detected and "
     "get a calibration fitted on simulated 8 kHz phone audio; real phone codecs other than "
     "G.711 are untested. Generators newer than ASVspoof 5 are unseen.",
@@ -120,6 +147,12 @@ def load_band_threshold() -> tuple[float, str]:
     return float(json.loads((ROOT / ROUTING).read_text())["routing"]["threshold_db"]), (
         f"{ROUTING}:routing.threshold_db"
     )
+
+
+def load_level_target() -> tuple[float, str]:
+    """Active speech level (dBFS) every window is set to: midpoint of the calibration range."""
+    r = json.loads((ROOT / LEVEL_RANGE).read_text())
+    return round((r["low_db"] + r["high_db"]) / 2, 2), f"{LEVEL_RANGE}:midpoint(low_db,high_db)"
 
 
 def load_calibration(name: str, band: str = "wideband") -> Calibration:
@@ -201,9 +234,9 @@ def analysis_windows(n: int, win: int = WIN, hop: int = HOP) -> list[tuple[int, 
 
 NARROWBAND_CAVEAT = (
     "This recording has almost no energy above 4 kHz, as in phone calls, so the phone "
-    "calibration was used. On simulated phone audio it called 4.4% of genuine speech 'likely "
-    "synthetic' (23.8% with the clean calibration) but caught only 52% of spoofs as 'likely "
-    "synthetic' (78% before); most others come out 'inconclusive'."
+    f"calibration was used. On simulated phone audio it called {_NB['bona_synthetic']:.1f}% of "
+    f"genuine speech 'likely synthetic' and caught only {_NB['spoof_synthetic']:.0f}% of spoofs "
+    "as 'likely synthetic'; most others come out 'inconclusive'."
 )
 
 
@@ -265,6 +298,7 @@ class FileAnalyzer:
             if n in NARROWBAND_CALIBRATION_SOURCES
         }
         self.band_threshold_db, self.band_threshold_source = load_band_threshold()
+        self.level_target_db, self.level_source = load_level_target()
         self._encoder = None
 
     def _speaker(self, wav: np.ndarray, references: list[str]) -> SpeakerResult:
@@ -282,11 +316,31 @@ class FileAnalyzer:
         """16 kHz mono segments (each at most ``WIN`` samples; shorter ones are tiled by the
         model's official ``pad``) -> per-detector scores, one per segment."""
         out = {}
+        raw = [np.asarray(s, dtype=np.float64) for s in segments]
+        leveled = [self.correct_level(s) for s in raw]
         for name, model in self.detectors.items():
-            batch = np.stack([model.pad(np.asarray(s, dtype=np.float64)) for s in segments])
+            # level-corrected input only where the calibration was fitted on it
+            segs = leveled if name in CALIBRATION_SOURCES else raw
+            batch = np.stack([model.pad(s) for s in segs])
             scores = model.score_batch(torch.from_numpy(batch).float())
             out[name] = [round(float(x), 4) for x in scores]
         return out
+
+    def correct_level(self, segment: np.ndarray) -> np.ndarray:
+        """One segment at the level the calibrations were fitted on (unchanged without a
+        target, e.g. analyzers built before level correction existed)."""
+        x = np.asarray(segment, dtype=np.float64)
+        t = getattr(self, "level_target_db", None)
+        return x if t is None else correct_level(x, LevelRange(t, t))[0]
+
+    def level_steps(self, segments: list[np.ndarray]) -> list[str]:
+        """``processing`` entry for the level correction: target and gain per window."""
+        t = getattr(self, "level_target_db", None)
+        if t is None or not any(n in CALIBRATION_SOURCES for n in self.detectors):
+            return []
+        gains = [correct_level(np.asarray(s, dtype=np.float64), LevelRange(t, t))[1].gain_db
+                 for s in segments]  # fmt: skip
+        return [f"level:{t:g}dBFS per window, gain dB {[round(g, 1) for g in gains]}"]
 
     def fingerprint(self) -> dict:
         """What exactly is being evaluated: weights, calibration files, routing threshold and
@@ -297,7 +351,8 @@ class FileAnalyzer:
         def sha(rel: str) -> str:
             return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
 
-        files = {PROBE, MULAW_PROBE, ROUTING} | {r for r, _ in THRESHOLD_SOURCES.values()}
+        files = {PROBE, MULAW_PROBE, ROUTING, LEVEL_RANGE}
+        files |= {r for r, _ in THRESHOLD_SOURCES.values()}
         try:
             commit = subprocess.run(
                 ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
@@ -318,6 +373,7 @@ class FileAnalyzer:
                 n: c.source for n, c in getattr(self, "narrow_calibrations", {}).items()
             },
             "band_threshold_db": getattr(self, "band_threshold_db", None),
+            "level_target_db": getattr(self, "level_target_db", None),
             "files_sha256": {f: sha(f) for f in sorted(files) if (ROOT / f).exists()},
             "code_commit": commit,
             "code_dirty": dirty,
@@ -368,6 +424,7 @@ class FileAnalyzer:
         segments = [wav[s:e] for s, e in bounds]
         channel = self.channel(window_high_band(segments))
         results, verdict = self.summarize(self.score_segments(segments), channel)
+        steps = steps + self.level_steps(segments)
         caveats = list(CAVEATS) + ([NARROWBAND_CAVEAT] if channel["band"] == "narrowband" else [])
         return Analysis(
             path=str(path),
