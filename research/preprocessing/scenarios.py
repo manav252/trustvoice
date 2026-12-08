@@ -28,16 +28,25 @@ from research.preprocessing.transforms import resample
 
 SR = 16000
 
-# Extra ffmpeg round trips not in ``codecs.CODECS`` (rate, encoder args, container).
+# Extra ffmpeg round trips not in ``codecs.CODECS`` (rate, encoder args, container, and the
+# codec delay in samples at ``sr``: raw ADTS / MP3 / SBC streams carry no gapless metadata, so
+# ffmpeg returns the encoder priming as leading silence; it is cut so the output stays aligned
+# with the input. Delays measured by cross-correlation, pinned in tests/test_scenarios.py).
 EXTRA_CODECS: dict[str, dict] = {
-    "msbc": {"sr": 16000, "encode": ["-c:a", "sbc", "-msbc", "1"], "format": "sbc"},
+    "msbc": {"sr": 16000, "encode": ["-c:a", "sbc", "-msbc", "1"], "format": "sbc", "delay": 73},
     "aac64": {
         "sr": 16000,
         "encode": ["-c:a", "aac", "-b:a", "64k"],
         "format": "adts",
         "decode_format": "aac",
+        "delay": 1024,
     },
-    "mp3_64": {"sr": 16000, "encode": ["-c:a", "libmp3lame", "-b:a", "64k"], "format": "mp3"},
+    "mp3_64": {
+        "sr": 16000,
+        "encode": ["-c:a", "libmp3lame", "-b:a", "64k"],
+        "format": "mp3",
+        "delay": 1105,
+    },
 }
 
 
@@ -52,6 +61,7 @@ def extra_roundtrip(x: np.ndarray, sr: int, name: str) -> np.ndarray:
     coded = _run(raw + ["-i", "pipe:0"] + spec["encode"] + ["-f", spec["format"], "pipe:1"], pcm)
     dec = ["-f", spec.get("decode_format", spec["format"]), "-i", "pipe:0"] + raw + ["pipe:1"]
     out = np.frombuffer(_run(dec, coded), dtype="<f4").astype(np.float64)
+    out = out[spec.get("delay", 0) :]
     if csr != sr:
         out = resample(out[None], csr, sr)[0]
     return out[:n] if out.size >= n else np.pad(out, (0, n - out.size))
@@ -68,12 +78,16 @@ def mix_at_snr(x: np.ndarray, noise: np.ndarray, snr_db: float) -> np.ndarray:
     return x + nz * (rms(x) / rms(nz)) / (10 ** (snr_db / 20))
 
 
-def pink_noise(n: int, rng: np.random.Generator) -> np.ndarray:
-    """1/f power spectrum via FFT shaping."""
+def pink_noise(n: int, rng: np.random.Generator, f_lo: float = 50.0) -> np.ndarray:
+    """1/f power spectrum via FFT shaping, with nothing below ``f_lo`` Hz (no DC offset or
+    sub-audible rumble, which phones and laptops filter out and which would otherwise hold
+    most of the noise power and make the stated SNR meaningless)."""
     spec = np.fft.rfft(rng.standard_normal(n))
-    f = np.arange(spec.size, dtype=np.float64)
-    f[0] = 1.0
-    return np.fft.irfft(spec / np.sqrt(f), n)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    shape = np.zeros_like(f)
+    keep = f >= f_lo
+    shape[keep] = 1 / np.sqrt(f[keep])
+    return np.fft.irfft(spec * shape, n)
 
 
 def synthetic_rir(rt60: float, rng: np.random.Generator, sr: int = SR) -> np.ndarray:
