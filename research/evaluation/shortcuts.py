@@ -10,6 +10,8 @@ Reasons: Trivial Shortcuts in Audio Deepfake Datasets" (arXiv 2612.07089, AAAI 2
   other outside (a single threshold is the case ``a = -inf``); every band and both class
   assignments are operating points, and the EER is read off the convex hull of those ROC points.
   Band edges are searched on quantiles of the pooled values (``n_edges``), not on every value.
+- ``clip_features``: the per-clip features the audit and the app share (duration, loudness,
+  active speech level, leading/trailing silence, silence ratio).
 """
 
 from __future__ import annotations
@@ -113,3 +115,37 @@ def band_rule_eer(x: np.ndarray, bona: np.ndarray, n_edges: int = 200) -> tuple[
     ii, jj = (i[k], j[k]) if k < m else (i[k - m], j[k - m])
     rule = BandRule(float(edges[ii]), float(edges[jj]), "spoof" if k < m else "bonafide")
     return eer, rule
+
+
+SIL_DB = 40.0  # a 20 ms frame is "silent" when this far below the clip's 95th-percentile frame
+FRAME_S = 0.02
+FEATURES = ("duration_s", "lufs", "level_db", "lead_sil_s", "trail_sil_s", "sil_ratio")
+
+
+def clip_features(x: np.ndarray, sr: int) -> dict[str, float]:
+    """Trivial features of a mono clip; ``nan`` where a feature is undefined (silent clip)."""
+    from research.preprocessing.loudness import active_level_db
+
+    x = np.asarray(x, dtype=np.float64)
+    frame = int(round(FRAME_S * sr))
+    n = x.size // frame
+    ms = np.mean(x[: n * frame].reshape(n, frame) ** 2, axis=1) if n else np.zeros(1)
+    db = 10 * np.log10(np.maximum(ms, 1e-20))
+    voiced = db >= np.percentile(db, 95) - SIL_DB
+    idx = np.flatnonzero(voiced)
+    dur = x.size / sr
+    lufs = integrated_loudness(x, sr)
+    x16 = x  # active_level_db's 20 ms frame is defined at 16 kHz
+    if sr != 16000:
+        from research.preprocessing.transforms import resample
+
+        x16 = resample(x[None].astype(np.float32), sr, 16000)[0]
+    lvl = active_level_db(x16)
+    return {
+        "duration_s": dur,
+        "lufs": float("nan") if lufs is None else lufs,
+        "level_db": float("nan") if lvl is None else lvl,
+        "lead_sil_s": float(idx[0] * FRAME_S) if idx.size else dur,
+        "trail_sil_s": float((n - 1 - idx[-1]) * FRAME_S) if idx.size else dur,
+        "sil_ratio": float(1 - voiced.mean()),
+    }

@@ -43,17 +43,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import calibrate_fuse as cf  # noqa: E402
 
-from research.evaluation.shortcuts import band_rule_eer, integrated_loudness  # noqa: E402
-from research.preprocessing.loudness import active_level_db  # noqa: E402
+from research.evaluation.shortcuts import FEATURES, band_rule_eer, clip_features  # noqa: E402
 
 BASE = ROOT / "experiments/baseline/aasist_pretrained"
 SETS = {
     "asvspoof5_dev_subset10": BASE / "asvspoof5_dev_subset10_seed1234.txt",
     "in_the_wild_subset10": BASE / "in_the_wild_subset10_seed1234.txt",
 }
-FEATURES = ("duration_s", "lufs", "level_db", "lead_sil_s", "trail_sil_s", "sil_ratio")
-SIL_DB = 40.0
-FRAME_S = 0.02
 # arXiv 2612.07089 Tables 1-2 (raw, untrimmed corpora), for reference only
 PAPER = {
     "asvspoof5_dev_subset10": {"duration_s": 46.5, "lufs": 44.4, "lead_sil_s": 46.0,
@@ -82,30 +78,7 @@ def trials_for(name: str, data: Path) -> list[tuple[str, str, str, str, Path]]:
 
 def features(path: Path) -> dict[str, float]:
     x, sr = sf.read(str(path))
-    if x.ndim > 1:
-        x = x.mean(axis=1)
-    frame = int(round(FRAME_S * sr))
-    n = x.size // frame
-    ms = np.mean(x[: n * frame].reshape(n, frame) ** 2, axis=1) if n else np.zeros(1)
-    db = 10 * np.log10(np.maximum(ms, 1e-20))
-    voiced = db >= np.percentile(db, 95) - SIL_DB
-    idx = np.flatnonzero(voiced)
-    dur = x.size / sr
-    lufs = integrated_loudness(x, sr)
-    x16 = x  # active_level_db only needs frames; its 20 ms frame is defined at 16 kHz
-    if sr != 16000:
-        from research.preprocessing.transforms import resample
-
-        x16 = resample(x[None], sr, 16000)[0]
-    lvl = active_level_db(x16)
-    return {
-        "duration_s": dur,
-        "lufs": float("nan") if lufs is None else lufs,
-        "level_db": float("nan") if lvl is None else lvl,
-        "lead_sil_s": float(idx[0] * FRAME_S) if idx.size else dur,
-        "trail_sil_s": float((n - 1 - idx[-1]) * FRAME_S) if idx.size else dur,
-        "sil_ratio": float(1 - voiced.mean()),
-    }
+    return clip_features(x.mean(axis=1) if x.ndim > 1 else x, sr)
 
 
 def held_out(v, bona, cal, rep) -> dict:

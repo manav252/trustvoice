@@ -14,8 +14,9 @@ One entry per run, newest first. Each points at its committed outputs. The narra
   (`scripts/plot_shortcuts.py`).
 - **Sets:** seeded 10 % subsets. ASVspoof 5 dev: 3,133 bona fide, 10,960 spoof. In-the-Wild:
   1,996 bona fide, 1,182 spoof.
-- **Differences from the paper:** silence comes from a 30 dB energy gate on 20 ms frames, not
-  WebRTC VAD; band edges are searched on 200 quantiles; subsets, not full sets.
+- **Differences from the paper:** silence comes from an energy gate (20 ms frames more than
+  40 dB below the clip's 95th-percentile frame), not WebRTC VAD; band
+  edges are searched on 200 quantiles; subsets, not full sets.
 - **Result** (band-rule EER %, ours / paper; 50 = no shortcut):
 
   | Feature | ASVspoof 5 dev | In-the-Wild |
