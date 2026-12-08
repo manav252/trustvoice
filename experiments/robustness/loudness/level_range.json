@@ -1,0 +1,23 @@
+{
+  "low_db": -29.54,
+  "high_db": -12.56,
+  "measure": "active level (loudness.active_level_db), first 64,600 samples",
+  "data": "ASVspoof 5 dev_calibration speakers, 1,000 bona fide + 1,000 spoof, seed 1234",
+  "rule": "1st..99th percentile of both classes together",
+  "percentiles": {
+    "bonafide": {
+      "1": -26.22,
+      "5": -23.44,
+      "50": -18.03,
+      "95": -14.18,
+      "99": -12.84
+    },
+    "spoof": {
+      "1": -32.73,
+      "5": -25.1,
+      "50": -17.69,
+      "95": -13.67,
+      "99": -12.5
+    }
+  }
+}
