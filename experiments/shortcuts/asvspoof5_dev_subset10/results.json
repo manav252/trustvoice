@@ -1,0 +1,103 @@
+{
+  "audit": "single-feature shortcut EERs, ASVspoof 5 dev seeded 10 % subset",
+  "motivation": "arXiv 2612.07089 (feature definitions here are our own)",
+  "n": {
+    "dev_calibration": 6921,
+    "dev_report": 7172
+  },
+  "sign_chosen_on": "dev_calibration",
+  "reported_on": "dev_report",
+  "bootstrap": "speaker-level, 1000 resamples",
+  "features": {
+    "duration_s": {
+      "direction": "lower = bona fide",
+      "report_eer_percent": 50.91,
+      "bootstrap": {
+        "eer_percent": {
+          "value": 50.906,
+          "ci95": [
+            49.4617,
+            52.195
+          ],
+          "sd": 0.7362
+        }
+      },
+      "median": {
+        "bonafide": 7.045,
+        "spoof": 7.062
+      }
+    },
+    "level_db": {
+      "direction": "lower = bona fide",
+      "report_eer_percent": 48.7,
+      "bootstrap": {
+        "eer_percent": {
+          "value": 48.6955,
+          "ci95": [
+            46.8145,
+            50.5069
+          ],
+          "sd": 0.9457
+        }
+      },
+      "median": {
+        "bonafide": -18.12,
+        "spoof": -17.756
+      }
+    },
+    "lead_sil_s": {
+      "direction": "lower = bona fide",
+      "report_eer_percent": 64.17,
+      "bootstrap": {
+        "eer_percent": {
+          "value": 64.1749,
+          "ci95": [
+            62.7781,
+            65.6789
+          ],
+          "sd": 0.7394
+        }
+      },
+      "median": {
+        "bonafide": 0.0,
+        "spoof": 0.0
+      }
+    },
+    "trail_sil_s": {
+      "direction": "lower = bona fide",
+      "report_eer_percent": 65.47,
+      "bootstrap": {
+        "eer_percent": {
+          "value": 65.4705,
+          "ci95": [
+            64.1717,
+            66.8262
+          ],
+          "sd": 0.6707
+        }
+      },
+      "median": {
+        "bonafide": 0.0,
+        "spoof": 0.0
+      }
+    },
+    "sil_ratio": {
+      "direction": "higher = bona fide",
+      "report_eer_percent": 40.88,
+      "bootstrap": {
+        "eer_percent": {
+          "value": 40.8807,
+          "ci95": [
+            38.855,
+            43.196
+          ],
+          "sd": 1.0748
+        }
+      },
+      "median": {
+        "bonafide": 0.115,
+        "spoof": 0.068
+      }
+    }
+  }
+}

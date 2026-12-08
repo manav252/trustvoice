@@ -3,6 +3,36 @@
 One entry per run, newest first. Each points at its committed outputs. The narrative log stays in
 `docs/weekly_progress.md`; numbers are in `docs/MODEL_BENCHMARK.md`.
 
+## 2026-12-08 · Shortcut audit on the ASVspoof 5 dev subset
+
+- **Question:** can one trivial feature tell bona fide from spoof in our evaluation data? Motivated
+  by arXiv 2612.07089 ("Right for the Wrong Reasons: Trivial Shortcuts in Audio Deepfake
+  Datasets", AAAI 2027). The feature definitions are our own; the paper's text was not available,
+  so the numbers are not comparable with it.
+- **Code / outputs:** `scripts/shortcut_audit.py`;
+  `experiments/shortcuts/asvspoof5_dev_subset10/{features.tsv,results.json}`.
+- **Design:** each feature's direction is chosen on `dev_calibration` (6,921 trials); EER is
+  reported on `dev_report` (7,172), with a speaker-level bootstrap.
+- **Result** (EER near 50 % = no shortcut):
+
+  | Feature | EER % [95 % CI] | Median bona fide / spoof |
+  |---|---|---|
+  | duration | 50.9 [49.5, 52.2] | 7.05 / 7.06 s |
+  | active speech level | 48.7 [46.8, 50.5] | −18.1 / −17.8 dBFS |
+  | share of silent frames | 40.9 [38.9, 43.2] | 11.5 % / 6.8 % |
+  | leading / trailing silence | 64.2 / 65.5 | 0 / 0 s |
+
+  - duration and loudness carry no usable class information on this set;
+  - the share of silent frames is a weak shortcut: genuine clips have more pauses;
+  - leading/trailing silence is exactly 0 in about two thirds of clips (the files are
+    trimmed), so those EERs come from ties and mean "no usable signal", not an inverted cue.
+- **Reading with the level experiment:** loudness is not a shortcut across the whole set. The
+  quiet-voice false alarms come from the tails: spoofs reach lower levels (1st percentile
+  −32.7 dBFS against −26.2 for bona fide), and real recordings far below the training range,
+  such as pilot1 at about −40 dBFS, are out of distribution.
+- **Limits:** dev only. The ASVspoof 5 train audio, which aasist5 learned from, is not on this
+  machine, so the training set is not audited.
+
 ## 2026-12-08 · Kaggle run 2: aasist5 fine-tune with codec augmentation (validation only)
 
 - **Setup:** `experiments/finetuned/kaggle2/run_info.json`. Init AASIST-ASVspoof5; ASVspoof 5
