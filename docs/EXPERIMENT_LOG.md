@@ -3,6 +3,35 @@
 One entry per run, newest first. Each points at its committed outputs. The narrative log stays in
 `docs/weekly_progress.md`; numbers are in `docs/MODEL_BENCHMARK.md`.
 
+## 2026-12-08 · Kaggle run 2: aasist5 fine-tune with codec augmentation (validation only)
+
+- **Setup:** `experiments/finetuned/kaggle2/run_info.json`. Init AASIST-ASVspoof5; ASVspoof 5
+  train (73,000) + ASVspoof 2019 LA train A01–A06 (25,380); codec augmentation μ-law, GSM-FR,
+  G.722; lr 5e-6 (run 1: 2e-5), 3 epochs, 12,297 steps, seed 1234.
+- **Validation** (`val.jsonl`; 2,316 files from `dev_calibration` speakers, the same set as
+  run 1):
+
+  | | Start | Best (step 8,000) | End (step 12,297) |
+  |---|---|---|---|
+  | minDCF, clean + telephony | 0.433 | 0.352 | 0.354 |
+  | minDCF, clean | 0.330 | 0.276 | 0.276 |
+  | EER, clean | 15.2 % | 14.8 % | 14.1 % |
+  | minDCF, telephony | 0.536 | 0.429 | 0.431 |
+  | EER, telephony | 22.9 % | 20.1 % | 19.7 % |
+
+  - unlike run 1 (clean EER 15.2 % → 20.2 %), clean audio did not get worse by the end;
+  - clean EER was worse than at the start from step 1,000 to 3,000 (17.4 % at step 1,000);
+  - most of the gain came in the first 1,000 steps; after step 2,000 minDCF stays within
+    0.352–0.361.
+- **Not yet a result:** these are validation numbers on the speakers that also choose the best
+  step and fit the calibration. Before any claim or switch in the app:
+  - score the checkpoint on `dev_report`, In-the-Wild, the scenario bench and pilot1;
+  - refit the calibration.
+- **Missing:** the checkpoint itself. Only `data.pkl`, `version` and `byteorder` arrived;
+  those three files are the index of the `.pt` archive, without the `data/` tensor files.
+- **Expected limit:** the augmentation has no noise and no Opus, which are the bench's worst
+  conditions.
+
 ## 2026-12-07 · Scenario test bench: simulated everyday conditions
 
 - **Question:** how do both detectors hold up under phone codecs, Bluetooth, noise, echo,

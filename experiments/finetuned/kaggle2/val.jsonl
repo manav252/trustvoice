@@ -1,0 +1,15 @@
+{"val": {"min_dcf": 0.433, "clean": {"min_dcf": 0.3304, "eer_percent": 15.198}, "telephony": {"min_dcf": 0.5357, "eer_percent": 22.914}, "step": 0, "new_best": true}}
+{"val": {"min_dcf": 0.3588, "clean": {"min_dcf": 0.2925, "eer_percent": 17.445}, "telephony": {"min_dcf": 0.4251, "eer_percent": 22.474}, "step": 1000, "clean_eer_worse_than_start": true}}
+{"val": {"min_dcf": 0.3575, "clean": {"min_dcf": 0.287, "eer_percent": 16.556}, "telephony": {"min_dcf": 0.428, "eer_percent": 21.023}, "step": 2000, "clean_eer_worse_than_start": true}}
+{"val": {"min_dcf": 0.3611, "clean": {"min_dcf": 0.2809, "eer_percent": 15.582}, "telephony": {"min_dcf": 0.4414, "eer_percent": 20.433}, "step": 3000, "clean_eer_worse_than_start": true}}
+{"val": {"min_dcf": 0.3591, "clean": {"min_dcf": 0.2791, "eer_percent": 15.02}, "telephony": {"min_dcf": 0.4391, "eer_percent": 20.639}, "step": 4000, "new_best": true}}
+{"val": {"min_dcf": 0.3575, "clean": {"min_dcf": 0.276, "eer_percent": 14.636}, "telephony": {"min_dcf": 0.4389, "eer_percent": 19.899}, "step": 5000, "new_best": true}}
+{"val": {"min_dcf": 0.3587, "clean": {"min_dcf": 0.2768, "eer_percent": 14.608}, "telephony": {"min_dcf": 0.4406, "eer_percent": 20.461}, "step": 6000}}
+{"val": {"min_dcf": 0.3575, "clean": {"min_dcf": 0.2745, "eer_percent": 14.486}, "telephony": {"min_dcf": 0.4405, "eer_percent": 20.077}, "step": 7000}}
+{"val": {"min_dcf": 0.3524, "clean": {"min_dcf": 0.2758, "eer_percent": 14.814}, "telephony": {"min_dcf": 0.429, "eer_percent": 20.077}, "step": 8000, "new_best": true}}
+{"val": {"min_dcf": 0.3605, "clean": {"min_dcf": 0.2786, "eer_percent": 14.252}, "telephony": {"min_dcf": 0.4424, "eer_percent": 19.899}, "step": 9000}}
+{"val": {"min_dcf": 0.3551, "clean": {"min_dcf": 0.2767, "eer_percent": 14.252}, "telephony": {"min_dcf": 0.4335, "eer_percent": 20.255}, "step": 10000}}
+{"val": {"min_dcf": 0.354, "clean": {"min_dcf": 0.2746, "eer_percent": 14.102}, "telephony": {"min_dcf": 0.4334, "eer_percent": 19.843}, "step": 11000}}
+{"val": {"min_dcf": 0.3554, "clean": {"min_dcf": 0.2724, "eer_percent": 14.046}, "telephony": {"min_dcf": 0.4384, "eer_percent": 19.927}, "step": 12000}}
+{"val": {"min_dcf": 0.3536, "clean": {"min_dcf": 0.276, "eer_percent": 14.074}, "telephony": {"min_dcf": 0.4312, "eer_percent": 19.693}, "step": 12297}}
+{"done": true, "best_min_dcf": 0.3524, "best_step": 8000}

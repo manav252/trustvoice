@@ -1,0 +1,36 @@
+{
+  "n_train": 98380,
+  "n_train_bonafide": 10174,
+  "train_ids_sha256": "476efa21383da35c573eceabe0008286a2a939d68b3b564f3091558b61540d92",
+  "n_train_asvspoof5": 73000,
+  "n_train_la2019": 25380,
+  "n_train_la2019_bonafide": 2580,
+  "train_la2019_attacks": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06"
+  ],
+  "n_val": 2316,
+  "val_ids_sha256": "38189f821ac85959dca1e448ebda9fa265e6b632b71e5382b2024585fe1d01e9",
+  "val_source": "dev_calibration speakers (files present), stratified subset",
+  "init": "AASIST-ASVspoof5",
+  "init_weights_sha256": "8f10fe1d1ce3ac62c19f00b86dfaf79f86f464301d23e08726b16b02edbb601c",
+  "augment": "codecs",
+  "train_codecs": [
+    "mulaw",
+    "gsm_fr",
+    "g722"
+  ],
+  "batch_size": 24,
+  "lr": 5e-06,
+  "lr_min": 2.5000000000000004e-07,
+  "epochs": 3,
+  "total_steps": 12297,
+  "seed": 1234,
+  "val_conditions": "clean,telephony",
+  "device": "cuda",
+  "torch": "2.11.0+cu130"
+}
