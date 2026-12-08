@@ -92,7 +92,8 @@ def test_end_to_end_on_stereo_44k_file(tmp_path):
     p = tmp_path / "noise.wav"
     sf.write(p, 0.05 * rng.standard_normal((44100 * 5, 2)), 44100)
     a = an.FileAnalyzer().analyze(p)
-    assert a.processing == ["mono:mean", "resample:44100->16000"]
+    assert a.processing[:2] == ["mono:mean", "resample:44100->16000"]
+    assert len(a.processing) == 3 and a.processing[2].startswith("level:-21.05dBFS per window")
     assert a.original_channels == 2 and a.duration_s == pytest.approx(5.0, abs=1e-3)
     assert len(a.windows) == 2 and [d.name for d in a.detectors] == ["aasist5"]
     d = a.detectors[0]

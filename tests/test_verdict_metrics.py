@@ -59,13 +59,13 @@ def test_matches_committed_dev_report_verdict_shares():
     cal = load_calibration("aasist5")
     spk, part = cf.track1_speakers(proto), cf.speaker_part(cf.SPLIT)
     sc = cf.read_cm(ROOT / "experiments/baseline/aasist_asvspoof5_pretrained/"
-                    "asvspoof5_dev_subset10/scores.txt")  # fmt: skip
+                    "asvspoof5_dev_level_subset10/scores.txt")  # fmt: skip
     ids = [u for u in sc if part.get(spk[u]) == "dev_report"]
     llr = np.array([cal.llr(sc[u][1]) for u in ids])
     r = verdict_report([sc[u][0] for u in ids], [cal.vote(x) for x in llr],
                        [spk[u] for u in ids], llr=llr, n_boot=0)  # fmt: skip
-    assert r["verdict_pct"]["bonafide"]["likely synthetic"] == 3.82
-    assert r["verdict_pct"]["spoof"]["likely synthetic"] == 75.68
-    assert r["rates"]["false_acceptance_pct"] == 5.23
-    assert r["calibration"]["min_dcf"] == pytest.approx(0.3063, abs=1e-4)
-    assert r["calibration"]["act_dcf"] == pytest.approx(0.3157, abs=1e-4)
+    assert r["verdict_pct"]["bonafide"]["likely synthetic"] == 3.36
+    assert r["verdict_pct"]["spoof"]["likely synthetic"] == 77.41
+    assert r["rates"]["false_acceptance_pct"] == 4.87
+    assert r["calibration"]["min_dcf"] == pytest.approx(0.2813, abs=1e-4)
+    assert r["calibration"]["act_dcf"] == pytest.approx(0.2845, abs=1e-4)
