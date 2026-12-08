@@ -3,6 +3,45 @@
 One entry per run, newest first. Each points at its committed outputs. The narrative log stays in
 `docs/weekly_progress.md`; numbers are in `docs/MODEL_BENCHMARK.md`.
 
+## 2026-12-08 · Shortcut audit with the paper's band rule (ASVspoof 5 dev, In-the-Wild)
+
+- **Question:** can one trivial feature tell bona fide from spoof in our evaluation data? Method
+  of arXiv 2612.07089 ("Right for the Wrong Reasons", Müller, Kawa et al., AAAI 2027): Eq. 1 band
+  classifier on one feature, EER on the ROC convex hull, fitted in-sample.
+- **Code / outputs:** `research/evaluation/shortcuts.py` (BS.1770 loudness, band-rule EER;
+  `tests/test_shortcuts.py`), `scripts/shortcut_audit.py`,
+  `experiments/shortcuts/<set>/{features.tsv,results.json}`, figure `docs/figures/shortcuts.png`
+  (`scripts/plot_shortcuts.py`).
+- **Sets:** seeded 10 % subsets. ASVspoof 5 dev: 3,133 bona fide, 10,960 spoof. In-the-Wild:
+  1,996 bona fide, 1,182 spoof.
+- **Differences from the paper:** silence comes from an energy gate (20 ms frames more than
+  40 dB below the clip's 95th-percentile frame), not WebRTC VAD; band
+  edges are searched on 200 quantiles; subsets, not full sets.
+- **Result** (band-rule EER %, ours / paper; 50 = no shortcut):
+
+  | Feature | ASVspoof 5 dev | In-the-Wild |
+  |---|---|---|
+  | duration | 47.6 / 46.5 | 39.2 / 41.7 |
+  | loudness (LUFS) | 46.6 / 44.4 | 35.7 / 36.5 |
+  | active speech level (ours only) | 45.8 / – | 37.7 / – |
+  | leading silence | 47.3 / 46.0 | 34.2 / 29.3 |
+  | trailing silence | 47.0 / 48.7 | 35.5 / 39.2 |
+  | silence ratio | 39.5 / 43.3 | 31.8 / 46.0 |
+
+  - Our numbers are within 5 points of the paper's, except silence ratio on In-the-Wild:
+    52 % of its real clips have no gated-silent frame (16 % of fakes), so our energy gate
+    separates them better than the paper's VAD. Treat that row as specific to the feature definition.
+  - ASVspoof 5 has only weak shortcuts. Held out (band chosen on `dev_calibration` speakers,
+    errors on `dev_report`), every feature is at 47–50 % except silence ratio, at 40.7 %.
+  - In-the-Wild is strongly shortcut-prone: fakes are longer, about 3 LU quieter and more often
+    start with silence. Its EERs for content-blind rules are 32–39 %, so a detector's In-the-Wild
+    score can partly reflect these cues.
+- **For the product:** the level shortcut matches our quiet-voice false alarms. The level
+  correction removes level as a cue at inference. Duration and silence cues remain, so the
+  analysis tab will show where a recording sits on these distributions.
+- **Limits:** the ASVspoof 5 train audio is not on this machine, so the training set aasist5
+  learned from is not audited.
+
 ## 2026-12-08 · Kaggle run 2: aasist5 fine-tune with codec augmentation (validation only)
 
 - **Setup:** `experiments/finetuned/kaggle2/run_info.json`. Init AASIST-ASVspoof5; ASVspoof 5
