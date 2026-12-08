@@ -75,6 +75,8 @@ def cm_commands(cfg: dict, root: Path) -> list[list[list[str]]]:
     ]  # fmt: skip
     if cfg.get("subset_ids"):
         common += ["--subset-ids", str(ROOT / cfg["subset_ids"])]
+    if cfg.get("level_target_db") is not None:  # app-style level correction before pad
+        common += ["--level-target-db", str(cfg["level_target_db"])]
     if cfg.get("weights"):  # fine-tuned checkpoint under $TRUSTVOICE_DATA_ROOT, pinned by hash
         w = cfg["weights"]
         if "path" not in w or "sha256" not in w or Path(w["path"]).is_absolute():

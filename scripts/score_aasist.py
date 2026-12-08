@@ -35,6 +35,7 @@ from research.models.antispoofing import rawnet2  # noqa: E402
 from research.models.antispoofing.aasist import AASIST_COMMIT, OfficialAASIST  # noqa: E402
 from research.preprocessing.codecs import CODECS, codec_roundtrip, ffmpeg_version  # noqa: E402
 from research.preprocessing.degradation import mulaw_roundtrip  # noqa: E402
+from research.preprocessing.loudness import LevelRange, correct_level  # noqa: E402
 from research.preprocessing.quality import high_band_db  # noqa: E402
 
 LA_PROTOCOL = "LA/ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.eval.trl.txt"
@@ -101,6 +102,12 @@ def main() -> int:
         help="fine-tuned state dict for --model aasist/aasist5 (e.g. finetune_cm best.pt)",
     )  # fmt: skip
     ap.add_argument("--weights-sha256", help="refuse to score unless --weights has this sha256")
+    ap.add_argument(
+        "--level-target-db",
+        type=float,
+        help="set the active speech level of the scored crop (first 64,600 samples, after any "
+        "degradation) to this dBFS, as the app does (research.preprocessing.loudness)",
+    )
     ap.add_argument("--limit", type=int, help="score at most N (more) utterances, e.g. timing")
     ap.add_argument("--batch-size", type=int, default=24)  # official config value
     ap.add_argument("--threads", type=int, default=os.cpu_count())
@@ -174,6 +181,11 @@ def main() -> int:
         ),  # fmt: skip
         "subset_ids_sha256": file_sha256(args.subset_ids),
         "input": "sf.read -> official pad(64600) -> float32",
+        **(
+            {"level_target_db": args.level_target_db, "level": "loudness.correct_level on crop"}
+            if args.level_target_db is not None
+            else {}
+        ),  # fmt: skip
         "score": score_desc,
         "batch_size": args.batch_size,
         "shard": f"{args.shard_index}/{args.num_shards}",
@@ -221,6 +233,12 @@ def main() -> int:
     t_start = time.perf_counter()
     n = 0
 
+    level = (
+        LevelRange(args.level_target_db, args.level_target_db)
+        if args.level_target_db is not None
+        else None
+    )
+
     def load(path: Path) -> tuple[np.ndarray, float | None]:
         x, sr = sf.read(str(path))  # float64, as in the official loader
         if sr != 16000 or x.ndim != 1:
@@ -229,7 +247,10 @@ def main() -> int:
             x = mulaw_roundtrip(x[None].astype(np.float32), sr)[0].astype(np.float64)
         elif args.degrade in CODECS:
             x = codec_roundtrip(x, sr, args.degrade).astype(np.float64)
-        return cm.pad(x), (high_band_db(x, sr) if args.high_band_out else None)
+        hb = high_band_db(x, sr) if args.high_band_out else None
+        if level is not None:  # the app corrects each <= 64,600-sample window before pad
+            x = correct_level(x[:64600], level)[0]
+        return cm.pad(x), hb
 
     batches = [todo[i : i + args.batch_size] for i in range(0, len(todo), args.batch_size)]
     # Reads are latency-bound on network disks: load batch b+1 in threads while b is scored.
