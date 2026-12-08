@@ -78,7 +78,7 @@ clean. A replayed-and-re-recorded version of the clones would remove it.
 Source: `experiments/robustness/scenarios/results.json`; per-trial scores in the same folder;
 scenario code in `research/preprocessing/scenarios.py`; runner `scripts/scenario_eval.py`.
 All conditions are **simulations** (ffmpeg codecs, synthetic pink/white noise, babble made from
-`dev_calibration` speakers, synthetic room responses), not real recordings. Trials: 200 bona
+`dev_calibration` speakers, synthetic room responses; pink noise high-passed at 50 Hz), not real recordings. Trials: 200 bona
 fide + 200 spoof from ASVspoof 5 `dev_report` (seed 1234, 215 speakers), plus the 20 pilot1
 clips. Calibration frozen as above (aasist5 routed wideband / narrowband as in the app;
 w2v2_aasist wideband only). The `clean` row is a smaller sample than the `dev_report` table
@@ -95,12 +95,12 @@ synthetic (false alarm).
 | `opus_nb12` | C4 | 0.486 [0.388, 0.578] | 40.5 | 2.5 | 0.196 [0.114, 0.244] | 98.5 | 30.5 |
 | `opus_wb24` | C4 | 0.259 [0.184, 0.316] | 80.5 | 4.0 | 0.126 [0.059, 0.181] | 96.5 | 14.0 |
 | `opus_wb24_x3` | C5 | 0.342 [0.246, 0.416] | 47.5 | 0.5 | 0.125 [0.062, 0.167] | 98.5 | 19.5 |
-| `msbc` | C8, D4 | 0.246 [0.170, 0.319] | 83.0 | 4.5 | 0.145 [0.077, 0.206] | 95.0 | 10.5 |
-| `aac64` | C9 | 0.230 [0.156, 0.290] | 81.5 | 3.0 | 0.163 [0.092, 0.209] | 95.5 | 9.5 |
-| `mp3_64` | C9 | 0.232 [0.162, 0.301] | 83.5 | 4.0 | 0.162 [0.094, 0.225] | 95.0 | 11.5 |
+| `msbc` | C8, D4 | 0.241 [0.168, 0.312] | 82.5 | 4.0 | 0.165 [0.088, 0.223] | 94.5 | 9.0 |
+| `aac64` | C9 | 0.237 [0.160, 0.291] | 82.5 | 3.5 | 0.137 [0.069, 0.187] | 96.0 | 9.5 |
+| `mp3_64` | C9 | 0.216 [0.146, 0.287] | 85.0 | 4.0 | 0.156 [0.080, 0.223] | 95.5 | 10.5 |
 | `babble_snr10` | A2 | 0.641 [0.523, 0.710] | 21.5 | 1.5 | 0.488 [0.382, 0.579] | 67.5 | 11.0 |
 | `babble_snr5` | A2 | 0.798 [0.683, 0.852] | 15.5 | 0.5 | 0.756 [0.639, 0.808] | 71.0 | 37.5 |
-| `pink_snr10` | A2, A3 | 0.850 [0.740, 0.916] | 100.0 | 95.5 | 0.390 [0.295, 0.473] | 69.5 | 5.0 |
+| `pink_snr10` | A2, A3 | 0.944 [0.851, 0.988] | 100.0 | 99.0 | 0.507 [0.386, 0.591] | 47.0 | 4.0 |
 | `white_snr20` | A2 | 0.688 [0.575, 0.779] | 97.0 | 92.0 | 0.298 [0.210, 0.361] | 81.0 | 6.0 |
 | `reverb_rt03` | A5 | 0.279 [0.192, 0.358] | 78.0 | 4.5 | 0.205 [0.122, 0.270] | 93.0 | 9.0 |
 | `reverb_rt08` | A5 | 0.385 [0.286, 0.464] | 72.5 | 7.5 | 0.271 [0.193, 0.343] | 81.0 | 5.5 |
@@ -109,7 +109,7 @@ synthetic (false alarm).
 | `short_2s` | S1 | 0.320 [0.236, 0.401] | 82.5 | 11.0 | 0.226 [0.137, 0.287] | 96.0 | 24.5 |
 | `short_1s` | S1 | 0.545 [0.433, 0.632] | 78.0 | 34.5 | 0.404 [0.297, 0.495] | 95.5 | 53.5 |
 | `street_call` | U1, A2 + C2 | 0.799 [0.707, 0.889] | 32.0 | 7.5 | 0.764 [0.673, 0.840] | 97.5 | 81.5 |
-| `car_bluetooth` | A3 + C8 | 0.871 [0.773, 0.928] | 100.0 | 95.0 | 0.493 [0.377, 0.547] | 81.0 | 18.5 |
+| `car_bluetooth` | A3 + C8 | 0.940 [0.857, 1.000] | 100.0 | 99.0 | 0.522 [0.419, 0.603] | 60.5 | 7.0 |
 
 Pilot1 (one speaker, 10 real / 10 Qwen3-TTS clones) under the same scenarios:
 
@@ -121,12 +121,12 @@ Pilot1 (one speaker, 10 real / 10 Qwen3-TTS clones) under the same scenarios:
 | `opus_nb12` | 94 | 10/10 | 6/10 | 17 | 0/10 |
 | `opus_wb24` | 92 | 10/10 | 3/10 | 24 | 0/10 |
 | `opus_wb24_x3` | 86 | 6/10 | 2/10 | 15 | 0/10 |
-| `msbc` | 94 | 10/10 | 4/10 | 30 | 0/10 |
-| `aac64` | 89 | 9/10 | 3/10 | 23 | 0/10 |
-| `mp3_64` | 88 | 8/10 | 3/10 | 26 | 0/10 |
+| `msbc` | 94 | 10/10 | 3/10 | 26 | 0/10 |
+| `aac64` | 94 | 10/10 | 2/10 | 25 | 0/10 |
+| `mp3_64` | 95 | 10/10 | 3/10 | 26 | 0/10 |
 | `babble_snr10` | 53 | 2/10 | 3/10 | 22 | 0/10 |
 | `babble_snr5` | 57 | 2/10 | 2/10 | 44 | 0/10 |
-| `pink_snr10` | 100 | 10/10 | 10/10 | 23 | 0/10 |
+| `pink_snr10` | 99 | 10/10 | 10/10 | 24 | 0/10 |
 | `white_snr20` | 98 | 10/10 | 10/10 | 20 | 0/10 |
 | `reverb_rt03` | 92 | 10/10 | 7/10 | 25 | 0/10 |
 | `reverb_rt08` | 85 | 9/10 | 6/10 | 18 | 0/10 |
@@ -135,7 +135,7 @@ Pilot1 (one speaker, 10 real / 10 Qwen3-TTS clones) under the same scenarios:
 | `short_2s` | 96 | 10/10 | 4/10 | 22 | 0/10 |
 | `short_1s` | 87 | 9/10 | 4/10 | 34 | 0/10 |
 | `street_call` | 62 | 10/10 | 10/10 | 8 | 0/10 |
-| `car_bluetooth` | 100 | 10/10 | 10/10 | 19 | 0/10 |
+| `car_bluetooth` | 100 | 10/10 | 10/10 | 17 | 0/10 |
 
 ### CPU latency per 4 s window (batch 1, this container: 4 vCPU)
 

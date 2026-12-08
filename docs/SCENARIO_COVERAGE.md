@@ -41,7 +41,7 @@ missed fake. The three-way verdict (with "inconclusive") is kept for that reason
 | C5 | WhatsApp voice note, possibly forwarded many times | Opus, re-encoded each forward | **Simulated** (Opus 24k ×3) | aasist5 catches 48 % of fakes (81 % single encode); w2v2 99 % |
 | C6 | Zoom / Meet / Teams | Opus + noise suppression + automatic gain | **Untested** | — |
 | C7 | Speakerphone, or a recording played from another device (replay) | Loudspeaker + room + second mic | **Untested** | Planned: replay pilot1 clones |
-| C8 | Bluetooth headset or car | SBC / mSBC, 16 kHz | **Simulated** (mSBC; car noise + mSBC) | mSBC alone: no loss. Car noise + mSBC: aasist5 flags 95 % of real voices |
+| C8 | Bluetooth headset or car | SBC / mSBC, 16 kHz | **Simulated** (mSBC; car noise + mSBC) | mSBC alone: no loss. Car noise + mSBC: aasist5 flags 99 % of real voices |
 | C9 | Social media (Instagram, YouTube, reels) | AAC/MP3, music, editing | **Corpus only** (In-the-Wild) | In-the-Wild: EER 26.8 %; 59 % of real voices called "likely synthetic" |
 | C10 | Voicemail / IVR | Narrowband, strong compression | **Untested** | — |
 
@@ -75,7 +75,7 @@ device once several devices are collected. Plan step 2 should cover at least D1�
 |---|---|---|---|
 | A1 | Quiet room | Measured (C1 pilot) | — |
 | A2 | Street, traffic, market | **Simulated** (babble, pink, white, street call) | Babble: aasist5 misses most fakes; steady noise: flags most real voices. Record real next |
-| A3 | Inside a car, bus or train | **Simulated** (car noise + mSBC) | aasist5 flags 95 % of real voices; w2v2 19 % |
+| A3 | Inside a car, bus or train | **Simulated** (car noise + mSBC) | aasist5 flags 99 % of real voices; w2v2 7 % |
 | A4 | TV / music in the background | Untested | Same; In-the-Wild partly |
 | A5 | Echoey room or hall | **Simulated** (synthetic RT60 0.3 s, 0.8 s) | Small loss at 0.3 s; moderate at 0.8 s |
 | A6 | Wind, outdoor phone | Untested | Record real |

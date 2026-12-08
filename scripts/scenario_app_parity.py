@@ -43,7 +43,7 @@ def score_app(fa: FileAnalyzer, y: np.ndarray) -> tuple[float, str, str]:
     segs = [y[s:e] for s, e in analysis_windows(len(y))]
     channel = fa.channel([se.high_band_db(s, se.SR) for s in segs])
     (res,), _ = fa.summarize(fa.score_segments(segs), channel)
-    return res.score, channel["band"], res.vote
+    return res.file_score, channel["band"], res.vote
 
 
 def run(name, trials, ctx, fa, path: Path) -> None:

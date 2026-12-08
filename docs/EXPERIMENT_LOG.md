@@ -15,9 +15,9 @@ One entry per run, newest first. Each points at its committed outputs. The narra
   Calibration frozen. All conditions are **simulated**.
 - **Result:**
   - aasist5 is reliable only on clean or lightly compressed wideband audio (clean, Opus 24k,
-    mSBC, AAC, MP3, light echo: minDCF 0.23–0.28);
+    mSBC, AAC, MP3, light echo: minDCF 0.22–0.28);
   - steady noise (pink SNR 10, white SNR 20, car + Bluetooth) makes aasist5 call almost
-    everything synthetic: 92–96 % of real voices flagged;
+    everything synthetic: 92–99 % of real voices flagged;
   - babble (crowd) noise does the opposite: aasist5 catches only 15–22 % of fakes;
   - narrowband phone codecs: aasist5 catches 11–51 % of fakes (GSM with 5 % packet loss: 11 %);
   - w2v2_aasist has lower minDCF than aasist5 in every scenario except `quiet`, but flags 0 of 10 pilot1 clones in every scenario, and flags 55 % of real
