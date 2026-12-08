@@ -9,10 +9,12 @@
    both detectors, one crop as in ``scripts/scenario_eval.py``:
    - ``none``: as now;
    - ``range``: clips outside the range moved to its nearest edge, others unchanged;
-   - ``always``: every clip set to the range midpoint level (calibrations NOT refitted, so its
-     verdict shares are only indicative; minDCF and EER do not depend on calibration).
+   - ``always``: every clip set to the range midpoint level; its votes use the calibrations
+     refitted on level-corrected scores (``LEVEL_PROBES``), the others the original ones.
 3. Conditions: bench scenarios plus extra gains applied after them (``quiet15``: -15 dB,
-   ``loud10``: +10 dB with clipping, ``quiet30``: the bench's ``quiet``).
+   ``loud10``: +10 dB with clipping, ``quiet30``: the bench's ``quiet``), and the bench's
+   ``car_bluetooth`` (room, pink noise at 10 dB, Bluetooth mSBC) and the illustrative phone
+   device profiles ``dev_*`` (``research.preprocessing.scenarios``).
 
 Outputs ``experiments/robustness/loudness/<condition>.tsv`` (resumable) and ``results.json``.
 
@@ -54,6 +56,11 @@ CONDITIONS = {
     "gsm_fr": ("gsm_fr", None),
     "babble_snr10": ("babble_snr10", None),
     "short_2s": ("short_2s", None),
+    "car_bluetooth": ("car_bluetooth", None),
+    "dev_budget_mic": ("dev_budget_mic", None),
+    "dev_noise_suppression": ("dev_noise_suppression", None),
+    "dev_agc": ("dev_agc", None),
+    "dev_flagship_isolation": ("dev_flagship_isolation", None),
 }
 VARIANTS = ("none", "range", "always")
 
