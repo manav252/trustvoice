@@ -13,7 +13,8 @@ import java.util.Locale
  * - A "strong" phrase is a complete scam claim and is high risk on its own.
  * - "Weak" phrases are high risk only together with a second category.
  * - Word combinations catch claims said in many ways: an account word near a trouble word
- *   ("aapka account band / freeze / suspend ho gaya hai") is weak, and strong with "you/your".
+ *   ("aapka account band / freeze / suspend ho gaya hai") is weak, and strong with "you/your";
+ *   any request for an OTP or PIN is strong unless negated ("OTP share mat karna").
  * - In a call, a police or government claim from a number that is neither a saved contact nor a
  *   TRAI 1600 number is high risk.
  *
@@ -60,18 +61,31 @@ object ScamPhraseMatcher {
         return spelledLetters.replace(t) { it.value.replace(" ", "") }
     }
 
-    private val comboSets = ScamPhrases.COMBOS.map { Triple(it, it.a.toSet(), it.b.toSet()) }
     private val youWords = ScamPhrases.YOU_WORDS.toSet()
+    private val negations = ScamPhrases.NEGATIONS.toSet()
 
-    private fun comboMatches(tokens: List<String>): List<Match> = comboSets.mapNotNull { (c, a, b) ->
-        var best: Match? = null
-        val ai = tokens.indices.filter { tokens[it] in a }
-        val bi = tokens.indices.filter { tokens[it] in b }
-        for (i in ai) for (j in bi) {
-            if (kotlin.math.abs(i - j) > c.gap) continue
-            val start = minOf(i, j)
-            val strong = tokens.subList(maxOf(0, start - 3), maxOf(i, j)).any { it in youWords }
-            if (best == null || (strong && !best.strong)) best = Match(c.category, "${tokens[i]} … ${tokens[j]}", strong)
+    private class ComboHit(val category: Category, val phrase: String?, val strong: Boolean, val negated: Boolean)
+
+    /** Same as comboMatches in logic.js. */
+    private fun comboMatches(tokens: List<String>): List<ComboHit> = ScamPhrases.COMBOS.mapNotNull { c ->
+        val a = c.a.toSet()
+        val b = c.b.toSet()
+        var best: ComboHit? = null
+        for (i in tokens.indices) {
+            if (tokens[i] !in a) continue
+            for (j in tokens.indices) {
+                if (tokens[j] !in b || i == j || kotlin.math.abs(i - j) > c.gap) continue
+                val start = minOf(i, j)
+                val end = maxOf(i, j)
+                if (c.negatable && tokens.subList(maxOf(0, start - 3), minOf(tokens.size, end + 3)).any { it in negations }) {
+                    if (best == null) best = ComboHit(c.category, null, false, true)
+                    continue
+                }
+                val you = tokens.subList(maxOf(0, start - 3), end).any { it in youWords }
+                if (c.youOnly && !you) continue
+                val strong = c.strong || tokens[j] in c.strongB || you
+                if (best == null || best.negated || (strong && !best.strong)) best = ComboHit(c.category, "${tokens[i]} … ${tokens[j]}", strong, false)
+            }
         }
         best
     }
@@ -79,8 +93,12 @@ object ScamPhraseMatcher {
     fun match(text: String?, call: CallContext? = null): Result {
         if (text.isNullOrBlank()) return Result(Level.NONE, emptyList(), emptyList())
         val t = normalise(text)
-        val matches = compiled.filter { it.regex.containsMatchIn(t) }.map { Match(it.category, it.phrase, it.strong) } +
-            comboMatches(t.split(' '))
+        val combos = comboMatches(t.split(' '))
+        // A warning such as "never share your OTP" cancels the weak signs of its category.
+        val negated = combos.filter { it.negated }.map { it.category }.toSet()
+        val matches = compiled.filter { it.regex.containsMatchIn(t) }.map { Match(it.category, it.phrase, it.strong) }
+            .filter { it.strong || it.category !in negated } +
+            combos.filter { !it.negated }.map { Match(it.category, it.phrase!!, it.strong) }
         val cats = matches.map { it.category }.toSet()
         val reasons = mutableListOf<String>()
         var level = if (cats.isEmpty()) Level.NONE else Level.LOW

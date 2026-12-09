@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="family_when_labels">
+        <item>Only if I stay on the call 20 s after the warning (recommended)</item>
+        <item>Right away</item>
+    </string-array>
+    <string-array name="family_when_values">
+        <item>stay</item>
+        <item>now</item>
+    </string-array>
+</resources>

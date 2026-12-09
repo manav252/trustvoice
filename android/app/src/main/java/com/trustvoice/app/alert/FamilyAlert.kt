@@ -33,11 +33,25 @@ object FamilyAlert {
         return out
     }
 
-    /** Sends the alert to every favourite. Returns how many were sent. Call from a worker thread. */
-    fun send(context: Context, caller: String?, detected: String): Int {
-        if (!Prefs.familyAlertsOn(context)) return 0
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return 0
-        val text = AlertText.build(Prefs.myName(context), Prefs.myNumber(context), caller, detected, Date())
+    sealed class Outcome {
+        data class Sent(val count: Int) : Outcome()
+        data class Skipped(val reason: String) : Outcome()
+    }
+
+    /**
+     * Sends the alert to every favourite, unless [FamilyPolicy] says it would be a repeat or one
+     * too many today. Call from a worker thread.
+     */
+    @Synchronized
+    fun send(context: Context, caller: String?, detected: String, stayed: Boolean): Outcome {
+        if (!Prefs.familyAlertsOn(context)) return Outcome.Skipped("family alerts are off in settings")
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+            return Outcome.Skipped("SMS permission is missing")
+        }
+        val now = System.currentTimeMillis()
+        val log = FamilyPolicy.decode(Prefs.familyLog(context))
+        FamilyPolicy.blockedReason(log, NumberRules.normalise(caller), now)?.let { return Outcome.Skipped(it) }
+        val text = AlertText.build(Prefs.myName(context), Prefs.myNumber(context), caller, detected, Date(), stayed)
         var sent = 0
         val callerKey = NumberRules.normalise(caller)
         for (f in favourites(context)) {
@@ -49,6 +63,10 @@ object FamilyAlert {
                 Log.w("FamilyAlert", "SMS to a favourite failed", e)
             }
         }
-        return sent
+        if (sent > 0) {
+            val kept = log.filter { now - it.at < FamilyPolicy.PER_CALLER_MS }
+            Prefs.setFamilyLog(context, FamilyPolicy.encode(kept + FamilyPolicy.Sent(NumberRules.normalise(caller), now)))
+        }
+        return Outcome.Sent(sent)
     }
 }

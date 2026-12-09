@@ -44,8 +44,10 @@
     <string name="scam_badge_low">Be careful</string>
     <string name="scam_badge_high">Possible scam</string>
     <string name="scam_badge_off">Off</string>
-    <string name="scam_warning">Warning: this sounds like a scam call (%1$s). Real police and government agencies do not arrest people or ask for money over a phone call. Do not share OTPs or send money. Hang up and call back on a number you already know.</string>
+    <string name="scam_warning">Warning: this sounds like a scam call (%1$s). Real police and government agencies do not arrest people or ask for money over a phone call. Do not share OTPs or send money. Hang up and call back on a number you already know. If you already shared an OTP or sent money, call 1930 now.</string>
     <string name="scam_alert_sent">Family alert sent by SMS to %1$d favourite(s).</string>
+    <string name="scam_alert_pending">Your favourites will be alerted by SMS if you stay on the call for %1$d more seconds.</string>
+    <string name="scam_alert_skipped">Favourites not alerted: %1$s.</string>
     <string name="scam_alert_none">No family alert sent: star contacts in your Contacts app and turn on family alerts in settings.</string>
     <string name="scam_auto_ending">Ending the call in a few seconds because the caller is not in your contacts.</string>
 

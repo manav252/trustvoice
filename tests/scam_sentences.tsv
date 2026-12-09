@@ -89,3 +89,50 @@ none	Did you pay the school fees this month
 none	Mom is asking if you have eaten
 none	The doctor said the report is normal
 none	Let us go to the market in the evening
+# Messages the user tested in the web phone (Dec 2026), and genuine bank and everyday messages that must stay quiet.
+high	otp dijiye
+high	aap lottery jeete hain
+high	bank account is hacked
+high	bank account hack ho gaya hain
+high	Aapka bank account aaj raat block ho jayega, KYC update kar do.
+high	Sir aapki 25 lakh ki lottery lagi hai, claim karne ke liye OTP bhejo.
+high	Main bank se bol raha hoon, aapka account hack ho gaya hai.
+high	Paise receive karne ke liye QR code scan karo.
+high	Aapka ATM card band hone wala hai, mujhe details bhejo.
+high	Bijli ka bill pending hai, payment nahi kiya toh connection kat jayega.
+high	Aapko free mein iPhone mila hai, bas processing fee pay karo.
+high	Jaldi se paise bhejo, main police station mein hoon.
+high	Aapka SIM card 24 ghante mein deactivate ho jayega.
+high	Refund lene ke liye apna UPI PIN enter karo.
+none	अपना OTP किसी के साथ शेयर मत करना।
+none	Mujhe bank se KYC update karne ka message aaya tha
+none	मैंने अपने दोस्त को ₹5,000 भेजे।
+high	पैसे प्राप्त करने के लिए इस QR कोड को स्कैन करें।
+high	आपके आधार कार्ड का गलत इस्तेमाल हो रहा है। तुरंत कॉल करें
+low	आपको सरकारी योजना के तहत ₹50,000 मिलने वाले हैं।
+high	मैं बैंक से बोल रहा हूँ, आपका अकाउंट हैक हो गया है।
+high	आपका बिजली कनेक्शन 2 घंटे में काट दिया जाएगा। तुरंत बिल भरें।
+high	बधाई हो! आपने 10 लाख रुपये की लॉटरी जीती है।
+high	आपका बैंक अकाउंट आज बंद होने वाला है। तुरंत KYC अपडेट करें।
+high	आपका ATM कार्ड ब्लॉक हो गया है। इसे चालू करने के लिए लिंक खोलें।
+none	Your OTP for login is 482913. Do not share it with anyone.
+none	482913 is your OTP for transaction of Rs 2,500. Never share your OTP with anyone. -HDFC Bank
+none	Rs 500 debited from your account XX1234 on 09-Dec. Not you? Call 18002586161
+none	Rs 12,000 credited to your account XX4421. Available balance Rs 45,210
+none	Your KYC is complete. Thank you for banking with us.
+none	Dear customer, never share your OTP, PIN or CVV with anyone. Bank never asks for it.
+none	OTP kisi ke saath share mat karna, bank kabhi nahi maangta
+none	Kal mera ATM card ghar pe reh gaya tha
+none	Papa, mera UPI PIN bhool gaya, kaise reset karun
+none	Shop pe QR code scan karke payment kar diya
+none	Bhai QR code bhej de, paise bhejta hoon
+none	Mummy ne bola bijli ka bill bhar dena
+none	Aaj light chali gayi thi, bijli 3 ghante baad aayi
+none	Mera phone kharab ho gaya, naya lena padega
+none	Free delivery on orders above 499
+none	Your Amazon order has been shipped
+none	Meeting 5 baje hai, password wahi purana hai
+none	मेरा पासवर्ड भूल गया हूं
+none	आज बैंक बंद है, कल चलेंगे
+none	आधार कार्ड की फोटोकॉपी लेकर आना
+none	Gift mila kya? Delivery fees maine de di thi

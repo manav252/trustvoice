@@ -93,3 +93,18 @@ test("shared scam sentences (tests/scam_sentences.tsv), also run by the Android 
   const call = { isCall: true, callerIsContact: false, callerSeries: null };
   for (const [level, text] of rows) assert.equal(matchScam(text, call).level, level, text);
 });
+
+test("family alerts stay rare: one per scam number per day, at most 3 a day", async () => {
+  const { familyAlertAllowed, familyAlertText, FAMILY } = await import("../../backend/app/static/phone/logic.js");
+  const now = Date.UTC(2026, 11, 9, 10), h = 3600_000;
+  assert.equal(familyAlertAllowed([], "9876500001", now).ok, true);
+  assert.equal(familyAlertAllowed([{ peer: "9876500001", at: now - 2 * h }], "9876500001", now).ok, false);
+  assert.equal(familyAlertAllowed([{ peer: "9876500001", at: now - 25 * h }], "9876500001", now).ok, true);
+  const three = [1, 2, 3].map((i) => ({ peer: `900000000${i}`, at: now - i * h }));
+  assert.equal(familyAlertAllowed(three, "9876500001", now).ok, false);
+  assert.equal(FAMILY.dailyMax, 3);
+  const t = familyAlertText({ who: "Manav (9000000002)", caller: "9876500001", what: "Lottery or prize", time: "10:00", stayed: true });
+  assert.match(t, /Caller: 9876500001/);
+  assert.match(t, /warned and stayed on the call/);
+  assert.match(t, /1930/);
+});

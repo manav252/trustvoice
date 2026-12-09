@@ -1,7 +1,7 @@
 // TrustVoice web phone: browser-to-browser calls (WebRTC), end-to-end encrypted messages,
 // caller ID and spam rules, and the on-device AI-voice check. Everything except signalling and
 // message relay stays in this browser.
-import { decide, matchScam, normalise, series, CATEGORIES } from "./logic.js";
+import { decide, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY } from "./logic.js";
 import { Capture16k, LiveVoiceCheck, checkRecording, loadMeta } from "./detector.js";
 import { ScamSpeechCheck } from "./speech.js";
 
@@ -20,7 +20,7 @@ const store = {
   set(k, v) { localStorage.setItem(`tv:${me}:${k}`, JSON.stringify(v)); },
 };
 const DEFAULTS = { autoBlock: false, threshold: 90, blockHidden: false, voice: true, speech: true, autoEnd: false, scam: true,
-  familyAlert: true, myName: "" };
+  familyAlert: true, familyWhen: "stay", myName: "" };
 const settings = () => ({ ...DEFAULTS, ...store.get("settings", {}) });
 const contacts = () => store.get("contacts", []);
 const contactName = (n) => (contacts().find((c) => normalise(c.number) === normalise(n)) || {}).name || null;
@@ -323,7 +323,7 @@ function hangUp(outcome) {
 function endCall(outcome, quiet, message) {
   if (!call) return;
   const c = call; call = null;
-  clearTimeout(c.ringTimer); clearInterval(c.timer);
+  clearTimeout(c.ringTimer); clearInterval(c.timer); clearTimeout(c.familyTimer);
   c.check && c.check.stop();
   c.speech && c.speech.stop();
   c.capture && c.capture.stop();
@@ -383,7 +383,18 @@ function setScam(u) {
   text.textContent = u.categories.map((c) => CATEGORIES[c]).join(", ") + (u.reasons.length ? ". " + u.reasons.join(". ") + "." : "");
 }
 
-function showAlert(msg) { $("alertBox").hidden = false; $("alertBox").textContent = msg; }
+// The warning text plus notes about family alerts; notes survive when the warning is updated.
+function renderAlert() {
+  if (!call || !call.alertText) return;
+  $("alertBox").hidden = false;
+  $("alertBox").textContent = [call.alertText, ...(call.alertNotes || [])].join(" ");
+}
+function showAlert(msg) { if (!call) return; call.alertText = msg; renderAlert(); }
+function addAlertNote(msg, replace) {
+  if (!call) return;
+  call.alertNotes = [...(call.alertNotes || []).filter((n) => !replace || !n.startsWith(replace)), msg];
+  renderAlert();
+}
 
 function onScam(u) {
   if (!call) return;
@@ -395,8 +406,9 @@ function onScam(u) {
     const auth = u.categories.includes("AUTHORITY")
       ? " Real police and government agencies do not arrest people or ask for money over a phone call." : "";
     showAlert("Warning: this sounds like a scam call (" + u.categories.map((c) => CATEGORIES[c]).join(", ") + ")." + auth +
-      " Do not share OTPs or send money. Hang up and call back on a number you already know.");
-    alertFamily(u.categories.map((c) => CATEGORIES[c]).join(", "));
+      " Do not share OTPs or send money. Hang up and call back on a number you already know." +
+      " If you already shared an OTP or sent money, call 1930 now.");
+    scheduleFamily(u.categories.map((c) => CATEGORIES[c]).join(", "));
     if (settings().autoEnd && !call.info.name) {
       toast("Call ended: scam detected with high confidence.");
       hangUp("ended: scam");
@@ -404,17 +416,29 @@ function onScam(u) {
   }
 }
 
-// Favourites get one encrypted message per call when a scam is detected, with the caller's number.
-async function alertFamily(what) {
-  if (!call || !settings().familyAlert) return;
-  const favs = contacts().filter((c) => c.fav && normalise(c.number) !== me);
-  if (!favs.length) return;
-  call.alerted ||= [];
+
+// Family alerts (see FAMILY in logic.js): once per call, by default only if the person is still on
+// the call FAMILY.delayMs after the warning, at most once per scam number per day and a few a day.
+function scheduleFamily(what) {
   const c = call;
+  if (!c || !settings().familyAlert || c.familyScheduled) return;
+  if (!contacts().some((x) => x.fav && normalise(x.number) !== me)) return;
+  c.familyScheduled = true;
+  if (settings().familyWhen === "now") { alertFamily(c, what, false); return; }
+  addAlertNote(`Your favourites will be alerted if you stay on the call for ${FAMILY.delayMs / 1000} more seconds.`, "Your favourites will");
+  c.familyTimer = setTimeout(() => { if (call === c) alertFamily(c, what, true); }, FAMILY.delayMs);
+}
+
+async function alertFamily(c, what, stayed) {
+  const favs = contacts().filter((x) => x.fav && normalise(x.number) !== me);
+  if (!favs.length) return;
+  const log = store.get("familyLog", []);
+  const allowed = familyAlertAllowed(log, normalise(c.peer), Date.now());
+  if (!allowed.ok) { if (call === c) addAlertNote(`Favourites not alerted: ${allowed.reason}.`, "Your favourites will"); return; }
+  c.alerted ||= [];
   const who = settings().myName ? `${settings().myName} (${me})` : me;
   const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const text = `TrustVoice family alert: ${who} may be on a scam call right now. Caller: ${c.peer}` +
-    `${c.info.name ? " (" + c.info.name + ")" : ""}. Detected: ${what}. Time ${time}. Please call ${who} to check.`;
+  const text = familyAlertText({ who, caller: c.peer, callerName: c.info.name, what, time, stayed });
   for (const f of favs) {
     const n = normalise(f.number);
     if (c.alerted.includes(n)) continue;
@@ -422,7 +446,11 @@ async function alertFamily(what) {
     if (!(await sendMessage(n, text, "alert"))) c.alerted.splice(c.alerted.indexOf(n), 1);
   }
   const sent = c.alerted.length;
-  if (sent) toast(`Alert sent to ${sent} favourite${sent > 1 ? "s" : ""}.`);
+  if (sent) {
+    store.set("familyLog", [...log.filter((e) => Date.now() - e.at < FAMILY.perCallerMs), { peer: normalise(c.peer), at: Date.now() }]);
+    toast(`Alert sent to ${sent} favourite${sent > 1 ? "s" : ""}.`);
+    if (call === c) addAlertNote(`Family alert sent to ${sent} favourite${sent > 1 ? "s" : ""}.`, "Your favourites will");
+  }
 }
 
 const VOTES = {
@@ -460,7 +488,7 @@ function onVoice(u) {
   if (u.vote === "synthetic") {
     showAlert("Warning: this may be an AI-generated voice. Do not share OTPs or send money. Hang up and call back on a number you already know.");
     // High confidence = synthetic on two consecutive updates.
-    if (call.synthStreak >= 2) alertFamily("AI-generated voice" + (call.scam ? ", " + call.scam.categories.map((c) => CATEGORIES[c]).join(", ") : ""));
+    if (call.synthStreak >= 2) scheduleFamily("AI-generated voice" + (call.scam ? ", " + call.scam.categories.map((c) => CATEGORIES[c]).join(", ") : ""));
     if (!call) return;
     if (settings().autoEnd && call.synthStreak >= 2) {
       toast("Call ended: AI-generated voice detected with high confidence.");
@@ -577,7 +605,7 @@ function renderSettings() {
   $("setThreshold").disabled = !s.autoBlock; $("setBlockHidden").checked = s.blockHidden;
   $("setVoice").checked = s.voice; $("setSpeech").checked = s.speech; $("setAutoEnd").checked = s.autoEnd;
   $("setAutoEnd").disabled = !s.voice && !s.speech; $("setScam").checked = s.scam;
-  $("setFamily").checked = s.familyAlert; if (document.activeElement !== $("setMyName")) $("setMyName").value = s.myName;
+  $("setFamily").checked = s.familyAlert; $("setFamilyWhen").value = s.familyWhen; $("setFamilyWhen").disabled = !s.familyAlert; if (document.activeElement !== $("setMyName")) $("setMyName").value = s.myName;
   const favs = contacts().filter((c) => c.fav);
   $("favSummary").textContent = favs.length ? `Favourites: ${favs.map((c) => c.name).join(", ")}` : "No favourites yet. Star a contact in Contacts.";
   const list = $("blockedList"); list.replaceChildren();
@@ -655,6 +683,7 @@ function wire() {
   $("setScam").onchange = (e) => saveSetting("scam", e.target.checked);
   $("setSpeech").onchange = (e) => saveSetting("speech", e.target.checked);
   $("setFamily").onchange = (e) => saveSetting("familyAlert", e.target.checked);
+  $("setFamilyWhen").onchange = (e) => saveSetting("familyWhen", e.target.value);
   $("setMyName").oninput = (e) => saveSetting("myName", e.target.value.trim().slice(0, 40));
   $("resetAll").onclick = () => {
     if (!confirm("Erase the call log, messages, contacts, block list and keys stored in this browser for this number?")) return;

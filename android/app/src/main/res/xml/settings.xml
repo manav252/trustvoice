@@ -34,7 +34,11 @@
     <PreferenceCategory app:title="Family alerts" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat app:key="family_alerts" app:defaultValue="true" app:iconSpaceReserved="false"
             app:title="Text my favourites on a scam call"
-            app:summary="When a call looks like a scam, each starred contact gets one SMS with the caller's number." />
+            app:summary="When a call looks like a scam, each starred contact gets one SMS with the caller's number and what to do (including the 1930 cyber crime helpline). Never for messages, at most one per scam number per day, at most 3 a day." />
+        <ListPreference app:key="family_when" app:defaultValue="stay" app:iconSpaceReserved="false"
+            app:dependency="family_alerts" app:title="When to alert them"
+            app:entries="@array/family_when_labels" app:entryValues="@array/family_when_values"
+            app:useSimpleSummaryProvider="true" />
         <Preference app:key="favourites" app:iconSpaceReserved="false" app:title="Favourites"
             app:summary="Star contacts in your Contacts app." />
         <EditTextPreference app:key="my_name" app:iconSpaceReserved="false" app:title="Your name in the alert"

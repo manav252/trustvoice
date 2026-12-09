@@ -14,7 +14,7 @@ can call and message each other, with the AI-voice check running in the browser.
 | Messages | End-to-end encrypted: ECDH P-256 key agreement, then AES-GCM. The server relays ciphertext only and shows a safety number to compare. A key change triggers a warning (trust on first use). |
 | Scam phrases in messages | Checked on received messages from numbers not in your contacts. |
 | Scam phrases in calls | The caller's speech is recognised in the browser by two Vosk recognisers on the same audio (vosk-browser 0.0.8; `vosk-model-small-hi-0.22` for Hindi and Hinglish, 42 MB, and `vosk-model-small-en-in-0.4` for Indian English, 36 MB; all Apache-2.0) and matched against the phrase lists in `logic.js`. Each recogniser keeps only its last two sentences in memory; nothing is stored or sent. |
-| Family alerts | Star contacts as favourites. When a call is flagged as a possible scam (or the voice is synthetic twice in a row), each favourite gets one end-to-end encrypted message with your name and number, the caller's number, what was detected and the time. Once per call. |
+| Family alerts | Star contacts as favourites. When a call is flagged as a possible scam (or the voice is synthetic twice in a row), each favourite gets one end-to-end encrypted message with your name and number, the caller's number, what was detected, the time and what to do (call you; if money or an OTP was shared, call the 1930 cyber crime helpline or report at cybercrime.gov.in and ask the bank to block the account). To keep alerts rare enough to be taken seriously: by default only if you are still on the call 20 s after the warning (settable to "right away"), never for messages, at most one per scam number per day and at most 3 a day. |
 | Caller ID and spam | The same rules as the Android app (`logic.js` is a port of `SpamDecider`, `NumberRules` and `ScamPhraseMatcher`): contacts, block list, reports, auto-block threshold and the TRAI 1600/140 exemptions. |
 | Call log and contacts | Stored only in that browser, per number. |
 
@@ -41,6 +41,12 @@ investment, gold or treasure finds, remote-access apps.
   becomes "kyc").
 - **Service cut-off threats** ("your number will be disconnected", "bijli kat jayegi") are their
   own category.
+- **Asking for an OTP, PIN, CVV or password** is high risk on its own ("otp dijiye", "UPI PIN
+  enter karo"), unless it is negated, as in a bank's own warning ("OTP kisi ke saath share mat
+  karna", "never share your OTP"). Bare "OTP", "KYC", "UPI" or "debited" are not signs, so genuine
+  bank OTP and debit messages stay quiet.
+- **QR code or fee to receive money**, **Aadhaar misuse** and **"hacked" with "account"** are
+  their own word combinations.
 - **Caller context:** any police, court or government claim from a number that is not in your
   contacts and not a TRAI 1600 number is high risk, because real agencies do not call from
   random mobile numbers.

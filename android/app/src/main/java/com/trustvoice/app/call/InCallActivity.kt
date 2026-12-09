@@ -105,9 +105,13 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
         scamWarning.visibility = if (danger) View.VISIBLE else View.GONE
         if (danger && best != null) {
             val lines = mutableListOf(getString(R.string.scam_warning, best.categories.joinToString(", ") { it.label }))
-            when {
-                state.alertsSent > 0 -> lines += getString(R.string.scam_alert_sent, state.alertsSent)
-                state.alertsSent == 0 -> lines += getString(R.string.scam_alert_none)
+            when (val f = state.family) {
+                is ScamCallSession.Family.Pending -> lines += getString(R.string.scam_alert_pending, f.seconds)
+                is ScamCallSession.Family.Sent ->
+                    lines += if (f.count > 0) getString(R.string.scam_alert_sent, f.count) else getString(R.string.scam_alert_none)
+                is ScamCallSession.Family.Skipped -> lines += getString(R.string.scam_alert_skipped, f.reason)
+                ScamCallSession.Family.NoFavourites -> lines += getString(R.string.scam_alert_none)
+                ScamCallSession.Family.None -> Unit
             }
             if (state.autoEnding) lines += getString(R.string.scam_auto_ending)
             scamWarning.text = lines.joinToString("\n\n")

@@ -65,19 +65,22 @@ export const CATEGORIES = {
   LOTTERY_PRIZE: "Lottery or prize",
   INVESTMENT: "Investment or quick money",
   AUTHORITY: "Police, court or government impersonation",
-  BANK_ACCOUNT: "Bank account, KYC or OTP",
+  BANK_ACCOUNT: "Bank account, KYC, OTP or PIN",
   URGENT_MONEY: "Urgent money request",
   GOLD_TREASURE: "Gold or treasure find",
   REMOTE_ACCESS: "Remote-access app",
   SERVICE_CUT: "Electricity or mobile service cut-off",
+  PAYMENT_TRAP: "QR code or fee to receive money",
 };
 
 export const PHRASES = {
   LOTTERY_PRIZE: {
-    strong: ["you have won", "claim your prize", "lucky draw winner", "lottery jeet", "lottery lagi", "lottery laga",
+    strong: ["you have won", "claim your prize", "lucky draw winner", "lottery jeet", "lottery jeete", "lottery jeeti",
+      "lottery jeeta", "lottery jeeto", "lottery jiti", "lottery jite", "lottery lagi", "lottery laga", "lottery lag gayi",
       "inaam jeeta", "jeeta hai inaam", "लॉटरी जीत", "लॉटरी लगी", "लॉटरी लगा", "लाटरी जीत", "लाटरी लगी", "इनाम जीता",
       "इनाम जीते", "लकी ड्रा में", "केबीसी लॉटरी"],
-    weak: ["lottery", "lucky draw", "jackpot", "prize money", "kbc", "inaam", "लॉटरी", "लाटरी", "इनाम", "लकी ड्रा", "केबीसी", "करोड़पति"],
+    weak: ["lottery", "lucky draw", "jackpot", "prize money", "kbc", "inaam", "लॉटरी", "लाटरी", "इनाम", "लकी ड्रा", "केबीसी", "करोड़पति",
+      "sarkari yojana", "government scheme", "सरकारी योजना", "processing fee", "registration fee", "प्रोसेसिंग फीस"],
   },
   INVESTMENT: {
     strong: ["double your money", "guaranteed returns", "guaranteed profit", "paisa double", "paise double",
@@ -98,15 +101,19 @@ export const PHRASES = {
     strong: ["account hack", "account hacked", "account will be blocked", "account blocked", "share the otp", "share otp",
       "otp batao", "otp bataiye", "otp bata do", "update your kyc", "khata band", "account band ho jayega",
       "अकाउंट हैक", "खाता हैक", "खाता बंद हो जाएगा", "अकाउंट बंद हो जाएगा", "अकाउंट ब्लॉक", "ओटीपी बताइए", "ओटीपी बताओ",
-      "ओटीपी बता दो", "ओटीपी बताएं", "केवाईसी अपडेट"],
-    weak: ["otp", "kyc", "card blocked", "pan update", "verification code", "share the code", "bank account",
-      "ओटीपी", "केवाईसी", "खाता बंद", "बैंक अकाउंट", "बैंक खाता", "एटीएम कार्ड", "पैन कार्ड"],
+      "ओटीपी बता दो", "ओटीपी बताएं", "केवाईसी अपडेट", "kyc update karo", "kyc update kar do", "kyc update kijiye",
+      "kyc अपडेट"],
+    // Bare "otp" and "kyc" are not signs on their own: every genuine bank OTP message contains them.
+    // Asking for an OTP or PIN is caught by the CREDENTIAL word combination below.
+    weak: ["card blocked", "pan update", "verification code", "share the code", "bank account",
+      "खाता बंद", "बैंक अकाउंट", "बैंक खाता", "एटीएम कार्ड", "पैन कार्ड"],
   },
   URGENT_MONEY: {
     strong: [],
-    weak: ["send money", "transfer money", "transfer the money", "urgent", "immediately", "right now", "upi", "gpay",
-      "phonepe", "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo", "पैसे भेजो", "पैसे भेजिए",
-      "पैसा भेजो", "जल्दी पैसे", "तुरंत", "ट्रांसफर", "यूपीआई", "फोनपे", "गूगल पे"],
+    // App names (UPI, GPay, PhonePe) alone are not signs: people mention them every day.
+    weak: ["send money", "transfer money", "transfer the money", "urgent", "immediately", "right now",
+      "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo", "पैसे भेजो", "पैसे भेजिए",
+      "पैसा भेजो", "जल्दी पैसे", "तुरंत", "ट्रांसफर"],
   },
   GOLD_TREASURE: {
     strong: ["found gold", "gold coins", "gold in my farm", "buried gold", "sona mila", "khudai mein sona",
@@ -147,24 +154,47 @@ export function normaliseText(t) {
 
 // Word combinations for claims said in many ways ("aapka account band / freeze / suspend ho gaya
 // hai", "aapke khate se paise kat gaye", "your account has been blocked"). A word from `a` within
-// `gap` words of a word from `b`, in either order, is a weak sign; with a "you/your" word just
-// before or between them, it is a strong claim. Words match whole tokens of the normalised text.
-export const YOU_WORDS = ["aap", "aapka", "aapki", "aapke", "apka", "apke", "apki", "tumhara", "tumhare", "your", "you",
-  "आप", "आपका", "आपकी", "आपके", "तुम्हारा", "तुम्हारे", "तेरा"];
+// `gap` words of a word from `b`, in either order, matches. It is a strong claim when `strong` is
+// set, when the `b` word is in `strongB`, or when a "you/your" word is just before or between
+// them; otherwise it is a weak sign (with `youOnly`, no match at all). With `negatable`, a "do not / mat / never" word nearby cancels
+// the match, so a bank's own warning ("OTP kisi ke saath share mat karna") is not flagged.
+export const YOU_WORDS = ["aap", "aapka", "aapki", "aapke", "aapko", "apka", "apke", "apki", "apko", "tumhara", "tumhare",
+  "your", "you", "आप", "आपका", "आपकी", "आपके", "आपको", "तुम्हारा", "तुम्हारे", "तेरा"];
+export const NEGATIONS = ["mat", "na", "nahi", "nahin", "never", "not", "dont", "don", "kabhi", "मत", "न", "नहीं", "कभी"];
+const REQUEST_VERBS = ["do", "de", "dena", "dijiye", "dijie", "dedo", "bhejo", "bhejiye", "bhej", "bata", "batao", "bataiye",
+  "batayiye", "batana", "share", "send", "tell", "give", "enter", "daalo", "dalo", "daaliye", "bolo", "boliye",
+  "दो", "दे", "दें", "दीजिए", "दीजिये", "देना", "भेजो", "भेजिए", "भेजें", "बताओ", "बताइए", "बताइये", "बताएं", "बताना",
+  "शेयर", "डालो", "डालें", "डालिए", "एंटर", "बोलो", "बोलिए"];
 export const COMBOS = [
-  { category: "BANK_ACCOUNT", gap: 4,
+  { category: "BANK_ACCOUNT", gap: 4, strongB: ["hack", "hacked", "compromised", "हैक"],
     a: ["account", "accounts", "khata", "khate", "khaata", "khaate", "card", "atm", "kyc", "upi", "netbanking", "passbook",
       "अकाउंट", "एकाउंट", "खाता", "खाते", "कार्ड", "एटीएम", "केवाईसी", "यूपीआई", "पासबुक"],
     b: ["hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise",
-      "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "debit", "debited", "close",
-      "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे",
-      "डेबिट", "सील"] },
+      "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "close", "closed", "seal",
+      "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "सील"] },
+  // ("debited" is left out: every genuine bank debit alert says "debited from your account".)
+  // Nobody genuine asks for an OTP, PIN, CVV or password.
+  { category: "BANK_ACCOUNT", gap: 4, strong: true, negatable: true,
+    a: ["otp", "pin", "mpin", "cvv", "password", "ओटीपी", "पिन", "सीवीवी", "पासवर्ड"],
+    b: REQUEST_VERBS },
   { category: "SERVICE_CUT", gap: 4,
     a: ["number", "mobile", "connection", "electricity", "bijli", "meter", "नंबर", "मोबाइल", "कनेक्शन", "बिजली", "मीटर"],
-    b: ["disconnect", "disconnected", "cut", "kat", "katega", "kategi", "कट", "कटेगा", "कटेगी"] },
+    b: ["disconnect", "disconnected", "cut", "kat", "kaat", "katega", "kategi", "कट", "काट", "कटेगा", "कटेगी", "काटा"] },
   { category: "AUTHORITY", gap: 4,
     a: ["sim", "सिम"],
     b: ["band", "bandh", "block", "blocked", "deactivate", "deactivated", "suspend", "suspended", "बंद", "ब्लॉक", "डीएक्टिवेट", "सस्पेंड"] },
+  { category: "AUTHORITY", gap: 4,
+    a: ["aadhaar", "aadhar", "adhaar", "आधार"],
+    b: ["misuse", "galat", "fraud", "block", "blocked", "suspend", "suspended", "band", "case", "गलत", "दुरुपयोग", "फ्रॉड",
+      "ब्लॉक", "बंद", "केस", "सस्पेंड"] },
+  // Money is never received by scanning a QR code or entering a PIN.
+  { category: "PAYMENT_TRAP", gap: 6, strong: true,
+    a: ["qr", "क्यूआर"],
+    b: ["receive", "received", "receiving", "refund", "cashback", "prize", "inaam", "milenge", "milega", "paane", "lene",
+      "प्राप्त", "रिफंड", "कैशबैक", "इनाम", "मिलेंगे", "मिलेगा", "पाने"] },
+  { category: "PAYMENT_TRAP", gap: 8, youOnly: true,
+    a: ["free", "prize", "gift", "inaam", "lottery", "won", "jeeta", "mila", "फ्री", "मुफ्त", "इनाम", "गिफ्ट", "लॉटरी", "जीता", "मिला"],
+    b: ["fee", "fees", "charge", "charges", "फीस", "शुल्क", "चार्ज"] },
 ];
 
 function comboMatches(tokens) {
@@ -174,10 +204,16 @@ function comboMatches(tokens) {
     tokens.forEach((w, i) => { if (c.a.includes(w)) ai.push(i); if (c.b.includes(w)) bi.push(i); });
     let best = null;
     for (const i of ai) for (const j of bi) {
-      if (Math.abs(i - j) > c.gap) continue;
+      if (i === j || Math.abs(i - j) > c.gap) continue;
       const start = Math.min(i, j), end = Math.max(i, j);
-      const strong = tokens.slice(Math.max(0, start - 3), end).some((w) => YOU_WORDS.includes(w));
-      if (!best || (strong && !best.strong)) best = { category: c.category, phrase: `${tokens[i]} … ${tokens[j]}`, strong };
+      if (c.negatable && tokens.slice(Math.max(0, start - 3), end + 3).some((w) => NEGATIONS.includes(w))) {
+        best ??= { category: c.category, negated: true };
+        continue;
+      }
+      const you = tokens.slice(Math.max(0, start - 3), end).some((w) => YOU_WORDS.includes(w));
+      if (c.youOnly && !you) continue;
+      const strong = !!c.strong || (c.strongB || []).includes(tokens[j]) || you;
+      if (!best || best.negated || (strong && !best.strong)) best = { category: c.category, phrase: `${tokens[i]} … ${tokens[j]}`, strong };
     }
     if (best) out.push(best);
   }
@@ -191,7 +227,12 @@ export function matchScam(text, context = {}) {
   if (!text || !text.trim()) return { level: "none", matches: [], categories: [], reasons: [] };
   const t = normaliseText(text);
   const matches = COMPILED.filter((c) => c.re.test(t)).map((c) => ({ category: c.cat, phrase: c.phrase, strong: c.strong }));
-  matches.push(...comboMatches(t.split(" ")));
+  const combos = comboMatches(t.split(" "));
+  // A warning such as "never share your OTP" cancels the weak signs of its category.
+  const negated = new Set(combos.filter((c) => c.negated).map((c) => c.category));
+  const kept = matches.filter((m) => m.strong || !negated.has(m.category));
+  matches.length = 0;
+  matches.push(...kept, ...combos.filter((c) => !c.negated));
   const categories = [...new Set(matches.map((m) => m.category))];
   const reasons = [];
   let level = categories.length === 0 ? "none" : "low";
@@ -202,6 +243,28 @@ export function matchScam(text, context = {}) {
     reasons.push("Claims to be police or government from an unknown number");
   }
   return { level, matches, categories, reasons };
+}
+
+// --- Family alerts ---------------------------------------------------------------------------------
+// Rules that keep alerts rare enough to be taken seriously: by default a favourite is only told if
+// the person stays on the call after the warning; one alert per scam number per day; at most a few
+// alerts a day. The message says what to do, including India's cyber-crime helpline (1930).
+export const FAMILY = { delayMs: 20_000, perCallerMs: 24 * 3600_000, dailyMax: 3 };
+
+// log: [{peer, at}] of earlier alerts. Returns {ok} or {ok: false, reason}.
+export function familyAlertAllowed(log, peer, now) {
+  const recent = (log || []).filter((e) => now - e.at < FAMILY.perCallerMs);
+  if (recent.some((e) => e.peer === peer)) return { ok: false, reason: "they were already alerted about this number in the last 24 hours" };
+  if (recent.length >= FAMILY.dailyMax) return { ok: false, reason: `${FAMILY.dailyMax} family alerts were already sent today` };
+  return { ok: true };
+}
+
+export function familyAlertText({ who, caller, callerName, what, time, stayed }) {
+  return `TrustVoice family alert: ${who} may be on a scam call right now. Caller: ${caller}` +
+    `${callerName ? " (" + callerName + ")" : ""}. Detected: ${what}. Time ${time}.` +
+    `${stayed ? " They were warned and stayed on the call." : ""}` +
+    ` Please call ${who} to check. If money or an OTP was shared, call 1930 (cyber crime helpline) or report at` +
+    ` cybercrime.gov.in, and ask the bank to block the account.`;
 }
 
 // --- AI-voice calibration -------------------------------------------------------------------------

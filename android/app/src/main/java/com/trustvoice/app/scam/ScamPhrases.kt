@@ -5,23 +5,33 @@ enum class Category(val label: String) {
     LOTTERY_PRIZE("Lottery or prize"),
     INVESTMENT("Investment or quick money"),
     AUTHORITY("Police, court or government impersonation"),
-    BANK_ACCOUNT("Bank account, KYC or OTP"),
+    BANK_ACCOUNT("Bank account, KYC, OTP or PIN"),
     URGENT_MONEY("Urgent money request"),
     GOLD_TREASURE("Gold or treasure find"),
     REMOTE_ACCESS("Remote-access app"),
     SERVICE_CUT("Electricity or mobile service cut-off"),
+    PAYMENT_TRAP("QR code or fee to receive money"),
 }
 
 data class Tiers(val strong: List<String>, val weak: List<String>)
 
 /** A word from [a] within [gap] words of a word from [b]; see COMBOS in logic.js. */
-data class Combo(val category: Category, val gap: Int, val a: List<String>, val b: List<String>)
+data class Combo(
+    val category: Category,
+    val gap: Int,
+    val strong: Boolean,
+    val negatable: Boolean,
+    val youOnly: Boolean,
+    val strongB: List<String>,
+    val a: List<String>,
+    val b: List<String>,
+)
 
 object ScamPhrases {
     val PHRASES: Map<Category, Tiers> = mapOf(
         Category.LOTTERY_PRIZE to Tiers(
-            strong = listOf("you have won", "claim your prize", "lucky draw winner", "lottery jeet", "lottery lagi", "lottery laga", "inaam jeeta", "jeeta hai inaam", "लॉटरी जीत", "लॉटरी लगी", "लॉटरी लगा", "लाटरी जीत", "लाटरी लगी", "इनाम जीता", "इनाम जीते", "लकी ड्रा में", "केबीसी लॉटरी"),
-            weak = listOf("lottery", "lucky draw", "jackpot", "prize money", "kbc", "inaam", "लॉटरी", "लाटरी", "इनाम", "लकी ड्रा", "केबीसी", "करोड़पति"),
+            strong = listOf("you have won", "claim your prize", "lucky draw winner", "lottery jeet", "lottery jeete", "lottery jeeti", "lottery jeeta", "lottery jeeto", "lottery jiti", "lottery jite", "lottery lagi", "lottery laga", "lottery lag gayi", "inaam jeeta", "jeeta hai inaam", "लॉटरी जीत", "लॉटरी लगी", "लॉटरी लगा", "लाटरी जीत", "लाटरी लगी", "इनाम जीता", "इनाम जीते", "लकी ड्रा में", "केबीसी लॉटरी"),
+            weak = listOf("lottery", "lucky draw", "jackpot", "prize money", "kbc", "inaam", "लॉटरी", "लाटरी", "इनाम", "लकी ड्रा", "केबीसी", "करोड़पति", "sarkari yojana", "government scheme", "सरकारी योजना", "processing fee", "registration fee", "प्रोसेसिंग फीस"),
         ),
         Category.INVESTMENT to Tiers(
             strong = listOf("double your money", "guaranteed returns", "guaranteed profit", "paisa double", "paise double", "पैसा डबल", "पैसे डबल", "डबल हो जाएगा", "गारंटी से मुनाफा"),
@@ -32,12 +42,12 @@ object ScamPhrases {
             weak = listOf("cbi", "narcotics", "customs", "court notice", "police case", "income tax notice", "trai", "fedex parcel", "police", "arrest", "warrant", "court", "seized", "aadhaar", "income tax", "पुलिस", "सीबीआई", "गिरफ्तार", "गिरफ्तारी", "वारंट", "नारकोटिक्स", "कस्टम", "कोर्ट", "इनकम टैक्स"),
         ),
         Category.BANK_ACCOUNT to Tiers(
-            strong = listOf("account hack", "account hacked", "account will be blocked", "account blocked", "share the otp", "share otp", "otp batao", "otp bataiye", "otp bata do", "update your kyc", "khata band", "account band ho jayega", "अकाउंट हैक", "खाता हैक", "खाता बंद हो जाएगा", "अकाउंट बंद हो जाएगा", "अकाउंट ब्लॉक", "ओटीपी बताइए", "ओटीपी बताओ", "ओटीपी बता दो", "ओटीपी बताएं", "केवाईसी अपडेट"),
-            weak = listOf("otp", "kyc", "card blocked", "pan update", "verification code", "share the code", "bank account", "ओटीपी", "केवाईसी", "खाता बंद", "बैंक अकाउंट", "बैंक खाता", "एटीएम कार्ड", "पैन कार्ड"),
+            strong = listOf("account hack", "account hacked", "account will be blocked", "account blocked", "share the otp", "share otp", "otp batao", "otp bataiye", "otp bata do", "update your kyc", "khata band", "account band ho jayega", "अकाउंट हैक", "खाता हैक", "खाता बंद हो जाएगा", "अकाउंट बंद हो जाएगा", "अकाउंट ब्लॉक", "ओटीपी बताइए", "ओटीपी बताओ", "ओटीपी बता दो", "ओटीपी बताएं", "केवाईसी अपडेट", "kyc update karo", "kyc update kar do", "kyc update kijiye", "kyc अपडेट"),
+            weak = listOf("card blocked", "pan update", "verification code", "share the code", "bank account", "खाता बंद", "बैंक अकाउंट", "बैंक खाता", "एटीएम कार्ड", "पैन कार्ड"),
         ),
         Category.URGENT_MONEY to Tiers(
             strong = emptyList(),
-            weak = listOf("send money", "transfer money", "transfer the money", "urgent", "immediately", "right now", "upi", "gpay", "phonepe", "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo", "पैसे भेजो", "पैसे भेजिए", "पैसा भेजो", "जल्दी पैसे", "तुरंत", "ट्रांसफर", "यूपीआई", "फोनपे", "गूगल पे"),
+            weak = listOf("send money", "transfer money", "transfer the money", "urgent", "immediately", "right now", "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo", "पैसे भेजो", "पैसे भेजिए", "पैसा भेजो", "जल्दी पैसे", "तुरंत", "ट्रांसफर"),
         ),
         Category.GOLD_TREASURE to Tiers(
             strong = listOf("found gold", "gold coins", "gold in my farm", "buried gold", "sona mila", "khudai mein sona", "सोना मिला", "खुदाई में सोना", "सोने के सिक्के", "सस्ते में सोना"),
@@ -53,23 +63,52 @@ object ScamPhrases {
         ),
     )
 
-    val YOU_WORDS: List<String> = listOf("aap", "aapka", "aapki", "aapke", "apka", "apke", "apki", "tumhara", "tumhare", "your", "you", "आप", "आपका", "आपकी", "आपके", "तुम्हारा", "तुम्हारे", "तेरा")
+    val YOU_WORDS: List<String> = listOf("aap", "aapka", "aapki", "aapke", "aapko", "apka", "apke", "apki", "apko", "tumhara", "tumhare", "your", "you", "आप", "आपका", "आपकी", "आपके", "आपको", "तुम्हारा", "तुम्हारे", "तेरा")
+
+    val NEGATIONS: List<String> = listOf("mat", "na", "nahi", "nahin", "never", "not", "dont", "don", "kabhi", "मत", "न", "नहीं", "कभी")
 
     val COMBOS: List<Combo> = listOf(
         Combo(
-            Category.BANK_ACCOUNT, gap = 4,
+            Category.BANK_ACCOUNT, gap = 4, strong = false, negatable = false, youOnly = false,
+            strongB = listOf("hack", "hacked", "compromised", "हैक"),
             a = listOf("account", "accounts", "khata", "khate", "khaata", "khaate", "card", "atm", "kyc", "upi", "netbanking", "passbook", "अकाउंट", "एकाउंट", "खाता", "खाते", "कार्ड", "एटीएम", "केवाईसी", "यूपीआई", "पासबुक"),
-            b = listOf("hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise", "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "debit", "debited", "close", "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "डेबिट", "सील"),
+            b = listOf("hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise", "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "close", "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "सील"),
         ),
         Combo(
-            Category.SERVICE_CUT, gap = 4,
+            Category.BANK_ACCOUNT, gap = 4, strong = true, negatable = true, youOnly = false,
+            strongB = emptyList(),
+            a = listOf("otp", "pin", "mpin", "cvv", "password", "ओटीपी", "पिन", "सीवीवी", "पासवर्ड"),
+            b = listOf("do", "de", "dena", "dijiye", "dijie", "dedo", "bhejo", "bhejiye", "bhej", "bata", "batao", "bataiye", "batayiye", "batana", "share", "send", "tell", "give", "enter", "daalo", "dalo", "daaliye", "bolo", "boliye", "दो", "दे", "दें", "दीजिए", "दीजिये", "देना", "भेजो", "भेजिए", "भेजें", "बताओ", "बताइए", "बताइये", "बताएं", "बताना", "शेयर", "डालो", "डालें", "डालिए", "एंटर", "बोलो", "बोलिए"),
+        ),
+        Combo(
+            Category.SERVICE_CUT, gap = 4, strong = false, negatable = false, youOnly = false,
+            strongB = emptyList(),
             a = listOf("number", "mobile", "connection", "electricity", "bijli", "meter", "नंबर", "मोबाइल", "कनेक्शन", "बिजली", "मीटर"),
-            b = listOf("disconnect", "disconnected", "cut", "kat", "katega", "kategi", "कट", "कटेगा", "कटेगी"),
+            b = listOf("disconnect", "disconnected", "cut", "kat", "kaat", "katega", "kategi", "कट", "काट", "कटेगा", "कटेगी", "काटा"),
         ),
         Combo(
-            Category.AUTHORITY, gap = 4,
+            Category.AUTHORITY, gap = 4, strong = false, negatable = false, youOnly = false,
+            strongB = emptyList(),
             a = listOf("sim", "सिम"),
             b = listOf("band", "bandh", "block", "blocked", "deactivate", "deactivated", "suspend", "suspended", "बंद", "ब्लॉक", "डीएक्टिवेट", "सस्पेंड"),
+        ),
+        Combo(
+            Category.AUTHORITY, gap = 4, strong = false, negatable = false, youOnly = false,
+            strongB = emptyList(),
+            a = listOf("aadhaar", "aadhar", "adhaar", "आधार"),
+            b = listOf("misuse", "galat", "fraud", "block", "blocked", "suspend", "suspended", "band", "case", "गलत", "दुरुपयोग", "फ्रॉड", "ब्लॉक", "बंद", "केस", "सस्पेंड"),
+        ),
+        Combo(
+            Category.PAYMENT_TRAP, gap = 6, strong = true, negatable = false, youOnly = false,
+            strongB = emptyList(),
+            a = listOf("qr", "क्यूआर"),
+            b = listOf("receive", "received", "receiving", "refund", "cashback", "prize", "inaam", "milenge", "milega", "paane", "lene", "प्राप्त", "रिफंड", "कैशबैक", "इनाम", "मिलेंगे", "मिलेगा", "पाने"),
+        ),
+        Combo(
+            Category.PAYMENT_TRAP, gap = 8, strong = false, negatable = false, youOnly = true,
+            strongB = emptyList(),
+            a = listOf("free", "prize", "gift", "inaam", "lottery", "won", "jeeta", "mila", "फ्री", "मुफ्त", "इनाम", "गिफ्ट", "लॉटरी", "जीता", "मिला"),
+            b = listOf("fee", "fees", "charge", "charges", "फीस", "शुल्क", "चार्ज"),
         ),
     )
 }

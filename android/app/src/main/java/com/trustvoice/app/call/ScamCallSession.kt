@@ -12,6 +12,7 @@ import android.telecom.Call
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.trustvoice.app.alert.FamilyAlert
+import com.trustvoice.app.alert.FamilyPolicy
 import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
 import com.trustvoice.app.scam.ScamPhraseMatcher.Level
 import com.trustvoice.app.spam.CallerCheck
@@ -36,11 +37,20 @@ object ScamCallSession {
     data class State(
         val status: Status = Status.OFF,
         val best: ScamListener.Best? = null,
-        val alertsSent: Int = -1, // -1: not sent; otherwise how many favourites got the SMS
+        val family: Family = Family.None,
         val autoEnding: Boolean = false,
         val error: String? = null,
         val languages: List<String> = emptyList(),
     )
+
+    /** What happened to the family alert in this call. */
+    sealed class Family {
+        object None : Family()
+        object NoFavourites : Family()
+        data class Pending(val seconds: Long) : Family()
+        data class Sent(val count: Int) : Family()
+        data class Skipped(val reason: String) : Family()
+    }
 
     fun interface Listener { fun onScamState(state: State) }
 
@@ -148,15 +158,32 @@ object ScamCallSession {
         val ctx = appContext
         val caller = number
         main.post { vibrate(ctx) }
-        Thread {
-            val detected = best.categories.joinToString(", ") { it.label }
-            val sent = FamilyAlert.send(ctx, caller, detected)
-            update { it.copy(alertsSent = sent) }
-        }.start()
+        scheduleFamily(ctx, caller, best)
         if (Prefs.autoEndScamOn(ctx) && !callerIsContact) {
             update { it.copy(autoEnding = true) }
             main.postDelayed({ CallManager.hangUp() }, AUTO_END_DELAY_MS)
         }
+    }
+
+    /** By default favourites are alerted only if the call is still going [FamilyPolicy.DELAY_MS] later. */
+    private fun scheduleFamily(ctx: Context, caller: String?, best: ScamListener.Best) {
+        if (!Prefs.familyAlertsOn(ctx)) return
+        if (FamilyAlert.favourites(ctx).isEmpty()) { update { it.copy(family = Family.NoFavourites) }; return }
+        val key = callKey
+        val send = { stayed: Boolean ->
+            Thread {
+                val detected = (state.best ?: best).categories.joinToString(", ") { it.label }
+                val family = when (val o = FamilyAlert.send(ctx, caller, detected, stayed)) {
+                    is FamilyAlert.Outcome.Sent -> Family.Sent(o.count)
+                    is FamilyAlert.Outcome.Skipped -> Family.Skipped(o.reason)
+                }
+                update { it.copy(family = family) }
+            }.start()
+        }
+        if (Prefs.familyAlertNow(ctx)) { send(false); return }
+        update { it.copy(family = Family.Pending(FamilyPolicy.DELAY_MS / 1000)) }
+        // stop() clears pending callbacks when the call ends, so a call ended in time sends nothing.
+        main.postDelayed({ if (callKey == key) send(true) }, FamilyPolicy.DELAY_MS)
     }
 
     private fun vibrate(ctx: Context) {
