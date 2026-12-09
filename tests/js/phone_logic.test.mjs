@@ -1,7 +1,7 @@
 // Same cases as the Android unit tests (android/app/src/test/...), run with: node --test tests/js/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalise, series, decide, matchScam, voiceVote, analysisWindows, padWindow, median }
+import { normalise, series, decide, matchScam, contactMoneyAsk, voiceVote, analysisWindows, padWindow, median }
   from "../../backend/app/static/phone/logic.js";
 
 test("normalises Indian formats", () => {
@@ -107,4 +107,12 @@ test("family alerts stay rare: one per scam number per day, at most 3 a day", as
   assert.match(t, /Caller: 9876500001/);
   assert.match(t, /warned and stayed on the call/);
   assert.match(t, /1930/);
+});
+
+test("contact asking for money: flagged only when urgent or to a new number", () => {
+  for (const t of ["mujhe 5000 rupaye bhej do abhi", "paise bhej do jaldi", "please send 5000 urgently",
+    "is number pe 2000 transfer kar do", "mera phone kho gaya, is number pe paise bhejo",
+    "hospital mein hoon 10000 bhejo", "जल्दी 5000 रुपये भेज दो"]) assert.ok(contactMoneyAsk(t), t);
+  for (const t of ["beta paise bhej dena kal", "pizza ke paise bhej de", "abhi paise bhej deta hoon",
+    "maine 5000 bhej diye", "kal 500 de dena", "hi beta", "abhi aa raha hoon"]) assert.ok(!contactMoneyAsk(t), t);
 });

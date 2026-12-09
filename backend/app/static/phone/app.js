@@ -1,7 +1,7 @@
 // TrustVoice web phone: browser-to-browser calls (WebRTC), end-to-end encrypted messages,
 // caller ID and spam rules, and the on-device AI-voice check. Everything except signalling and
 // message relay stays in this browser.
-import { decide, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY, RULES_VERSION } from "./logic.js";
+import { contactMoneyAsk, decide, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY, RULES_VERSION } from "./logic.js";
 import { Capture16k, LiveVoiceCheck, checkRecording, loadMeta } from "./detector.js";
 import { ScamSpeechCheck } from "./speech.js";
 
@@ -193,10 +193,16 @@ async function onMessage(m) {
 
 // Scam check of a received message with the current rules. Run when the message is shown, not
 // stored with it, so rule updates apply to older messages too.
+// Messages from unknown numbers get a warning for any scam sign. Messages from saved contacts
+// are trusted unless the sign is strong (asks for an OTP, PIN or money...): their account may
+// have been hacked, so the warning says to call them and check, not that they are a scammer.
 function messageScam(from, m) {
-  if (m.dir !== "in" || m.kind === "alert" || !settings().scam || contactName(from)) return null;
+  if (m.dir !== "in" || m.kind === "alert" || !settings().scam) return null;
   const r = matchScam(m.text);
-  return r.level === "none" ? null : r;
+  const name = contactName(from);
+  if (!name) return r.level === "none" ? null : r;
+  if (r.level === "high") return { ...r, contact: name };
+  return contactMoneyAsk(m.text) ? { level: "high", categories: ["URGENT_MONEY"], contact: name } : null;
 }
 
 // ---- Calls (WebRTC, peer to peer) -------------------------------------------------------------
@@ -543,7 +549,11 @@ function renderThreads() {
     g.append(el("div", "s", r.last.text));
     li.append(g);
     if (r.msgs.some((m) => m.kind === "alert" && m.dir === "in")) li.append(el("span", "badge warn", "Family alert"));
-    else if (r.msgs.some((m) => (messageScam(r.n, m) || {}).level === "high")) li.append(el("span", "badge warn", "Possible scam"));
+    else {
+      const hits = r.msgs.map((m) => messageScam(r.n, m)).filter((x) => x && x.level === "high");
+      if (hits.some((x) => !x.contact)) li.append(el("span", "badge warn", "Possible scam"));
+      else if (hits.length) li.append(el("span", "badge unsure", "Unusual: check"));
+    }
     li.onclick = () => openThreadFor(r.n);
     list.append(li);
   }
@@ -577,7 +587,11 @@ function renderThread() {
     if (m.keyChanged) li.append(el("span", "badge unsure", "Security key changed"), el("br"));
     if (m.kind === "alert") { li.classList.add("family"); li.append(el("span", "badge warn", m.dir === "in" ? "Family alert" : "Alert sent"), el("br")); }
     const scam = messageScam(openThread, m);
-    if (scam) {
+    if (scam && scam.contact) {
+      const what = scam.categories.map((c) => CATEGORIES[c]).join(", ");
+      li.append(el("span", "badge unsure", `Unusual for ${scam.contact}: ${what}`), el("br"));
+      li.append(el("div", "note", `Call ${scam.contact} on their number to confirm before you share an OTP or send money. Their account may have been hacked.`));
+    } else if (scam) {
       const prefix = scam.level === "high" ? "Possible scam: " : "Be careful: ";
       li.append(el("span", "badge warn", prefix + scam.categories.map((c) => CATEGORIES[c]).join(", ")), el("br"));
     }

@@ -99,6 +99,7 @@ button.call svg { width: 28px; height: 28px; }
 .msgs .msgdel:hover { color: var(--warn); }
 @media (hover: hover) { .msgs .msgdel { visibility: hidden; } .msgs li:hover .msgdel, .msgs .msgdel:focus { visibility: visible; } }
 .msgs .badge { display: inline-block; margin-bottom: 6px; white-space: normal; }
+.msgs .note { font-size: 13px; color: var(--unsure); margin-bottom: 6px; }
 .composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
 
 .call-screen { padding: 24px 16px 20px; gap: 4px; }

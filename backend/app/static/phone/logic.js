@@ -56,7 +56,7 @@ export function decide({ number, isContact, isBlocked, userReports, communitySco
 }
 
 // Shown in Settings so a tester can tell which rules a browser is running. Bump when rules change.
-export const RULES_VERSION = "2026-12-09.7";
+export const RULES_VERSION = "2026-12-09.9";
 
 // --- Scam phrases ---------------------------------------------------------------------------------
 // Fixed phrase lists in English, Hinglish (typed) and Devanagari (what the Hindi speech recogniser
@@ -233,6 +233,18 @@ function comboMatches(tokens) {
 // context (calls): {isCall, callerIsContact, callerSeries}. A police or government claim from an
 // ordinary number that is not a saved contact is high risk: real agencies do not arrest people or
 // demand money over a phone call.
+// A saved contact asking for money is normal. A hacked account's message asks for it urgently
+// or to a new number ("mera phone kho gaya, is number pe 5000 bhejo"). Used only for messages
+// from saved contacts; unknown numbers go through matchScam.
+const CM_MONEY = /(?:^| )(paise|paisa|pese|paisay|rupaye|rupaiye|rupay|rupees|rupee|rs|inr|money|cash|amount|hazaar|hazar|lakh|\d{3,}|\d+k|पैसे|पैसा|रुपये|रुपए|हज़ार|हजार|लाख)(?= |$)/;
+const CM_SEND = /(?:^| )(bhej ?do|bhejo|bhej ?de|bhej ?dena|bhej ?dijiye|bhejiye|bhejna|transfer|send|gpay|phonepe|paytm|upi ?kar|भेज ?दो|भेजो|भेज ?दे|भेज ?दीजिए|भेजिए|ट्रांसफर)(?= |$)/;
+const CM_URGENT = /(?:^| )(urgent|urgently|jaldi|jaldii|abhi|turant|fauran|emergency|immediately|asap|right now|hospital|accident|musibat|phas gaya|fas gaya|help|madad|जल्दी|अभी|तुरंत|इमरजेंसी|अस्पताल|मदद)(?= |$)/;
+const CM_NEWNUM = /(?:^| )(naya number|new number|is number|this number|dusre number|doosre number|phone kho|phone kharab|lost my phone|नया नंबर|इस नंबर)(?= |$)/;
+export function contactMoneyAsk(text) {
+  const t = normaliseText(text);
+  return CM_MONEY.test(t) && CM_SEND.test(t) && (CM_URGENT.test(t) || CM_NEWNUM.test(t));
+}
+
 export function matchScam(text, context = {}) {
   if (!text || !text.trim()) return { level: "none", matches: [], categories: [], reasons: [] };
   const t = normaliseText(text);
