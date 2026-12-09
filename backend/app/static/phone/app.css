@@ -120,3 +120,5 @@ button[aria-pressed="true"] { background: var(--primary); color: var(--on-primar
 .msgs li.family { border: 2px solid var(--warn); }
 button.star { font-size: 20px; padding: 4px 10px; color: var(--unsure); }
 #scamCard { margin-top: 10px; }
+
+@media not ((hover: hover) and (pointer: fine)) { #dialHint { display: none; } }

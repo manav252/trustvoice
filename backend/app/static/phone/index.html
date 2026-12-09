@@ -19,7 +19,7 @@
       <h1>TrustVoice Phone</h1>
       <p class="muted">Browser-to-browser calls and messages with on-device AI-voice and scam checks. Open this page in a second tab or on another device on the same network to call yourself.</p>
       <label for="myNumber">Choose a number for this browser</label>
-      <input id="myNumber" inputmode="numeric" autocomplete="off" placeholder="for example 9000000001" maxlength="15">
+      <input id="myNumber" inputmode="numeric" autocomplete="off" placeholder="for example 9000000001" maxlength="16">
       <p id="onboardErr" class="error" role="alert"></p>
       <button id="onboardGo" class="primary">Start</button>
     </div>
@@ -41,7 +41,8 @@
 
       <div id="tab-keypad" class="tab" hidden>
         <div class="dial">
-          <input id="dialNumber" class="dialnum" inputmode="numeric" placeholder="Number" aria-label="Number to call">
+          <input id="dialNumber" class="dialnum" inputmode="numeric" placeholder="10-digit number" aria-label="Number to call" autocomplete="off">
+          <p id="dialHint" class="muted small center">Type with your keyboard: 0–9, Delete to remove, Return to call, Esc to clear.</p>
           <p id="dialInfo" class="muted center"></p>
           <div id="keys" class="keys"></div>
           <div class="voice-source">

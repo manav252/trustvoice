@@ -265,7 +265,7 @@ function newPc() {
 
 async function startCall(number) {
   number = normalise(number) || number;
-  if (!/^\d{3,15}$/.test(number)) { toast("Enter a number of 3 to 15 digits."); return; }
+  if (!NUMBER_RE.test(number)) { toast("Enter a 10-digit number."); return; }
   if (number === me) { toast("That is this tab's own number. Open another tab to call it."); return; }
   if (call) return;
   if (!wsReady) { toast("Not connected to the server yet."); return; }
@@ -656,13 +656,26 @@ function renderSettings() {
 
 function updateDialInfo() {
   const n = $("dialNumber").value;
-  $("dialInfo").textContent = n.length >= 3 ? callerLabel(check(n)).text : "";
+  $("dialInfo").textContent = n.length === 10 ? callerLabel(check(n)).text : n.length ? `${n.length} of 10 digits` : "";
 }
 
-// The computer keyboard works on the keypad: digits, * # +, Backspace deletes, Enter calls,
+// The computer keyboard works on the keypad: digits, Backspace deletes, Enter calls,
 // Escape clears. A digit typed on another tab opens the keypad. Never while a text box
 // someone can see has the focus, or on the call and message screens.
-function dialPress(k) { $("dialNumber").value += k; flashKey(k); updateDialInfo(); }
+// Indian numbers: 10 digits. Pasting +91 98765 43210 or 098765 43210 keeps the 10 digits.
+const NUMBER_RE = /^\d{10}$/;
+function tenDigits(raw) {
+  let d = String(raw).replace(/\D/g, "");
+  if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length > 10 && d.startsWith("0")) d = d.slice(1);
+  return d.slice(0, 10);
+}
+function dialPress(k) {
+  const i = $("dialNumber");
+  flashKey(k);
+  if (i.value.length >= 10) { toast("Numbers have 10 digits."); return; }
+  i.value += k; updateDialInfo();
+}
 function dialDelete() { $("dialNumber").value = $("dialNumber").value.slice(0, -1); flashKey("del"); updateDialInfo(); }
 function flashKey(k) {
   const b = k === "del" ? $("dialDel") : document.querySelector(`#keys button[data-key="${k}"]`);
@@ -679,10 +692,10 @@ function keypadKeys(e) {
   const k = e.key;
   if ($("tab-keypad").hidden) {
     // Typing a number on any other tab opens the keypad with it.
-    if (!/^[0-9+]$/.test(k)) return;
+    if (!/^[0-9]$/.test(k)) return;
     showTab("keypad"); $("dialNumber").value = "";
   }
-  if (/^[0-9*#+]$/.test(k)) dialPress(k);
+  if (/^[0-9]$/.test(k)) dialPress(k);
   else if (k === "Backspace" || k === "Delete") dialDelete();
   else if (k === "Enter") $("dialCall").click();
   else if (k === "Escape") { $("dialNumber").value = ""; updateDialInfo(); }
@@ -705,11 +718,12 @@ function showTab(name) {
 function wire() {
   for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
   const keys = $("keys");
-  for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]) {
+  for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""]) {
+    if (!k) { keys.append(el("span")); continue; }
     const b = el("button", null, k); b.dataset.key = k; b.onclick = () => dialPress(k); keys.append(b);
   }
   $("dialNumber").oninput = () => {
-    const i = $("dialNumber"); const v = i.value.replace(/[^0-9*#+]/g, "");
+    const i = $("dialNumber"); const v = tenDigits(i.value);
     if (v !== i.value) i.value = v;
     updateDialInfo();
   };
@@ -717,7 +731,11 @@ function wire() {
   $("dialDel").onclick = dialDelete;
   document.addEventListener("keydown", keypadKeys);
   $("dialCall").onclick = () => startCall($("dialNumber").value);
-  $("dialMsg").onclick = () => { const n = normalise($("dialNumber").value); if (n.length >= 3 && n !== me) openThreadFor(n); };
+  $("dialMsg").onclick = () => {
+    const n = normalise($("dialNumber").value);
+    if (!NUMBER_RE.test(n)) toast("Enter a 10-digit number.");
+    else if (n !== me) openThreadFor(n);
+  };
   $("voiceSource").onchange = () => { if ($("voiceSource").value === "file") $("voiceFile").click(); };
   $("voiceFile").onchange = () => { const f = $("voiceFile").files[0]; $("voiceFileName").textContent = f ? `File: ${f.name}` : ""; };
 
@@ -744,7 +762,8 @@ function wire() {
   $("contactForm").onsubmit = (e) => {
     e.preventDefault();
     const name = $("contactName").value.trim(), number = normalise($("contactNumber").value);
-    if (!name || number.length < 3) return;
+    if (!name) return;
+    if (!NUMBER_RE.test(number)) { toast("Enter a 10-digit number."); return; }
     const prev = contacts().find((c) => normalise(c.number) === number);
     store.set("contacts", [...contacts().filter((c) => normalise(c.number) !== number), { name, number, fav: prev ? !!prev.fav : false }]);
     $("contactName").value = ""; $("contactNumber").value = "";
@@ -814,7 +833,7 @@ function start() {
 wire();
 $("onboardGo").onclick = () => {
   const n = normalise($("myNumber").value);
-  if (!/^\d{3,15}$/.test(n)) { $("onboardErr").textContent = "Use 3 to 15 digits."; return; }
+  if (!NUMBER_RE.test(n)) { $("onboardErr").textContent = "Enter your 10-digit number."; return; }
   me = n; sessionStorage.setItem("tv:me", me); start();
 };
 $("myNumber").onkeydown = (e) => { if (e.key === "Enter") $("onboardGo").click(); };
