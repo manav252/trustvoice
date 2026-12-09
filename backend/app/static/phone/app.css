@@ -72,6 +72,7 @@ input, select { font: inherit; padding: 10px 12px; border: 1px solid var(--line)
 .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .keys button { font-size: 26px; padding: 14px 0; border-radius: 16px; }
 .keys button:hover { background: var(--surface); }
+.keys button.pressed, #dialDel.pressed { background: var(--surface); transform: scale(0.94); }
 .dial-actions { display: flex; justify-content: space-between; align-items: center; }
 button.call { width: 64px; height: 64px; padding: 0; background: var(--answer); color: #fff; display: grid; place-items: center; }
 button.call svg { width: 28px; height: 28px; }

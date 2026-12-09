@@ -632,6 +632,30 @@ function updateDialInfo() {
   $("dialInfo").textContent = n.length >= 3 ? callerLabel(check(n)).text : "";
 }
 
+// The computer keyboard works on the keypad: digits, * # +, Backspace deletes, Enter calls,
+// Escape clears. Only while the keypad is showing and no other text box has the focus.
+function dialPress(k) { $("dialNumber").value += k; flashKey(k); updateDialInfo(); }
+function dialDelete() { $("dialNumber").value = $("dialNumber").value.slice(0, -1); flashKey("del"); updateDialInfo(); }
+function flashKey(k) {
+  const b = k === "del" ? $("dialDel") : document.querySelector(`#keys button[data-key="${k}"]`);
+  if (!b) return;
+  b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 120);
+}
+function keypadKeys(e) {
+  if ($("tab-keypad").hidden || $("main").hidden || !$("call").hidden || !$("thread").hidden) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t === $("dialNumber")) return;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  const k = e.key;
+  if (/^[0-9*#+]$/.test(k)) dialPress(k);
+  else if (k === "Backspace" || k === "Delete") dialDelete();
+  else if (k === "Enter") $("dialCall").click();
+  else if (k === "Escape") { $("dialNumber").value = ""; updateDialInfo(); }
+  else return;
+  e.preventDefault();
+}
+
 // ---- Tabs and wiring -------------------------------------------------------------------------
 const TITLES = { calls: "Calls", keypad: "Keypad", messages: "Messages", contacts: "Contacts", check: "Check a recording", settings: "Settings" };
 function showTab(name) {
@@ -645,10 +669,16 @@ function wire() {
   for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
   const keys = $("keys");
   for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]) {
-    const b = el("button", null, k); b.onclick = () => { $("dialNumber").value += k; updateDialInfo(); }; keys.append(b);
+    const b = el("button", null, k); b.dataset.key = k; b.onclick = () => dialPress(k); keys.append(b);
   }
-  $("dialNumber").oninput = updateDialInfo;
-  $("dialDel").onclick = () => { $("dialNumber").value = $("dialNumber").value.slice(0, -1); updateDialInfo(); };
+  $("dialNumber").oninput = () => {
+    const i = $("dialNumber"); const v = i.value.replace(/[^0-9*#+]/g, "");
+    if (v !== i.value) i.value = v;
+    updateDialInfo();
+  };
+  $("dialNumber").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("dialCall").click(); } };
+  $("dialDel").onclick = dialDelete;
+  document.addEventListener("keydown", keypadKeys);
   $("dialCall").onclick = () => startCall($("dialNumber").value);
   $("dialMsg").onclick = () => { const n = normalise($("dialNumber").value); if (n.length >= 3 && n !== me) openThreadFor(n); };
   $("voiceSource").onchange = () => { if ($("voiceSource").value === "file") $("voiceFile").click(); };
