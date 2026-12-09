@@ -70,3 +70,6 @@ experiments/**/log.shard*.txt
 experiments/**/high_band.shard*.txt
 # Speaker embeddings derived from dataset audio (biometric; regenerable)
 experiments/**/embeddings/
+
+# Web phone: downloaded by scripts/fetch_web_vendor.sh
+backend/app/static/phone/vendor/

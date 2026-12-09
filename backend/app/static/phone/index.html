@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>TrustVoice Phone</title>
+<link rel="stylesheet" href="/phone/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- First run: choose a number for this browser -->
+  <section id="onboard" class="screen" hidden>
+    <div class="onboard">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 108 108"><path d="M54 22 80 32v20c0 16-11 28-26 34-15-6-26-18-26-34V32z" fill="currentColor"/><path d="M44 44h4v20h-4zM52 38h4v32h-4zM60 46h4v16h-4z" fill="var(--bg)"/></svg>
+      </div>
+      <h1>TrustVoice Phone</h1>
+      <p class="muted">Browser-to-browser calls and messages with on-device AI-voice and scam checks. Open this page in a second tab or on another device on the same network to call yourself.</p>
+      <label for="myNumber">Choose a number for this browser</label>
+      <input id="myNumber" inputmode="numeric" autocomplete="off" placeholder="for example 9000000001" maxlength="15">
+      <p id="onboardErr" class="error" role="alert"></p>
+      <button id="onboardGo" class="primary">Start</button>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="main" class="screen" hidden>
+    <header class="top">
+      <h1 id="tabTitle">Calls</h1>
+      <span id="me" class="chip" title="Your number"></span>
+      <span id="conn" class="dot" title="Connection"></span>
+    </header>
+
+    <main>
+      <div id="tab-calls" class="tab">
+        <ul id="callList" class="list"></ul>
+        <p id="callEmpty" class="empty">No calls yet. Use the keypad to call another tab.</p>
+      </div>
+
+      <div id="tab-keypad" class="tab" hidden>
+        <div class="dial">
+          <input id="dialNumber" class="dialnum" inputmode="numeric" placeholder="Number" aria-label="Number to call">
+          <p id="dialInfo" class="muted center"></p>
+          <div id="keys" class="keys"></div>
+          <div class="voice-source">
+            <label for="voiceSource">My voice in the call</label>
+            <select id="voiceSource">
+              <option value="mic">Microphone</option>
+              <option value="file">Play an audio file (simulate a cloned caller)</option>
+            </select>
+            <input id="voiceFile" type="file" accept="audio/*" hidden>
+            <p id="voiceFileName" class="muted small"></p>
+          </div>
+          <div class="dial-actions">
+            <button id="dialMsg" class="ghost" aria-label="Message this number">Message</button>
+            <button id="dialCall" class="call" aria-label="Call">
+              <svg viewBox="0 0 24 24"><path d="M20 15.4c-1.2 0-2.4-.2-3.5-.6-.4-.1-.7 0-1 .2l-1.6 2c-2.8-1.4-5.5-3.9-6.9-6.8l2-1.7c.3-.3.4-.7.2-1-.4-1.1-.6-2.3-.6-3.5 0-.5-.4-1-1-1H4.2C3.6 3 3 3.2 3 4c0 9.3 7.7 17 17 17 .7 0 1-.6 1-1.2v-3.4c0-.6-.4-1-1-1z" fill="currentColor"/></svg>
+            </button>
+            <button id="dialDel" class="ghost" aria-label="Delete digit">⌫</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-messages" class="tab" hidden>
+        <ul id="threadList" class="list"></ul>
+        <p id="threadEmpty" class="empty">No messages. Type a number on the keypad and choose Message.</p>
+      </div>
+
+      <div id="tab-contacts" class="tab" hidden>
+        <form id="contactForm" class="row-form">
+          <input id="contactName" placeholder="Name" required aria-label="Contact name">
+          <input id="contactNumber" placeholder="Number" inputmode="numeric" required aria-label="Contact number">
+          <button class="primary">Add</button>
+        </form>
+        <ul id="contactList" class="list"></ul>
+        <p id="contactEmpty" class="empty">No contacts. Saved contacts show by name and are never flagged as spam.</p>
+      </div>
+
+      <div id="tab-check" class="tab" hidden>
+        <div class="card">
+          <h2>Check a recording</h2>
+          <p class="muted">Voice note or recording. It is analysed in this browser and not uploaded.</p>
+          <input id="recFile" type="file" accept="audio/*">
+          <div id="recProgress" class="progress" hidden><span></span></div>
+          <div id="recResult"></div>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="tab" hidden>
+        <div class="card">
+          <h2>Spam calls</h2>
+          <label class="switch"><input type="checkbox" id="setAutoBlock"><span>Block likely spam automatically</span></label>
+          <label class="slider" for="setThreshold">Blocking threshold <output id="thrOut"></output>
+            <input type="range" id="setThreshold" min="50" max="100" step="5"></label>
+          <label class="switch"><input type="checkbox" id="setBlockHidden"><span>Block withheld numbers</span></label>
+          <h3>Blocked numbers</h3>
+          <ul id="blockedList" class="list compact"></ul>
+        </div>
+        <div class="card">
+          <h2>Scam detection</h2>
+          <label class="switch"><input type="checkbox" id="setVoice"><span>AI-voice check during calls</span></label>
+          <p class="muted small">Analyses how the other person's voice sounds, never the words. Runs in this browser; the call is not recorded.</p>
+          <label class="switch"><input type="checkbox" id="setAutoEnd"><span>End the call when an AI voice is detected with high confidence</span></label>
+          <label class="switch"><input type="checkbox" id="setScam"><span>Scam phrase alerts on messages</span></label>
+          <p class="muted small">Looks for common scam phrases (OTP, KYC, lottery, urgent transfer, gold find…) in messages from people not in your contacts. Runs in this browser.</p>
+        </div>
+        <div class="card">
+          <h2>Privacy</h2>
+          <ul class="facts">
+            <li>Call audio goes straight between the two browsers, encrypted by WebRTC. The server never receives it.</li>
+            <li>Messages are encrypted in the browser (ECDH P-256 + AES-GCM); the server relays only ciphertext.</li>
+            <li>The AI-voice model runs in this browser. No call is recorded or transcribed.</li>
+            <li>Call log, contacts and messages are stored only in this browser.</li>
+          </ul>
+          <p class="muted small" id="modelInfo"></p>
+          <button id="resetAll" class="danger">Erase everything in this browser</button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="tabs" aria-label="Sections">
+      <button data-tab="calls" class="on">Calls</button>
+      <button data-tab="keypad">Keypad</button>
+      <button data-tab="messages">Messages</button>
+      <button data-tab="contacts">Contacts</button>
+      <button data-tab="check">Check</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+  </section>
+
+  <!-- Message thread -->
+  <section id="thread" class="screen overlay" hidden>
+    <header class="top">
+      <button id="threadBack" class="ghost" aria-label="Back">←</button>
+      <div class="grow">
+        <h1 id="threadTitle"></h1>
+        <p id="threadSafety" class="muted small"></p>
+      </div>
+      <button id="threadCall" class="ghost">Call</button>
+    </header>
+    <ul id="msgList" class="msgs"></ul>
+    <form id="msgForm" class="composer">
+      <input id="msgInput" placeholder="Message" autocomplete="off" aria-label="Message">
+      <button class="primary">Send</button>
+    </form>
+  </section>
+
+  <!-- In-call screen -->
+  <section id="call" class="screen overlay call-screen" hidden>
+    <p id="callState" class="muted center"></p>
+    <h1 id="callName" class="center"></h1>
+    <p id="callLabel" class="center"></p>
+    <p id="callTimer" class="muted center"></p>
+
+    <div id="voiceCard" class="card voice">
+      <div class="voice-head">
+        <h2>AI-voice check</h2>
+        <span id="voiceBadge" class="badge"></span>
+      </div>
+      <p id="voiceText" class="muted"></p>
+      <div class="meter" aria-hidden="true"><span id="voiceMeter"></span></div>
+      <p id="voiceMeta" class="muted small"></p>
+    </div>
+
+    <div id="alertBox" class="alert" role="alert" hidden></div>
+
+    <div class="grow"></div>
+    <div class="call-row">
+      <button id="btnMute" class="ghost" aria-pressed="false">Mute</button>
+      <button id="btnBlock" class="ghost warn-text">Block and report</button>
+    </div>
+    <div class="call-row">
+      <button id="btnAnswer" class="answer">Answer</button>
+      <button id="btnHang" class="hang">End</button>
+    </div>
+    <audio id="remoteAudio" autoplay playsinline></audio>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</div>
+<script type="module" src="/phone/app.js"></script>
+</body>
+</html>

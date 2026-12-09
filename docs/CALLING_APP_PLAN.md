@@ -24,11 +24,11 @@ app lives in `android/`. The detector research lives in the rest of this reposit
 | User controls for filtering and thresholds | Built | `res/xml/settings.xml` |
 | Scam classification, number-based | Partly: local signals only | `spam/SpamDecider.kt` |
 | Scam classification, phrase-based | Built for SMS. Call audio needs a keyword spotter | `scam/ScamPhraseMatcher.kt` |
-| AI-voice detection within 5 s, on device | Not yet: interface only | `voice/SyntheticVoiceDetector.kt` |
-| Alert on suspicious voice | Not yet: placeholder card on the call screen | `call/InCallActivity.kt` |
+| AI-voice detection within 5 s, on device | Android: interface only. Web phone: working in-browser on WebRTC calls, first result after about 4.6 s of audio | `voice/`, `docs/WEB_PHONE.md` |
+| Alert on suspicious voice | Android: placeholder card. Web phone: warning and optional auto-end | `call/InCallActivity.kt`, web phone |
 | Auto-end high-confidence scam calls | Not yet: setting shown as disabled | settings |
 | Local processing, no audio to servers | Built: the app has no internet permission | manifest |
-| End-to-end encryption | Not applicable yet. SIM calls and SMS go through the operator and the app cannot encrypt them. Applies if in-app calling is added | — |
+| End-to-end encryption | SIM calls and SMS cannot be encrypted by an app. Web phone: WebRTC calls (DTLS-SRTP) and ECDH + AES-GCM messages | web phone |
 | Lightweight model (quantised, small RAM, battery) | Not yet | see Phase 3 |
 
 ## Phases
@@ -38,9 +38,11 @@ app lives in `android/`. The detector research lives in the rest of this reposit
 2. **Hardening.** Test on 3–4 real phones (one cheap Android, one Samsung, one Pixel, one
    Xiaomi), because OEM dialer behaviour differs. Then add contacts, search, call blocking
    history, MMS and Hindi UI strings.
-3. **On-device voice model.**
+3. **On-device voice model (started).**
+   - aasist5 exported to ONNX: 1.6 MB, scores match PyTorch to 1.4e-6, and it runs in the
+     browser web phone (`docs/WEB_PHONE.md`). Next: the same file in ONNX Runtime Mobile on Android.
    - Export the detector to ONNX or LiteRT.
-   - Quantise it to int8.
+   - Quantise it to int8. Dynamic int8 was tried and rejected: scores up to 3.8 off, and slower.
    - Measure size, RAM, latency and battery on a mid-range phone.
    - Target a verdict after 5 s of speech.
    - aasist5 is small. The XLS-R model is about 300 M parameters, too large for phones without

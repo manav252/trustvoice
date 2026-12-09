@@ -2,7 +2,7 @@
 
     TRUSTVOICE_DATA_ROOT=/data uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 
-Serves the JSON API under /api/v1 and a mobile-friendly test page at /.
+Serves the JSON API under /api/v1, a mobile-friendly test page at / and the web phone at /phone.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
+from backend.app.api.phone import router as phone_router
 from backend.app.api.routes import router
 from backend.app.config import Settings
 from backend.app.services.analysis import AnalysisService
@@ -36,6 +37,7 @@ def create_app(settings: Settings | None = None, service: AnalysisService | None
         lifespan=lifespan,
     )
     app.include_router(router)
+    app.include_router(phone_router)
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:

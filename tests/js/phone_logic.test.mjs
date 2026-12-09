@@ -1,0 +1,61 @@
+// Same cases as the Android unit tests (android/app/src/test/...), run with: node --test tests/js/*.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalise, series, decide, matchScam, voiceVote, analysisWindows, padWindow, median }
+  from "../../backend/app/static/phone/logic.js";
+
+test("normalises Indian formats", () => {
+  assert.equal(normalise("+91 98765 43210"), "9876543210");
+  assert.equal(normalise("09876543210"), "9876543210");
+  assert.equal(normalise(null), "");
+});
+
+test("TRAI series", () => {
+  assert.match(series("1600123456"), /1600/);
+  assert.match(series("+91 1601 234 567"), /1600/);
+  assert.match(series("1401234567"), /140/);
+  assert.equal(series("9876543210"), null);
+});
+
+const stranger = { number: "9876543210", isContact: false, isBlocked: false, userReports: 0 };
+test("spam decisions", () => {
+  assert.equal(decide(stranger).action, "allow");
+  assert.equal(decide({ ...stranger, isBlocked: true }).action, "block");
+  assert.equal(decide({ ...stranger, userReports: 3 }).action, "warn");
+  assert.equal(decide({ ...stranger, userReports: 3 }, { autoBlock: true, blockThreshold: 0.9 }).action, "block");
+  assert.equal(decide({ ...stranger, number: null }).action, "warn");
+  assert.equal(decide({ ...stranger, number: null }, { blockHidden: true }).action, "block");
+  assert.equal(decide({ ...stranger, isContact: true, userReports: 5 }, { autoBlock: true }).action, "allow");
+  const bank = decide({ number: "1600123456", isContact: false, isBlocked: true, userReports: 9, communityScore: 1 },
+    { autoBlock: true, blockThreshold: 0.5 });
+  assert.equal(bank.action, "allow");
+  assert.equal(bank.reasons.length, 0);
+});
+
+test("scam phrases", () => {
+  assert.equal(matchScam("See you at 6 near the station, bring the charger").level, "none");
+  const kyc = matchScam("Dear customer your account will be blocked today. Update your KYC immediately and share the OTP.");
+  assert.equal(kyc.level, "high");
+  assert.ok(kyc.categories.includes("KYC_OTP") && kyc.categories.includes("URGENT_MONEY"));
+  assert.ok(matchScam("Beta jaldi bhejo 10000, paise bhejo abhi").categories.includes("URGENT_MONEY"));
+  assert.ok(matchScam("खेत में खुदाई में सोना मिला है").categories.includes("GOLD_TREASURE"));
+  assert.ok(matchScam("आपके खिलाफ डिजिटल अरेस्ट वारंट है").categories.includes("AUTHORITY"));
+  assert.equal(matchScam("The hotpot place and cupid cafe").level, "none");
+});
+
+test("voice calibration matches research/inference/analyze.py", () => {
+  const cal = { a: 0.5298569885006649, b: -3.7852444761597455, genuine_above_llr: 2.7301, synthetic_below_llr: -0.6218 };
+  assert.equal(voiceVote(cal, 13).vote, "genuine");      // llr 3.10
+  assert.equal(voiceVote(cal, 6).vote, "inconclusive");   // llr -0.61
+  assert.equal(voiceVote(cal, 5).vote, "synthetic");      // llr -1.14
+  assert.ok(Math.abs(voiceVote(cal, 0).chanceReal - 1 / (1 + Math.exp(3.7852444761597455))) < 1e-12);
+});
+
+test("windows and padding match the research analyser", () => {
+  assert.deepEqual(analysisWindows(1000, 64600, 32000), [[0, 1000]]);
+  assert.deepEqual(analysisWindows(100000, 64600, 32000), [[0, 64600], [32000, 96600], [35400, 100000]]);
+  assert.deepEqual(analysisWindows(130000, 64600, 32000), [[0, 64600], [32000, 96600], [64000, 128600], [65400, 130000]]);
+  assert.deepEqual([...padWindow(Float32Array.from([1, 2, 3]), 7)], [1, 2, 3, 1, 2, 3, 1]);
+  assert.equal(median([3, 1, 2]), 2);
+  assert.equal(median([4, 1, 2, 3]), 2.5);
+});
