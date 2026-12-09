@@ -28,7 +28,7 @@ object Prefs {
     }
 
     fun scamPhrasesOn(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SCAM_PHRASES, false)
+        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SCAM_PHRASES, true)
 
     private fun p(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
 

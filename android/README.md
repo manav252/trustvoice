@@ -19,7 +19,7 @@ Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 | Audio file check | On the call screen, **Check an audio file (demo)** plays a recording aloud and checks it as if it were the caller (see "Call audio" below). **Settings → Check a recording** checks a voice note or call recording without a call. |
 | Family alerts | On a high-risk match in a call, every starred contact in the Contacts app gets one SMS: "TrustVoice family alert: Manav (98…) may be on a scam call right now. Caller: 98…. Detected: …. Time …. They were warned and stayed on the call. Please call Manav (98…) to check. If money or an OTP was shared, call 1930 (cyber crime helpline) …". By default only if you are still on the call 20 s after the warning; at most one alert per scam number per day and 3 a day; never for messages (same rules as the web phone). Your name and number for the message are set in Settings. |
 | Auto-end | Optional, off by default. Ends the call 4 s after a high-risk match, only if the caller is not a contact. |
-| Scam phrases in messages | Optional, off by default. Flags messages from unknown senders that contain common Indian scam phrases: lottery, investment, police or court impersonation, KYC or OTP, urgent money, gold find, remote-access apps. Phrases are in English, Hinglish and Hindi, and matching runs on the phone. |
+| Scam phrases in messages | On by default. Flags messages from unknown senders that contain common Indian scam phrases: lottery, investment, police or court impersonation, KYC or OTP, urgent money, gold find, remote-access apps. Phrases are in English, Hinglish and Hindi, and matching runs on the phone. |
 | Settings | Spam, scam and privacy switches, and the list of blocked numbers. |
 
 ## Privacy
