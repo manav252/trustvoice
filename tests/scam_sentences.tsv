@@ -1,0 +1,58 @@
+# Shared scam test sentences for the web phone (tests/js) and Android (ScamPhraseMatcherTest).
+# Expected level for a call from an unknown number, a tab, then the sentence as typed or as the
+# Hindi recogniser writes it. Written for this project; not a labelled dataset.
+# "low" means the check says "Be careful" without a high-risk alert.
+high	aapka bank account hack ho gaya hai
+high	aapka bank account block ho gaya hai
+high	aapka account band ho gaya hai
+high	aapka account freeze ho gaya hai
+high	aapka account suspend ho gaya hai
+high	aapka account band ho jayega
+high	aapke account se paise kat gaye hain
+high	aapka atm card block ho gaya hai
+high	aapka kyc expire ho gaya hai
+high	aapka account compromise ho gaya hai
+high	aapke account mein fraud hua hai
+high	aapka sim band ho jayega
+high	आपका बैंक अकाउंट हैक हो गया है
+high	आपका बैंक अकाउंट ब्लॉक हो गया है
+high	आपका खाता बंद हो गया है
+high	आपका अकाउंट बंद हो गया है
+high	आपका अकाउंट फ्रीज हो गया है
+high	आपका अकाउंट सस्पेंड हो गया है
+high	आपके खाते से पैसे कट गए हैं
+high	आपका एटीएम कार्ड ब्लॉक हो गया है
+high	आपका केवाईसी एक्सपायर हो गया है
+high	आपके अकाउंट में फ्रॉड हुआ है
+high	आपका खाता ब्लॉक कर दिया जाएगा
+high	your bank account has been hacked
+high	your account has been blocked
+high	your account will be suspended
+high	your kyc has expired
+high	there is fraud in your account
+high	i am calling from cyber police
+high	you have won a lottery
+low	maine apna card block karwa diya
+none	aaj bank band hai
+none	mere account mein salary aa gayi
+none	dukaan band hai kal aana
+none	naya sim card liya hai
+none	aapka khana thanda ho gaya
+none	your order has been delivered
+none	aapke ghar ki light band hai
+none	aapka phone band tha kal
+none	aapka account wala form bhar diya
+none	meeting band kar do
+none	card pe naam galat hai
+low	मैंने अपना कार्ड ब्लॉक करवा दिया
+none	आज बैंक बंद है
+none	आपका फोन बंद था कल
+none	आपकी दुकान बंद है क्या
+none	दरवाजा बंद कर दो
+none	कल शाम को मिलते हैं खाना खा लिया क्या
+none	मैं ऑफिस से बात कर रहा हूँ मीटिंग पाँच बजे है
+none	बेटा घर कब आओगे मम्मी याद कर रही है
+none	आज बारिश बहुत हो रही है छाता लेकर जाना
+none	please close the door
+none	your cab has arrived
+none	i will send the account details by email

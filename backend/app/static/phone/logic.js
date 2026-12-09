@@ -133,6 +133,42 @@ export function normaliseText(t) {
   return t.toLowerCase().replace(/ँ/g, "ं").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 }
 
+// Word combinations for claims said in many ways ("aapka account band / freeze / suspend ho gaya
+// hai", "aapke khate se paise kat gaye", "your account has been blocked"). A word from `a` within
+// `gap` words of a word from `b`, in either order, is a weak sign; with a "you/your" word just
+// before or between them, it is a strong claim. Words match whole tokens of the normalised text.
+export const YOU_WORDS = ["aap", "aapka", "aapki", "aapke", "apka", "apke", "apki", "tumhara", "tumhare", "your", "you",
+  "आप", "आपका", "आपकी", "आपके", "तुम्हारा", "तुम्हारे", "तेरा"];
+export const COMBOS = [
+  { category: "BANK_ACCOUNT", gap: 4,
+    a: ["account", "accounts", "khata", "khate", "khaata", "khaate", "card", "atm", "kyc", "upi", "netbanking", "passbook",
+      "अकाउंट", "एकाउंट", "खाता", "खाते", "कार्ड", "एटीएम", "केवाईसी", "यूपीआई", "पासबुक"],
+    b: ["hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise",
+      "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "debit", "debited", "close",
+      "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे",
+      "डेबिट", "सील"] },
+  { category: "AUTHORITY", gap: 3,
+    a: ["sim", "सिम"],
+    b: ["band", "bandh", "block", "blocked", "deactivate", "deactivated", "suspend", "suspended", "बंद", "ब्लॉक", "डीएक्टिवेट", "सस्पेंड"] },
+];
+
+function comboMatches(tokens) {
+  const out = [];
+  for (const c of COMBOS) {
+    const ai = [], bi = [];
+    tokens.forEach((w, i) => { if (c.a.includes(w)) ai.push(i); if (c.b.includes(w)) bi.push(i); });
+    let best = null;
+    for (const i of ai) for (const j of bi) {
+      if (Math.abs(i - j) > c.gap) continue;
+      const start = Math.min(i, j), end = Math.max(i, j);
+      const strong = tokens.slice(Math.max(0, start - 3), end).some((w) => YOU_WORDS.includes(w));
+      if (!best || (strong && !best.strong)) best = { category: c.category, phrase: `${tokens[i]} … ${tokens[j]}`, strong };
+    }
+    if (best) out.push(best);
+  }
+  return out;
+}
+
 // context (calls): {isCall, callerIsContact, callerSeries}. A police or government claim from an
 // ordinary number that is not a saved contact is high risk: real agencies do not arrest people or
 // demand money over a phone call.
@@ -140,6 +176,7 @@ export function matchScam(text, context = {}) {
   if (!text || !text.trim()) return { level: "none", matches: [], categories: [], reasons: [] };
   const t = normaliseText(text);
   const matches = COMPILED.filter((c) => c.re.test(t)).map((c) => ({ category: c.cat, phrase: c.phrase, strong: c.strong }));
+  matches.push(...comboMatches(t.split(" ")));
   const categories = [...new Set(matches.map((m) => m.category))];
   const reasons = [];
   let level = categories.length === 0 ? "none" : "low";

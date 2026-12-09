@@ -12,6 +12,8 @@ import java.util.Locale
  *
  * - A "strong" phrase is a complete scam claim and is high risk on its own.
  * - "Weak" phrases are high risk only together with a second category.
+ * - Word combinations catch claims said in many ways: an account word near a trouble word
+ *   ("aapka account band / freeze / suspend ho gaya hai") is weak, and strong with "you/your".
  * - In a call, a police or government claim from a number that is neither a saved contact nor a
  *   TRAI 1600 number is high risk.
  *
@@ -51,10 +53,27 @@ object ScamPhraseMatcher {
     fun normalise(text: String): String =
         text.lowercase(Locale.ROOT).replace('ँ', 'ं').replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
 
+    private val comboSets = ScamPhrases.COMBOS.map { Triple(it, it.a.toSet(), it.b.toSet()) }
+    private val youWords = ScamPhrases.YOU_WORDS.toSet()
+
+    private fun comboMatches(tokens: List<String>): List<Match> = comboSets.mapNotNull { (c, a, b) ->
+        var best: Match? = null
+        val ai = tokens.indices.filter { tokens[it] in a }
+        val bi = tokens.indices.filter { tokens[it] in b }
+        for (i in ai) for (j in bi) {
+            if (kotlin.math.abs(i - j) > c.gap) continue
+            val start = minOf(i, j)
+            val strong = tokens.subList(maxOf(0, start - 3), maxOf(i, j)).any { it in youWords }
+            if (best == null || (strong && !best.strong)) best = Match(c.category, "${tokens[i]} … ${tokens[j]}", strong)
+        }
+        best
+    }
+
     fun match(text: String?, call: CallContext? = null): Result {
         if (text.isNullOrBlank()) return Result(Level.NONE, emptyList(), emptyList())
         val t = normalise(text)
-        val matches = compiled.filter { it.regex.containsMatchIn(t) }.map { Match(it.category, it.phrase, it.strong) }
+        val matches = compiled.filter { it.regex.containsMatchIn(t) }.map { Match(it.category, it.phrase, it.strong) } +
+            comboMatches(t.split(' '))
         val cats = matches.map { it.category }.toSet()
         val reasons = mutableListOf<String>()
         var level = if (cats.isEmpty()) Level.NONE else Level.LOW

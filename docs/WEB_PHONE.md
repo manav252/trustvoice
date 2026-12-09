@@ -32,9 +32,16 @@ investment, gold or treasure finds, remote-access apps.
   "digital arrest").
 - **Weak** phrases ("OTP", "jaldi paise bhejo") make it high risk only together with a second
   category; alone they show "Be careful".
+- **Word combinations** catch claims said in many ways: an account word (account, khata, card,
+  ATM, KYC, UPI) within four words of a trouble word (hack, block, band, freeze, suspend, fraud,
+  expire, kat) is a weak sign, and a strong one with "aap / aapka / your" next to it. So "aapka
+  account band ho gaya hai", "aapke khate se paise kat gaye" and "your account has been blocked"
+  are all high risk. "SIM band / block" works the same way.
 - **Caller context:** any police, court or government claim from a number that is not in your
   contacts and not a TRAI 1600 number is high risk, because real agencies do not call from
   random mobile numbers.
+- `tests/scam_sentences.tsv` holds the shared test sentences (30 scam, 24 everyday); the web
+  and Android tests must give the expected level for every one.
 - Phrases must start at a word boundary, so "otp" does not match inside other words.
 
 ## Run it (Mac or Linux)

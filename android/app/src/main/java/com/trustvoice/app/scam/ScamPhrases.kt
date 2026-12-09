@@ -13,6 +13,9 @@ enum class Category(val label: String) {
 
 data class Tiers(val strong: List<String>, val weak: List<String>)
 
+/** A word from [a] within [gap] words of a word from [b]; see COMBOS in logic.js. */
+data class Combo(val category: Category, val gap: Int, val a: List<String>, val b: List<String>)
+
 object ScamPhrases {
     val PHRASES: Map<Category, Tiers> = mapOf(
         Category.LOTTERY_PRIZE to Tiers(
@@ -42,6 +45,21 @@ object ScamPhrases {
         Category.REMOTE_ACCESS to Tiers(
             strong = listOf("anydesk", "teamviewer", "quicksupport", "एनीडेस्क", "टीमव्यूअर"),
             weak = listOf("screen share", "install this app", "download this app", "स्क्रीन शेयर", "ऐप डाउनलोड"),
+        ),
+    )
+
+    val YOU_WORDS: List<String> = listOf("aap", "aapka", "aapki", "aapke", "apka", "apke", "apki", "tumhara", "tumhare", "your", "you", "आप", "आपका", "आपकी", "आपके", "तुम्हारा", "तुम्हारे", "तेरा")
+
+    val COMBOS: List<Combo> = listOf(
+        Combo(
+            Category.BANK_ACCOUNT, gap = 4,
+            a = listOf("account", "accounts", "khata", "khate", "khaata", "khaate", "card", "atm", "kyc", "upi", "netbanking", "passbook", "अकाउंट", "एकाउंट", "खाता", "खाते", "कार्ड", "एटीएम", "केवाईसी", "यूपीआई", "पासबुक"),
+            b = listOf("hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise", "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "debit", "debited", "close", "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "डेबिट", "सील"),
+        ),
+        Combo(
+            Category.AUTHORITY, gap = 3,
+            a = listOf("sim", "सिम"),
+            b = listOf("band", "bandh", "block", "blocked", "deactivate", "deactivated", "suspend", "suspended", "बंद", "ब्लॉक", "डीएक्टिवेट", "सस्पेंड"),
         ),
     )
 }

@@ -54,4 +54,12 @@ class ScamPhraseMatcherTest {
         assertEquals(Level.LOW, ScamPhraseMatcher.match(t, CallContext(false, "Bank, financial or government (TRAI 1600)")).level)
         assertEquals(Level.LOW, ScamPhraseMatcher.match("जल्दी पैसे भेजो", unknown).level)
     }
+
+    /** The same file the web phone tests read, so both apps must agree sentence by sentence. */
+    @Test fun sharedSentences() {
+        val rows = java.io.File("../../tests/scam_sentences.tsv").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+        assertTrue(rows.size >= 50)
+        for ((level, text) in rows) assertEquals(text, Level.valueOf(level.uppercase()), ScamPhraseMatcher.match(text, unknown).level)
+    }
 }

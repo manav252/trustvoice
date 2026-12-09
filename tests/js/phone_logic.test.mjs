@@ -84,3 +84,12 @@ test("Android phrase list is generated from logic.js and up to date", async () =
   const { kotlinSource, KOTLIN_PATH } = await import("../../scripts/export_scam_phrases.mjs");
   assert.equal(readFileSync(KOTLIN_PATH, "utf8"), kotlinSource(), "run node scripts/export_scam_phrases.mjs");
 });
+
+test("shared scam sentences (tests/scam_sentences.tsv), also run by the Android tests", async () => {
+  const { readFileSync } = await import("node:fs");
+  const rows = readFileSync(new URL("../scam_sentences.tsv", import.meta.url), "utf8").split("\n")
+    .filter((l) => l && !l.startsWith("#")).map((l) => l.split("\t"));
+  assert.ok(rows.length >= 50);
+  const call = { isCall: true, callerIsContact: false, callerSeries: null };
+  for (const [level, text] of rows) assert.equal(matchScam(text, call).level, level, text);
+});
