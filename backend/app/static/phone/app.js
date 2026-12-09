@@ -646,7 +646,8 @@ function keypadKeys(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if (t === $("dialNumber")) return;
-  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  // A text box only counts if it can be seen: Safari keeps the focus in a box on a hidden tab.
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && t.getClientRects().length) return;
   const k = e.key;
   if (/^[0-9*#+]$/.test(k)) dialPress(k);
   else if (k === "Backspace" || k === "Delete") dialDelete();
@@ -663,6 +664,9 @@ function showTab(name) {
   for (const t of document.querySelectorAll(".tab")) t.hidden = t.id !== `tab-${name}`;
   $("tabTitle").textContent = TITLES[name];
   if (name === "settings") renderSettings();
+  // On a computer, put the cursor in the number box so typing goes straight there.
+  // Not on touch screens, where it would pop up the on-screen keyboard.
+  if (name === "keypad" && matchMedia("(hover: hover) and (pointer: fine)").matches) $("dialNumber").focus();
 }
 
 function wire() {
