@@ -56,7 +56,7 @@ export function decide({ number, isContact, isBlocked, userReports, communitySco
 }
 
 // Shown in Settings so a tester can tell which rules a browser is running. Bump when rules change.
-export const RULES_VERSION = "2026-12-09.9";
+export const RULES_VERSION = "2026-12-09.10";
 
 // --- Scam phrases ---------------------------------------------------------------------------------
 // Fixed phrase lists in English, Hinglish (typed) and Devanagari (what the Hindi speech recogniser

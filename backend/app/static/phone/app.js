@@ -338,6 +338,7 @@ function endCall(outcome, quiet, message) {
   if (!call) return;
   const c = call; call = null;
   clearTimeout(c.ringTimer); clearInterval(c.timer); clearTimeout(c.familyTimer);
+  if (c.familyTimer && !(c.alerted || []).length) toast("The call ended within 20 s of the warning, so your favourites were not alerted.");
   c.check && c.check.stop();
   c.speech && c.speech.stop();
   c.capture && c.capture.stop();
@@ -433,22 +434,36 @@ function onScam(u) {
 
 // Family alerts (see FAMILY in logic.js): once per call, by default only if the person is still on
 // the call FAMILY.delayMs after the warning, at most once per scam number per day and a few a day.
+// Favourites to alert about this call: never yourself, and never the caller (in a two-tab test
+// the caller is often your only favourite).
+const familyFor = (c) => contacts().filter((x) => x.fav && ![me, normalise(c.peer)].includes(normalise(x.number)));
+
 function scheduleFamily(what) {
   const c = call;
-  if (!c || !settings().familyAlert || c.familyScheduled) return;
-  if (!contacts().some((x) => x.fav && normalise(x.number) !== me)) return;
+  if (!c || c.familyScheduled) return;
   c.familyScheduled = true;
+  const NOTE = "Your favourites";
+  if (!settings().familyAlert) { addAlertNote("Your favourites are not alerted: family alerts are off in Settings.", NOTE); return; }
+  if (!familyFor(c).length) {
+    const callerIsFav = contacts().some((x) => x.fav && normalise(x.number) === normalise(c.peer));
+    addAlertNote(callerIsFav
+      ? "Your favourites are not alerted: the caller is your only favourite. Star another contact to test family alerts."
+      : "Your favourites are not alerted: you have no favourites. Star a contact in Contacts.", NOTE);
+    return;
+  }
+  const allowed = familyAlertAllowed(store.get("familyLog", []), normalise(c.peer), Date.now());
+  if (!allowed.ok) { addAlertNote(`Your favourites are not alerted: ${allowed.reason}.`, NOTE); return; }
   if (settings().familyWhen === "now") { alertFamily(c, what, false); return; }
-  addAlertNote(`Your favourites will be alerted if you stay on the call for ${FAMILY.delayMs / 1000} more seconds.`, "Your favourites will");
+  addAlertNote(`Your favourites will be alerted if you stay on the call for ${FAMILY.delayMs / 1000} more seconds.`, NOTE);
   c.familyTimer = setTimeout(() => { if (call === c) alertFamily(c, what, true); }, FAMILY.delayMs);
 }
 
 async function alertFamily(c, what, stayed) {
-  const favs = contacts().filter((x) => x.fav && normalise(x.number) !== me);
+  const favs = familyFor(c);
   if (!favs.length) return;
   const log = store.get("familyLog", []);
   const allowed = familyAlertAllowed(log, normalise(c.peer), Date.now());
-  if (!allowed.ok) { if (call === c) addAlertNote(`Favourites not alerted: ${allowed.reason}.`, "Your favourites will"); return; }
+  if (!allowed.ok) { if (call === c) addAlertNote(`Your favourites are not alerted: ${allowed.reason}.`, "Your favourites"); return; }
   c.alerted ||= [];
   const who = settings().myName ? `${settings().myName} (${me})` : me;
   const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -463,7 +478,8 @@ async function alertFamily(c, what, stayed) {
   if (sent) {
     store.set("familyLog", [...log.filter((e) => Date.now() - e.at < FAMILY.perCallerMs), { peer: normalise(c.peer), at: Date.now() }]);
     toast(`Alert sent to ${sent} favourite${sent > 1 ? "s" : ""}.`);
-    if (call === c) addAlertNote(`Family alert sent to ${sent} favourite${sent > 1 ? "s" : ""}.`, "Your favourites will");
+    renderFamilyStatus();
+    if (call === c) addAlertNote(`Your favourites were alerted (${sent}).`, "Your favourites");
   }
 }
 
@@ -649,8 +665,17 @@ function renderContacts() {
   });
 }
 
+function renderFamilyStatus() {
+  const now = Date.now();
+  const recent = store.get("familyLog", []).filter((e) => now - e.at < FAMILY.perCallerMs);
+  const p = $("familyStatus"); if (!p) return;
+  p.textContent = `Alerts in the last 24 hours: ${recent.length} of ${FAMILY.dailyMax}` +
+    (recent.length ? ` (about ${recent.map((e) => `${e.peer} at ${new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`).join(", ")})` : "") + ".";
+}
+
 function renderSettings() {
   const s = settings();
+  renderFamilyStatus();
   $("setAutoBlock").checked = s.autoBlock; $("setThreshold").value = s.threshold; $("thrOut").textContent = ` ${s.threshold}%`;
   $("setThreshold").disabled = !s.autoBlock; $("setBlockHidden").checked = s.blockHidden;
   $("setVoice").checked = s.voice; $("setSpeech").checked = s.speech; $("setAutoEnd").checked = s.autoEnd;
@@ -794,6 +819,7 @@ function wire() {
   $("setSpeech").onchange = (e) => saveSetting("speech", e.target.checked);
   $("rulesVersion").textContent = `Scam rules version ${RULES_VERSION}`;
   $("setFamily").onchange = (e) => saveSetting("familyAlert", e.target.checked);
+  $("familyReset").onclick = () => { if (confirm("Clear the family alert history? Use this to test again.")) { store.set("familyLog", []); renderFamilyStatus(); } };
   $("setFamilyWhen").onchange = (e) => saveSetting("familyWhen", e.target.value);
   $("setMyName").oninput = (e) => saveSetting("myName", e.target.value.trim().slice(0, 40));
   $("resetAll").onclick = () => {
