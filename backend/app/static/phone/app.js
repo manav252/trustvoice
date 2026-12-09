@@ -582,10 +582,37 @@ function renderThread() {
       li.append(el("span", "badge warn", prefix + scam.categories.map((c) => CATEGORIES[c]).join(", ")), el("br"));
     }
     li.append(document.createTextNode(m.text));
-    li.append(el("div", "meta", fmtTime(m.at)));
+    const meta = el("div", "meta", fmtTime(m.at));
+    const del = el("button", "msgdel", "Delete");
+    del.type = "button";
+    del.setAttribute("aria-label", "Delete this message");
+    del.onclick = () => deleteMessage(openThread, m.at, m.text);
+    meta.append(del);
+    li.append(meta);
     list.append(li);
   }
   list.scrollTop = list.scrollHeight;
+}
+
+// Deleting removes the message from this browser only. The other phone keeps its copy,
+// as with SMS: the server never stored it.
+function deleteMessage(n, at, text) {
+  if (!confirm("Delete this message from this phone?")) return;
+  const t = threads();
+  const msgs = t[n] || [];
+  const i = msgs.findIndex((m) => m.at === at && m.text === text);
+  if (i < 0) return;
+  msgs.splice(i, 1);
+  if (msgs.length) t[n] = msgs; else delete t[n];
+  store.set("threads", t);
+  renderThread(); renderThreads();
+}
+
+function deleteThread(n) {
+  if (!n || !confirm(`Delete the whole conversation with ${contactName(n) || n} from this phone?`)) return;
+  const t = threads(); delete t[n]; store.set("threads", t);
+  $("thread").hidden = true; openThread = null;
+  renderThreads();
 }
 
 function renderContacts() {
@@ -633,7 +660,8 @@ function updateDialInfo() {
 }
 
 // The computer keyboard works on the keypad: digits, * # +, Backspace deletes, Enter calls,
-// Escape clears. Only while the keypad is showing and no other text box has the focus.
+// Escape clears. A digit typed on another tab opens the keypad. Never while a text box
+// someone can see has the focus, or on the call and message screens.
 function dialPress(k) { $("dialNumber").value += k; flashKey(k); updateDialInfo(); }
 function dialDelete() { $("dialNumber").value = $("dialNumber").value.slice(0, -1); flashKey("del"); updateDialInfo(); }
 function flashKey(k) {
@@ -642,13 +670,18 @@ function flashKey(k) {
   b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 120);
 }
 function keypadKeys(e) {
-  if ($("tab-keypad").hidden || $("main").hidden || !$("call").hidden || !$("thread").hidden) return;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($("main").hidden || !$("call").hidden || !$("thread").hidden) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   const t = e.target;
   if (t === $("dialNumber")) return;
   // A text box only counts if it can be seen: Safari keeps the focus in a box on a hidden tab.
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && t.getClientRects().length) return;
   const k = e.key;
+  if ($("tab-keypad").hidden) {
+    // Typing a number on any other tab opens the keypad with it.
+    if (!/^[0-9+]$/.test(k)) return;
+    showTab("keypad"); $("dialNumber").value = "";
+  }
   if (/^[0-9*#+]$/.test(k)) dialPress(k);
   else if (k === "Backspace" || k === "Delete") dialDelete();
   else if (k === "Enter") $("dialCall").click();
@@ -700,6 +733,7 @@ function wire() {
 
   $("threadBack").onclick = () => { openThread = null; $("thread").hidden = true; renderThreads(); };
   $("threadCall").onclick = () => openThread && startCall(openThread);
+  $("threadDelete").onclick = () => deleteThread(openThread);
   $("msgForm").onsubmit = async (e) => {
     e.preventDefault();
     const text = $("msgInput").value.trim();

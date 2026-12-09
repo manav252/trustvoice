@@ -94,7 +94,10 @@ button.call svg { width: 28px; height: 28px; }
 .msgs li { max-width: 80%; padding: 10px 12px; border-radius: 16px; }
 .msgs li.in { align-self: flex-start; background: var(--bubble-in); }
 .msgs li.out { align-self: flex-end; background: var(--bubble-out); }
-.msgs .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.msgs .meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 10px; align-items: center; }
+.msgs .msgdel { font-size: 11px; padding: 0; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.msgs .msgdel:hover { color: var(--warn); }
+@media (hover: hover) { .msgs .msgdel { visibility: hidden; } .msgs li:hover .msgdel, .msgs .msgdel:focus { visibility: visible; } }
 .msgs .badge { display: inline-block; margin-bottom: 6px; white-space: normal; }
 .composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
 
