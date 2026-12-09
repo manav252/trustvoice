@@ -48,22 +48,23 @@ class SettingsFragment : PreferenceFragmentCompat() {
     /** Checks a file for scam phrases as an unknown caller's speech. Nothing is kept. */
     private fun checkRecording(uri: Uri) {
         val ctx = requireContext().applicationContext
-        if (!SpeechModel.isBundled(ctx)) { show(getString(R.string.scam_no_model)); return }
+        val langs = SpeechModel.bundled(ctx)
+        if (langs.isEmpty()) { show(getString(R.string.scam_no_model)); return }
         val progress = AlertDialog.Builder(requireContext()).setMessage("Checking the recording on this phone…").setCancelable(false).show()
         val main = Handler(Looper.getMainLooper())
         Thread {
             val message = try {
                 val listener = ScamListener(CallContext(callerIsContact = false, callerSeries = null)) {}
-                SpeechModel.recognizer(ctx).use { rec ->
-                    FileFeed(ctx, uri, play = false).run { buf, n ->
-                        if (rec.acceptWaveForm(buf, n)) listener.onText(SpeechModel.text(rec.result, true), true)
-                        else listener.onText(SpeechModel.text(rec.partialResult, false), false)
-                    }
-                    listener.onText(SpeechModel.text(rec.finalResult, true), true)
+                val recs = langs.associateWith { SpeechModel.recognizer(ctx, it) }
+                try {
+                    FileFeed(ctx, uri, play = false).run { buf, n -> SpeechModel.feed(recs, buf, n, listener) }
+                    SpeechModel.finish(recs, listener)
+                } finally {
+                    recs.values.forEach { it.close() }
                 }
                 val best = listener.best
                 when (best?.level) {
-                    null, Level.NONE -> "No scam phrases found. This check knows a fixed list of Hindi and Hinglish scam claims; a clean result does not prove a call is safe."
+                    null, Level.NONE -> "No scam phrases found. This check knows a fixed list of Hindi, Hinglish and English scam claims; a clean result does not prove a call is safe."
                     Level.LOW -> "Be careful: " + best.categories.joinToString(", ") { it.label } + "."
                     Level.HIGH -> "Possible scam: " + (best.categories.map { it.label } + best.reasons).joinToString(". ") + "."
                 }

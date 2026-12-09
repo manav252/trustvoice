@@ -32,6 +32,7 @@ MODEL_FILES = {
     "aasist5.onnx": "aasist5_onnx",
     "meta.json": "aasist5_onnx",
     "vosk-model-small-hi-0.22.tar.gz": "vosk",
+    "vosk-model-small-en-in-0.4.tar.gz": "vosk",
 }
 VENDOR_FILES = {
     "ort.wasm.min.js",

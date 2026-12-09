@@ -31,13 +31,13 @@
     <string name="scam_check_title">Scam phrase check</string>
     <string name="scam_use_file">Check an audio file (demo)</string>
     <string name="scam_off">Off in settings.</string>
-    <string name="scam_loading">Loading the Hindi speech model…</string>
-    <string name="scam_listening">Listening for scam phrases on this phone. Nothing is recorded or stored.</string>
+    <string name="scam_loading">Loading the Hindi and English speech models…</string>
+    <string name="scam_listening">Listening for scam phrases (%1$s) on this phone. Nothing is recorded or stored.</string>
     <string name="scam_no_audio">No call audio is reaching the app. Android gives the caller\'s audio on SIM calls only to system apps. Use an audio file to show the check.</string>
     <string name="scam_playing">Playing the audio file and checking it.</string>
     <string name="scam_file_done">Audio file finished.</string>
     <string name="scam_no_permission">Allow the microphone in setup, or check an audio file.</string>
-    <string name="scam_no_model">The Hindi speech model is not in this build. See android/README.md.</string>
+    <string name="scam_no_model">The speech models are not in this build. See android/README.md.</string>
     <string name="scam_error">The speech check stopped: %1$s</string>
     <string name="scam_badge_ready">Ready</string>
     <string name="scam_badge_listening">Listening</string>

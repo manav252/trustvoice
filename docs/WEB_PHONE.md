@@ -13,7 +13,7 @@ can call and message each other, with the AI-voice check running in the browser.
 | Check a recording | Upload a voice note. It is decoded at 16 kHz and scored with the research file rule (median of windows) in the browser; nothing is uploaded. |
 | Messages | End-to-end encrypted: ECDH P-256 key agreement, then AES-GCM. The server relays ciphertext only and shows a safety number to compare. A key change triggers a warning (trust on first use). |
 | Scam phrases in messages | Checked on received messages from numbers not in your contacts. |
-| Scam phrases in calls | The caller's speech is recognised in the browser by Vosk (vosk-browser 0.0.8 with `vosk-model-small-hi-0.22`, both Apache-2.0, 42 MB) and matched against the phrase lists in `logic.js`. The text is kept in memory for the last two sentences only and never stored or sent. Hindi and Hinglish only. |
+| Scam phrases in calls | The caller's speech is recognised in the browser by two Vosk recognisers on the same audio (vosk-browser 0.0.8; `vosk-model-small-hi-0.22` for Hindi and Hinglish, 42 MB, and `vosk-model-small-en-in-0.4` for Indian English, 36 MB; all Apache-2.0) and matched against the phrase lists in `logic.js`. Each recogniser keeps only its last two sentences in memory; nothing is stored or sent. |
 | Family alerts | Star contacts as favourites. When a call is flagged as a possible scam (or the voice is synthetic twice in a row), each favourite gets one end-to-end encrypted message with your name and number, the caller's number, what was detected and the time. Once per call. |
 | Caller ID and spam | The same rules as the Android app (`logic.js` is a port of `SpamDecider`, `NumberRules` and `ScamPhraseMatcher`): contacts, block list, reports, auto-block threshold and the TRAI 1600/140 exemptions. |
 | Call log and contacts | Stored only in that browser, per number. |
@@ -37,6 +37,10 @@ investment, gold or treasure finds, remote-access apps.
   expire, kat) is a weak sign, and a strong one with "aap / aapka / your" next to it. So "aapka
   account band ho gaya hai", "aapke khate se paise kat gaye" and "your account has been blocked"
   are all high risk. "SIM band / block" works the same way.
+- **Spelled-out letters** from the English recogniser are joined ("o t p" becomes "otp", "k y c"
+  becomes "kyc").
+- **Service cut-off threats** ("your number will be disconnected", "bijli kat jayegi") are their
+  own category.
 - **Caller context:** any police, court or government claim from a number that is not in your
   contacts and not a TRAI 1600 number is high risk, because real agencies do not call from
   random mobile numbers.
@@ -53,7 +57,7 @@ You need the project environment, the aasist5 weights already set up for the mai
 git fetch origin && git checkout android-app
 pip install onnx==1.23.2
 bash scripts/fetch_web_vendor.sh                 # ONNX Runtime Web and vosk-browser, gitignored
-bash scripts/fetch_vosk_model.sh                 # Hindi speech model, 42 MB, MD5-checked
+bash scripts/fetch_vosk_model.sh                 # Hindi and Indian-English speech models, 78 MB, MD5-checked
 python scripts/export_aasist5_onnx.py            # writes $TRUSTVOICE_DATA_ROOT/models/aasist5_onnx/
 uvicorn backend.app.main:app --port 8000
 ```
@@ -88,6 +92,19 @@ Scam phrases and family alerts (three browsers: caller, callee, a favourite):
 | Family alert | The favourite received the encrypted alert with the caller's number. |
 | Live call, normal Hindi conversation | Not flagged. |
 
+English (same three browsers, Indian-English model added):
+
+| Check | Result |
+|---|---|
+| Recognised text, 20 English scam and 12 normal sentences, three Piper voices (US and UK English; Piper has no Indian-English voice) | 44 of 60 scam clips high risk, 5 "Be careful", 11 missed; 0 of 36 normal clips flagged. The misses are mostly recognition errors ("guaranteed" heard as "karen cheat", "AnyDesk" as "any dusk"), worst on the US female voice. |
+| Hindi clips through the English recogniser | No false alarms on the 15 normal Hindi clips; Hindi results unchanged (30/30 flagged). |
+| Live call, English scam sentences as the caller's voice | "Possible scam" 14.5 s after answering (bank account and police categories, unknown-number police rule), warning shown, favourite received the alert. |
+| Live call, normal English conversation | Not flagged. |
+| Live Hindi scam call with both recognisers running | Unchanged: "Possible scam" 8.7 s after answering. |
+
+The Indian-English model's published word error rate is 49 % on NPTEL lecture speech, much
+higher than the Hindi model's. Expect more misses on real English calls than on Hindi ones.
+
 These sentences were spoken by a TTS voice, which Vosk recognises almost perfectly. Real callers,
 accents, noise and phone audio will lower recognition; Vosk publishes 15–39 % word error rate
 for this model. Needs testing with real recorded calls.
@@ -100,7 +117,7 @@ This is one clip pair, not an evaluation; it shows the pipeline works, not how a
 ## Limits
 
 - **Family alerts are in-app messages, not SMS.** A browser cannot send SMS. On Android the app can send a real SMS with the user's permission; on the web it would need a paid SMS gateway.
-- **Hindi speech only.** English, Marathi, Gujarati and other languages need their own Vosk models and phrase lists.
+- **Hindi, Hinglish and English only.** Marathi, Gujarati, Tamil and other languages need their own Vosk models and phrase lists. Two recognisers use about twice the processing of one.
 - **SIM calls are not covered.** This web phone only covers calls made through it. Calls from ordinary phone numbers still need one of the call-audio routes in `CALLING_APP_PLAN.md`.
 - **No NAT traversal.** Calls across different networks would need STUN and TURN servers.
 - **Wideband calibration only.** Narrowband routing for recordings is not implemented in the browser yet.
@@ -120,7 +137,9 @@ backend/app/static/phone/detector-worker.js   ONNX Runtime Web inference
 backend/app/static/phone/capture-worklet.js   audio capture from the call
 scripts/export_aasist5_onnx.py         ONNX export with parity check
 scripts/fetch_web_vendor.sh            ONNX Runtime Web and vosk-browser (pinned, integrity-checked)
-scripts/fetch_vosk_model.sh            Vosk Hindi model download (MD5-checked)
+scripts/fetch_vosk_model.sh            Vosk Hindi and Indian-English model downloads (MD5-checked)
+scripts/export_scam_phrases.mjs        writes the phrase lists into the Android app
+tests/scam_sentences.tsv               shared Hindi, Hinglish and English test sentences
 backend/tests/test_phone.py            relay tests
 tests/js/phone_logic.test.mjs          logic tests (node --test tests/js/*.test.mjs)
 ```

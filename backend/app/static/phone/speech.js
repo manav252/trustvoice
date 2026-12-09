@@ -1,13 +1,18 @@
 // Scam-phrase check on the other person's speech, on this device.
 //
-// A small Hindi speech recogniser (Vosk, vosk-model-small-hi-0.22, Apache-2.0) runs in a worker in
-// this browser. Its text is matched against the fixed scam phrase lists in logic.js and then
+// Small speech recognisers (Vosk: vosk-model-small-hi-0.22 for Hindi and Hinglish,
+// vosk-model-small-en-in-0.4 for Indian English, both Apache-2.0) run in workers in this browser. Its text is matched against the fixed scam phrase lists in logic.js and then
 // dropped: only the last few seconds are held in memory to match phrases that span two results,
 // nothing is stored, shown or sent. The user sees which scam categories matched.
 import { matchScam } from "./logic.js";
 
-let modelPromise = null;
-const MODEL_URL = "/phone/model/vosk-model-small-hi-0.22.tar.gz";
+// Two small recognisers on the same audio: Hindi (also writes Hinglish, as Devanagari) and Indian
+// English. Each keeps its own short text window; their matches are merged.
+export const LANGS = [
+  { id: "hi", label: "Hindi", url: "/phone/model/vosk-model-small-hi-0.22.tar.gz" },
+  { id: "en", label: "English", url: "/phone/model/vosk-model-small-en-in-0.4.tar.gz" },
+];
+const models = new Map();
 
 async function loadScript(src) {
   if (window.Vosk) return;
@@ -18,15 +23,19 @@ async function loadScript(src) {
   });
 }
 
-export function loadSpeechModel() {
-  modelPromise ??= (async () => {
-    const head = await fetch(MODEL_URL, { method: "HEAD" });
-    if (!head.ok) throw new Error("Hindi speech model not installed on the server (run scripts/fetch_vosk_model.sh)");
-    await loadScript("/phone/vendor/vosk.js");
-    return window.Vosk.createModel(MODEL_URL, -1);
-  })();
-  modelPromise.catch(() => { modelPromise = null; });
-  return modelPromise;
+// Resolves to the model, or null if this model is not installed on the server.
+export function loadSpeechModel(lang) {
+  if (!models.has(lang.id)) {
+    const p = (async () => {
+      const head = await fetch(lang.url, { method: "HEAD" });
+      if (!head.ok) return null;
+      await loadScript("/phone/vendor/vosk.js");
+      return window.Vosk.createModel(lang.url, -1);
+    })();
+    p.catch(() => models.delete(lang.id));
+    models.set(lang.id, p);
+  }
+  return models.get(lang.id);
 }
 
 // onUpdate receives {state: "loading"|"listening"|"match"|"error", level, categories, reasons, error}.
@@ -36,34 +45,45 @@ export class ScamSpeechCheck {
     this.onUpdate = onUpdate;
     this.context = { isCall: true, ...context };
     this.stopped = false;
-    this.recent = [];       // last final results (text), at most RECENT_RESULTS
-    this.partial = "";
-    this.best = null;       // strongest match so far in this call
+    this.recs = [];
+    this.windows = new Map(); // lang -> {recent: [last final results], partial}
+    this.best = null;         // strongest match so far in this call, across languages
   }
 
   async start(capture) {
     this.onUpdate({ state: "loading" });
-    let model;
-    try { model = await loadSpeechModel(); } catch (e) { this.onUpdate({ state: "error", error: e.message }); return; }
+    const loaded = await Promise.all(LANGS.map((l) => loadSpeechModel(l).then((m) => [l, m], (e) => [l, null, e])));
     if (this.stopped) return;
-    this.rec = new model.KaldiRecognizer(16000);
-    this.rec.on("result", (m) => this.onText(m.result && m.result.text, true));
-    this.rec.on("partialresult", (m) => this.onText(m.result && m.result.partial, false));
-    this.unsub = capture.subscribe((x) => { if (!this.stopped) this.rec.acceptWaveformFloat(x, 16000); });
-    this.onUpdate({ state: "listening" });
+    const ready = loaded.filter(([, m]) => m);
+    if (!ready.length) {
+      this.onUpdate({ state: "error", error: "Speech models not installed on the server (run scripts/fetch_vosk_model.sh)" });
+      return;
+    }
+    for (const [lang, model] of ready) {
+      const rec = new model.KaldiRecognizer(16000);
+      this.windows.set(lang.id, { recent: [], partial: "" });
+      rec.on("result", (m) => this.onText(lang.id, m.result && m.result.text, true));
+      rec.on("partialresult", (m) => this.onText(lang.id, m.result && m.result.partial, false));
+      this.recs.push(rec);
+    }
+    this.unsub = capture.subscribe((x) => {
+      if (this.stopped) return;
+      for (const rec of this.recs) rec.acceptWaveformFloat(x, 16000);
+    });
+    this.onUpdate({ state: "listening", languages: ready.map(([l]) => l.label) });
   }
 
-  onText(text, final) {
+  onText(lang, text, final) {
     if (this.stopped) return;
+    const w = this.windows.get(lang);
     if (final) {
-      if (text) this.recent.push(text);
-      if (this.recent.length > 2) this.recent.shift();
-      this.partial = "";
+      if (text) w.recent.push(text);
+      if (w.recent.length > 2) w.recent.shift();
+      w.partial = "";
     } else {
-      this.partial = text || "";
+      w.partial = text || "";
     }
-    const window = [...this.recent, this.partial].join(" ");
-    const r = matchScam(window, this.context);
+    const r = matchScam([...w.recent, w.partial].join(" "), this.context);
     if (r.level === "none") return;
     const rank = { low: 1, high: 2 };
     const merged = new Set([...(this.best ? this.best.categories : []), ...r.categories]);
@@ -77,7 +97,7 @@ export class ScamSpeechCheck {
   stop() {
     this.stopped = true;
     this.unsub && this.unsub();
-    try { this.rec && this.rec.remove(); } catch {}
-    this.recent = []; this.partial = "";
+    for (const rec of this.recs) { try { rec.remove(); } catch {} }
+    this.recs = []; this.windows.clear();
   }
 }

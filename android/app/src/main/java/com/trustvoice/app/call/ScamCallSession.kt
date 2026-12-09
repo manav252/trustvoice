@@ -26,7 +26,7 @@ import com.trustvoice.app.util.Prefs
  * Scam-phrase check for the current call. Lives as long as the call, not the call screen.
  *
  * Audio comes from the microphone, or from an audio file the user picks (for demos and for
- * checking a recorded call). The Hindi speech recogniser turns it into text on the phone, the
+ * checking a recorded call). Hindi and English speech recognisers turn it into text on the phone, the
  * phrase matcher checks it, and the text is dropped. On the first high-risk match the user is
  * warned, favourites get one SMS, and the call can be ended if the caller is not a contact.
  */
@@ -39,6 +39,7 @@ object ScamCallSession {
         val alertsSent: Int = -1, // -1: not sent; otherwise how many favourites got the SMS
         val autoEnding: Boolean = false,
         val error: String? = null,
+        val languages: List<String> = emptyList(),
     )
 
     fun interface Listener { fun onScamState(state: State) }
@@ -107,18 +108,19 @@ object ScamCallSession {
         feed?.stop()
         val previous = worker
         feed = f
-        if (!SpeechModel.isBundled(appContext)) { update { it.copy(status = Status.NO_MODEL) }; return }
+        val langs = SpeechModel.bundled(appContext)
+        if (langs.isEmpty()) { update { it.copy(status = Status.NO_MODEL) }; return }
         update { it.copy(status = Status.LOADING, error = null) }
         worker = Thread({
             previous?.join(2_000)
             try {
-                SpeechModel.recognizer(appContext).use { rec ->
-                    update { it.copy(status = if (f is FileFeed) Status.PLAYING_FILE else Status.LISTENING) }
+                val recs = langs.associateWith { SpeechModel.recognizer(appContext, it) }
+                try {
+                    update { it.copy(status = if (f is FileFeed) Status.PLAYING_FILE else Status.LISTENING, languages = langs.map { l -> l.label }) }
                     var lastNoAudio = false
                     f.run { buf, n ->
                         val l = listener ?: return@run
-                        if (rec.acceptWaveForm(buf, n)) l.onText(SpeechModel.text(rec.result, true), true)
-                        else l.onText(SpeechModel.text(rec.partialResult, false), false)
+                        SpeechModel.feed(recs, buf, n, l)
                         if (f is MicFeed) {
                             val silent = f.silentSeconds >= 6
                             if (silent != lastNoAudio) {
@@ -127,7 +129,9 @@ object ScamCallSession {
                             }
                         }
                     }
-                    listener?.onText(SpeechModel.text(rec.finalResult, true), true)
+                    listener?.let { SpeechModel.finish(recs, it) }
+                } finally {
+                    recs.values.forEach { it.close() }
                 }
                 if (f is FileFeed && feed === f) update { it.copy(status = Status.FILE_DONE) }
             } catch (e: Exception) {

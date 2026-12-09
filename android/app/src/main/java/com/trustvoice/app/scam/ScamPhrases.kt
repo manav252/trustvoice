@@ -9,6 +9,7 @@ enum class Category(val label: String) {
     URGENT_MONEY("Urgent money request"),
     GOLD_TREASURE("Gold or treasure find"),
     REMOTE_ACCESS("Remote-access app"),
+    SERVICE_CUT("Electricity or mobile service cut-off"),
 }
 
 data class Tiers(val strong: List<String>, val weak: List<String>)
@@ -27,8 +28,8 @@ object ScamPhrases {
             weak = listOf("high returns", "stock tips", "trading group", "crypto", "task based job", "work from home earn", "निवेश", "मुनाफा", "गारंटी", "ट्रेडिंग", "क्रिप्टो"),
         ),
         Category.AUTHORITY to Tiers(
-            strong = listOf("digital arrest", "arrest warrant", "cyber police", "cyber cell", "cbi officer", "crime branch", "drugs in your parcel", "your sim will be blocked", "डिजिटल अरेस्ट", "साइबर पुलिस", "साइबर सेल", "सीबीआई ऑफिसर", "सीबीआई से", "क्राइम ब्रांच", "गिरफ्तारी का वारंट", "अरेस्ट वारंट", "पार्सल में ड्रग्स"),
-            weak = listOf("cbi", "narcotics", "customs", "court notice", "police case", "income tax notice", "trai", "fedex parcel", "पुलिस", "सीबीआई", "गिरफ्तार", "गिरफ्तारी", "वारंट", "नारकोटिक्स", "कस्टम", "कोर्ट", "इनकम टैक्स"),
+            strong = listOf("digital arrest", "arrest warrant", "cyber police", "cyber cell", "cbi officer", "crime branch", "drugs in your parcel", "your sim will be blocked", "डिजिटल अरेस्ट", "साइबर पुलिस", "साइबर सेल", "सीबीआई ऑफिसर", "सीबीआई से", "क्राइम ब्रांच", "गिरफ्तारी का वारंट", "अरेस्ट वारंट", "पार्सल में ड्रग्स", "money laundering", "seized by customs", "case registered against you", "मनी लॉन्ड्रिंग"),
+            weak = listOf("cbi", "narcotics", "customs", "court notice", "police case", "income tax notice", "trai", "fedex parcel", "police", "arrest", "warrant", "court", "seized", "aadhaar", "income tax", "पुलिस", "सीबीआई", "गिरफ्तार", "गिरफ्तारी", "वारंट", "नारकोटिक्स", "कस्टम", "कोर्ट", "इनकम टैक्स"),
         ),
         Category.BANK_ACCOUNT to Tiers(
             strong = listOf("account hack", "account hacked", "account will be blocked", "account blocked", "share the otp", "share otp", "otp batao", "otp bataiye", "otp bata do", "update your kyc", "khata band", "account band ho jayega", "अकाउंट हैक", "खाता हैक", "खाता बंद हो जाएगा", "अकाउंट बंद हो जाएगा", "अकाउंट ब्लॉक", "ओटीपी बताइए", "ओटीपी बताओ", "ओटीपी बता दो", "ओटीपी बताएं", "केवाईसी अपडेट"),
@@ -43,8 +44,12 @@ object ScamPhrases {
             weak = listOf("treasure", "khajana", "खजाना", "सोना"),
         ),
         Category.REMOTE_ACCESS to Tiers(
-            strong = listOf("anydesk", "teamviewer", "quicksupport", "एनीडेस्क", "टीमव्यूअर"),
+            strong = listOf("anydesk", "any desk", "teamviewer", "team viewer", "quicksupport", "quick support", "एनीडेस्क", "एनी डेस्क", "टीमव्यूअर"),
             weak = listOf("screen share", "install this app", "download this app", "स्क्रीन शेयर", "ऐप डाउनलोड"),
+        ),
+        Category.SERVICE_CUT to Tiers(
+            strong = listOf("will be disconnected", "will be cut tonight", "connection will be cut", "bijli kat jayegi", "bijli kat jaegi", "connection kat jayega", "number band ho jayega", "बिजली कट जाएगी", "कनेक्शन कट जाएगा", "बिजली का कनेक्शन कट", "नंबर बंद हो जाएगा", "नंबर बंद कर दिया जाएगा"),
+            weak = listOf("electricity bill", "bijli bill", "बिजली बिल", "बिजली का बिल", "disconnected"),
         ),
     )
 
@@ -57,7 +62,12 @@ object ScamPhrases {
             b = listOf("hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise", "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "debit", "debited", "close", "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "डेबिट", "सील"),
         ),
         Combo(
-            Category.AUTHORITY, gap = 3,
+            Category.SERVICE_CUT, gap = 4,
+            a = listOf("number", "mobile", "connection", "electricity", "bijli", "meter", "नंबर", "मोबाइल", "कनेक्शन", "बिजली", "मीटर"),
+            b = listOf("disconnect", "disconnected", "cut", "kat", "katega", "kategi", "कट", "कटेगा", "कटेगी"),
+        ),
+        Combo(
+            Category.AUTHORITY, gap = 4,
             a = listOf("sim", "सिम"),
             b = listOf("band", "bandh", "block", "blocked", "deactivate", "deactivated", "suspend", "suspended", "बंद", "ब्लॉक", "डीएक्टिवेट", "सस्पेंड"),
         ),

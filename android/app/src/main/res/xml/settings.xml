@@ -19,7 +19,7 @@
             app:summary="Looks for common scam phrases (OTP, KYC, lottery, urgent transfer…) in messages from unknown senders. Runs on this phone only; nothing is stored or sent." />
         <SwitchPreferenceCompat app:key="scam_call_check" app:defaultValue="true" app:iconSpaceReserved="false"
             app:title="Scam phrase check during calls"
-            app:summary="Recognises Hindi speech on this phone and looks for scam claims such as lottery wins, hacked bank accounts or calls from &quot;cyber police&quot;. The words are not stored, shown or sent." />
+            app:summary="Recognises Hindi, Hinglish and English speech on this phone and looks for scam claims such as lottery wins, hacked or blocked bank accounts or calls from &quot;cyber police&quot;. The words are not stored, shown or sent." />
         <SwitchPreferenceCompat app:key="auto_end_scam" app:defaultValue="false" app:iconSpaceReserved="false"
             app:dependency="scam_call_check"
             app:title="End scam calls automatically"

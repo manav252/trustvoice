@@ -49,9 +49,16 @@ object ScamPhraseMatcher {
         return Regex("(?<![\\p{L}\\p{M}\\p{N}])$body$end")
     }
 
-    /** Lower-case, drop punctuation, fold chandrabindu to anusvara (हूँ/हूं) as the recogniser varies. */
-    fun normalise(text: String): String =
-        text.lowercase(Locale.ROOT).replace('ँ', 'ं').replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
+    private val spelledLetters = Regex("(?<![\\p{L}\\p{M}\\p{N}])[a-z](?: [a-z])+(?![\\p{L}\\p{M}\\p{N}])")
+
+    /**
+     * Lower-case, drop punctuation, fold chandrabindu to anusvara (हूँ/हूं) as the recogniser varies,
+     * and join letters the English recogniser spells out ("o t p" -> "otp").
+     */
+    fun normalise(text: String): String {
+        val t = text.lowercase(Locale.ROOT).replace('ँ', 'ं').replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
+        return spelledLetters.replace(t) { it.value.replace(" ", "") }
+    }
 
     private val comboSets = ScamPhrases.COMBOS.map { Triple(it, it.a.toSet(), it.b.toSet()) }
     private val youWords = ScamPhrases.YOU_WORDS.toSet()

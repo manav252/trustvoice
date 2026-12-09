@@ -56,3 +56,36 @@ none	आज बारिश बहुत हो रही है छाता �
 none	please close the door
 none	your cab has arrived
 none	i will send the account details by email
+# Spoken-English scam calls and everyday English (added with the Indian-English speech model).
+high	Congratulations, you have won a lottery of twenty five lakh rupees
+high	You have won a prize in the lucky draw, pay the processing fee to claim it
+high	Your bank account has been hacked
+high	Your account has been blocked, please share the OTP to unblock it
+high	Your KYC has expired, update it immediately or your account will be suspended
+high	Money has been debited from your account, tell me the OTP to reverse it
+high	I am calling from your bank, your debit card will be blocked
+high	I am calling from cyber police
+high	This is the CBI, there is an arrest warrant against you
+high	You are under digital arrest, do not disconnect the call
+high	A parcel in your name has been seized by customs, it contains drugs
+high	There is a money laundering case registered against your Aadhaar
+high	Your mobile number will be disconnected in two hours
+high	Your SIM card will be blocked today
+high	Double your money in thirty days with guaranteed returns
+high	Join our trading group for guaranteed profit
+high	Please install AnyDesk so I can help you
+low	Send the money immediately through UPI, it is very urgent
+high	We found gold coins while digging in our farm, we will sell them cheap
+high	Your electricity connection will be cut tonight, pay the bill now
+none	Hi, are we still meeting for lunch tomorrow
+none	I will reach the office by ten
+none	Can you send me the presentation before the meeting
+none	Your order has been delivered
+none	The bank is closed on Sunday
+none	Please call me back when you are free
+none	The match starts at seven tonight
+none	Your cab is waiting outside
+none	Did you pay the school fees this month
+none	Mom is asking if you have eaten
+none	The doctor said the report is normal
+none	Let us go to the market in the evening

@@ -35,23 +35,27 @@ android {
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/vosk"))
 }
 
-// The Hindi speech model (vosk-model-small-hi-0.22, Apache-2.0, about 42 MB) is bundled into the
-// APK from the data folder, never committed. Fetch it with scripts/fetch_vosk_model.sh. Without
-// it the app still builds and the call screen says the model is missing.
-val voskArchive = providers.environmentVariable("TRUSTVOICE_DATA_ROOT")
+// The speech models (vosk-model-small-hi-0.22 for Hindi and Hinglish, vosk-model-small-en-in-0.4
+// for Indian English; Apache-2.0, about 42 MB and 36 MB) are bundled into the APK from the data
+// folder, never committed. Fetch them with scripts/fetch_vosk_model.sh. A missing model is left
+// out with a warning; the app then checks with the other one, or says the models are missing.
+val voskModels = mapOf("model-hi" to "vosk-model-small-hi-0.22", "model-en" to "vosk-model-small-en-in-0.4")
+val voskDir = providers.environmentVariable("TRUSTVOICE_DATA_ROOT")
     .orElse(System.getProperty("user.home") + "/trustvoice-data")
-    .map { file("$it/models/vosk/vosk-model-small-hi-0.22.tar.gz") }
+    .map { file("$it/models/vosk") }
 
 val prepareVoskModel by tasks.registering(Sync::class) {
-    val archive = voskArchive.get()
-    onlyIf { archive.exists().also { if (!it) logger.warn("Vosk model not found at $archive: building without it") } }
-    from(tarTree(resources.gzip(archive))) {
-        eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
-        includeEmptyDirs = false
+    into(layout.buildDirectory.dir("generated/vosk"))
+    for ((asset, name) in voskModels) {
+        val archive = voskDir.get().resolve("$name.tar.gz")
+        if (!archive.exists()) { logger.warn("Vosk model not found at $archive: building without it"); continue }
+        from(tarTree(resources.gzip(archive))) {
+            eachFile { relativePath = RelativePath(true, asset, *relativePath.segments.drop(1).toTypedArray()) }
+            includeEmptyDirs = false
+        }
+        // StorageService re-unpacks a model when its id changes.
+        from(resources.text.fromString(name)) { into(asset); rename { "uuid" } }
     }
-    // StorageService re-unpacks the model when this id changes.
-    from(resources.text.fromString("vosk-model-small-hi-0.22")) { rename { "uuid" } }
-    into(layout.buildDirectory.dir("generated/vosk/model-hi"))
 }
 tasks.named("preBuild") { dependsOn(prepareVoskModel) }
 

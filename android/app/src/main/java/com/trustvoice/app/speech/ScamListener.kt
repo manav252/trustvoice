@@ -6,31 +6,36 @@ import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
 import com.trustvoice.app.scam.ScamPhraseMatcher.Level
 
 /**
- * Turns the speech recogniser's text into scam alerts, the same way as the web phone
+ * Turns the speech recognisers' text into scam alerts, the same way as the web phone
  * (`speech.js`, `ScamSpeechCheck.onText`).
  *
- * Only the last two final results and the current partial result are held, so phrases that span
- * two results still match. Nothing is stored or shown: [onMatch] receives only the strongest
+ * Each recogniser (channel: Hindi, English) has its own window of the last two final results and
+ * the current partial result, so phrases that span two results still match; matches from all
+ * channels are merged. Nothing is stored or shown: [onMatch] receives only the strongest
  * level, the categories and the reasons seen so far in this call, and only when they change.
  */
 class ScamListener(private val context: CallContext, private val onMatch: (Best) -> Unit) {
 
     data class Best(val level: Level, val categories: Set<Category>, val reasons: List<String>)
 
-    private val recent = ArrayDeque<String>()
-    private var partial = ""
+    private class Window { val recent = ArrayDeque<String>(); var partial = "" }
+
+    private val windows = mutableMapOf<String, Window>()
     var best: Best? = null
         private set
 
-    fun onText(text: String?, final: Boolean) {
+    @Synchronized
+    fun onText(text: String?, final: Boolean, channel: String = "") {
+        val w = windows.getOrPut(channel) { Window() }
+        val recent = w.recent
         if (final) {
             if (!text.isNullOrBlank()) recent.addLast(text)
             while (recent.size > 2) recent.removeFirst()
-            partial = ""
+            w.partial = ""
         } else {
-            partial = text.orEmpty()
+            w.partial = text.orEmpty()
         }
-        val r = ScamPhraseMatcher.match((recent + partial).joinToString(" "), context)
+        val r = ScamPhraseMatcher.match((recent + w.partial).joinToString(" "), context)
         if (r.level == Level.NONE) return
         val prev = best
         val level = if (prev == null || r.level > prev.level) r.level else prev.level
@@ -41,8 +46,6 @@ class ScamListener(private val context: CallContext, private val onMatch: (Best)
         if (prev == null || prev.level != level || prev.categories.size != cats.size) onMatch(next)
     }
 
-    fun clear() {
-        recent.clear()
-        partial = ""
-    }
+    @Synchronized
+    fun clear() = windows.clear()
 }

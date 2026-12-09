@@ -370,10 +370,14 @@ function setScam(u) {
   const badge = $("scamBadge"), text = $("scamText");
   badge.className = "badge info";
   if (u.state === "off") { badge.textContent = "Off"; text.textContent = "Turned off in Settings."; return; }
-  if (u.state === "idle") { badge.textContent = "Ready"; text.textContent = "Listens for scam phrases in Hindi once the call connects."; return; }
-  if (u.state === "loading") { badge.textContent = "Loading"; text.textContent = "Loading the Hindi speech model on this device…"; return; }
+  if (u.state === "idle") { badge.textContent = "Ready"; text.textContent = "Listens for scam phrases in Hindi, Hinglish and English once the call connects."; return; }
+  if (u.state === "loading") { badge.textContent = "Loading"; text.textContent = "Loading the Hindi and English speech models on this device…"; return; }
   if (u.state === "error") { badge.textContent = "Unavailable"; text.textContent = u.error; return; }
-  if (u.state === "listening") { badge.textContent = "Listening"; text.textContent = "No scam phrases heard. Words are not stored or shown."; return; }
+  if (u.state === "listening") {
+    badge.textContent = "Listening";
+    text.textContent = `No scam phrases heard (${(u.languages || []).join(" and ")}). Words are not stored or shown.`;
+    return;
+  }
   const high = u.level === "high";
   badge.textContent = high ? "Possible scam" : "Be careful"; badge.className = "badge " + (high ? "warn" : "unsure");
   text.textContent = u.categories.map((c) => CATEGORIES[c]).join(", ") + (u.reasons.length ? ". " + u.reasons.join(". ") + "." : "");

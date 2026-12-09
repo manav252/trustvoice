@@ -105,3 +105,6 @@ def test_model_route_head_and_whitelist(client, tmp_path, monkeypatch):
     assert client.get("/phone/model/vosk-model-small-hi-0.22.tar.gz").content == b"\x1f\x8b fake"
     assert client.head("/phone/model/meta.json").status_code == 404  # not present here
     assert client.get("/phone/model/other.tar.gz").status_code == 404
+    # The English model is whitelisted too; it is simply not present in this temp folder.
+    assert client.head("/phone/model/vosk-model-small-en-in-0.4.tar.gz").status_code == 404
+    assert "vosk-model-small-en-in-0.4.tar.gz" in phone.MODEL_FILES

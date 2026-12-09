@@ -69,6 +69,7 @@ export const CATEGORIES = {
   URGENT_MONEY: "Urgent money request",
   GOLD_TREASURE: "Gold or treasure find",
   REMOTE_ACCESS: "Remote-access app",
+  SERVICE_CUT: "Electricity or mobile service cut-off",
 };
 
 export const PHRASES = {
@@ -87,8 +88,10 @@ export const PHRASES = {
   AUTHORITY: {
     strong: ["digital arrest", "arrest warrant", "cyber police", "cyber cell", "cbi officer", "crime branch",
       "drugs in your parcel", "your sim will be blocked", "डिजिटल अरेस्ट", "साइबर पुलिस", "साइबर सेल", "सीबीआई ऑफिसर",
-      "सीबीआई से", "क्राइम ब्रांच", "गिरफ्तारी का वारंट", "अरेस्ट वारंट", "पार्सल में ड्रग्स"],
+      "सीबीआई से", "क्राइम ब्रांच", "गिरफ्तारी का वारंट", "अरेस्ट वारंट", "पार्सल में ड्रग्स", "money laundering",
+      "seized by customs", "case registered against you", "मनी लॉन्ड्रिंग"],
     weak: ["cbi", "narcotics", "customs", "court notice", "police case", "income tax notice", "trai", "fedex parcel",
+      "police", "arrest", "warrant", "court", "seized", "aadhaar", "income tax",
       "पुलिस", "सीबीआई", "गिरफ्तार", "गिरफ्तारी", "वारंट", "नारकोटिक्स", "कस्टम", "कोर्ट", "इनकम टैक्स"],
   },
   BANK_ACCOUNT: {
@@ -111,8 +114,15 @@ export const PHRASES = {
     weak: ["treasure", "khajana", "खजाना", "सोना"],
   },
   REMOTE_ACCESS: {
-    strong: ["anydesk", "teamviewer", "quicksupport", "एनीडेस्क", "टीमव्यूअर"],
+    strong: ["anydesk", "any desk", "teamviewer", "team viewer", "quicksupport", "quick support", "एनीडेस्क", "एनी डेस्क",
+      "टीमव्यूअर"],
     weak: ["screen share", "install this app", "download this app", "स्क्रीन शेयर", "ऐप डाउनलोड"],
+  },
+  SERVICE_CUT: {
+    strong: ["will be disconnected", "will be cut tonight", "connection will be cut", "bijli kat jayegi", "bijli kat jaegi",
+      "connection kat jayega", "number band ho jayega", "बिजली कट जाएगी", "कनेक्शन कट जाएगा", "बिजली का कनेक्शन कट",
+      "नंबर बंद हो जाएगा", "नंबर बंद कर दिया जाएगा"],
+    weak: ["electricity bill", "bijli bill", "बिजली बिल", "बिजली का बिल", "disconnected"],
   },
 };
 
@@ -128,9 +138,11 @@ const COMPILED = Object.entries(PHRASES).flatMap(([cat, { strong, weak }]) =>
   }));
 
 export function normaliseText(t) {
-  // Lower-case, drop punctuation, and fold common Devanagari spelling variants the recogniser
-  // produces (chandrabindu/anusvara: हूँ/हूं, पाँच/पांच).
-  return t.toLowerCase().replace(/ँ/g, "ं").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  // Lower-case, drop punctuation, fold common Devanagari spelling variants the recogniser
+  // produces (chandrabindu/anusvara: हूँ/हूं, पाँच/पांच), and join letters the English recogniser
+  // spells out ("o t p" -> "otp", "k y c" -> "kyc").
+  return t.toLowerCase().replace(/ँ/g, "ं").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()
+    .replace(/(?<![\p{L}\p{M}\p{N}])[a-z](?: [a-z])+(?![\p{L}\p{M}\p{N}])/gu, (m) => m.replace(/ /g, ""));
 }
 
 // Word combinations for claims said in many ways ("aapka account band / freeze / suspend ho gaya
@@ -147,7 +159,10 @@ export const COMBOS = [
       "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "debit", "debited", "close",
       "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे",
       "डेबिट", "सील"] },
-  { category: "AUTHORITY", gap: 3,
+  { category: "SERVICE_CUT", gap: 4,
+    a: ["number", "mobile", "connection", "electricity", "bijli", "meter", "नंबर", "मोबाइल", "कनेक्शन", "बिजली", "मीटर"],
+    b: ["disconnect", "disconnected", "cut", "kat", "katega", "kategi", "कट", "कटेगा", "कटेगी"] },
+  { category: "AUTHORITY", gap: 4,
     a: ["sim", "सिम"],
     b: ["band", "bandh", "block", "blocked", "deactivate", "deactivated", "suspend", "suspended", "बंद", "ब्लॉक", "डीएक्टिवेट", "सस्पेंड"] },
 ];

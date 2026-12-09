@@ -47,4 +47,21 @@ class ScamListenerTest {
         assertEquals(Level.HIGH, l.best?.level) // plain police claim from unknown number: still high
         assertTrue(l.best!!.reasons.none { it == "Typical scam claim" })
     }
+
+    @Test fun hindiAndEnglishRecognisersKeepSeparateWindows() {
+        val l = ScamListener(unknown) {}
+        // The English recogniser hears the claim in two results while the Hindi one writes noise in between.
+        l.onText("your bank", true, "EN")
+        l.onText("योर बैंक", true, "HI")
+        l.onText("अकाउंट हैज", true, "HI")
+        l.onText("account has been blocked", true, "EN")
+        assertEquals(Level.HIGH, l.best?.level)
+        assertTrue(Category.BANK_ACCOUNT in l.best!!.categories)
+    }
+
+    @Test fun spelledOutOtpFromEnglishRecogniser() {
+        val l = ScamListener(unknown) {}
+        l.onText("please share the o t p", true, "EN")
+        assertEquals(Level.HIGH, l.best?.level)
+    }
 }

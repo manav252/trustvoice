@@ -92,7 +92,7 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
         val status = when (state.status) {
             ScamCallSession.Status.OFF -> if (on) "" else getString(R.string.scam_off)
             ScamCallSession.Status.LOADING -> getString(R.string.scam_loading)
-            ScamCallSession.Status.LISTENING -> getString(R.string.scam_listening)
+            ScamCallSession.Status.LISTENING -> getString(R.string.scam_listening, state.languages.joinToString(" and "))
             ScamCallSession.Status.NO_AUDIO -> getString(R.string.scam_no_audio)
             ScamCallSession.Status.PLAYING_FILE -> getString(R.string.scam_playing)
             ScamCallSession.Status.FILE_DONE -> getString(R.string.scam_file_done)
