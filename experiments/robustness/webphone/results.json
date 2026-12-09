@@ -1,0 +1,569 @@
+{
+ "experiment": "web phone AI-voice check under simulated conditions",
+ "note": "SIMULATIONS (research/preprocessing/scenarios.py). Scored as the web phone scores: aasist5.onnx, all 4.04 s windows (hop 2 s), median, wideband calibration. IndicSynth has no bona fide Hindi speech, so Hindi false alarms are not measured; EERs pair English ASVspoof 5 bona fide with each fake set.",
+ "verdict_thresholds_llr": {
+  "genuine_above_llr": 2.7301,
+  "synthetic_below_llr": -0.6218
+ },
+ "trials": {
+  "asv_real": 200,
+  "asv_fake": 200,
+  "pilot_real": 10,
+  "pilot_fake": 10,
+  "hindi_fake": 200
+ },
+ "scenarios": {
+  "clean": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 81.5,
+    "not_sure_pct": 14.5,
+    "sounds_human_pct": 4.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 3.5,
+    "not_sure_pct": 89.5,
+    "sounds_human_pct": 7.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 20.5,
+    "not_sure_pct": 79.5,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 16.0,
+    "not_sure_pct": 84.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 25.0,
+    "not_sure_pct": 75.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 11.0,
+   "eer_pct_asv_real_vs_hindi_fake": 24.0
+  },
+  "opus_wb24": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 79.5,
+    "not_sure_pct": 17.5,
+    "sounds_human_pct": 3.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 3.5,
+    "not_sure_pct": 92.0,
+    "sounds_human_pct": 4.5
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 18.0,
+    "not_sure_pct": 82.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 16.0,
+    "not_sure_pct": 84.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 20.0,
+    "not_sure_pct": 80.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 14.5,
+   "eer_pct_asv_real_vs_hindi_fake": 22.0
+  },
+  "gsm_fr": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 82.5,
+    "not_sure_pct": 17.5,
+    "sounds_human_pct": 0.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 31.0,
+    "not_sure_pct": 69.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 42.0,
+    "not_sure_pct": 58.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 33.0,
+    "not_sure_pct": 67.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 51.0,
+    "not_sure_pct": 49.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 23.0,
+   "eer_pct_asv_real_vs_hindi_fake": 44.0
+  },
+  "msbc": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 82.0,
+    "not_sure_pct": 14.5,
+    "sounds_human_pct": 3.5
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 4.0,
+    "not_sure_pct": 93.0,
+    "sounds_human_pct": 3.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 15.5,
+    "not_sure_pct": 84.5,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 15.0,
+    "not_sure_pct": 85.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 16.0,
+    "not_sure_pct": 84.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 12.0,
+   "eer_pct_asv_real_vs_hindi_fake": 27.0
+  },
+  "pink_snr10": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 41.0,
+   "eer_pct_asv_real_vs_hindi_fake": 47.5
+  },
+  "babble_snr10": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 22.5,
+    "not_sure_pct": 75.5,
+    "sounds_human_pct": 2.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 1.5,
+    "not_sure_pct": 95.5,
+    "sounds_human_pct": 3.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 0.5,
+    "not_sure_pct": 98.0,
+    "sounds_human_pct": 1.5
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 0.0,
+    "not_sure_pct": 100.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 1.0,
+    "not_sure_pct": 96.0,
+    "sounds_human_pct": 3.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 30.0,
+    "not_sure_pct": 70.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 40.0,
+    "not_sure_pct": 60.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 25.5,
+   "eer_pct_asv_real_vs_hindi_fake": 45.5
+  },
+  "car_bluetooth": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 41.5,
+   "eer_pct_asv_real_vs_hindi_fake": 51.0
+  },
+  "car_web_call": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 43.5,
+   "eer_pct_asv_real_vs_hindi_fake": 46.5
+  },
+  "reverb_rt03": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 80.0,
+    "not_sure_pct": 16.5,
+    "sounds_human_pct": 3.5
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 5.5,
+    "not_sure_pct": 91.5,
+    "sounds_human_pct": 3.0
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 22.0,
+    "not_sure_pct": 78.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 14.0,
+    "not_sure_pct": 86.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 30.0,
+    "not_sure_pct": 70.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 12.5,
+   "eer_pct_asv_real_vs_hindi_fake": 26.5
+  },
+  "speaker_replay": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 61.5,
+    "not_sure_pct": 37.5,
+    "sounds_human_pct": 1.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 8.0,
+    "not_sure_pct": 90.5,
+    "sounds_human_pct": 1.5
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 28.5,
+    "not_sure_pct": 71.5,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 29.0,
+    "not_sure_pct": 71.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 28.0,
+    "not_sure_pct": 72.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 23.5,
+   "eer_pct_asv_real_vs_hindi_fake": 30.0
+  },
+  "speaker_replay_web_call": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 51.5,
+    "not_sure_pct": 47.5,
+    "sounds_human_pct": 1.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 4.0,
+    "not_sure_pct": 92.5,
+    "sounds_human_pct": 3.5
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 19.5,
+    "not_sure_pct": 80.5,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 17.0,
+    "not_sure_pct": 83.0,
+    "sounds_human_pct": 0.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 22.0,
+    "not_sure_pct": 78.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 23.5,
+   "eer_pct_asv_real_vs_hindi_fake": 27.5
+  },
+  "speaker_replay_sim_call": {
+   "asv_fake": {
+    "n": 200,
+    "ai_voice_pct": 24.5,
+    "not_sure_pct": 73.5,
+    "sounds_human_pct": 2.0
+   },
+   "asv_real": {
+    "n": 200,
+    "ai_voice_pct": 2.5,
+    "not_sure_pct": 96.0,
+    "sounds_human_pct": 1.5
+   },
+   "hindi_fake": {
+    "n": 200,
+    "ai_voice_pct": 2.5,
+    "not_sure_pct": 95.5,
+    "sounds_human_pct": 2.0
+   },
+   "hindi_fake:freevc24": {
+    "n": 100,
+    "ai_voice_pct": 0.0,
+    "not_sure_pct": 97.0,
+    "sounds_human_pct": 3.0
+   },
+   "hindi_fake:xtts_v2": {
+    "n": 100,
+    "ai_voice_pct": 5.0,
+    "not_sure_pct": 94.0,
+    "sounds_human_pct": 1.0
+   },
+   "pilot_fake": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "pilot_real": {
+    "n": 10,
+    "ai_voice_pct": 100.0,
+    "not_sure_pct": 0.0,
+    "sounds_human_pct": 0.0
+   },
+   "eer_pct_asv_real_vs_asv_fake": 37.0,
+   "eer_pct_asv_real_vs_hindi_fake": 46.0
+  }
+ }
+}

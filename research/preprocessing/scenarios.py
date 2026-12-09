@@ -147,6 +147,19 @@ def mic_response(
     return y * (rms(x) / rms(y))
 
 
+def loudspeaker_replay(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Audio played through a small loudspeaker in a room and picked up by a phone microphone
+    (an AI voice played into a call from a laptop, car or phone speaker). Illustrative: speaker
+    band 300 Hz - 7 kHz with a 2 kHz peak and mild soft clipping, synthetic room RT60 0.4 s,
+    phone-mic colouring and self-noise at 35 dB SNR. Not a measured speaker or room."""
+    y = mic_response(x, 300, 7000, 2000, 6)
+    peak = float(np.max(np.abs(y))) or 1.0
+    y = np.tanh(1.5 * y / peak) * peak / np.tanh(1.5)
+    y = reverb(y, 0.4, rng)
+    y = mic_response(y, 100, 7500, 4000, 3)
+    return mix_at_snr(y, rng.standard_normal(y.size), 35)
+
+
 def noise_suppress(x: np.ndarray, floor_db: float, quantile: float = 0.1) -> np.ndarray:
     """Spectral-gating noise suppressor: noise spectrum = mean power of the quietest
     ``quantile`` of frames, over-subtracted (x2) Wiener-style gain with a floor (stronger
@@ -300,6 +313,32 @@ SCENARIOS: dict[str, dict] = {
         "desc": "small room, pink noise at 10 dB, then Bluetooth mSBC",
         "fn": lambda x, rng, ctx: _e("msbc")(
             mix_at_snr(reverb(x, 0.3, rng), pink_noise(x.size, rng), 10), rng, ctx
+        ),
+    },
+    # AI voice played through a loudspeaker into a phone (replay), alone and over calls
+    "speaker_replay": {
+        "covers": "A5 + D2",
+        "desc": "played through a small loudspeaker in a room, picked up by a phone mic",
+        "fn": lambda x, rng, ctx: loudspeaker_replay(x, rng),
+    },
+    "speaker_replay_web_call": {
+        "covers": "A5 + D2 + C4",
+        "desc": "loudspeaker replay, then an Opus 24 kbit/s app or web call",
+        "fn": lambda x, rng, ctx: _c("opus_wb24")(loudspeaker_replay(x, rng), rng, ctx),
+    },
+    "speaker_replay_sim_call": {
+        "covers": "A5 + D2 + C2",
+        "desc": "loudspeaker replay, then a GSM full-rate SIM call",
+        "fn": lambda x, rng, ctx: _c("gsm_fr")(loudspeaker_replay(x, rng), rng, ctx),
+    },
+    "car_web_call": {
+        "covers": "A3 + C8 + C4",
+        "desc": "caller in a car: small room, pink noise at 10 dB, Bluetooth mSBC, then an Opus "
+        "24 kbit/s app or web call",
+        "fn": lambda x, rng, ctx: _c("opus_wb24")(
+            _e("msbc")(mix_at_snr(reverb(x, 0.3, rng), pink_noise(x.size, rng), 10), rng, ctx),
+            rng,
+            ctx,
         ),
     },
     # devices (illustrative profiles, not measured phones)
