@@ -182,13 +182,21 @@ async function onMessage(m) {
   const changed = rememberKey(from, m.key);
   const s = settings();
   const scam = kind === "text" && s.scam && !contactName(from) ? matchScam(text) : null;
-  addMessage(from, { dir: "in", text, at: m.at || Date.now(), scam: scam && scam.level !== "none" ? scam : null, keyChanged: changed, unread: true, kind });
+  addMessage(from, { dir: "in", text, at: m.at || Date.now(), keyChanged: changed, unread: true, kind });
   const who = contactName(from) || from;
   if (kind === "alert") { toast(`FAMILY ALERT from ${who}: possible scam call. Open Messages.`); if (openThread === from) renderThread(); }
   else if (openThread === from) renderThread(); else {
     toast(scam && scam.level === "high" ? `Possible scam message from ${who}` : `New message from ${who}`);
   }
   renderThreads();
+}
+
+// Scam check of a received message with the current rules. Run when the message is shown, not
+// stored with it, so rule updates apply to older messages too.
+function messageScam(from, m) {
+  if (m.dir !== "in" || m.kind === "alert" || !settings().scam || contactName(from)) return null;
+  const r = matchScam(m.text);
+  return r.level === "none" ? null : r;
 }
 
 // ---- Calls (WebRTC, peer to peer) -------------------------------------------------------------
@@ -535,7 +543,7 @@ function renderThreads() {
     g.append(el("div", "s", r.last.text));
     li.append(g);
     if (r.msgs.some((m) => m.kind === "alert" && m.dir === "in")) li.append(el("span", "badge warn", "Family alert"));
-    else if (r.msgs.some((m) => m.scam && m.scam.level === "high")) li.append(el("span", "badge warn", "Possible scam"));
+    else if (r.msgs.some((m) => (messageScam(r.n, m) || {}).level === "high")) li.append(el("span", "badge warn", "Possible scam"));
     li.onclick = () => openThreadFor(r.n);
     list.append(li);
   }
@@ -568,9 +576,10 @@ function renderThread() {
     const li = el("li", m.dir);
     if (m.keyChanged) li.append(el("span", "badge unsure", "Security key changed"), el("br"));
     if (m.kind === "alert") { li.classList.add("family"); li.append(el("span", "badge warn", m.dir === "in" ? "Family alert" : "Alert sent"), el("br")); }
-    if (m.scam) {
-      const prefix = m.scam.level === "high" ? "Possible scam: " : "Be careful: ";
-      li.append(el("span", "badge warn", prefix + m.scam.categories.map((c) => CATEGORIES[c]).join(", ")), el("br"));
+    const scam = messageScam(openThread, m);
+    if (scam) {
+      const prefix = scam.level === "high" ? "Possible scam: " : "Be careful: ";
+      li.append(el("span", "badge warn", prefix + scam.categories.map((c) => CATEGORIES[c]).join(", ")), el("br"));
     }
     li.append(document.createTextNode(m.text));
     li.append(el("div", "meta", fmtTime(m.at)));
