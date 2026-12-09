@@ -3,7 +3,7 @@
 // tests/js/phone_logic.test.mjs fails if the Kotlin file is out of date.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { CATEGORIES, COMBOS, NEGATIONS, PHRASES, YOU_WORDS } from "../backend/app/static/phone/logic.js";
+import { CATEGORIES, COMBOS, DELIVERY_TIP, DELIVERY_WORDS, NEGATIONS, PHRASES, YOU_WORDS } from "../backend/app/static/phone/logic.js";
 
 export const KOTLIN_PATH = fileURLToPath(
   new URL("../android/app/src/main/java/com/trustvoice/app/scam/ScamPhrases.kt", import.meta.url));
@@ -47,6 +47,10 @@ ${rows}
     val YOU_WORDS: List<String> = ${list(YOU_WORDS)}
 
     val NEGATIONS: List<String> = ${list(NEGATIONS)}
+
+    val DELIVERY_WORDS: List<String> = ${list(DELIVERY_WORDS)}
+
+    const val DELIVERY_TIP: String = ${JSON.stringify(DELIVERY_TIP)}
 
     val COMBOS: List<Combo> = listOf(
 ${combos}

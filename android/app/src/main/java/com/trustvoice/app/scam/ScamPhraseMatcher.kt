@@ -111,6 +111,9 @@ object ScamPhraseMatcher {
             level = Level.HIGH
             reasons += "Claims to be police or government from an unknown number"
         }
+        val words = t.split(' ')
+        if (Category.BANK_ACCOUNT in cats && words.any { it == "otp" || it == "ओटीपी" } &&
+            words.any { it in ScamPhrases.DELIVERY_WORDS }) reasons += ScamPhrases.DELIVERY_TIP
         return Result(level, matches, reasons)
     }
 }

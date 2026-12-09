@@ -1,7 +1,7 @@
 // TrustVoice web phone: browser-to-browser calls (WebRTC), end-to-end encrypted messages,
 // caller ID and spam rules, and the on-device AI-voice check. Everything except signalling and
 // message relay stays in this browser.
-import { contactMoneyAsk, decide, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY, RULES_VERSION } from "./logic.js";
+import { contactMoneyAsk, decide, DELIVERY_TIP, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY, RULES_VERSION } from "./logic.js";
 import { Capture16k, LiveVoiceCheck, checkRecording, loadMeta } from "./detector.js";
 import { ScamSpeechCheck } from "./speech.js";
 
@@ -426,19 +426,31 @@ function onScam(u) {
   if (!call) return;
   setScam(u);
   if (u.state !== "match") return;
-  call.scam = { level: u.level, categories: u.categories };
-  const aiVoice = call.lastVoice && call.lastVoice.vote === "synthetic";
-  if (u.level === "high" || aiVoice) {
-    const auth = u.categories.includes("AUTHORITY")
-      ? " Real police and government agencies do not arrest people or ask for money over a phone call." : "";
-    showAlert("Warning: this sounds like a scam call (" + u.categories.map((c) => CATEGORIES[c]).join(", ") + ")." + auth +
-      " Do not share OTPs or send money. Hang up and call back on a number you already know." +
-      " If you already shared an OTP or sent money, call 1930 now.");
-    scheduleFamily(u.categories.map((c) => CATEGORIES[c]).join(", "));
-    if (settings().autoEnd && !call.info.name) {
-      toast("Call ended: scam detected with high confidence.");
-      hangUp("ended: scam");
-    }
+  call.scam = { level: u.level, categories: u.categories, reasons: u.reasons };
+  evaluateCall();
+}
+
+// What the call adds up to. An AI voice alone is not a scam: companies use automated calls for
+// deliveries and bills, so it only gets a calm label on the voice card. Scam words get the warning,
+// the family alert and (if turned on) auto-end; an AI voice plus any scam sign is the worst case.
+function evaluateCall() {
+  if (!call || !call.scam) return;
+  const s = call.scam;
+  const ai = !!(call.lastVoice && call.lastVoice.vote === "synthetic");
+  if (!(s.level === "high" || ai)) return;
+  const cats = s.categories.map((c) => CATEGORIES[c]).join(", ");
+  const auth = s.categories.includes("AUTHORITY")
+    ? " Real police and government agencies do not arrest people or ask for money over a phone call." : "";
+  const delivery = (s.reasons || []).includes(DELIVERY_TIP) ? ` ${DELIVERY_TIP}.` : "";
+  showAlert((ai ? `Warning: an AI voice is making scam claims (${cats}). This is how AI scam calls work.`
+    : `Warning: this sounds like a scam call (${cats}).`) + auth + delivery +
+    " Do not share OTPs or send money. Hang up and call back on a number you already know." +
+    " If you already shared an OTP or sent money, call 1930 now.");
+  scheduleFamily((ai ? "AI-generated voice, " : "") + cats);
+  if (call && settings().autoEnd && !call.info.name && !call.autoEnding) {
+    call.autoEnding = true;
+    toast(ai ? "Call ended: AI voice making scam claims." : "Call ended: scam detected with high confidence.");
+    hangUp(ai ? "ended: AI voice" : "ended: scam");
   }
 }
 
@@ -506,7 +518,7 @@ async function alertFamily(c, what, stayed) {
 const VOTES = {
   genuine: { badge: "Sounds human", cls: "ok", color: "var(--ok)" },
   inconclusive: { badge: "Not sure", cls: "unsure", color: "var(--unsure)" },
-  synthetic: { badge: "Possible AI voice", cls: "warn", color: "var(--warn)" },
+  synthetic: { badge: "AI voice", cls: "unsure", color: "var(--unsure)" },
 };
 
 function setVoice(u) {
@@ -524,7 +536,9 @@ function setVoice(u) {
   badge.textContent = v.badge; badge.className = "badge " + v.cls;
   meter.style.width = `${Math.round(u.chanceReal * 100)}%`; meter.style.background = v.color;
   text.textContent = u.vote === "synthetic"
-    ? "This voice has patterns typical of AI-generated speech."
+    ? (call && call.info.verdict.seriesLabel
+      ? "Automated call from a registered business line (TRAI series). Companies use these for delivery, bill and booking updates."
+      : "Probably an automated (AI) voice. Many companies use these for delivery and bill updates. Hang up if it asks for an OTP, PIN, payment, a link or an app install.")
     : u.vote === "genuine" ? "No sign of AI-generated speech so far." : "The model cannot tell yet; it keeps listening.";
   meta.textContent = `Chance human ${Math.round(u.chanceReal * 100)}% · ${u.windows} window${u.windows > 1 ? "s" : ""} after ${u.seconds.toFixed(1)} s · ${u.ms ? Math.round(u.ms) + " ms per window on this device" : ""}`;
 }
@@ -535,16 +549,8 @@ function onVoice(u) {
   if (u.state !== "result") return;
   call.lastVoice = { vote: u.vote, chanceReal: u.chanceReal, windows: u.windows };
   call.synthStreak = u.vote === "synthetic" ? (call.synthStreak || 0) + 1 : 0;
-  if (u.vote === "synthetic") {
-    showAlert("Warning: this may be an AI-generated voice. Do not share OTPs or send money. Hang up and call back on a number you already know.");
-    // High confidence = synthetic on two consecutive updates.
-    if (call.synthStreak >= 2) scheduleFamily("AI-generated voice" + (call.scam ? ", " + call.scam.categories.map((c) => CATEGORIES[c]).join(", ") : ""));
-    if (!call) return;
-    if (settings().autoEnd && call.synthStreak >= 2) {
-      toast("Call ended: AI-generated voice detected with high confidence.");
-      hangUp("ended: AI voice");
-    }
-  }
+  // An AI voice alone only changes the voice card (see evaluateCall).
+  if (u.vote === "synthetic") evaluateCall();
 }
 
 // ---- Rendering --------------------------------------------------------------------------------
@@ -648,6 +654,7 @@ function renderThread() {
     } else if (scam) {
       const prefix = scam.level === "high" ? "Possible scam: " : "Be careful: ";
       li.append(el("span", "badge warn", prefix + scam.categories.map((c) => CATEGORIES[c]).join(", ")), el("br"));
+      if ((scam.reasons || []).includes(DELIVERY_TIP)) li.append(el("div", "note", DELIVERY_TIP + "."));
     }
     li.append(document.createTextNode(m.text));
     const meta = el("div", "meta", fmtTime(m.at));

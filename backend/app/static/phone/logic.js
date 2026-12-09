@@ -56,7 +56,7 @@ export function decide({ number, isContact, isBlocked, userReports, communitySco
 }
 
 // Shown in Settings so a tester can tell which rules a browser is running. Bump when rules change.
-export const RULES_VERSION = "2026-12-09.12";
+export const RULES_VERSION = "2026-12-09.13";
 
 // --- Scam phrases ---------------------------------------------------------------------------------
 // Fixed phrase lists in English, Hinglish (typed) and Devanagari (what the Hindi speech recogniser
@@ -165,6 +165,11 @@ export function normaliseText(t) {
 // the match, so a bank's own warning ("OTP kisi ke saath share mat karna") is not flagged.
 export const YOU_WORDS = ["aap", "aapka", "aapki", "aapke", "aapko", "apka", "apke", "apki", "apko", "tumhara", "tumhare",
   "your", "you", "आप", "आपका", "आपकी", "आपके", "आपको", "तुम्हारा", "तुम्हारे", "तेरा"];
+// Delivery agents really ask for an OTP at the door, and scammers copy that. An OTP request that
+// mentions a delivery stays a scam warning, with this tip added.
+export const DELIVERY_WORDS = ["delivery", "deliver", "parcel", "order", "courier", "package", "shipment", "डिलीवरी",
+  "पार्सल", "ऑर्डर", "कूरियर"];
+export const DELIVERY_TIP = "Only give a delivery OTP to the agent at your door, never on a call or message";
 export const NEGATIONS = ["mat", "na", "nahi", "nahin", "never", "not", "dont", "don", "kabhi", "मत", "न", "नहीं", "कभी"];
 const REQUEST_VERBS = ["do", "de", "dena", "dijiye", "dijie", "dedo", "bhejo", "bhejiye", "bhej", "bata", "batao", "bataiye",
   "batayiye", "batana", "share", "send", "tell", "give", "enter", "daalo", "dalo", "daaliye", "bolo", "boliye",
@@ -264,6 +269,9 @@ export function matchScam(text, context = {}) {
     level = "high";
     reasons.push("Claims to be police or government from an unknown number");
   }
+  const words = t.split(" ");
+  if (categories.includes("BANK_ACCOUNT") && words.some((w) => w === "otp" || w === "ओटीपी")
+    && words.some((w) => DELIVERY_WORDS.includes(w))) reasons.push(DELIVERY_TIP);
   return { level, matches, categories, reasons };
 }
 

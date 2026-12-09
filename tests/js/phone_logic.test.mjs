@@ -116,3 +116,10 @@ test("contact asking for money: flagged only when urgent or to a new number", ()
   for (const t of ["beta paise bhej dena kal", "pizza ke paise bhej de", "abhi paise bhej deta hoon",
     "maine 5000 bhej diye", "kal 500 de dena", "hi beta", "abhi aa raha hoon"]) assert.ok(!contactMoneyAsk(t), t);
 });
+
+test("OTP request about a delivery: still a scam warning, plus the delivery tip", () => {
+  const r = matchScam("aapka parcel aaya hai, otp share kijiye");
+  assert.equal(r.level, "high");
+  assert.ok(r.reasons.some((x) => /delivery OTP to the agent at your door/.test(x)));
+  assert.ok(!matchScam("otp bataiye").reasons.some((x) => /delivery/.test(x)));
+});

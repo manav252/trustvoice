@@ -15,6 +15,13 @@ class ScamPhraseMatcherTest {
         assertEquals(Level.NONE, ScamPhraseMatcher.match(null).level)
     }
 
+    @Test fun deliveryOtpGetsTheDoorTip() {
+        val r = ScamPhraseMatcher.match("aapka parcel aaya hai, otp share kijiye")
+        assertEquals(Level.HIGH, r.level)
+        assertTrue(ScamPhrases.DELIVERY_TIP in r.reasons)
+        assertTrue(ScamPhrases.DELIVERY_TIP !in ScamPhraseMatcher.match("otp bataiye").reasons)
+    }
+
     @Test fun kycOtpWithUrgencyIsHigh() {
         val r = ScamPhraseMatcher.match("Dear customer your account will be blocked today. Update your KYC immediately and share the OTP.")
         assertEquals(Level.HIGH, r.level)

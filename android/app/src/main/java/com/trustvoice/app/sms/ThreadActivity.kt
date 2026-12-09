@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.trustvoice.app.R
 import com.trustvoice.app.scam.ScamPhraseMatcher
+import com.trustvoice.app.scam.ScamPhrases
 import com.trustvoice.app.util.ContactLookup
 import com.trustvoice.app.util.Prefs
 import java.text.DateFormat
@@ -75,7 +76,8 @@ class ThreadActivity : AppCompatActivity() {
                 val prefix = h.itemView.context.getString(
                     if (scam.level == ScamPhraseMatcher.Level.HIGH) R.string.scam_high else R.string.scam_low
                 )
-                h.warning.text = prefix + " " + scam.categories.joinToString(", ") { it.label }
+                val tip = if (ScamPhrases.DELIVERY_TIP in scam.reasons) ". " + ScamPhrases.DELIVERY_TIP + "." else ""
+                h.warning.text = prefix + " " + scam.categories.joinToString(", ") { it.label } + tip
             } else {
                 h.warning.visibility = View.GONE
             }

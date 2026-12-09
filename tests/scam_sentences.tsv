@@ -149,3 +149,8 @@ high	aapka bank account delete ho raha hai
 high	आपका खाता डिलीट हो जाएगा
 high	aap humein OTP share kijiye
 low	maine purana account delete kar diya
+none	your order arrives today between 2 and 5
+none	press 1 to confirm your delivery
+none	aapka order aaj shaam tak deliver ho jayega
+high	delivery ke liye OTP bataiye
+high	aapka parcel aaya hai, otp share kijiye

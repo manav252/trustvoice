@@ -68,6 +68,10 @@ object ScamPhrases {
 
     val NEGATIONS: List<String> = listOf("mat", "na", "nahi", "nahin", "never", "not", "dont", "don", "kabhi", "मत", "न", "नहीं", "कभी")
 
+    val DELIVERY_WORDS: List<String> = listOf("delivery", "deliver", "parcel", "order", "courier", "package", "shipment", "डिलीवरी", "पार्सल", "ऑर्डर", "कूरियर")
+
+    const val DELIVERY_TIP: String = "Only give a delivery OTP to the agent at your door, never on a call or message"
+
     val COMBOS: List<Combo> = listOf(
         Combo(
             Category.BANK_ACCOUNT, gap = 4, strong = false, negatable = false, youOnly = false,
