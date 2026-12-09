@@ -112,3 +112,7 @@ button.hang { background: var(--hang); color: #fff; padding: 16px; }
 button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
 
 .toast { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; z-index: 20; max-width: 90%; }
+
+.msgs li.family { border: 2px solid var(--warn); }
+button.star { font-size: 20px; padding: 4px 10px; color: var(--unsure); }
+#scamCard { margin-top: 10px; }

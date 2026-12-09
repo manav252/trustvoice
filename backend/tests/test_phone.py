@@ -92,3 +92,16 @@ def test_disconnect_frees_number(client):
         register(a, "1111")
     with client.websocket_connect("/api/v1/phone/ws") as b:
         assert register(b, "1111")["type"] == "registered"
+
+
+def test_model_route_head_and_whitelist(client, tmp_path, monkeypatch):
+    target = tmp_path / "models" / "vosk" / "vosk-model-small-hi-0.22.tar.gz"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"\x1f\x8b fake")
+    monkeypatch.setattr(phone, "data_root", lambda: tmp_path)
+    r = client.head("/phone/model/vosk-model-small-hi-0.22.tar.gz")
+    assert r.status_code == 200 and "max-age" in r.headers["cache-control"]
+    assert r.headers["cross-origin-embedder-policy"] == "require-corp"
+    assert client.get("/phone/model/vosk-model-small-hi-0.22.tar.gz").content == b"\x1f\x8b fake"
+    assert client.head("/phone/model/meta.json").status_code == 404  # not present here
+    assert client.get("/phone/model/other.tar.gz").status_code == 404

@@ -102,16 +102,26 @@
           <h2>Scam detection</h2>
           <label class="switch"><input type="checkbox" id="setVoice"><span>AI-voice check during calls</span></label>
           <p class="muted small">Analyses how the other person's voice sounds, never the words. Runs in this browser; the call is not recorded.</p>
-          <label class="switch"><input type="checkbox" id="setAutoEnd"><span>End the call when an AI voice is detected with high confidence</span></label>
+          <label class="switch"><input type="checkbox" id="setSpeech"><span>Scam phrase check during calls (Hindi speech)</span></label>
+          <p class="muted small">A small Hindi speech recogniser runs in this browser and listens only for scam phrases such as "aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai" or "main cyber police se baat kar raha hoon". The words are not stored, shown or sent; you see only the type of scam.</p>
+          <label class="switch"><input type="checkbox" id="setAutoEnd"><span>End the call automatically when a scam is detected with high confidence (not for saved contacts)</span></label>
           <label class="switch"><input type="checkbox" id="setScam"><span>Scam phrase alerts on messages</span></label>
           <p class="muted small">Looks for common scam phrases (OTP, KYC, lottery, urgent transfer, gold find…) in messages from people not in your contacts. Runs in this browser.</p>
+        </div>
+        <div class="card">
+          <h2>Family alerts</h2>
+          <label class="switch"><input type="checkbox" id="setFamily"><span>Alert my favourites when a scam call is detected</span></label>
+          <p class="muted small">Each favourite gets one end-to-end encrypted message per call, with the caller's number and what was detected. Star contacts in Contacts to make them favourites.</p>
+          <label for="setMyName">Your name in alerts</label>
+          <input id="setMyName" placeholder="for example Manav" maxlength="40">
+          <p id="favSummary" class="muted small"></p>
         </div>
         <div class="card">
           <h2>Privacy</h2>
           <ul class="facts">
             <li>Call audio goes straight between the two browsers, encrypted by WebRTC. The server never receives it.</li>
             <li>Messages are encrypted in the browser (ECDH P-256 + AES-GCM); the server relays only ciphertext.</li>
-            <li>The AI-voice model runs in this browser. No call is recorded or transcribed.</li>
+            <li>The AI-voice model and the Hindi speech recogniser run in this browser. No call is recorded, and no transcript is kept.</li>
             <li>Call log, contacts and messages are stored only in this browser.</li>
           </ul>
           <p class="muted small" id="modelInfo"></p>
@@ -162,6 +172,14 @@
       <p id="voiceText" class="muted"></p>
       <div class="meter" aria-hidden="true"><span id="voiceMeter"></span></div>
       <p id="voiceMeta" class="muted small"></p>
+    </div>
+
+    <div id="scamCard" class="card voice">
+      <div class="voice-head">
+        <h2>Scam phrase check</h2>
+        <span id="scamBadge" class="badge"></span>
+      </div>
+      <p id="scamText" class="muted"></p>
     </div>
 
     <div id="alertBox" class="alert" role="alert" hidden></div>

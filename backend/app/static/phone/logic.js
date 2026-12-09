@@ -56,55 +56,100 @@ export function decide({ number, isContact, isBlocked, userReports, communitySco
 }
 
 // --- Scam phrases ---------------------------------------------------------------------------------
-// Fixed phrase lists in English, Hinglish and Hindi. Written for this project, not taken from a
-// labelled dataset; measure before relying on them. Nothing is stored or sent.
+// Fixed phrase lists in English, Hinglish (typed) and Devanagari (what the Hindi speech recogniser
+// outputs). Written for this project, not taken from a labelled dataset; measure before relying
+// on them. Nothing is stored or sent.
+// "strong" phrases are complete scam claims and are high risk on their own; "weak" ones only
+// count as high risk together with a second category.
 export const CATEGORIES = {
   LOTTERY_PRIZE: "Lottery or prize",
   INVESTMENT: "Investment or quick money",
   AUTHORITY: "Police, court or government impersonation",
-  KYC_OTP: "Bank KYC, OTP or blocked account",
+  BANK_ACCOUNT: "Bank account, KYC or OTP",
   URGENT_MONEY: "Urgent money request",
   GOLD_TREASURE: "Gold or treasure find",
   REMOTE_ACCESS: "Remote-access app",
 };
 
 export const PHRASES = {
-  LOTTERY_PRIZE: ["lottery", "you have won", "you won", "lucky draw", "lucky winner", "jackpot", "prize money",
-    "claim your prize", "kbc", "inaam", "lottery lagi", "लॉटरी", "इनाम", "लकी ड्रा"],
-  INVESTMENT: ["guaranteed returns", "guaranteed profit", "double your money", "high returns", "stock tips",
-    "trading group", "crypto", "task based job", "work from home earn", "paisa double", "paise double",
-    "निवेश", "मुनाफा", "पैसा डबल"],
-  AUTHORITY: ["digital arrest", "arrest warrant", "cbi", "narcotics", "customs", "court notice", "police case",
-    "income tax notice", "your sim will be blocked", "trai", "fedex parcel", "drugs in your parcel",
-    "गिरफ्तार", "पुलिस", "डिजिटल अरेस्ट"],
-  KYC_OTP: ["otp", "kyc", "account blocked", "account will be blocked", "card blocked", "pan update",
-    "verification code", "share the code", "update your kyc", "ओटीपी", "केवाईसी", "खाता बंद"],
-  URGENT_MONEY: ["send money", "transfer money", "transfer the money", "urgent", "immediately", "right now",
-    "upi", "gpay", "phonepe", "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo",
-    "पैसे भेजो", "तुरंत", "जल्दी"],
-  GOLD_TREASURE: ["found gold", "gold coins", "gold in my farm", "treasure", "buried gold", "sona mila", "khajana",
-    "सोना मिला", "खजाना", "सोने के सिक्के"],
-  REMOTE_ACCESS: ["anydesk", "teamviewer", "quicksupport", "screen share", "install this app", "download this app"],
+  LOTTERY_PRIZE: {
+    strong: ["you have won", "claim your prize", "lucky draw winner", "lottery jeet", "lottery lagi", "lottery laga",
+      "inaam jeeta", "jeeta hai inaam", "लॉटरी जीत", "लॉटरी लगी", "लॉटरी लगा", "लाटरी जीत", "लाटरी लगी", "इनाम जीता",
+      "इनाम जीते", "लकी ड्रा में", "केबीसी लॉटरी"],
+    weak: ["lottery", "lucky draw", "jackpot", "prize money", "kbc", "inaam", "लॉटरी", "लाटरी", "इनाम", "लकी ड्रा", "केबीसी", "करोड़पति"],
+  },
+  INVESTMENT: {
+    strong: ["double your money", "guaranteed returns", "guaranteed profit", "paisa double", "paise double",
+      "पैसा डबल", "पैसे डबल", "डबल हो जाएगा", "गारंटी से मुनाफा"],
+    weak: ["high returns", "stock tips", "trading group", "crypto", "task based job", "work from home earn",
+      "निवेश", "मुनाफा", "गारंटी", "ट्रेडिंग", "क्रिप्टो"],
+  },
+  AUTHORITY: {
+    strong: ["digital arrest", "arrest warrant", "cyber police", "cyber cell", "cbi officer", "crime branch",
+      "drugs in your parcel", "your sim will be blocked", "डिजिटल अरेस्ट", "साइबर पुलिस", "साइबर सेल", "सीबीआई ऑफिसर",
+      "सीबीआई से", "क्राइम ब्रांच", "गिरफ्तारी का वारंट", "अरेस्ट वारंट", "पार्सल में ड्रग्स"],
+    weak: ["cbi", "narcotics", "customs", "court notice", "police case", "income tax notice", "trai", "fedex parcel",
+      "पुलिस", "सीबीआई", "गिरफ्तार", "गिरफ्तारी", "वारंट", "नारकोटिक्स", "कस्टम", "कोर्ट", "इनकम टैक्स"],
+  },
+  BANK_ACCOUNT: {
+    strong: ["account hack", "account hacked", "account will be blocked", "account blocked", "share the otp", "share otp",
+      "otp batao", "otp bataiye", "otp bata do", "update your kyc", "khata band", "account band ho jayega",
+      "अकाउंट हैक", "खाता हैक", "खाता बंद हो जाएगा", "अकाउंट बंद हो जाएगा", "अकाउंट ब्लॉक", "ओटीपी बताइए", "ओटीपी बताओ",
+      "ओटीपी बता दो", "ओटीपी बताएं", "केवाईसी अपडेट"],
+    weak: ["otp", "kyc", "card blocked", "pan update", "verification code", "share the code", "bank account",
+      "ओटीपी", "केवाईसी", "खाता बंद", "बैंक अकाउंट", "बैंक खाता", "एटीएम कार्ड", "पैन कार्ड"],
+  },
+  URGENT_MONEY: {
+    strong: [],
+    weak: ["send money", "transfer money", "transfer the money", "urgent", "immediately", "right now", "upi", "gpay",
+      "phonepe", "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo", "पैसे भेजो", "पैसे भेजिए",
+      "पैसा भेजो", "जल्दी पैसे", "तुरंत", "ट्रांसफर", "यूपीआई", "फोनपे", "गूगल पे"],
+  },
+  GOLD_TREASURE: {
+    strong: ["found gold", "gold coins", "gold in my farm", "buried gold", "sona mila", "khudai mein sona",
+      "सोना मिला", "खुदाई में सोना", "सोने के सिक्के", "सस्ते में सोना"],
+    weak: ["treasure", "khajana", "खजाना", "सोना"],
+  },
+  REMOTE_ACCESS: {
+    strong: ["anydesk", "teamviewer", "quicksupport", "एनीडेस्क", "टीमव्यूअर"],
+    weak: ["screen share", "install this app", "download this app", "स्क्रीन शेयर", "ऐप डाउनलोड"],
+  },
 };
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const COMPILED = Object.entries(PHRASES).flatMap(([cat, list]) => list.map((p) => {
-  const body = p.split(" ").map(esc).join("\\s+");
-  const latin = /[a-z]/.test(p);
-  return { cat, phrase: p, re: new RegExp(latin ? `(?<![a-z0-9])${body}(?![a-z0-9])` : body, "u") };
-}));
+// Start of a phrase must be a word start in any script; Latin phrases must also end at a word end
+// ("otp" not in "hotpot"), while Devanagari phrases may take a suffix (पुलिस -> पुलिसवाले).
+const COMPILED = Object.entries(PHRASES).flatMap(([cat, { strong, weak }]) =>
+  [...strong.map((p) => [p, true]), ...weak.map((p) => [p, false])].map(([p, isStrong]) => {
+    const body = p.split(" ").map(esc).join("\\s+");
+    const latin = /[a-z]/.test(p);
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${body}${latin ? "(?![\\p{L}\\p{M}\\p{N}])" : ""}`, "u");
+    return { cat, phrase: p, strong: isStrong, re };
+  }));
 
 export function normaliseText(t) {
-  return t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  // Lower-case, drop punctuation, and fold common Devanagari spelling variants the recogniser
+  // produces (chandrabindu/anusvara: हूँ/हूं, पाँच/पांच).
+  return t.toLowerCase().replace(/ँ/g, "ं").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 }
 
-export function matchScam(text) {
-  if (!text || !text.trim()) return { level: "none", matches: [], categories: [] };
+// context (calls): {isCall, callerIsContact, callerSeries}. A police or government claim from an
+// ordinary number that is not a saved contact is high risk: real agencies do not arrest people or
+// demand money over a phone call.
+export function matchScam(text, context = {}) {
+  if (!text || !text.trim()) return { level: "none", matches: [], categories: [], reasons: [] };
   const t = normaliseText(text);
-  const matches = COMPILED.filter((c) => c.re.test(t)).map((c) => ({ category: c.cat, phrase: c.phrase }));
+  const matches = COMPILED.filter((c) => c.re.test(t)).map((c) => ({ category: c.cat, phrase: c.phrase, strong: c.strong }));
   const categories = [...new Set(matches.map((m) => m.category))];
-  const level = categories.length === 0 ? "none" : categories.length >= 2 ? "high" : "low";
-  return { level, matches, categories };
+  const reasons = [];
+  let level = categories.length === 0 ? "none" : "low";
+  if (matches.some((m) => m.strong)) { level = "high"; reasons.push("Typical scam claim"); }
+  if (categories.length >= 2) { level = "high"; reasons.push("Several scam signs together"); }
+  if (context.isCall && categories.includes("AUTHORITY") && !context.callerIsContact && !context.callerSeries) {
+    level = "high";
+    reasons.push("Claims to be police or government from an unknown number");
+  }
+  return { level, matches, categories, reasons };
 }
 
 // --- AI-voice calibration -------------------------------------------------------------------------

@@ -23,10 +23,11 @@ app lives in `android/`. The detector research lives in the rest of this reposit
 | Spam number detection and auto-filtering | Built: local block list, reports, withheld numbers, threshold | `spam/`, `call/TvCallScreeningService.kt` |
 | User controls for filtering and thresholds | Built | `res/xml/settings.xml` |
 | Scam classification, number-based | Partly: local signals only | `spam/SpamDecider.kt` |
-| Scam classification, phrase-based | Built for SMS. Call audio needs a keyword spotter | `scam/ScamPhraseMatcher.kt` |
+| Scam classification, phrase-based | Android: SMS. Web phone: SMS and live call speech (Vosk Hindi), with an unknown-number authority rule | `scam/ScamPhraseMatcher.kt`, `docs/WEB_PHONE.md` |
+| Family alerts to favourites | Web phone: encrypted in-app message with the caller's number. Android: SMS not yet built | web phone |
 | AI-voice detection within 5 s, on device | Android: interface only. Web phone: working in-browser on WebRTC calls, first result after about 4.6 s of audio | `voice/`, `docs/WEB_PHONE.md` |
 | Alert on suspicious voice | Android: placeholder card. Web phone: warning and optional auto-end | `call/InCallActivity.kt`, web phone |
-| Auto-end high-confidence scam calls | Not yet: setting shown as disabled | settings |
+| Auto-end high-confidence scam calls | Android: not yet. Web phone: optional, only for callers not in contacts | settings |
 | Local processing, no audio to servers | Built: the app has no internet permission | manifest |
 | End-to-end encryption | SIM calls and SMS cannot be encrypted by an app. Web phone: WebRTC calls (DTLS-SRTP) and ECDH + AES-GCM messages | web phone |
 | Lightweight model (quantised, small RAM, battery) | Not yet | see Phase 3 |
@@ -50,8 +51,9 @@ app lives in `android/`. The detector research lives in the rest of this reposit
    - Our scenario bench shows aasist5 misses most fakes under phone noise suppression and in a
      car. A phone-audio fine-tune is needed before a real alert is trustworthy.
 4. **Call audio route.** This is the deferred decision. The options are below.
-5. **Call-audio scam phrases.** A small on-device keyword spotter for Hindi and English, feeding
-   the same matcher.
+5. **Call-audio scam phrases (started).** Web phone: Vosk Hindi recognition in the browser,
+   feeding the phrase matcher. Next: the same on Android (Vosk Android), English model, and
+   testing on real recorded calls.
 6. **Community spam database.** Optional: it needs a server, consent, abuse handling and
    compliance with the TRAI rules above.
 

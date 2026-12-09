@@ -28,8 +28,17 @@ STATIC = Path(__file__).resolve().parents[1] / "static" / "phone"
 NUMBER_RE = re.compile(r"^[0-9]{3,15}$")
 MAX_QUEUED = 50
 MAX_FRAME = 64 * 1024
-MODEL_FILES = {"aasist5.onnx", "meta.json"}
-VENDOR_FILES = {"ort.wasm.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"}
+MODEL_FILES = {
+    "aasist5.onnx": "aasist5_onnx",
+    "meta.json": "aasist5_onnx",
+    "vosk-model-small-hi-0.22.tar.gz": "vosk",
+}
+VENDOR_FILES = {
+    "ort.wasm.min.js",
+    "ort-wasm-simd-threaded.mjs",
+    "ort-wasm-simd-threaded.wasm",
+    "vosk.js",
+}
 # Cross-origin isolation lets ONNX Runtime Web use several threads (SharedArrayBuffer). All the
 # phone's files are same-origin, so nothing else is affected.
 ISOLATED = {
@@ -47,8 +56,8 @@ MEDIA_TYPES = {
 }
 
 
-def model_dir() -> Path:
-    return data_root() / "models" / "aasist5_onnx"
+def model_path(name: str) -> Path:
+    return data_root() / "models" / MODEL_FILES[name] / name
 
 
 class Switchboard:
@@ -97,12 +106,15 @@ def phone_vendor(name: str) -> FileResponse:
     return FileResponse(path, media_type=MEDIA_TYPES.get(path.suffix), headers=ISOLATED)
 
 
-@router.get("/phone/model/{name}", include_in_schema=False)
+@router.api_route("/phone/model/{name}", methods=["GET", "HEAD"], include_in_schema=False)
 def phone_model(name: str) -> FileResponse:
-    path = model_dir() / name
-    if name not in MODEL_FILES or not path.exists():
-        raise HTTPException(404, "run scripts/export_aasist5_onnx.py")
-    return FileResponse(path, headers=NO_STORE)
+    if name not in MODEL_FILES or not model_path(name).exists():
+        vosk = name.startswith("vosk")
+        hint = "scripts/fetch_vosk_model.sh" if vosk else "scripts/export_aasist5_onnx.py"
+        raise HTTPException(404, f"run {hint}")
+    # The 42 MB speech model is cached by the browser; the small detector files are not.
+    cache = {"Cache-Control": "max-age=86400"} if name.endswith(".tar.gz") else NO_STORE
+    return FileResponse(model_path(name), headers={**ISOLATED, **cache})
 
 
 @router.websocket("/api/v1/phone/ws")

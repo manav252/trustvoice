@@ -36,7 +36,7 @@ test("scam phrases", () => {
   assert.equal(matchScam("See you at 6 near the station, bring the charger").level, "none");
   const kyc = matchScam("Dear customer your account will be blocked today. Update your KYC immediately and share the OTP.");
   assert.equal(kyc.level, "high");
-  assert.ok(kyc.categories.includes("KYC_OTP") && kyc.categories.includes("URGENT_MONEY"));
+  assert.ok(kyc.categories.includes("BANK_ACCOUNT") && kyc.categories.includes("URGENT_MONEY"));
   assert.ok(matchScam("Beta jaldi bhejo 10000, paise bhejo abhi").categories.includes("URGENT_MONEY"));
   assert.ok(matchScam("खेत में खुदाई में सोना मिला है").categories.includes("GOLD_TREASURE"));
   assert.ok(matchScam("आपके खिलाफ डिजिटल अरेस्ट वारंट है").categories.includes("AUTHORITY"));
@@ -58,4 +58,23 @@ test("windows and padding match the research analyser", () => {
   assert.deepEqual([...padWindow(Float32Array.from([1, 2, 3]), 7)], [1, 2, 3, 1, 2, 3, 1]);
   assert.equal(median([3, 1, 2]), 2);
   assert.equal(median([4, 1, 2, 3]), 2.5);
+});
+
+test("spoken scam claims (Hinglish typed and Devanagari as the recogniser writes them)", () => {
+  const call = { isCall: true, callerIsContact: false, callerSeries: null };
+  for (const t of ["aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon",
+    "आप लॉटरी जीत गए हो", "आपका बैंक अकाउंट हैक हो गया है", "मैं साइबर पुलिस से बात कर रहा हूं",
+    "आपके नाम पर गिरफ्तारी का वारंट है", "खेत में खुदाई में सोना मिला है", "पैसा डबल हो जाएगा गारंटी है"]) {
+    assert.equal(matchScam(t, call).level, "high", t);
+  }
+  for (const t of ["कल शाम को मिलते हैं खाना खा लिया क्या", "मैं ऑफिस से बात कर रहा हूँ मीटिंग पाँच बजे है",
+    "बेटा घर कब आओगे मम्मी याद कर रही है", "आज बारिश बहुत हो रही है छाता लेकर जाना"]) {
+    assert.equal(matchScam(t, call).level, "none", t);
+  }
+});
+
+test("police claim: high from an unknown number, not from a saved contact", () => {
+  assert.equal(matchScam("पुलिस स्टेशन से बोल रहा हूं", { isCall: true, callerIsContact: false }).level, "high");
+  assert.equal(matchScam("पुलिस स्टेशन से बोल रहा हूं", { isCall: true, callerIsContact: true }).level, "low");
+  assert.equal(matchScam("जल्दी पैसे भेजो", { isCall: true }).level, "low");
 });

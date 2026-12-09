@@ -2,7 +2,8 @@
 // caller ID and spam rules, and the on-device AI-voice check. Everything except signalling and
 // message relay stays in this browser.
 import { decide, matchScam, normalise, series, CATEGORIES } from "./logic.js";
-import { LiveVoiceCheck, checkRecording, loadMeta } from "./detector.js";
+import { Capture16k, LiveVoiceCheck, checkRecording, loadMeta } from "./detector.js";
+import { ScamSpeechCheck } from "./speech.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -18,7 +19,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(`tv:${me}:${k}`); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { localStorage.setItem(`tv:${me}:${k}`, JSON.stringify(v)); },
 };
-const DEFAULTS = { autoBlock: false, threshold: 90, blockHidden: false, voice: true, autoEnd: false, scam: true };
+const DEFAULTS = { autoBlock: false, threshold: 90, blockHidden: false, voice: true, speech: true, autoEnd: false, scam: true,
+  familyAlert: true, myName: "" };
 const settings = () => ({ ...DEFAULTS, ...store.get("settings", {}) });
 const contacts = () => store.get("contacts", []);
 const contactName = (n) => (contacts().find((c) => normalise(c.number) === normalise(n)) || {}).name || null;
@@ -151,16 +153,16 @@ function addMessage(number, msg) {
   const t = threads(); (t[number] ||= []).push(msg); store.set("threads", t);
 }
 
-async function sendMessage(to, text) {
+async function sendMessage(to, text, kind = "text") {
   const peer = await lookup(to);
   if (!peer || !peer.key) { toast("That number has not opened the web phone yet, so there is no key to encrypt to."); return false; }
   const changed = rememberKey(to, peer.key);
   const key = await aesFor(peer.key);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify({ t: text, k: kind })));
   const id = crypto.randomUUID();
   send({ type: "msg", to, id, iv: b64(iv), ct: b64(ct), at: Date.now() });
-  addMessage(to, { dir: "out", text, at: Date.now(), keyChanged: changed });
+  addMessage(to, { dir: "out", text, at: Date.now(), keyChanged: changed, kind });
   return true;
 }
 
@@ -172,15 +174,18 @@ async function onMessage(m) {
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(m.iv) }, key, unb64(m.ct));
     text = new TextDecoder().decode(pt);
   } catch { text = null; }
+  let kind = "text";
+  try { const o = JSON.parse(text); if (o && typeof o.t === "string") { text = o.t; kind = o.k === "alert" ? "alert" : "text"; } } catch {}
   if (text == null) return;
   const from = m.from;
   if (blocked()[normalise(from)]) return;  // blocked senders are dropped silently
   const changed = rememberKey(from, m.key);
   const s = settings();
-  const scam = s.scam && !contactName(from) ? matchScam(text) : null;
-  addMessage(from, { dir: "in", text, at: m.at || Date.now(), scam: scam && scam.level !== "none" ? scam : null, keyChanged: changed, unread: true });
-  if (openThread === from) renderThread(); else {
-    const who = contactName(from) || from;
+  const scam = kind === "text" && s.scam && !contactName(from) ? matchScam(text) : null;
+  addMessage(from, { dir: "in", text, at: m.at || Date.now(), scam: scam && scam.level !== "none" ? scam : null, keyChanged: changed, unread: true, kind });
+  const who = contactName(from) || from;
+  if (kind === "alert") { toast(`FAMILY ALERT from ${who}: possible scam call. Open Messages.`); if (openThread === from) renderThread(); }
+  else if (openThread === from) renderThread(); else {
     toast(scam && scam.level === "high" ? `Possible scam message from ${who}` : `New message from ${who}`);
   }
   renderThreads();
@@ -217,6 +222,18 @@ function iceDone(pc) {
   });
 }
 
+async function startChecks(stream) {
+  const c = call;
+  c.capture = new Capture16k();
+  try { await c.capture.start(stream); } catch (e) { setVoice({ state: "error", error: e.message }); return; }
+  if (call !== c) { c.capture.stop(); return; }
+  if (settings().voice) { c.check = new LiveVoiceCheck(onVoice); c.check.start(c.capture); }
+  if (settings().speech) {
+    c.speech = new ScamSpeechCheck(onScam, { callerIsContact: !!c.info.name, callerSeries: c.info.verdict.seriesLabel });
+    c.speech.start(c.capture);
+  }
+}
+
 function newPc() {
   // No STUN/TURN servers: calls work between tabs on one computer or devices on one network,
   // and no third party learns that a call happened.
@@ -224,10 +241,7 @@ function newPc() {
   pc.ontrack = (e) => {
     const stream = e.streams[0] || new MediaStream([e.track]);
     $("remoteAudio").srcObject = stream;
-    if (call && settings().voice && !call.check) {
-      call.check = new LiveVoiceCheck(onVoice);
-      call.check.start(stream);
-    }
+    if (call && !call.capture && (settings().voice || settings().speech)) startChecks(stream);
   };
   pc.onconnectionstatechange = () => {
     if (!call || call.pc !== pc) return;
@@ -311,11 +325,13 @@ function endCall(outcome, quiet, message) {
   const c = call; call = null;
   clearTimeout(c.ringTimer); clearInterval(c.timer);
   c.check && c.check.stop();
+  c.speech && c.speech.stop();
+  c.capture && c.capture.stop();
   c.pc && c.pc.close();
   c.voice && c.voice.close();
   $("remoteAudio").srcObject = null;
   const dur = c.startedAt ? (Date.now() - c.startedAt) / 1000 : 0;
-  logCall({ number: c.peer, dir: c.dir, outcome, dur, voice: c.lastVoice || null });
+  logCall({ number: c.peer, dir: c.dir, outcome, dur, voice: c.lastVoice || null, scam: c.scam || null, alerted: c.alerted || [] });
   $("call").hidden = true;
   if (message) toast(message);
   renderCalls();
@@ -347,6 +363,62 @@ function showCall(state) {
   const on = settings().voice;
   $("voiceCard").hidden = false;
   setVoice(on ? { state: "idle" } : { state: "off" });
+  setScam(settings().speech ? { state: "idle" } : { state: "off" });
+}
+
+function setScam(u) {
+  const badge = $("scamBadge"), text = $("scamText");
+  badge.className = "badge info";
+  if (u.state === "off") { badge.textContent = "Off"; text.textContent = "Turned off in Settings."; return; }
+  if (u.state === "idle") { badge.textContent = "Ready"; text.textContent = "Listens for scam phrases in Hindi once the call connects."; return; }
+  if (u.state === "loading") { badge.textContent = "Loading"; text.textContent = "Loading the Hindi speech model on this device…"; return; }
+  if (u.state === "error") { badge.textContent = "Unavailable"; text.textContent = u.error; return; }
+  if (u.state === "listening") { badge.textContent = "Listening"; text.textContent = "No scam phrases heard. Words are not stored or shown."; return; }
+  const high = u.level === "high";
+  badge.textContent = high ? "Possible scam" : "Be careful"; badge.className = "badge " + (high ? "warn" : "unsure");
+  text.textContent = u.categories.map((c) => CATEGORIES[c]).join(", ") + (u.reasons.length ? ". " + u.reasons.join(". ") + "." : "");
+}
+
+function showAlert(msg) { $("alertBox").hidden = false; $("alertBox").textContent = msg; }
+
+function onScam(u) {
+  if (!call) return;
+  setScam(u);
+  if (u.state !== "match") return;
+  call.scam = { level: u.level, categories: u.categories };
+  const aiVoice = call.lastVoice && call.lastVoice.vote === "synthetic";
+  if (u.level === "high" || aiVoice) {
+    const auth = u.categories.includes("AUTHORITY")
+      ? " Real police and government agencies do not arrest people or ask for money over a phone call." : "";
+    showAlert("Warning: this sounds like a scam call (" + u.categories.map((c) => CATEGORIES[c]).join(", ") + ")." + auth +
+      " Do not share OTPs or send money. Hang up and call back on a number you already know.");
+    alertFamily(u.categories.map((c) => CATEGORIES[c]).join(", "));
+    if (settings().autoEnd && !call.info.name) {
+      toast("Call ended: scam detected with high confidence.");
+      hangUp("ended: scam");
+    }
+  }
+}
+
+// Favourites get one encrypted message per call when a scam is detected, with the caller's number.
+async function alertFamily(what) {
+  if (!call || !settings().familyAlert) return;
+  const favs = contacts().filter((c) => c.fav && normalise(c.number) !== me);
+  if (!favs.length) return;
+  call.alerted ||= [];
+  const c = call;
+  const who = settings().myName ? `${settings().myName} (${me})` : me;
+  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const text = `TrustVoice family alert: ${who} may be on a scam call right now. Caller: ${c.peer}` +
+    `${c.info.name ? " (" + c.info.name + ")" : ""}. Detected: ${what}. Time ${time}. Please call ${who} to check.`;
+  for (const f of favs) {
+    const n = normalise(f.number);
+    if (c.alerted.includes(n)) continue;
+    c.alerted.push(n);
+    if (!(await sendMessage(n, text, "alert"))) c.alerted.splice(c.alerted.indexOf(n), 1);
+  }
+  const sent = c.alerted.length;
+  if (sent) toast(`Alert sent to ${sent} favourite${sent > 1 ? "s" : ""}.`);
 }
 
 const VOTES = {
@@ -382,9 +454,10 @@ function onVoice(u) {
   call.lastVoice = { vote: u.vote, chanceReal: u.chanceReal, windows: u.windows };
   call.synthStreak = u.vote === "synthetic" ? (call.synthStreak || 0) + 1 : 0;
   if (u.vote === "synthetic") {
-    $("alertBox").hidden = false;
-    $("alertBox").textContent = "Warning: this may be an AI-generated voice. Do not share OTPs or send money. Hang up and call back on a number you already know.";
+    showAlert("Warning: this may be an AI-generated voice. Do not share OTPs or send money. Hang up and call back on a number you already know.");
     // High confidence = synthetic on two consecutive updates.
+    if (call.synthStreak >= 2) alertFamily("AI-generated voice" + (call.scam ? ", " + call.scam.categories.map((c) => CATEGORIES[c]).join(", ") : ""));
+    if (!call) return;
     if (settings().autoEnd && call.synthStreak >= 2) {
       toast("Call ended: AI-generated voice detected with high confidence.");
       hangUp("ended: AI voice");
@@ -409,6 +482,7 @@ function renderCalls() {
     g.append(el("div", "s", [kind, out, c.dur ? fmtDur(c.dur) : "", fmtTime(c.at)].filter(Boolean).join(" · ")));
     li.append(g);
     if (c.voice && c.voice.vote) { const v = VOTES[c.voice.vote]; li.append(el("span", "badge " + v.cls, v.badge)); }
+    if (c.scam) li.append(el("span", "badge " + (c.scam.level === "high" ? "warn" : "unsure"), c.scam.level === "high" ? "Scam phrases" : "Be careful"));
     const lab = callerLabel(info);
     if (lab.cls === "warn" || info.verdict.seriesLabel) li.append(el("span", "badge " + lab.cls, info.verdict.action === "block" ? "Blocked" : info.verdict.seriesLabel ? "TRAI series" : "Possible spam"));
     li.onclick = () => { $("dialNumber").value = c.number; showTab("keypad"); updateDialInfo(); };
@@ -428,7 +502,8 @@ function renderThreads() {
     g.append(el("div", "t", (contactName(r.n) || r.n) + (unread ? ` (${unread})` : "")));
     g.append(el("div", "s", r.last.text));
     li.append(g);
-    if (r.msgs.some((m) => m.scam && m.scam.level === "high")) li.append(el("span", "badge warn", "Possible scam"));
+    if (r.msgs.some((m) => m.kind === "alert" && m.dir === "in")) li.append(el("span", "badge warn", "Family alert"));
+    else if (r.msgs.some((m) => m.scam && m.scam.level === "high")) li.append(el("span", "badge warn", "Possible scam"));
     li.onclick = () => openThreadFor(r.n);
     list.append(li);
   }
@@ -460,6 +535,7 @@ function renderThread() {
   for (const m of msgs) {
     const li = el("li", m.dir);
     if (m.keyChanged) li.append(el("span", "badge unsure", "Security key changed"), el("br"));
+    if (m.kind === "alert") { li.classList.add("family"); li.append(el("span", "badge warn", m.dir === "in" ? "Family alert" : "Alert sent"), el("br")); }
     if (m.scam) {
       const prefix = m.scam.level === "high" ? "Possible scam: " : "Be careful: ";
       li.append(el("span", "badge warn", prefix + m.scam.categories.map((c) => CATEGORIES[c]).join(", ")), el("br"));
@@ -477,12 +553,16 @@ function renderContacts() {
   $("contactEmpty").hidden = cs.length > 0;
   cs.forEach((c, i) => {
     const li = el("li");
-    const g = el("div", "grow"); g.append(el("div", "t", c.name), el("div", "s", c.number));
+    const g = el("div", "grow"); g.append(el("div", "t", (c.fav ? "★ " : "") + c.name), el("div", "s", c.number + (c.fav ? " · favourite, gets scam alerts" : "")));
+    const star = el("button", "ghost star", c.fav ? "★" : "☆");
+    star.setAttribute("aria-label", c.fav ? `Remove ${c.name} from favourites` : `Add ${c.name} to favourites`);
+    star.setAttribute("aria-pressed", String(!!c.fav));
+    star.onclick = () => { const a = contacts(); a[i] = { ...a[i], fav: !a[i].fav }; store.set("contacts", a); renderContacts(); };
     const call = el("button", "ghost", "Call"); call.onclick = () => startCall(c.number);
     const msg = el("button", "ghost", "Message"); msg.onclick = () => openThreadFor(normalise(c.number) || c.number);
     const del = el("button", "ghost", "Delete");
     del.onclick = () => { const a = contacts(); a.splice(i, 1); store.set("contacts", a); renderContacts(); renderCalls(); };
-    li.append(g, call, msg, del);
+    li.append(star, g, call, msg, del);
     list.append(li);
   });
 }
@@ -491,7 +571,11 @@ function renderSettings() {
   const s = settings();
   $("setAutoBlock").checked = s.autoBlock; $("setThreshold").value = s.threshold; $("thrOut").textContent = ` ${s.threshold}%`;
   $("setThreshold").disabled = !s.autoBlock; $("setBlockHidden").checked = s.blockHidden;
-  $("setVoice").checked = s.voice; $("setAutoEnd").checked = s.autoEnd; $("setAutoEnd").disabled = !s.voice; $("setScam").checked = s.scam;
+  $("setVoice").checked = s.voice; $("setSpeech").checked = s.speech; $("setAutoEnd").checked = s.autoEnd;
+  $("setAutoEnd").disabled = !s.voice && !s.speech; $("setScam").checked = s.scam;
+  $("setFamily").checked = s.familyAlert; if (document.activeElement !== $("setMyName")) $("setMyName").value = s.myName;
+  const favs = contacts().filter((c) => c.fav);
+  $("favSummary").textContent = favs.length ? `Favourites: ${favs.map((c) => c.name).join(", ")}` : "No favourites yet. Star a contact in Contacts.";
   const list = $("blockedList"); list.replaceChildren();
   const b = blocked();
   if (!Object.keys(b).length) list.append(el("li", "muted", "None"));
@@ -552,7 +636,8 @@ function wire() {
     e.preventDefault();
     const name = $("contactName").value.trim(), number = normalise($("contactNumber").value);
     if (!name || number.length < 3) return;
-    store.set("contacts", [...contacts().filter((c) => normalise(c.number) !== number), { name, number }]);
+    const prev = contacts().find((c) => normalise(c.number) === number);
+    store.set("contacts", [...contacts().filter((c) => normalise(c.number) !== number), { name, number, fav: prev ? !!prev.fav : false }]);
     $("contactName").value = ""; $("contactNumber").value = "";
     renderContacts(); renderCalls();
   };
@@ -564,6 +649,9 @@ function wire() {
   $("setVoice").onchange = (e) => saveSetting("voice", e.target.checked);
   $("setAutoEnd").onchange = (e) => saveSetting("autoEnd", e.target.checked);
   $("setScam").onchange = (e) => saveSetting("scam", e.target.checked);
+  $("setSpeech").onchange = (e) => saveSetting("speech", e.target.checked);
+  $("setFamily").onchange = (e) => saveSetting("familyAlert", e.target.checked);
+  $("setMyName").oninput = (e) => saveSetting("myName", e.target.value.trim().slice(0, 40));
   $("resetAll").onclick = () => {
     if (!confirm("Erase the call log, messages, contacts, block list and keys stored in this browser for this number?")) return;
     Object.keys(localStorage).filter((k) => k.startsWith(`tv:${me}:`)).forEach((k) => localStorage.removeItem(k));

@@ -98,18 +98,12 @@ class Resampler {
 export const RECENT = 5;
 export const MIN_ACTIVE = 0.25;
 
-// Live check on a MediaStream (the other person's call audio). onUpdate receives
-// {state, seconds, windows, vote, chanceReal, llr, ms, error}.
-export class LiveVoiceCheck {
-  constructor(onUpdate) { this.onUpdate = onUpdate; this.stopped = false; }
+// 16 kHz mono capture of a MediaStream (the other person's call audio), shared by the AI-voice
+// check and the scam-phrase check. Chunks go to subscribers in memory only.
+export class Capture16k {
+  constructor() { this.subs = new Set(); }
 
   async start(stream) {
-    let meta;
-    try { meta = await getWorker(); } catch (e) { this.onUpdate({ state: "error", error: e.message }); return; }
-    if (this.stopped) return;
-    this.meta = meta;
-    this.cal = meta.calibration.wideband;  // WebRTC calls carry wideband (Opus) audio
-    this.win = meta.window; this.hop = meta.hop;
     let ctx;
     try {
       ctx = new AudioContext({ sampleRate: 16000 });
@@ -127,9 +121,35 @@ export class LiveVoiceCheck {
     this.node = new AudioWorkletNode(ctx, "capture");
     const sink = ctx.createGain(); sink.gain.value = 0;  // keep the graph running, play nothing
     this.src.connect(this.node); this.node.connect(sink); sink.connect(ctx.destination);
+    this.node.port.onmessage = (e) => {
+      const x = this.resampler ? this.resampler.push(e.data) : e.data;
+      for (const f of this.subs) f(x);
+    };
+  }
+
+  subscribe(f) { this.subs.add(f); return () => this.subs.delete(f); }
+
+  stop() {
+    this.subs.clear();
+    try { this.src && this.src.disconnect(); this.node && this.node.disconnect(); this.ctx && this.ctx.close(); } catch {}
+  }
+}
+
+// Live AI-voice check on a Capture16k. onUpdate receives
+// {state, seconds, windows, vote, chanceReal, llr, ms, error}.
+export class LiveVoiceCheck {
+  constructor(onUpdate) { this.onUpdate = onUpdate; this.stopped = false; }
+
+  async start(capture) {
+    let meta;
+    try { meta = await getWorker(); } catch (e) { this.onUpdate({ state: "error", error: e.message }); return; }
+    if (this.stopped) return;
+    this.meta = meta;
+    this.cal = meta.calibration.wideband;  // WebRTC calls carry wideband (Opus) audio
+    this.win = meta.window; this.hop = meta.hop;
     this.buf = new Float32Array(16000 * 60); this.n = 0; this.next = this.win;
     this.scores = []; this.busy = false; this.heard = 0;
-    this.node.port.onmessage = (e) => this.feed(this.resampler ? this.resampler.push(e.data) : e.data);
+    this.unsub = capture.subscribe((x) => this.feed(x));
     this.onUpdate({ state: "listening", seconds: 0, windows: 0 });
   }
 
@@ -169,10 +189,7 @@ export class LiveVoiceCheck {
     return { windows: this.scores.length, score: s, ms: this.lastMs, ...voiceVote(this.cal, s) };
   }
 
-  stop() {
-    this.stopped = true;
-    try { this.src && this.src.disconnect(); this.node && this.node.disconnect(); this.ctx && this.ctx.close(); } catch {}
-  }
+  stop() { this.stopped = true; this.unsub && this.unsub(); }
 }
 
 // Whole-recording check: decode at 16 kHz in the browser, windows as in the research analyser.

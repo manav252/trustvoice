@@ -12,12 +12,30 @@ can call and message each other, with the AI-voice check running in the browser.
 | AI-voice check during calls | Each side checks the *other* person's voice. The aasist5 model, exported to ONNX, runs in a Web Worker with ONNX Runtime Web. The first result comes after one 4.04 s window of speech, then updates every 2 s using the mean of the last 5 window scores (the research live rule). A warning is shown when the voice looks AI-generated, and the call can optionally be ended automatically after two "synthetic" results in a row. |
 | Check a recording | Upload a voice note. It is decoded at 16 kHz and scored with the research file rule (median of windows) in the browser; nothing is uploaded. |
 | Messages | End-to-end encrypted: ECDH P-256 key agreement, then AES-GCM. The server relays ciphertext only and shows a safety number to compare. A key change triggers a warning (trust on first use). |
-| Scam phrases | The same phrase lists as the Android app, checked on received messages from numbers not in your contacts. |
+| Scam phrases in messages | Checked on received messages from numbers not in your contacts. |
+| Scam phrases in calls | The caller's speech is recognised in the browser by Vosk (vosk-browser 0.0.8 with `vosk-model-small-hi-0.22`, both Apache-2.0, 42 MB) and matched against the phrase lists in `logic.js`. The text is kept in memory for the last two sentences only and never stored or sent. Hindi and Hinglish only. |
+| Family alerts | Star contacts as favourites. When a call is flagged as a possible scam (or the voice is synthetic twice in a row), each favourite gets one end-to-end encrypted message with your name and number, the caller's number, what was detected and the time. Once per call. |
 | Caller ID and spam | The same rules as the Android app (`logic.js` is a port of `SpamDecider`, `NumberRules` and `ScamPhraseMatcher`): contacts, block list, reports, auto-block threshold and the TRAI 1600/140 exemptions. |
 | Call log and contacts | Stored only in that browser, per number. |
 
 What the server sees: the numbers that are online, call set-up messages (SDP), and encrypted
 messages for offline numbers, held in memory only. It never receives call audio or message text.
+
+## Scam phrase rules
+
+Phrases live in `logic.js` (`PHRASES`), in Latin and Devanagari spelling, grouped by category:
+lottery or prize, bank account / KYC / OTP, police or government impersonation, urgent money,
+investment, gold or treasure finds, remote-access apps.
+
+- A **strong** phrase on its own makes the call high risk (for example "aap lottery jeet gaye
+  ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon",
+  "digital arrest").
+- **Weak** phrases ("OTP", "jaldi paise bhejo") make it high risk only together with a second
+  category; alone they show "Be careful".
+- **Caller context:** any police, court or government claim from a number that is not in your
+  contacts and not a TRAI 1600 number is high risk, because real agencies do not call from
+  random mobile numbers.
+- Phrases must start at a word boundary, so "otp" does not match inside other words.
 
 ## Run it (Mac or Linux)
 
@@ -27,7 +45,8 @@ You need the project environment, the aasist5 weights already set up for the mai
 ```bash
 git fetch origin && git checkout android-app
 pip install onnx==1.23.2
-bash scripts/fetch_web_vendor.sh                 # ONNX Runtime Web, about 15 MB, gitignored
+bash scripts/fetch_web_vendor.sh                 # ONNX Runtime Web and vosk-browser, gitignored
+bash scripts/fetch_vosk_model.sh                 # Hindi speech model, 42 MB, MD5-checked
 python scripts/export_aasist5_onnx.py            # writes $TRUSTVOICE_DATA_ROOT/models/aasist5_onnx/
 uvicorn backend.app.main:app --port 8000
 ```
@@ -53,6 +72,19 @@ audio-file voice source or answer without a microphone (receive only).
 | Live call, real clip as the callee's voice | "Sounds human", chance human 95 %. |
 | Messages | Delivered encrypted; scam phrases flagged; both sides show the same safety number. |
 
+Scam phrases and family alerts (three browsers: caller, callee, a favourite):
+
+| Check | Result |
+|---|---|
+| Recognised text, 30 scam and 15 normal Hindi sentences (Piper TTS voices) | 30/30 scam sentences flagged (27 high risk; "jaldi paise bhejo" alone is "Be careful" by design), 0/15 normal sentences flagged. The four example sentences above are all high risk. |
+| Live call, scam sentences as the caller's voice | "Possible scam" 8.7 s after answering; categories bank account, police impersonation, lottery, plus the unknown-number police rule. Warning shown. |
+| Family alert | The favourite received the encrypted alert with the caller's number. |
+| Live call, normal Hindi conversation | Not flagged. |
+
+These sentences were spoken by a TTS voice, which Vosk recognises almost perfectly. Real callers,
+accents, noise and phone audio will lower recognition; Vosk publishes 15–39 % word error rate
+for this model. Needs testing with real recorded calls.
+
 The gap between 28 % live and 1 % as a file is the call path. The browser applies echo
 cancellation, noise suppression and automatic gain to microphone input, and Opus compresses it.
 The scenario bench found the same weakness: aasist5 loses accuracy under phone-style processing.
@@ -60,6 +92,8 @@ This is one clip pair, not an evaluation; it shows the pipeline works, not how a
 
 ## Limits
 
+- **Family alerts are in-app messages, not SMS.** A browser cannot send SMS. On Android the app can send a real SMS with the user's permission; on the web it would need a paid SMS gateway.
+- **Hindi speech only.** English, Marathi, Gujarati and other languages need their own Vosk models and phrase lists.
 - **SIM calls are not covered.** This web phone only covers calls made through it. Calls from ordinary phone numbers still need one of the call-audio routes in `CALLING_APP_PLAN.md`.
 - **No NAT traversal.** Calls across different networks would need STUN and TURN servers.
 - **Wideband calibration only.** Narrowband routing for recordings is not implemented in the browser yet.
@@ -73,11 +107,13 @@ backend/app/api/phone.py               signalling and message relay, model and v
 backend/app/static/phone/index.html    screens
 backend/app/static/phone/app.js        calls, messages, contacts, settings, call log
 backend/app/static/phone/logic.js      spam, scam, calibration and window rules (port of the Android logic)
-backend/app/static/phone/detector.js   live and recording AI-voice checks
+backend/app/static/phone/detector.js   live and recording AI-voice checks, shared 16 kHz capture
+backend/app/static/phone/speech.js     Vosk speech recognition and scam phrase check on calls
 backend/app/static/phone/detector-worker.js   ONNX Runtime Web inference
 backend/app/static/phone/capture-worklet.js   audio capture from the call
 scripts/export_aasist5_onnx.py         ONNX export with parity check
-scripts/fetch_web_vendor.sh            ONNX Runtime Web download (pinned, integrity-checked)
+scripts/fetch_web_vendor.sh            ONNX Runtime Web and vosk-browser (pinned, integrity-checked)
+scripts/fetch_vosk_model.sh            Vosk Hindi model download (MD5-checked)
 backend/tests/test_phone.py            relay tests
 tests/js/phone_logic.test.mjs          logic tests (node --test tests/js/*.test.mjs)
 ```
