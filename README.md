@@ -40,7 +40,7 @@ splits: [`docs/experiment_protocol.md`](docs/experiment_protocol.md).
 ```bash
 bash scripts/fetch_aasist.sh && bash scripts/fetch_rawnet2.sh && python scripts/fetch_ecapa.py
 python scripts/analyze_file.py clip.wav [--reference ref.wav] [--json]   # one file
-HF_HUB_OFFLINE=1 uvicorn backend.app.main:app --port 8000                 # API + test page (file or live) at /
+HF_HUB_OFFLINE=1 uvicorn backend.app.main:app --port 8000                 # web phone at /phone (/ opens it); old test page at /lab
 python scripts/smoke_test.py                                              # lint, tests, regression
 ```
 

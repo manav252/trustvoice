@@ -58,8 +58,13 @@ def test_health(client):
     assert body["models_loaded"] is True and "Research prototype" in body["disclaimer"]
 
 
-def test_index_page_served(client):
-    r = client.get("/")
+def test_root_opens_phone(client):
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/phone"
+
+
+def test_lab_page_served(client):
+    r = client.get("/lab")
     assert r.status_code == 200 and "TrustVoice" in r.text and "/api/v1/analyze" in r.text
 
 
