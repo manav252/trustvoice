@@ -1,7 +1,7 @@
 // TrustVoice web phone: browser-to-browser calls (WebRTC), end-to-end encrypted messages,
 // caller ID and spam rules, and the on-device AI-voice check. Everything except signalling and
 // message relay stays in this browser.
-import { decide, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY } from "./logic.js";
+import { decide, familyAlertAllowed, familyAlertText, matchScam, normalise, series, CATEGORIES, FAMILY, RULES_VERSION } from "./logic.js";
 import { Capture16k, LiveVoiceCheck, checkRecording, loadMeta } from "./detector.js";
 import { ScamSpeechCheck } from "./speech.js";
 
@@ -691,6 +691,7 @@ function wire() {
   $("setAutoEnd").onchange = (e) => saveSetting("autoEnd", e.target.checked);
   $("setScam").onchange = (e) => saveSetting("scam", e.target.checked);
   $("setSpeech").onchange = (e) => saveSetting("speech", e.target.checked);
+  $("rulesVersion").textContent = `Scam rules version ${RULES_VERSION}`;
   $("setFamily").onchange = (e) => saveSetting("familyAlert", e.target.checked);
   $("setFamilyWhen").onchange = (e) => saveSetting("familyWhen", e.target.value);
   $("setMyName").oninput = (e) => saveSetting("myName", e.target.value.trim().slice(0, 40));

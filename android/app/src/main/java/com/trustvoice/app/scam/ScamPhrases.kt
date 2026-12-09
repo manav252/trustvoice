@@ -11,6 +11,7 @@ enum class Category(val label: String) {
     REMOTE_ACCESS("Remote-access app"),
     SERVICE_CUT("Electricity or mobile service cut-off"),
     PAYMENT_TRAP("QR code or fee to receive money"),
+    LINK("Asks you to open a link"),
 }
 
 data class Tiers(val strong: List<String>, val weak: List<String>)
@@ -97,6 +98,12 @@ object ScamPhrases {
             strongB = emptyList(),
             a = listOf("aadhaar", "aadhar", "adhaar", "आधार"),
             b = listOf("misuse", "galat", "fraud", "block", "blocked", "suspend", "suspended", "band", "case", "गलत", "दुरुपयोग", "फ्रॉड", "ब्लॉक", "बंद", "केस", "सस्पेंड"),
+        ),
+        Combo(
+            Category.LINK, gap = 3, strong = false, negatable = false, youOnly = false,
+            strongB = emptyList(),
+            a = listOf("link", "links", "लिंक"),
+            b = listOf("kholo", "kholen", "khole", "kholiye", "click", "open", "tap", "dabao", "खोलें", "खोलो", "खोलिए", "खोले", "क्लिक", "दबाएं", "दबाओ"),
         ),
         Combo(
             Category.PAYMENT_TRAP, gap = 6, strong = true, negatable = false, youOnly = false,

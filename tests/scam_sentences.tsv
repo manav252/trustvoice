@@ -136,3 +136,11 @@ none	मेरा पासवर्ड भूल गया हूं
 none	आज बैंक बंद है, कल चलेंगे
 none	आधार कार्ड की फोटोकॉपी लेकर आना
 none	Gift mila kya? Delivery fees maine de di thi
+# The same Hindi message typed with look-alike characters (ॉ as ा+ॅ, an invisible joiner), and link phishing.
+high	आपका ATM कार्ड ब्लॉक हो गया है। इसे चालू करने के लिए लिंक खोलें।
+high	आपका ATM कार्ड ब्लाॅक हो गया है। इसे चालू करने के लिए लिंक खोलें।
+high	आपका ATM कार्ड ब्‍लॉक हो गया है। इसे चालू करने के लिए लिंक खोलें।
+high	ATM कार्ड ब्लॉक हो गया है। इसे चालू करने के लिए लिंक खोलें।
+high	Your card has been blocked, click the link to unblock it
+high	Khata band ho gaya hai, link par click karo
+none	Maine photos ka link bhej diya, dekh lena

@@ -55,6 +55,9 @@ export function decide({ number, isContact, isBlocked, userReports, communitySco
   return { action, score, reasons, seriesLabel: null };
 }
 
+// Shown in Settings so a tester can tell which rules a browser is running. Bump when rules change.
+export const RULES_VERSION = "2026-12-09.4";
+
 // --- Scam phrases ---------------------------------------------------------------------------------
 // Fixed phrase lists in English, Hinglish (typed) and Devanagari (what the Hindi speech recogniser
 // outputs). Written for this project, not taken from a labelled dataset; measure before relying
@@ -71,6 +74,7 @@ export const CATEGORIES = {
   REMOTE_ACCESS: "Remote-access app",
   SERVICE_CUT: "Electricity or mobile service cut-off",
   PAYMENT_TRAP: "QR code or fee to receive money",
+  LINK: "Asks you to open a link",
 };
 
 export const PHRASES = {
@@ -145,10 +149,11 @@ const COMPILED = Object.entries(PHRASES).flatMap(([cat, { strong, weak }]) =>
   }));
 
 export function normaliseText(t) {
-  // Lower-case, drop punctuation, fold common Devanagari spelling variants the recogniser
-  // produces (chandrabindu/anusvara: हूँ/हूं, पाँच/पांच), and join letters the English recogniser
-  // spells out ("o t p" -> "otp", "k y c" -> "kyc").
-  return t.toLowerCase().replace(/ँ/g, "ं").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()
+  // Unicode NFC, drop invisible joiners, fold Devanagari spellings that look the same but are
+  // typed differently (ा+ॅ -> ॉ as in ब्लॉक; chandrabindu/anusvara हूँ/हूं), lower-case, drop
+  // punctuation, and join letters the English recogniser spells out ("o t p" -> "otp").
+  return t.normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").replace(/\u093E\u0945/g, "\u0949")
+    .toLowerCase().replace(/ँ/g, "ं").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()
     .replace(/(?<![\p{L}\p{M}\p{N}])[a-z](?: [a-z])+(?![\p{L}\p{M}\p{N}])/gu, (m) => m.replace(/ /g, ""));
 }
 
@@ -187,6 +192,11 @@ export const COMBOS = [
     a: ["aadhaar", "aadhar", "adhaar", "आधार"],
     b: ["misuse", "galat", "fraud", "block", "blocked", "suspend", "suspended", "band", "case", "गलत", "दुरुपयोग", "फ्रॉड",
       "ब्लॉक", "बंद", "केस", "सस्पेंड"] },
+  // "Open this link" is a weak sign; together with a blocked card or account it is high risk.
+  { category: "LINK", gap: 3,
+    a: ["link", "links", "लिंक"],
+    b: ["kholo", "kholen", "khole", "kholiye", "click", "open", "tap", "dabao", "खोलें", "खोलो", "खोलिए", "खोले", "क्लिक", "दबाएं",
+      "दबाओ"] },
   // Money is never received by scanning a QR code or entering a PIN.
   { category: "PAYMENT_TRAP", gap: 6, strong: true,
     a: ["qr", "क्यूआर"],

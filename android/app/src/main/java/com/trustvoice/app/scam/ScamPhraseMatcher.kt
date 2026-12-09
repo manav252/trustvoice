@@ -50,14 +50,17 @@ object ScamPhraseMatcher {
         return Regex("(?<![\\p{L}\\p{M}\\p{N}])$body$end")
     }
 
+    private val invisible = Regex("[\\u200B-\\u200D\\u2060\\uFEFF\\u00AD]")
     private val spelledLetters = Regex("(?<![\\p{L}\\p{M}\\p{N}])[a-z](?: [a-z])+(?![\\p{L}\\p{M}\\p{N}])")
 
     /**
-     * Lower-case, drop punctuation, fold chandrabindu to anusvara (हूँ/हूं) as the recogniser varies,
-     * and join letters the English recogniser spells out ("o t p" -> "otp").
+     * Unicode NFC, drop invisible joiners, fold look-alike Devanagari spellings (ा+ॅ -> ॉ, हूँ/हूं),
+     * lower-case, drop punctuation, and join letters the English recogniser spells out ("o t p" -> "otp").
      */
     fun normalise(text: String): String {
-        val t = text.lowercase(Locale.ROOT).replace('ँ', 'ं').replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
+        val t = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC)
+            .replace(invisible, "").replace("\u093E\u0945", "\u0949")
+            .lowercase(Locale.ROOT).replace('ँ', 'ं').replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
         return spelledLetters.replace(t) { it.value.replace(" ", "") }
     }
 
