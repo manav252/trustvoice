@@ -1,12 +1,15 @@
 package com.trustvoice.app.scam
 
-import com.trustvoice.app.scam.ScamPhraseMatcher.Category
+import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
 import com.trustvoice.app.scam.ScamPhraseMatcher.Level
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Mirrors tests/js/phone_logic.test.mjs so both apps behave the same. */
 class ScamPhraseMatcherTest {
+    private val unknown = CallContext(callerIsContact = false, callerSeries = null)
+
     @Test fun ordinaryMessageIsClean() {
         assertEquals(Level.NONE, ScamPhraseMatcher.match("See you at 6 near the station, bring the charger").level)
         assertEquals(Level.NONE, ScamPhraseMatcher.match(null).level)
@@ -15,29 +18,40 @@ class ScamPhraseMatcherTest {
     @Test fun kycOtpWithUrgencyIsHigh() {
         val r = ScamPhraseMatcher.match("Dear customer your account will be blocked today. Update your KYC immediately and share the OTP.")
         assertEquals(Level.HIGH, r.level)
-        assertTrue(Category.KYC_OTP in r.categories)
+        assertTrue(Category.BANK_ACCOUNT in r.categories)
         assertTrue(Category.URGENT_MONEY in r.categories)
-    }
-
-    @Test fun lottery() {
-        val r = ScamPhraseMatcher.match("Congratulations! You have won Rs 25,00,000 in KBC lucky draw")
-        assertTrue(Category.LOTTERY_PRIZE in r.categories)
     }
 
     @Test fun hinglishAndDevanagari() {
         assertTrue(Category.URGENT_MONEY in ScamPhraseMatcher.match("Beta jaldi bhejo 10000, paise bhejo abhi").categories)
-        assertTrue(Category.GOLD_TREASURE in ScamPhraseMatcher.match("खेत में खुदाई में सोना मिला है, सस्ते में दे देंगे").categories)
+        assertTrue(Category.GOLD_TREASURE in ScamPhraseMatcher.match("खेत में खुदाई में सोना मिला है").categories)
         assertTrue(Category.AUTHORITY in ScamPhraseMatcher.match("आपके खिलाफ डिजिटल अरेस्ट वारंट है").categories)
     }
 
     @Test fun wordBoundaries() {
-        // "otp" inside another word must not match; "upi" inside "cupid" must not match.
         assertEquals(Level.NONE, ScamPhraseMatcher.match("The hotpot place and cupid cafe").level)
     }
 
-    @Test fun goldFarmScam() {
-        val r = ScamPhraseMatcher.match("Found gold coins in my farm while digging, need money urgent to transport, send money on UPI")
-        assertEquals(Level.HIGH, r.level)
-        assertTrue(Category.GOLD_TREASURE in r.categories)
+    @Test fun spokenScamClaimsAreHigh() {
+        listOf(
+            "aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon",
+            "आप लॉटरी जीत गए हो", "आपका बैंक अकाउंट हैक हो गया है", "मैं साइबर पुलिस से बात कर रहा हूं",
+            "आपके नाम पर गिरफ्तारी का वारंट है", "खेत में खुदाई में सोना मिला है", "पैसा डबल हो जाएगा गारंटी है",
+        ).forEach { assertEquals(it, Level.HIGH, ScamPhraseMatcher.match(it, unknown).level) }
+    }
+
+    @Test fun ordinaryHindiIsClean() {
+        listOf(
+            "कल शाम को मिलते हैं खाना खा लिया क्या", "मैं ऑफिस से बात कर रहा हूँ मीटिंग पाँच बजे है",
+            "बेटा घर कब आओगे मम्मी याद कर रही है", "आज बारिश बहुत हो रही है छाता लेकर जाना",
+        ).forEach { assertEquals(it, Level.NONE, ScamPhraseMatcher.match(it, unknown).level) }
+    }
+
+    @Test fun policeClaimDependsOnCaller() {
+        val t = "पुलिस स्टेशन से बोल रहा हूं"
+        assertEquals(Level.HIGH, ScamPhraseMatcher.match(t, unknown).level)
+        assertEquals(Level.LOW, ScamPhraseMatcher.match(t, CallContext(true, null)).level)
+        assertEquals(Level.LOW, ScamPhraseMatcher.match(t, CallContext(false, "Bank, financial or government (TRAI 1600)")).level)
+        assertEquals(Level.LOW, ScamPhraseMatcher.match("जल्दी पैसे भेजो", unknown).level)
     }
 }

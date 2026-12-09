@@ -78,3 +78,9 @@ test("police claim: high from an unknown number, not from a saved contact", () =
   assert.equal(matchScam("पुलिस स्टेशन से बोल रहा हूं", { isCall: true, callerIsContact: true }).level, "low");
   assert.equal(matchScam("जल्दी पैसे भेजो", { isCall: true }).level, "low");
 });
+
+test("Android phrase list is generated from logic.js and up to date", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { kotlinSource, KOTLIN_PATH } = await import("../../scripts/export_scam_phrases.mjs");
+  assert.equal(readFileSync(KOTLIN_PATH, "utf8"), kotlinSource(), "run node scripts/export_scam_phrases.mjs");
+});

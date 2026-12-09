@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
         add(Manifest.permission.CALL_PHONE)
         add(Manifest.permission.READ_PHONE_STATE)
         add(Manifest.permission.POST_NOTIFICATIONS)
+        add(Manifest.permission.RECORD_AUDIO)
     }.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
 
     private fun refreshSetup() {

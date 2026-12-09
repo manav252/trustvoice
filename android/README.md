@@ -4,7 +4,7 @@ A privacy-first phone app: calls, call log, messages, caller ID and spam filteri
 on-device scam detection. The AI-voice check from the TrustVoice research code plugs in later
 (see `docs/CALLING_APP_PLAN.md`).
 
-Version 0.1. Native Kotlin, Android 10 (API 29) and later.
+Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 
 ## What works in this version
 
@@ -15,13 +15,18 @@ Version 0.1. Native Kotlin, Android 10 (API 29) and later.
 | Caller ID | Shows the saved contact name, or "Not in your contacts". TRAI 1600-series (bank or government) and 140-series (promotional) numbers are shown with their official meaning. |
 | Spam filtering | A call screening service checks the number before the phone rings. It uses your block list, your reports and withheld numbers. Automatic blocking is optional and off by default, with an adjustable threshold. Blocked calls still appear in the call log. |
 | Messages | Asks to become the default SMS app. Shows the conversation list and threads, and sends and receives SMS. |
-| Scam phrases | Optional, off by default. Flags messages from unknown senders that contain common Indian scam phrases: lottery, investment, police or court impersonation, KYC or OTP, urgent money, gold find, remote-access apps. Phrases are in English, Hinglish and Hindi, and matching runs on the phone. |
+| Scam phrase check during calls | On by default. A Hindi speech recogniser (Vosk, `vosk-model-small-hi-0.22`, Apache-2.0, bundled in the APK) turns the call audio into text on the phone. The text is checked against the scam phrase lists and dropped. Strong claims flag on their own ("aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon", "digital arrest"). Weak ones need a second sign. A police or government claim from a number that is neither a contact nor a TRAI 1600 number is high risk. The call screen shows the result and a warning, and the phone vibrates. |
+| Audio file check | On the call screen, **Check an audio file (demo)** plays a recording aloud and checks it as if it were the caller (see "Call audio" below). **Settings → Check a recording** checks a voice note or call recording without a call. |
+| Family alerts | On the first high-risk match in a call, every starred contact in the Contacts app gets one SMS: "TrustVoice family alert: Manav (98…) may be on a scam call right now. Caller: 98…. Detected: …. Time …. Please call Manav (98…) to check." Your name and number for the message are set in Settings. |
+| Auto-end | Optional, off by default. Ends the call 4 s after a high-risk match, only if the caller is not a contact. |
+| Scam phrases in messages | Optional, off by default. Flags messages from unknown senders that contain common Indian scam phrases: lottery, investment, police or court impersonation, KYC or OTP, urgent money, gold find, remote-access apps. Phrases are in English, Hinglish and Hindi, and matching runs on the phone. |
 | Settings | Spam, scam and privacy switches, and the list of blocked numbers. |
 
 ## Privacy
 
 - **No internet permission.** Nothing in this version can leave the phone.
-- **Calls are never recorded or transcribed.** The call screening service sees only the number.
+- **Calls are never recorded.** The scam phrase check turns speech into text in memory, checks it against the phrase lists and keeps only the last two sentences while the call lasts. Nothing is written to storage or sent. The call screening service sees only the number.
+- **Family alerts are ordinary SMS** sent from your SIM to the contacts you starred.
 - **Everything stays on the phone.** The block list and reports are kept in a local database, and app backup is turned off.
 - **Scam phrase checks keep no text.** They return only the matched category.
 
@@ -31,23 +36,29 @@ Version 0.1. Native Kotlin, Android 10 (API 29) and later.
   1600 series. Promotional 140-series calls are controlled through the DND registry. The app
   therefore never blocks or labels either series as spam (see `spam/NumberRules.kt`). Re-check
   the current TRAI directions before release.
-- **Call audio.** Android does not give third-party apps the other person's audio on SIM calls,
-  and iOS gives it to no app. The AI-voice check is therefore shown as "not available on SIM
-  calls yet" until the audio route is decided.
+- **Call audio.** Android's audio-sharing rules let only privileged system apps (with
+  CAPTURE_AUDIO_OUTPUT) or accessibility services capture audio during a SIM call; an ordinary
+  app gets silence. iOS gives call audio to no app. The app listens on the microphone during
+  calls and, if only silence arrives for 6 s, says so on the call screen. For demos, and until
+  the audio route is decided, use **Check an audio file**.
 
 ## Not done yet
 
 - AI-voice detection during calls: the model export, on-device runtime and audio route.
-- Scam phrase spotting on call audio, which needs a small on-device keyword spotter.
-- Automatic ending of high-confidence scam calls, which depends on the two items above.
+- Live call audio on SIM calls (see "Call audio" above). Not tested on a real phone yet: this
+  build was checked with unit tests and a build only, as there was no Android device or emulator.
+- English and other Indian languages for the speech check (each needs its own model and phrases).
 - A community spam database. It needs a server, a data source and a moderation process.
 - MMS, group messages, contacts editing and iOS.
 
 ## Build
 
-You need JDK 17 or later and the Android SDK (platform 35, build-tools 35).
+You need JDK 17 or later and the Android SDK (platform 35, build-tools 35). The Hindi speech
+model is bundled from the data folder, not from Git. Fetch it once (it lands in
+`$TRUSTVOICE_DATA_ROOT`, default `~/trustvoice-data`):
 
 ```bash
+bash scripts/fetch_vosk_model.sh
 cd android
 echo "sdk.dir=/path/to/Android/sdk" > local.properties
 ./gradlew testDebugUnitTest assembleDebug
@@ -55,18 +66,42 @@ echo "sdk.dir=/path/to/Android/sdk" > local.properties
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Install it with
 `adb install -r`, open TrustVoice and tap **Set up**: accept the phone app role, then the SMS
-app role, then the permissions.
+app role, then the permissions (including the microphone). Without the model the app still
+builds; the call screen then says the model is missing. The debug APK is about 100 MB because it
+holds the model and the speech library for all four CPU types.
+
+## Demo on the Android emulator (no phone needed)
+
+1. In Android Studio, create a Pixel device with a recent system image and start it. Install
+   the APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+2. Open TrustVoice and tap **Set up** until the banner disappears.
+3. In the Contacts app add a family member and tap the star. With a second emulator running,
+   use its number (for example `5556`) and it receives the SMS for real.
+4. In TrustVoice settings, set your name and number for the alert.
+5. Record yourself saying a few scam lines in Hindi, for example "Main cyber police se baat kar
+   raha hoon. Aapka bank account hack ho gaya hai. OTP bataiye." Drag the file onto the emulator
+   window; it is saved to Downloads.
+6. Emulator **⋯ → Phone → Call device** from `9876500001`. Answer in TrustVoice.
+7. The scam card shows "Listening", then probably "No call audio is reaching the app", because
+   the emulator follows the same call-audio rule as a phone. Tap **Check an audio file (demo)**
+   and pick your recording. It plays, the card turns to "Possible scam", the warning appears and
+   the SMS goes to the starred contact. Open **Messages** to see it in the sent thread.
 
 ## Code layout
 
 ```
 app/src/main/java/com/trustvoice/app/
-  call/    InCallService, call screen, call screening, CallManager
+  call/    InCallService, call screen, call screening, CallManager, ScamCallSession
   spam/    NumberRules (TRAI series), SpamDecider (pure logic), SpamStore (local DB), CallerCheck
-  scam/    ScamPhraseMatcher (pure logic)
+  scam/    ScamPhraseMatcher (pure logic); ScamPhrases is generated from the web phone's logic.js
+           by scripts/export_scam_phrases.mjs, so both apps use one phrase list
+  speech/  Vosk model, microphone and audio-file feeds, Resampler, ScamListener (pure logic)
+  alert/   FamilyAlert (starred contacts, SMS), AlertText (message)
   sms/     receive, store, send, thread screen, default-SMS-role services
   voice/   SyntheticVoiceDetector interface (not wired yet)
   ui/      dialpad, call log, messages, settings, blocked numbers
 ```
 
-The unit tests in `app/src/test` cover the pure logic: number rules, spam decisions and scam phrases.
+The unit tests in `app/src/test` cover the pure logic: number rules, spam decisions, scam
+phrases (the same sentences as the web phone tests), the rolling speech listener, the resampler
+and the alert text.

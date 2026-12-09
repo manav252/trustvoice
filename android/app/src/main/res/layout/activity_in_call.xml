@@ -16,19 +16,41 @@
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:textSize="15sp" android:gravity="center" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="32dp" android:padding="16dp" android:orientation="vertical"
-        android:background="@drawable/bg_card">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/voice_check_title" android:textColor="@color/text_primary"
-            android:textSize="16sp" android:textStyle="bold" />
-        <TextView android:id="@+id/voiceCheck"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:text="@string/voice_check_unavailable"
-            android:textColor="@color/text_secondary" android:textSize="14sp" />
-    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="24dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+            <LinearLayout android:id="@+id/scamCard"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:padding="16dp" android:orientation="vertical" android:background="@drawable/bg_card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/scam_check_title" android:textColor="@color/text_primary"
+                        android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/scamBadge"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge" android:paddingStart="10dp" android:paddingEnd="10dp"
+                        android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="13sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+                <TextView android:id="@+id/scamText"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/scamFile"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:text="@string/scam_use_file" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/scamWarning"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:padding="16dp" android:background="@drawable/bg_banner"
+                android:backgroundTint="@color/warn_bg" android:textColor="@color/warn" android:textSize="15sp"
+                android:textStyle="bold" android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center">

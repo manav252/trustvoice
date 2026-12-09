@@ -17,15 +17,33 @@
         <SwitchPreferenceCompat app:key="scam_phrases" app:defaultValue="false" app:iconSpaceReserved="false"
             app:title="Scam phrase alerts"
             app:summary="Looks for common scam phrases (OTP, KYC, lottery, urgent transfer…) in messages from unknown senders. Runs on this phone only; nothing is stored or sent." />
+        <SwitchPreferenceCompat app:key="scam_call_check" app:defaultValue="true" app:iconSpaceReserved="false"
+            app:title="Scam phrase check during calls"
+            app:summary="Recognises Hindi speech on this phone and looks for scam claims such as lottery wins, hacked bank accounts or calls from &quot;cyber police&quot;. The words are not stored, shown or sent." />
+        <SwitchPreferenceCompat app:key="auto_end_scam" app:defaultValue="false" app:iconSpaceReserved="false"
+            app:dependency="scam_call_check"
+            app:title="End scam calls automatically"
+            app:summary="Ends the call a few seconds after a high-risk scam claim, only if the caller is not in your contacts." />
+        <Preference app:key="check_recording" app:iconSpaceReserved="false"
+            app:title="Check a recording"
+            app:summary="Pick a voice note or call recording to check it for scam phrases on this phone." />
         <SwitchPreferenceCompat app:key="voice_check" app:defaultValue="false" app:enabled="false" app:iconSpaceReserved="false"
             app:title="AI-voice check during calls"
-            app:summary="Coming later. Will analyse voice characteristics on the phone, never the words, and never record the call." />
-        <SwitchPreferenceCompat app:key="auto_end_scam" app:defaultValue="false" app:enabled="false" app:iconSpaceReserved="false"
-            app:title="End high-confidence scam calls"
-            app:summary="Coming with the AI-voice check." />
+            app:summary="Coming later." />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="Family alerts" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="family_alerts" app:defaultValue="true" app:iconSpaceReserved="false"
+            app:title="Text my favourites on a scam call"
+            app:summary="When a call looks like a scam, each starred contact gets one SMS with the caller's number." />
+        <Preference app:key="favourites" app:iconSpaceReserved="false" app:title="Favourites"
+            app:summary="Star contacts in your Contacts app." />
+        <EditTextPreference app:key="my_name" app:iconSpaceReserved="false" app:title="Your name in the alert"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference app:key="my_number" app:iconSpaceReserved="false" app:title="Your number in the alert"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
     <PreferenceCategory app:title="Privacy" app:iconSpaceReserved="false">
         <Preference app:selectable="false" app:iconSpaceReserved="false"
-            app:summary="This version has no internet permission. Calls, messages, contacts and your block list never leave the phone. Calls are not recorded or transcribed." />
+            app:summary="This version has no internet permission. Calls, messages, contacts and your block list never leave the phone. Calls are not recorded. The scam phrase check turns speech into text on the phone, checks it and drops it. Family alerts are ordinary SMS sent from this phone." />
     </PreferenceCategory>
 </PreferenceScreen>

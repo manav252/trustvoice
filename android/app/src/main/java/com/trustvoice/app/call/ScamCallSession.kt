@@ -1,0 +1,164 @@
+package com.trustvoice.app.call
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.telecom.Call
+import android.util.Log
+import androidx.core.content.ContextCompat
+import com.trustvoice.app.alert.FamilyAlert
+import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
+import com.trustvoice.app.scam.ScamPhraseMatcher.Level
+import com.trustvoice.app.spam.CallerCheck
+import com.trustvoice.app.speech.AudioFeed
+import com.trustvoice.app.speech.FileFeed
+import com.trustvoice.app.speech.MicFeed
+import com.trustvoice.app.speech.ScamListener
+import com.trustvoice.app.speech.SpeechModel
+import com.trustvoice.app.util.Prefs
+
+/**
+ * Scam-phrase check for the current call. Lives as long as the call, not the call screen.
+ *
+ * Audio comes from the microphone, or from an audio file the user picks (for demos and for
+ * checking a recorded call). The Hindi speech recogniser turns it into text on the phone, the
+ * phrase matcher checks it, and the text is dropped. On the first high-risk match the user is
+ * warned, favourites get one SMS, and the call can be ended if the caller is not a contact.
+ */
+object ScamCallSession {
+    enum class Status { OFF, LOADING, LISTENING, NO_AUDIO, PLAYING_FILE, FILE_DONE, NO_PERMISSION, NO_MODEL, ERROR }
+
+    data class State(
+        val status: Status = Status.OFF,
+        val best: ScamListener.Best? = null,
+        val alertsSent: Int = -1, // -1: not sent; otherwise how many favourites got the SMS
+        val autoEnding: Boolean = false,
+        val error: String? = null,
+    )
+
+    fun interface Listener { fun onScamState(state: State) }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val listeners = mutableSetOf<Listener>()
+    var state = State()
+        private set
+
+    private var callKey: String? = null
+    private var number: String? = null
+    private var callerIsContact = false
+    @Volatile private var listener: ScamListener? = null
+    @Volatile private var feed: AudioFeed? = null
+    private var worker: Thread? = null
+    private var alerted = false
+    private lateinit var appContext: Context
+
+    fun register(l: Listener) { listeners += l; l.onScamState(state) }
+    fun unregister(l: Listener) { listeners -= l }
+
+    private fun set(s: State) {
+        main.post { state = s; listeners.toList().forEach { it.onScamState(s) } }
+    }
+
+    private fun update(f: (State) -> State) = main.post {
+        state = f(state); val s = state; listeners.toList().forEach { it.onScamState(s) }
+    }
+
+    /** Called on every call change. Starts when a call becomes active, stops when it ends. */
+    fun sync(context: Context, call: Call?) {
+        val s = CallManager.state(call)
+        if (call == null || s == Call.STATE_DISCONNECTED) { stop(); return }
+        if (s != Call.STATE_ACTIVE) return
+        val key = "${CallManager.number(call)}@${call.details.connectTimeMillis}"
+        if (key == callKey) return
+        stop()
+        appContext = context.applicationContext
+        if (!Prefs.scamCallCheckOn(appContext)) return
+        callKey = key
+        number = CallManager.number(call)
+        val caller = CallerCheck.check(appContext, number)
+        callerIsContact = caller.name != null
+        listener = ScamListener(CallContext(callerIsContact, caller.verdict.seriesLabel), ::onMatch)
+        alerted = false
+        val micOk = ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (micOk) startFeed(MicFeed()) else set(State(Status.NO_PERMISSION))
+    }
+
+    /** Runs the check on an audio file instead of the microphone, playing it aloud. */
+    fun useFile(uri: Uri) {
+        if (callKey == null) return
+        startFeed(FileFeed(appContext, uri, play = true))
+    }
+
+    fun stop() {
+        feed?.stop()
+        worker?.interrupt()
+        feed = null; worker = null; callKey = null
+        listener?.clear(); listener = null
+        main.removeCallbacksAndMessages(null)
+        main.post { state = State(); listeners.toList().forEach { it.onScamState(state) } }
+    }
+
+    private fun startFeed(f: AudioFeed) {
+        feed?.stop()
+        val previous = worker
+        feed = f
+        if (!SpeechModel.isBundled(appContext)) { update { it.copy(status = Status.NO_MODEL) }; return }
+        update { it.copy(status = Status.LOADING, error = null) }
+        worker = Thread({
+            previous?.join(2_000)
+            try {
+                SpeechModel.recognizer(appContext).use { rec ->
+                    update { it.copy(status = if (f is FileFeed) Status.PLAYING_FILE else Status.LISTENING) }
+                    var lastNoAudio = false
+                    f.run { buf, n ->
+                        val l = listener ?: return@run
+                        if (rec.acceptWaveForm(buf, n)) l.onText(SpeechModel.text(rec.result, true), true)
+                        else l.onText(SpeechModel.text(rec.partialResult, false), false)
+                        if (f is MicFeed) {
+                            val silent = f.silentSeconds >= 6
+                            if (silent != lastNoAudio) {
+                                lastNoAudio = silent
+                                update { it.copy(status = if (silent) Status.NO_AUDIO else Status.LISTENING) }
+                            }
+                        }
+                    }
+                    listener?.onText(SpeechModel.text(rec.finalResult, true), true)
+                }
+                if (f is FileFeed && feed === f) update { it.copy(status = Status.FILE_DONE) }
+            } catch (e: Exception) {
+                Log.w("ScamCallSession", "speech check stopped", e)
+                if (feed === f) update { it.copy(status = Status.ERROR, error = e.message) }
+            }
+        }, "scam-speech").also { it.start() }
+    }
+
+    private fun onMatch(best: ScamListener.Best) {
+        update { it.copy(best = best) }
+        if (best.level != Level.HIGH || alerted) return
+        alerted = true
+        val ctx = appContext
+        val caller = number
+        main.post { vibrate(ctx) }
+        Thread {
+            val detected = best.categories.joinToString(", ") { it.label }
+            val sent = FamilyAlert.send(ctx, caller, detected)
+            update { it.copy(alertsSent = sent) }
+        }.start()
+        if (Prefs.autoEndScamOn(ctx) && !callerIsContact) {
+            update { it.copy(autoEnding = true) }
+            main.postDelayed({ CallManager.hangUp() }, AUTO_END_DELAY_MS)
+        }
+    }
+
+    private fun vibrate(ctx: Context) {
+        ctx.getSystemService(Vibrator::class.java)
+            ?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), -1))
+    }
+
+    const val AUTO_END_DELAY_MS = 4_000L
+}

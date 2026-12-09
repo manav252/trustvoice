@@ -26,7 +26,7 @@ class TvInCallService : InCallService() {
     override fun onCallAdded(call: Call) {
         CallManager.add(call)
         val intent = Intent(this, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (call.details.state == Call.STATE_RINGING) {
+        if (CallManager.state(call) == Call.STATE_RINGING) {
             showIncomingNotification(call, intent)
         } else {
             startActivity(intent)

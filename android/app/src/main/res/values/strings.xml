@@ -8,7 +8,7 @@
 
     <string name="setup_dialer">Set TrustVoice as your phone app to filter spam calls and show caller information.</string>
     <string name="setup_sms">Set TrustVoice as your SMS app to read messages and flag scam texts.</string>
-    <string name="setup_permissions">Allow contacts, call log, phone and notifications so caller ID and alerts work.</string>
+    <string name="setup_permissions">Allow contacts, call log, phone, notifications and the microphone so caller ID, alerts and the scam phrase check work.</string>
     <string name="setup_action">Set up</string>
 
     <string name="unknown_caller">Unknown caller</string>
@@ -27,8 +27,27 @@
     <string name="mute">Mute</string>
     <string name="speaker">Speaker</string>
     <string name="block_report">Block and report</string>
-    <string name="voice_check_title">AI-voice check</string>
-    <string name="voice_check_unavailable">Not available on SIM calls yet. This check will run on the phone, without recording or sending the call.</string>
+
+    <string name="scam_check_title">Scam phrase check</string>
+    <string name="scam_use_file">Check an audio file (demo)</string>
+    <string name="scam_off">Off in settings.</string>
+    <string name="scam_loading">Loading the Hindi speech model…</string>
+    <string name="scam_listening">Listening for scam phrases on this phone. Nothing is recorded or stored.</string>
+    <string name="scam_no_audio">No call audio is reaching the app. Android gives the caller\'s audio on SIM calls only to system apps. Use an audio file to show the check.</string>
+    <string name="scam_playing">Playing the audio file and checking it.</string>
+    <string name="scam_file_done">Audio file finished.</string>
+    <string name="scam_no_permission">Allow the microphone in setup, or check an audio file.</string>
+    <string name="scam_no_model">The Hindi speech model is not in this build. See android/README.md.</string>
+    <string name="scam_error">The speech check stopped: %1$s</string>
+    <string name="scam_badge_ready">Ready</string>
+    <string name="scam_badge_listening">Listening</string>
+    <string name="scam_badge_low">Be careful</string>
+    <string name="scam_badge_high">Possible scam</string>
+    <string name="scam_badge_off">Off</string>
+    <string name="scam_warning">Warning: this sounds like a scam call (%1$s). Real police and government agencies do not arrest people or ask for money over a phone call. Do not share OTPs or send money. Hang up and call back on a number you already know.</string>
+    <string name="scam_alert_sent">Family alert sent by SMS to %1$d favourite(s).</string>
+    <string name="scam_alert_none">No family alert sent: star contacts in your Contacts app and turn on family alerts in settings.</string>
+    <string name="scam_auto_ending">Ending the call in a few seconds because the caller is not in your contacts.</string>
 
     <string name="call">Call</string>
     <string name="delete">Delete</string>

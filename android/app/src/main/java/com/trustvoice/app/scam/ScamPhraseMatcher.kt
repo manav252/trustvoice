@@ -1,91 +1,69 @@
 package com.trustvoice.app.scam
 
+import java.util.Locale
+
 /**
  * On-device scam phrase spotting for common Indian phone and message scams.
  *
- * It looks only for a fixed list of phrases. It keeps no transcript and sends nothing anywhere:
- * the caller gets back which categories matched. Today it runs on SMS text; later the same matcher
- * will run on the output of a small on-device keyword spotter for call audio.
+ * Same rules as the web phone (`backend/app/static/phone/logic.js`, `matchScam`); the phrase
+ * lists are generated from that file into [ScamPhrases]. It looks only for fixed phrases, keeps
+ * no transcript and sends nothing anywhere. It runs on SMS text and on the call speech
+ * recogniser's output.
  *
- * Phrases are in English, romanised Hindi (Hinglish) and Devanagari. The list is a starting point
- * written for this project, not taken from a labelled dataset; measure it before relying on it.
+ * - A "strong" phrase is a complete scam claim and is high risk on its own.
+ * - "Weak" phrases are high risk only together with a second category.
+ * - In a call, a police or government claim from a number that is neither a saved contact nor a
+ *   TRAI 1600 number is high risk.
+ *
+ * The lists were written for this project, not taken from a labelled dataset; measure them
+ * before relying on them.
  */
 object ScamPhraseMatcher {
 
-    enum class Category(val label: String) {
-        LOTTERY_PRIZE("Lottery or prize"),
-        INVESTMENT("Investment or quick money"),
-        AUTHORITY("Police, court or government impersonation"),
-        KYC_OTP("Bank KYC, OTP or blocked account"),
-        URGENT_MONEY("Urgent money request"),
-        GOLD_TREASURE("Gold or treasure find"),
-        REMOTE_ACCESS("Remote-access app"),
-    }
-
     enum class Level { NONE, LOW, HIGH }
 
-    data class Match(val category: Category, val phrase: String)
+    data class Match(val category: Category, val phrase: String, val strong: Boolean)
 
-    data class Result(val level: Level, val matches: List<Match>) {
-        val categories: Set<Category> get() = matches.map { it.category }.toSet()
+    data class Result(val level: Level, val matches: List<Match>, val reasons: List<String>) {
+        val categories: Set<Category> get() = matches.mapTo(LinkedHashSet()) { it.category }
     }
 
-    val PHRASES: Map<Category, List<String>> = mapOf(
-        Category.LOTTERY_PRIZE to listOf(
-            "lottery", "you have won", "you won", "lucky draw", "lucky winner", "jackpot", "prize money",
-            "claim your prize", "kbc", "inaam", "lottery lagi", "लॉटरी", "इनाम", "लकी ड्रा",
-        ),
-        Category.INVESTMENT to listOf(
-            "guaranteed returns", "guaranteed profit", "double your money", "high returns", "stock tips",
-            "trading group", "crypto", "task based job", "work from home earn", "paisa double", "paise double",
-            "निवेश", "मुनाफा", "पैसा डबल",
-        ),
-        Category.AUTHORITY to listOf(
-            "digital arrest", "arrest warrant", "cbi", "narcotics", "customs", "court notice", "police case",
-            "income tax notice", "your sim will be blocked", "trai", "fedex parcel", "drugs in your parcel",
-            "गिरफ्तार", "पुलिस", "डिजिटल अरेस्ट",
-        ),
-        Category.KYC_OTP to listOf(
-            "otp", "kyc", "account blocked", "account will be blocked", "card blocked", "pan update",
-            "verification code", "share the code", "update your kyc", "ओटीपी", "केवाईसी", "खाता बंद",
-        ),
-        Category.URGENT_MONEY to listOf(
-            "send money", "transfer money", "transfer the money", "urgent", "immediately", "right now",
-            "upi", "gpay", "phonepe", "paise bhejo", "paisa bhejo", "jaldi bhejo", "turant", "abhi bhejo",
-            "पैसे भेजो", "तुरंत", "जल्दी",
-        ),
-        Category.GOLD_TREASURE to listOf(
-            "found gold", "gold coins", "gold in my farm", "treasure", "buried gold", "sona mila", "khajana",
-            "सोना मिला", "खजाना", "सोने के सिक्के",
-        ),
-        Category.REMOTE_ACCESS to listOf(
-            "anydesk", "teamviewer", "quicksupport", "screen share", "install this app", "download this app",
-        ),
-    )
+    /** Call context: whether the caller is a saved contact, and the TRAI series label if any. */
+    data class CallContext(val callerIsContact: Boolean, val callerSeries: String?)
 
-    private val compiled: List<Triple<Category, String, Regex>> = PHRASES.flatMap { (cat, phrases) ->
-        phrases.map { p -> Triple(cat, p, phraseRegex(p)) }
+    private class Compiled(val category: Category, val phrase: String, val strong: Boolean, val regex: Regex)
+
+    private val compiled: List<Compiled> = ScamPhrases.PHRASES.flatMap { (cat, tiers) ->
+        tiers.strong.map { Compiled(cat, it, true, phraseRegex(it)) } +
+            tiers.weak.map { Compiled(cat, it, false, phraseRegex(it)) }
     }
 
+    // A phrase must start at a word start in any script; Latin phrases must also end at a word
+    // end ("otp" not in "hotpot"), while Devanagari phrases may take a suffix (पुलिस -> पुलिसवाले).
     private fun phraseRegex(phrase: String): Regex {
         val body = phrase.split(' ').joinToString("\\s+") { Regex.escape(it) }
-        // Word boundaries for Latin text; Devanagari is matched as a substring because \b is ASCII-only.
-        return if (phrase.any { it in 'a'..'z' }) Regex("(?<![a-z0-9])$body(?![a-z0-9])") else Regex(body)
+        val latin = phrase.any { it in 'a'..'z' }
+        val end = if (latin) "(?![\\p{L}\\p{M}\\p{N}])" else ""
+        return Regex("(?<![\\p{L}\\p{M}\\p{N}])$body$end")
     }
 
+    /** Lower-case, drop punctuation, fold chandrabindu to anusvara (हूँ/हूं) as the recogniser varies. */
     fun normalise(text: String): String =
-        text.lowercase().replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
+        text.lowercase(Locale.ROOT).replace('ँ', 'ं').replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
 
-    fun match(text: String?): Result {
-        if (text.isNullOrBlank()) return Result(Level.NONE, emptyList())
+    fun match(text: String?, call: CallContext? = null): Result {
+        if (text.isNullOrBlank()) return Result(Level.NONE, emptyList(), emptyList())
         val t = normalise(text)
-        val matches = compiled.filter { it.third.containsMatchIn(t) }.map { Match(it.first, it.second) }
+        val matches = compiled.filter { it.regex.containsMatchIn(t) }.map { Match(it.category, it.phrase, it.strong) }
         val cats = matches.map { it.category }.toSet()
-        val level = when {
-            cats.isEmpty() -> Level.NONE
-            cats.size >= 2 -> Level.HIGH
-            else -> Level.LOW
+        val reasons = mutableListOf<String>()
+        var level = if (cats.isEmpty()) Level.NONE else Level.LOW
+        if (matches.any { it.strong }) { level = Level.HIGH; reasons += "Typical scam claim" }
+        if (cats.size >= 2) { level = Level.HIGH; reasons += "Several scam signs together" }
+        if (call != null && Category.AUTHORITY in cats && !call.callerIsContact && call.callerSeries == null) {
+            level = Level.HIGH
+            reasons += "Claims to be police or government from an unknown number"
         }
-        return Result(level, matches)
+        return Result(level, matches, reasons)
     }
 }
