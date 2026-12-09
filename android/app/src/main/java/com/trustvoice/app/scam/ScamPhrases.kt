@@ -73,7 +73,7 @@ object ScamPhrases {
             Category.BANK_ACCOUNT, gap = 4, strong = false, negatable = false, youOnly = false,
             strongB = listOf("hack", "hacked", "compromised", "हैक"),
             a = listOf("account", "accounts", "khata", "khate", "khaata", "khaate", "card", "atm", "kyc", "upi", "netbanking", "passbook", "अकाउंट", "एकाउंट", "खाता", "खाते", "कार्ड", "एटीएम", "केवाईसी", "यूपीआई", "पासबुक"),
-            b = listOf("hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise", "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "close", "closed", "seal", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "सील"),
+            b = listOf("hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise", "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "close", "closed", "seal", "delete", "deleted", "डिलीट", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "सील"),
         ),
         Combo(
             Category.BANK_ACCOUNT, gap = 4, strong = true, negatable = true, youOnly = false,

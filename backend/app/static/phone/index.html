@@ -44,6 +44,7 @@
           <input id="dialNumber" class="dialnum" inputmode="numeric" placeholder="10-digit number" aria-label="Number to call" autocomplete="off">
           <p id="dialHint" class="muted small center">Type with your keyboard: 0–9, Delete to remove, Return to call, Esc to clear.</p>
           <p id="dialInfo" class="muted center"></p>
+          <p class="center"><button id="dialAdd" class="ghost small" hidden>Add to contacts</button></p>
           <div id="keys" class="keys"></div>
           <div class="voice-source">
             <label for="voiceSource">My voice in the call</label>
@@ -105,6 +106,8 @@
           <p class="muted small">Analyses how the other person's voice sounds, never the words. Runs in this browser; the call is not recorded.</p>
           <label class="switch"><input type="checkbox" id="setSpeech"><span>Scam phrase check during calls (Hindi, Hinglish, English)</span></label>
           <p class="muted small">Small Hindi and Indian-English speech recognisers run in this browser and listen only for scam claims such as "aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon" or "your account has been blocked". The words are not stored, shown or sent; you see only the type of scam.</p>
+          <label class="switch"><input type="checkbox" id="setShowHeard"><span>Show what the scam check hears (for testing)</span></label>
+          <p class="muted small">Shows the recognised words live on the call screen, to check the microphone and recogniser. Nothing is stored or sent. Leave off in normal use.</p>
           <label class="switch"><input type="checkbox" id="setAutoEnd"><span>End the call automatically when a scam is detected with high confidence (not for saved contacts)</span></label>
           <label class="switch"><input type="checkbox" id="setScam"><span>Scam phrase alerts on messages</span></label>
           <p class="muted small">Looks for common scam phrases (OTP, KYC, lottery, urgent transfer, gold find…) in messages from people not in your contacts. A message from a saved contact is flagged only if it clearly asks for an OTP, PIN or money, with a gentler note to call them and check, in case their account was hacked. Runs in this browser.</p>
@@ -114,7 +117,8 @@
           <label class="switch"><input type="checkbox" id="setFamily"><span>Alert my favourites when a scam call is detected</span></label>
           <label for="setFamilyWhen">When to alert them</label>
           <select id="setFamilyWhen">
-            <option value="stay">Only if I stay on the call 20 s after the warning (recommended)</option>
+            <option value="20">If I am still on the call 20 s after the warning (recommended)</option>
+            <option value="10">If I am still on the call 10 s after the warning</option>
             <option value="now">Right away</option>
           </select>
           <p class="muted small">Each favourite gets one end-to-end encrypted message with the caller's number, what was detected and what to do (including the 1930 cyber crime helpline). To keep alerts rare enough to be taken seriously: never for messages, at most one per scam number per day, and at most 3 a day. Star contacts in Contacts to make them favourites.</p>
@@ -157,6 +161,7 @@
         <h1 id="threadTitle"></h1>
         <p id="threadSafety" class="muted small"></p>
       </div>
+      <button id="threadAdd" class="ghost" hidden>Add contact</button>
       <button id="threadCall" class="ghost">Call</button>
       <button id="threadDelete" class="ghost" aria-label="Delete conversation" title="Delete conversation">🗑</button>
     </header>
@@ -172,6 +177,7 @@
     <p id="callState" class="muted center"></p>
     <h1 id="callName" class="center"></h1>
     <p id="callLabel" class="center"></p>
+    <p class="center"><button id="callAdd" class="ghost small" hidden>Add to contacts</button></p>
     <p id="callTimer" class="muted center"></p>
 
     <div id="voiceCard" class="card voice">
@@ -190,6 +196,7 @@
         <span id="scamBadge" class="badge"></span>
       </div>
       <p id="scamText" class="muted"></p>
+      <p id="scamHeard" class="muted small" hidden></p>
     </div>
 
     <div id="alertBox" class="alert" role="alert" hidden></div>

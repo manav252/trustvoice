@@ -56,7 +56,7 @@ export function decide({ number, isContact, isBlocked, userReports, communitySco
 }
 
 // Shown in Settings so a tester can tell which rules a browser is running. Bump when rules change.
-export const RULES_VERSION = "2026-12-09.10";
+export const RULES_VERSION = "2026-12-09.12";
 
 // --- Scam phrases ---------------------------------------------------------------------------------
 // Fixed phrase lists in English, Hinglish (typed) and Devanagari (what the Hindi speech recogniser
@@ -176,7 +176,7 @@ export const COMBOS = [
       "अकाउंट", "एकाउंट", "खाता", "खाते", "कार्ड", "एटीएम", "केवाईसी", "यूपीआई", "पासबुक"],
     b: ["hack", "hacked", "block", "blocked", "band", "bandh", "freeze", "frozen", "suspend", "suspended", "compromise",
       "compromised", "fraud", "expire", "expired", "deactivate", "deactivated", "kat", "kate", "close", "closed", "seal",
-      "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "सील"] },
+      "delete", "deleted", "डिलीट", "हैक", "ब्लॉक", "बंद", "फ्रीज", "फ्रीज़", "सस्पेंड", "फ्रॉड", "एक्सपायर", "डीएक्टिवेट", "कट", "कटे", "कटेंगे", "सील"] },
   // ("debited" is left out: every genuine bank debit alert says "debited from your account".)
   // Nobody genuine asks for an OTP, PIN, CVV or password.
   { category: "BANK_ACCOUNT", gap: 4, strong: true, negatable: true,

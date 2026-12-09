@@ -20,7 +20,7 @@ const store = {
   set(k, v) { localStorage.setItem(`tv:${me}:${k}`, JSON.stringify(v)); },
 };
 const DEFAULTS = { autoBlock: false, threshold: 90, blockHidden: false, voice: true, speech: true, autoEnd: false, scam: true,
-  familyAlert: true, familyWhen: "stay", myName: "" };
+  familyAlert: true, familyWhen: "20", myName: "", showHeard: false };
 const settings = () => ({ ...DEFAULTS, ...store.get("settings", {}) });
 const contacts = () => store.get("contacts", []);
 const contactName = (n) => (contacts().find((c) => normalise(c.number) === normalise(n)) || {}).name || null;
@@ -238,12 +238,22 @@ function iceDone(pc) {
 
 async function startChecks(stream) {
   const c = call;
+  $("scamHeard").hidden = true;
   c.capture = new Capture16k();
   try { await c.capture.start(stream); } catch (e) { setVoice({ state: "error", error: e.message }); return; }
   if (call !== c) { c.capture.stop(); return; }
   if (settings().voice) { c.check = new LiveVoiceCheck(onVoice); c.check.start(c.capture); }
   if (settings().speech) {
     c.speech = new ScamSpeechCheck(onScam, { callerIsContact: !!c.info.name, callerSeries: c.info.verdict.seriesLabel });
+    if (settings().showHeard) {
+      const heard = {};
+      $("scamHeard").hidden = false; $("scamHeard").textContent = "Heard: (nothing yet)";
+      c.speech.onHeard = (lang, text) => {
+        if (call !== c) return;
+        heard[lang] = text;
+        $("scamHeard").textContent = "Heard: " + Object.entries(heard).map(([l, t]) => `[${l}] ${t || "…"}`).join("  ");
+      };
+    }
     c.speech.start(c.capture);
   }
 }
@@ -338,7 +348,7 @@ function endCall(outcome, quiet, message) {
   if (!call) return;
   const c = call; call = null;
   clearTimeout(c.ringTimer); clearInterval(c.timer); clearTimeout(c.familyTimer);
-  if (c.familyTimer && !(c.alerted || []).length) toast("The call ended within 20 s of the warning, so your favourites were not alerted.");
+  if (c.familyTimer && !(c.alerted || []).length) toast("The call ended before the alert was due, so your favourites were not alerted.");
   c.check && c.check.stop();
   c.speech && c.speech.stop();
   c.capture && c.capture.stop();
@@ -373,6 +383,7 @@ function showCall(state) {
   $("callTimer").textContent = "";
   $("btnAnswer").hidden = call.dir !== "in";
   $("btnBlock").hidden = !!(c.name || c.verdict.seriesLabel);
+  $("callAdd").hidden = !!c.name;
   $("btnMute").setAttribute("aria-pressed", "false");
   $("alertBox").hidden = true;
   const on = settings().voice;
@@ -438,6 +449,14 @@ function onScam(u) {
 // the caller is often your only favourite).
 const familyFor = (c) => contacts().filter((x) => x.fav && ![me, normalise(c.peer)].includes(normalise(x.number)));
 
+// "now", "10" or "20" seconds after the warning ("stay" is the old name for 20).
+function familyDelayMs() {
+  const w = settings().familyWhen;
+  if (w === "now") return 0;
+  if (w === "10") return 10000;
+  return FAMILY.delayMs;
+}
+
 function scheduleFamily(what) {
   const c = call;
   if (!c || c.familyScheduled) return;
@@ -453,9 +472,10 @@ function scheduleFamily(what) {
   }
   const allowed = familyAlertAllowed(store.get("familyLog", []), normalise(c.peer), Date.now());
   if (!allowed.ok) { addAlertNote(`Your favourites are not alerted: ${allowed.reason}.`, NOTE); return; }
-  if (settings().familyWhen === "now") { alertFamily(c, what, false); return; }
-  addAlertNote(`Your favourites will be alerted if you stay on the call for ${FAMILY.delayMs / 1000} more seconds.`, NOTE);
-  c.familyTimer = setTimeout(() => { if (call === c) alertFamily(c, what, true); }, FAMILY.delayMs);
+  const delay = familyDelayMs();
+  if (!delay) { alertFamily(c, what, false); return; }
+  addAlertNote(`Your favourites will be alerted if you stay on the call for ${delay / 1000} more seconds.`, NOTE);
+  c.familyTimer = setTimeout(() => { if (call === c) alertFamily(c, what, true); }, delay);
 }
 
 async function alertFamily(c, what, stayed) {
@@ -530,6 +550,18 @@ function onVoice(u) {
 // ---- Rendering --------------------------------------------------------------------------------
 const OUTCOME_LABEL = { answered: "", missed: "Missed", declined: "Declined", blocked: "Blocked", cancelled: "Cancelled", "no answer": "No answer", busy: "Busy", unavailable: "Not online", failed: "Failed" };
 
+// Save an unknown number as a contact from the call screen, a chat, the call log or the keypad.
+function addContactPrompt(number, after) {
+  const n = normalise(number);
+  if (!/^\d{10}$/.test(n) || contactName(n)) return;
+  const name = (prompt(`Save ${n} as:`) || "").trim();
+  if (!name) return;
+  store.set("contacts", [...contacts().filter((c) => normalise(c.number) !== n), { name, number: n, fav: false }]);
+  toast(`${name} saved to contacts.`);
+  renderContacts(); renderCalls(); renderThreads(); updateDialInfo();
+  if (after) after(name);
+}
+
 function renderCalls() {
   const list = $("callList"); list.replaceChildren();
   const calls = store.get("calls", []);
@@ -547,6 +579,11 @@ function renderCalls() {
     if (c.scam) li.append(el("span", "badge " + (c.scam.level === "high" ? "warn" : "unsure"), c.scam.level === "high" ? "Scam phrases" : "Be careful"));
     const lab = callerLabel(info);
     if (lab.cls === "warn" || info.verdict.seriesLabel) li.append(el("span", "badge " + lab.cls, info.verdict.action === "block" ? "Blocked" : info.verdict.seriesLabel ? "TRAI series" : "Possible spam"));
+    if (!info.name && /^\d{10}$/.test(normalise(c.number))) {
+      const add = el("button", "ghost small", "Add contact");
+      add.onclick = (e) => { e.stopPropagation(); addContactPrompt(c.number); };
+      li.append(add);
+    }
     li.onclick = () => { $("dialNumber").value = c.number; showTab("keypad"); updateDialInfo(); };
     list.append(li);
   }
@@ -580,6 +617,7 @@ async function openThreadFor(n) {
   openThread = n;
   $("thread").hidden = false;
   $("threadTitle").textContent = contactName(n) || n;
+  $("threadAdd").hidden = !!contactName(n);
   $("threadSafety").textContent = "";
   renderThread();
   const peer = await lookup(n);
@@ -678,9 +716,9 @@ function renderSettings() {
   renderFamilyStatus();
   $("setAutoBlock").checked = s.autoBlock; $("setThreshold").value = s.threshold; $("thrOut").textContent = ` ${s.threshold}%`;
   $("setThreshold").disabled = !s.autoBlock; $("setBlockHidden").checked = s.blockHidden;
-  $("setVoice").checked = s.voice; $("setSpeech").checked = s.speech; $("setAutoEnd").checked = s.autoEnd;
+  $("setVoice").checked = s.voice; $("setSpeech").checked = s.speech; $("setShowHeard").checked = s.showHeard; $("setAutoEnd").checked = s.autoEnd;
   $("setAutoEnd").disabled = !s.voice && !s.speech; $("setScam").checked = s.scam;
-  $("setFamily").checked = s.familyAlert; $("setFamilyWhen").value = s.familyWhen; $("setFamilyWhen").disabled = !s.familyAlert; if (document.activeElement !== $("setMyName")) $("setMyName").value = s.myName;
+  $("setFamily").checked = s.familyAlert; $("setFamilyWhen").value = s.familyWhen === "stay" ? "20" : s.familyWhen; $("setFamilyWhen").disabled = !s.familyAlert; if (document.activeElement !== $("setMyName")) $("setMyName").value = s.myName;
   const favs = contacts().filter((c) => c.fav);
   $("favSummary").textContent = favs.length ? `Favourites: ${favs.map((c) => c.name).join(", ")}` : "No favourites yet. Star a contact in Contacts.";
   const list = $("blockedList"); list.replaceChildren();
@@ -696,6 +734,7 @@ function renderSettings() {
 function updateDialInfo() {
   const n = $("dialNumber").value;
   $("dialInfo").textContent = n.length === 10 ? callerLabel(check(n)).text : n.length ? `${n.length} of 10 digits` : "";
+  $("dialAdd").hidden = !(n.length === 10 && !contactName(n) && n !== me);
 }
 
 // The computer keyboard works on the keypad: digits, Backspace deletes, Enter calls,
@@ -791,6 +830,9 @@ function wire() {
   $("threadBack").onclick = () => { openThread = null; $("thread").hidden = true; renderThreads(); };
   $("threadCall").onclick = () => openThread && startCall(openThread);
   $("threadDelete").onclick = () => deleteThread(openThread);
+  $("threadAdd").onclick = () => addContactPrompt(openThread, (name) => { $("threadTitle").textContent = name; $("threadAdd").hidden = true; renderThread(); });
+  $("dialAdd").onclick = () => addContactPrompt($("dialNumber").value);
+  $("callAdd").onclick = () => call && addContactPrompt(call.peer, (name) => { call.info.name = name; $("callName").textContent = name; $("callAdd").hidden = true; });
   $("msgForm").onsubmit = async (e) => {
     e.preventDefault();
     const text = $("msgInput").value.trim();
@@ -817,6 +859,7 @@ function wire() {
   $("setAutoEnd").onchange = (e) => saveSetting("autoEnd", e.target.checked);
   $("setScam").onchange = (e) => saveSetting("scam", e.target.checked);
   $("setSpeech").onchange = (e) => saveSetting("speech", e.target.checked);
+  $("setShowHeard").onchange = (e) => saveSetting("showHeard", e.target.checked);
   $("rulesVersion").textContent = `Scam rules version ${RULES_VERSION}`;
   $("setFamily").onchange = (e) => saveSetting("familyAlert", e.target.checked);
   $("familyReset").onclick = () => { if (confirm("Clear the family alert history? Use this to test again.")) { store.set("familyLog", []); renderFamilyStatus(); } };

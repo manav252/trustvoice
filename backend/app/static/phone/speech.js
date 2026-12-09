@@ -40,6 +40,8 @@ export function loadSpeechModel(lang) {
 
 // onUpdate receives {state: "loading"|"listening"|"match"|"error", level, categories, reasons, error}.
 // context: {callerIsContact, callerSeries} for the call-context rule in matchScam.
+// onHeard(lang, text), if set, gets the current text window: only for the "show what it hears"
+// testing switch; the text is shown live and never stored.
 export class ScamSpeechCheck {
   constructor(onUpdate, context) {
     this.onUpdate = onUpdate;
@@ -83,7 +85,9 @@ export class ScamSpeechCheck {
     } else {
       w.partial = text || "";
     }
-    const r = matchScam([...w.recent, w.partial].join(" "), this.context);
+    const heard = [...w.recent, w.partial].join(" ");
+    if (this.onHeard) this.onHeard(lang, heard);
+    const r = matchScam(heard, this.context);
     if (r.level === "none") return;
     const rank = { low: 1, high: 2 };
     const merged = new Set([...(this.best ? this.best.categories : []), ...r.categories]);
