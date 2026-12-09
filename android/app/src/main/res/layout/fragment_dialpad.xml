@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="bottom|center_horizontal" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <EditText android:id="@+id/number"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@null" android:gravity="center" android:inputType="phone"
+            android:textSize="32sp" android:textColor="@color/text_primary" android:importantForAutofill="no"
+            android:hint="" android:cursorVisible="false" />
+        <ImageButton android:id="@+id/backspace"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_backspace" android:contentDescription="@string/delete" />
+    </LinearLayout>
+    <TextView android:id="@+id/numberInfo"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:minHeight="24dp"
+        android:textColor="@color/text_secondary" android:textSize="14sp" />
+    <GridLayout android:id="@+id/keys"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:columnCount="3" android:useDefaultMargins="false" />
+    <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/call"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:src="@drawable/ic_call"
+        android:backgroundTint="@color/answer" android:contentDescription="@string/call"
+        android:tint="@android:color/white" />
+</LinearLayout>

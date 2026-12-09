@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:gravity="start" android:paddingVertical="4dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:maxWidth="300dp" android:orientation="vertical" android:padding="12dp"
+        android:background="@drawable/bg_bubble_in">
+        <TextView android:id="@+id/warning"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp" android:paddingHorizontal="8dp" android:paddingVertical="3dp"
+            android:background="@drawable/bg_badge" android:textColor="@color/warn" android:textSize="12sp"
+            android:visibility="gone" />
+        <TextView android:id="@+id/body"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:maxWidth="276dp" android:textColor="@color/text_primary" android:textSize="15sp"
+            android:textIsSelectable="true" />
+        <TextView android:id="@+id/meta"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="@color/text_secondary" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

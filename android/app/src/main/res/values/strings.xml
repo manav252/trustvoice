@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TrustVoice</string>
+    <string name="tab_calls">Calls</string>
+    <string name="tab_dialpad">Dialpad</string>
+    <string name="tab_messages">Messages</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="setup_dialer">Set TrustVoice as your phone app to filter spam calls and show caller information.</string>
+    <string name="setup_sms">Set TrustVoice as your SMS app to read messages and flag scam texts.</string>
+    <string name="setup_permissions">Allow contacts, call log, phone and notifications so caller ID and alerts work.</string>
+    <string name="setup_action">Set up</string>
+
+    <string name="unknown_caller">Unknown caller</string>
+    <string name="channel_incoming">Incoming calls</string>
+    <string name="channel_sms">Messages</string>
+
+    <string name="state_ringing">Incoming call</string>
+    <string name="state_dialing">Calling…</string>
+    <string name="state_active">On call</string>
+    <string name="state_holding">On hold</string>
+    <string name="state_ended">Call ended</string>
+    <string name="state_other">Connecting…</string>
+
+    <string name="answer">Answer</string>
+    <string name="hang_up">End</string>
+    <string name="mute">Mute</string>
+    <string name="speaker">Speaker</string>
+    <string name="block_report">Block and report</string>
+    <string name="voice_check_title">AI-voice check</string>
+    <string name="voice_check_unavailable">Not available on SIM calls yet. This check will run on the phone, without recording or sending the call.</string>
+
+    <string name="call">Call</string>
+    <string name="delete">Delete</string>
+    <string name="need_call_permission">Allow phone permission in setup to place calls.</string>
+    <string name="need_call_log_permission">Allow call log access in setup to see your calls.</string>
+    <string name="need_sms_role">Set TrustVoice as your SMS app to see messages.</string>
+    <string name="no_calls">No calls yet</string>
+    <string name="no_messages">No messages</string>
+    <string name="no_blocked">You have not blocked any numbers</string>
+
+    <string name="call_incoming">Incoming</string>
+    <string name="call_outgoing">Outgoing</string>
+    <string name="call_missed">Missed</string>
+    <string name="call_rejected">Declined</string>
+    <string name="call_blocked">Blocked</string>
+    <string name="call_other">Call</string>
+
+    <string name="action_call">Call</string>
+    <string name="action_block_report">Block and report as spam</string>
+    <string name="action_unblock">Unblock</string>
+    <string name="cannot_block_series">This number is in a TRAI-registered series (1600 or 140) and cannot be blocked by apps. Use the DND registry for promotional calls.</string>
+    <string name="unblock_confirm">Unblock %1$s?</string>
+
+    <string name="badge_blocked">Blocked</string>
+    <string name="badge_spam">Possible spam</string>
+    <string name="badge_scam">Possible scam</string>
+
+    <string name="type_message">Message</string>
+    <string name="send">Send</string>
+    <string name="scam_high">Possible scam:</string>
+    <string name="scam_low">Be careful:</string>
+    <string name="scam_sms_warning">Possible scam message (%1$s). Do not share OTPs or send money.</string>
+
+    <string name="blocked_numbers">Blocked numbers</string>
+</resources>

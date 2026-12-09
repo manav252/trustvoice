@@ -1,0 +1,72 @@
+# Calling app with AI-voice and scam detection: plan and status
+
+This document maps the project brief to what is built, what is next and what is blocked. The
+app lives in `android/`. The detector research lives in the rest of this repository.
+
+## Decisions so far
+
+- **Build order:** the phone app comes first. How the app gets the caller's audio is decided last.
+- **Scam types:** on-device phrase spotting. Fixed phrase lists only: no transcript is kept and
+  nothing is sent. Off by default.
+- **Technology:** native Android in Kotlin. The phone app role, call screening, SMS and audio
+  capture all need native code anyway. iOS can follow as a reduced version, because iOS allows
+  no dialer, SMS app or call audio access.
+
+## Brief against status
+
+| Brief item | Status | Where |
+|---|---|---|
+| Make and receive calls | Built (v0.1) | `call/` |
+| Call history and logs | Built | `ui/CallLogFragment.kt` |
+| Messaging | Built: SMS only, no MMS | `sms/` |
+| Caller identification | Built: contacts and TRAI series. No community database | `spam/CallerCheck.kt` |
+| Spam number detection and auto-filtering | Built: local block list, reports, withheld numbers, threshold | `spam/`, `call/TvCallScreeningService.kt` |
+| User controls for filtering and thresholds | Built | `res/xml/settings.xml` |
+| Scam classification, number-based | Partly: local signals only | `spam/SpamDecider.kt` |
+| Scam classification, phrase-based | Built for SMS. Call audio needs a keyword spotter | `scam/ScamPhraseMatcher.kt` |
+| AI-voice detection within 5 s, on device | Not yet: interface only | `voice/SyntheticVoiceDetector.kt` |
+| Alert on suspicious voice | Not yet: placeholder card on the call screen | `call/InCallActivity.kt` |
+| Auto-end high-confidence scam calls | Not yet: setting shown as disabled | settings |
+| Local processing, no audio to servers | Built: the app has no internet permission | manifest |
+| End-to-end encryption | Not applicable yet. SIM calls and SMS go through the operator and the app cannot encrypt them. Applies if in-app calling is added | — |
+| Lightweight model (quantised, small RAM, battery) | Not yet | see Phase 3 |
+
+## Phases
+
+1. **Phone app (done, v0.1).** Dialer, call log, SMS, caller ID, spam filtering, scam phrases on
+   SMS, settings, privacy by construction.
+2. **Hardening.** Test on 3–4 real phones (one cheap Android, one Samsung, one Pixel, one
+   Xiaomi), because OEM dialer behaviour differs. Then add contacts, search, call blocking
+   history, MMS and Hindi UI strings.
+3. **On-device voice model.**
+   - Export the detector to ONNX or LiteRT.
+   - Quantise it to int8.
+   - Measure size, RAM, latency and battery on a mid-range phone.
+   - Target a verdict after 5 s of speech.
+   - aasist5 is small. The XLS-R model is about 300 M parameters, too large for phones without
+     distillation.
+   - Our scenario bench shows aasist5 misses most fakes under phone noise suppression and in a
+     car. A phone-audio fine-tune is needed before a real alert is trustworthy.
+4. **Call audio route.** This is the deferred decision. The options are below.
+5. **Call-audio scam phrases.** A small on-device keyword spotter for Hindi and English, feeding
+   the same matcher.
+6. **Community spam database.** Optional: it needs a server, consent, abuse handling and
+   compliance with the TRAI rules above.
+
+## Call audio route (deferred)
+
+Android keeps the other party's SIM-call audio for privileged system apps. Google Play has also
+barred apps from using the Accessibility API for call recording since 2022. iOS has no API for
+cellular call audio at all.
+
+| Route | Automatic? | Play Store | Notes |
+|---|---|---|---|
+| Speakerphone + microphone | No: the user taps "Check voice" and turns on the speaker | Yes | Works on any phone. Lower audio quality, and room noise is added |
+| In-app encrypted calls (WebRTC) | Yes, for app-to-app calls | Yes | Full audio and true end-to-end encryption, but scammers will not call through our app |
+| Phone maker or operator partnership | Yes | Pre-installed | The route Google takes with its own on-device scam detection on Pixel phones |
+| Shared voice notes and recordings | User shares a file | Yes | Covers WhatsApp voice-note scams |
+
+## Previous student work
+
+The brief mentions earlier work by a student. It is not in this repository. Link it here once
+found, and compare it before Phase 3.

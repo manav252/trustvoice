@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory app:title="Spam calls" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="auto_block" app:defaultValue="false" app:iconSpaceReserved="false"
+            app:title="Block likely spam automatically"
+            app:summary="Rejects calls whose spam score is at or above the threshold. They still appear in your call log." />
+        <SeekBarPreference app:key="block_threshold" app:defaultValue="90" app:min="50" android:max="100"
+            xmlns:android="http://schemas.android.com/apk/res/android"
+            app:showSeekBarValue="true" app:iconSpaceReserved="false" app:dependency="auto_block"
+            app:title="Blocking threshold (%)"
+            app:summary="Higher means fewer calls blocked and fewer mistakes." />
+        <SwitchPreferenceCompat app:key="block_hidden" app:defaultValue="false" app:iconSpaceReserved="false"
+            app:title="Block withheld numbers" />
+        <Preference app:key="blocked_list" app:iconSpaceReserved="false" app:title="Blocked numbers" />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="Scam detection" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="scam_phrases" app:defaultValue="false" app:iconSpaceReserved="false"
+            app:title="Scam phrase alerts"
+            app:summary="Looks for common scam phrases (OTP, KYC, lottery, urgent transfer…) in messages from unknown senders. Runs on this phone only; nothing is stored or sent." />
+        <SwitchPreferenceCompat app:key="voice_check" app:defaultValue="false" app:enabled="false" app:iconSpaceReserved="false"
+            app:title="AI-voice check during calls"
+            app:summary="Coming later. Will analyse voice characteristics on the phone, never the words, and never record the call." />
+        <SwitchPreferenceCompat app:key="auto_end_scam" app:defaultValue="false" app:enabled="false" app:iconSpaceReserved="false"
+            app:title="End high-confidence scam calls"
+            app:summary="Coming with the AI-voice check." />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="Privacy" app:iconSpaceReserved="false">
+        <Preference app:selectable="false" app:iconSpaceReserved="false"
+            app:summary="This version has no internet permission. Calls, messages, contacts and your block list never leave the phone. Calls are not recorded or transcribed." />
+    </PreferenceCategory>
+</PreferenceScreen>

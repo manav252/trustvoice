@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#8AB4F8</color>
+    <color name="on_primary">#0B1D3A</color>
+    <color name="surface">#1E1F22</color>
+    <color name="background">#121315</color>
+    <color name="text_primary">#E3E3E6</color>
+    <color name="text_secondary">#A7ABB2</color>
+    <color name="warn">#F2B8B5</color>
+    <color name="warn_bg">#3B1A18</color>
+    <color name="ok">#81C995</color>
+    <color name="bubble_in">#2A2C30</color>
+    <color name="bubble_out">#1F3A5F</color>
+</resources>
