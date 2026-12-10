@@ -64,7 +64,8 @@ def get(url: str, timeout: int = 120) -> urllib.request.addinfourl:
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
             raise SystemExit(
-                f"{e.code} for {url}\nAccept the MLAAD terms at https://huggingface.co/datasets/{REPO} "
+                f"{e.code} for {url}\nAccept the MLAAD terms at "
+                f"https://huggingface.co/datasets/{REPO} "
                 "with the Hugging Face account whose token this environment uses, then run again."
             ) from e
         raise
@@ -88,8 +89,10 @@ def listing(cache: Path) -> dict:
     lst = {}
     for lang in LANGS:
         models = [x["path"] for x in tree(f"fake/{lang}") if x["type"] == "directory"]
-        lst[lang] = {m.split("/")[-1]: sorted(f["path"] for f in tree(m) if f["path"].endswith(".wav"))
-                     for m in models}  # fmt: skip
+        lst[lang] = {
+            m.split("/")[-1]: sorted(f["path"] for f in tree(m) if f["path"].endswith(".wav"))
+            for m in models
+        }
         print(lang, {m: len(v) for m, v in lst[lang].items()}, flush=True)
     cache.write_text(json.dumps(lst))
     return lst
@@ -107,7 +110,8 @@ def fetch(path: str, cache_root: Path) -> Path:
 
 def meta(lang: str, model: str, cache_root: Path) -> dict[str, dict]:
     p = fetch(f"fake/{lang}/{model}/meta.csv", cache_root)
-    rows = csv.DictReader(io.StringIO(p.read_text(encoding="utf-8", errors="replace")), delimiter="|")
+    text = p.read_text(encoding="utf-8", errors="replace")
+    rows = csv.DictReader(io.StringIO(text), delimiter="|")
     return {Path(r.get("path", "")).name: r for r in rows}
 
 
@@ -116,8 +120,10 @@ def summary(sel: list[dict]) -> dict:
     models = np.array([f"{c['lang']}/{c['model']}" for c in sel])
 
     def stat(idx):
-        return {"likely_synthetic_pct": 100 * float((v[idx] == "likely synthetic").mean()),
-                "likely_genuine_pct": 100 * float((v[idx] == "likely genuine").mean())}
+        return {
+            "likely_synthetic_pct": 100 * float((v[idx] == "likely synthetic").mean()),
+            "likely_genuine_pct": 100 * float((v[idx] == "likely genuine").mean()),
+        }
 
     out = {
         "n_clips": len(sel),
@@ -153,7 +159,8 @@ def main() -> None:
     plan = []
     for lang in langs:
         for model, wavs in sorted(lst[lang].items()):
-            plan += [(lang, model, p) for p in sorted(rng.sample(wavs, min(args.clips_per_model, len(wavs))))]
+            pick = rng.sample(wavs, min(args.clips_per_model, len(wavs)))
+            plan += [(lang, model, p) for p in sorted(pick)]
     print(f"{len(plan)} clips planned from {sum(len(lst[x]) for x in langs)} models", flush=True)
 
     import soundfile as sf
@@ -172,7 +179,8 @@ def main() -> None:
         d = a.detectors[0]
         clips.append({
             "id": path.removeprefix("fake/"), "lang": lang, "model": model,
-            "architecture": m.get("architecture", ""), "is_original_language": m.get("is_original_language", ""),
+            "architecture": m.get("architecture", ""),
+            "is_original_language": m.get("is_original_language", ""),
             "sample_rate": info.samplerate, "duration_s": round(info.duration, 3),
             "score": d.file_score, "llr": d.file_llr, "vote": d.vote, "verdict": a.verdict,
             "band": a.channel["band"], "high_band_db": a.channel["high_band_db"],
@@ -187,8 +195,8 @@ def main() -> None:
 
     result = {
         "experiment": "MLAAD Indian-language pilot: app verdicts on synthetic speech",
-        "dataset": f"huggingface.co/datasets/{REPO} (fake/<lang>), CC BY-NC 4.0, non-commercial research use",
-        "note": "spoof side only, evaluation only (never used for training); no genuine speech in MLAAD",
+        "dataset": f"huggingface.co/datasets/{REPO} (fake/<lang>), CC BY-NC 4.0, research only",
+        "note": "spoof side only, evaluation only (never trained on); MLAAD has no genuine speech",
         "sample": {"seed": SEED, "clips_per_model": args.clips_per_model, "langs": langs},
         "detector": "aasist5 via research.inference.analyze.FileAnalyzer.analyze (app path)",
         "reference_asvspoof5_dev_report_spoofs": {
