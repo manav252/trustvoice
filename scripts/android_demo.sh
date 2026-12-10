@@ -54,7 +54,14 @@ pick_java() {
     done
   fi
   c+=(/opt/homebrew/opt/openjdk@21 /opt/homebrew/opt/openjdk@17 /usr/local/opt/openjdk@21 /usr/local/opt/openjdk@17)
-  for j in /Library/Java/JavaVirtualMachines/*/Contents/Home /usr/lib/jvm/*; do c+=("$j"); done
+  # Java on PATH, and Java installed by conda (openjdk from conda-forge), active or not.
+  j="$(command -v java 2>/dev/null)" && c+=("$(cd "$(dirname "$j")/.." && pwd -P)")
+  [ -n "${CONDA_PREFIX:-}" ] && c+=("$CONDA_PREFIX/lib/jvm" "$CONDA_PREFIX")
+  for j in /Library/Java/JavaVirtualMachines/*/Contents/Home /usr/lib/jvm/* \
+           "$HOME"/{miniconda3,anaconda3,miniforge3,mambaforge,opt/anaconda3,opt/miniconda3}/envs/*/lib/jvm \
+           /opt/{anaconda3,miniconda3,homebrew/anaconda3,homebrew/Caskroom/miniconda/base}/envs/*/lib/jvm; do
+    [ -d "$j" ] && c+=("$j")
+  done
   for j in "${c[@]}"; do
     java_ok "$j" && { echo "$j"; return 0; }
   done
