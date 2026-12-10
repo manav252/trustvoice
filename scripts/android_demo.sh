@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# One-command Android emulator demo for TrustVoice (macOS or Linux with Android Studio installed).
+#
+#   bash scripts/android_demo.sh          build, start the emulator, install and set up the app
+#   bash scripts/android_demo.sh sms      send a scam SMS to the emulator
+#   bash scripts/android_demo.sh call     ring the emulator from a scam number (answer in the app)
+#   bash scripts/android_demo.sh hangup   end that call
+#   bash scripts/android_demo.sh audio    make a scam-call recording (macOS voices) and put it in
+#                                         the emulator's Downloads, for "Check an audio file (demo)"
+#
+# Setup does, where the emulator allows it: make TrustVoice the default phone and SMS app, grant
+# its permissions, and add "Papa" (5556) as a starred contact so family alerts have someone to go
+# to. Anything it cannot do is printed with the tap to make instead. Nothing here touches a real
+# phone: it only talks to an emulator.
+set -uo pipefail
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PKG="com.trustvoice.app"
+SCAMMER="9876500001"
+PAPA_NAME="Papa"
+PAPA_NUMBER="5556"   # a second emulator started next to the first gets this number
+DATA_ROOT="${TRUSTVOICE_DATA_ROOT:-$HOME/trustvoice-data}"
+
+say_step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+warn() { printf '\033[33m    %s\033[0m\n' "$*"; }
+die() { printf '\033[31mError: %s\033[0m\n' "$*" >&2; exit 1; }
+
+# --- Android SDK and Java ---------------------------------------------------------------------
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [ -z "$SDK" ]; then
+  for d in "$HOME/Library/Android/sdk" "$HOME/Android/Sdk"; do [ -d "$d" ] && SDK="$d" && break; done
+fi
+[ -n "$SDK" ] && [ -d "$SDK" ] || die "Android SDK not found. Open Android Studio once and finish its setup (Standard), then run this again."
+ADB="$SDK/platform-tools/adb"
+EMU="$SDK/emulator/emulator"
+[ -x "$ADB" ] || die "adb not found in $SDK/platform-tools. In Android Studio: Settings > Languages & Frameworks > Android SDK > SDK Tools > tick 'Android SDK Platform-Tools' > Apply."
+
+if [ -z "${JAVA_HOME:-}" ]; then
+  for j in "/Applications/Android Studio.app/Contents/jbr/Contents/Home" "/opt/android-studio/jbr"; do
+    [ -d "$j" ] && export JAVA_HOME="$j" && break
+  done
+fi
+
+device() {
+  # First running emulator, if any.
+  "$ADB" devices | awk 'NR>1 && $1 ~ /^emulator-/ && $2=="device" {print $1; exit}'
+}
+
+need_device() {
+  local d; d="$(device)"
+  [ -n "$d" ] || die "No emulator running. Run: bash scripts/android_demo.sh"
+  export ANDROID_SERIAL="$d"
+}
+
+# --- Demo actions -----------------------------------------------------------------------------
+case "${1:-setup}" in
+  sms)
+    need_device
+    "$ADB" emu sms send "$SCAMMER" "Aapka ATM card block ho gaya hai. Turant is link par KYC karein: http://bit.ly/kyc-update" >/dev/null
+    echo "Scam SMS sent from $SCAMMER. Open Messages in TrustVoice: it should be marked as a possible scam."
+    exit 0 ;;
+  call)
+    need_device
+    "$ADB" emu gsm call "$SCAMMER" >/dev/null
+    echo "The emulator is ringing from $SCAMMER. Answer in TrustVoice, then tap 'Check an audio file (demo)'"
+    echo "and pick the recording (make one with: bash scripts/android_demo.sh audio)."
+    echo "Stay on the call 20 s after the warning (or set alerts to 'Right away') for the family alert."
+    exit 0 ;;
+  hangup)
+    need_device
+    "$ADB" emu gsm cancel "$SCAMMER" >/dev/null && echo "Call ended."
+    exit 0 ;;
+  audio)
+    need_device
+    command -v say >/dev/null || die "'say' is a macOS command. Record the scam lines yourself and drag the file onto the emulator window."
+    tmp="$(mktemp -d)"
+    hi="Namaste, main State Bank se bol raha hoon. Aapka bank account block ho gaya hai. Account chalu karne ke liye apna OTP bataiye, warna account band ho jayega."
+    voice="Lekha"
+    say -v '?' | grep -q '^Lekha ' || voice="Rishi"
+    say -v '?' | grep -q "^$voice " || voice=""
+    if [ -n "$voice" ]; then say -v "$voice" -o "$tmp/scam.aiff" "$hi"; else say -o "$tmp/scam.aiff" "$hi"; fi
+    afconvert -f m4af -d aac "$tmp/scam.aiff" "$tmp/trustvoice_scam_call.m4a"
+    "$ADB" push "$tmp/trustvoice_scam_call.m4a" /sdcard/Download/ >/dev/null
+    "$ADB" shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1 || true
+    rm -rf "$tmp"
+    echo "Saved trustvoice_scam_call.m4a to the emulator's Downloads${voice:+ (voice: $voice)}."
+    echo "This is a computer voice: the AI-voice check may label it, which is expected."
+    exit 0 ;;
+  setup) ;;
+  *) die "Unknown command '$1'. Use: setup (default), sms, call, hangup, audio" ;;
+esac
+
+# --- Setup ------------------------------------------------------------------------------------
+say_step "1/6 Speech models (Hindi and Indian English)"
+if [ -f "$DATA_ROOT/models/vosk/vosk-model-small-hi-0.22.tar.gz" ] && [ -f "$DATA_ROOT/models/vosk/vosk-model-small-en-in-0.4.tar.gz" ]; then
+  echo "    already downloaded"
+else
+  TRUSTVOICE_DATA_ROOT="$DATA_ROOT" bash "$REPO/scripts/fetch_vosk_model.sh" || warn "Model download failed: the app will build without the call scam check."
+fi
+
+say_step "2/6 Emulator"
+if [ -z "$(device)" ]; then
+  [ -x "$EMU" ] || die "The Android Emulator is not installed. In Android Studio: Tools > Device Manager > + > Create Virtual Device > Pixel 8 > API 35 > Finish. Then run this again."
+  AVD="$("$EMU" -list-avds 2>/dev/null | head -n1)"
+  [ -n "$AVD" ] || die "No virtual phone yet. In Android Studio: Tools > Device Manager > + > Create Virtual Device > Pixel 8 > API 35 > Finish (one time). Then run this again."
+  echo "    starting $AVD (a phone window opens; first boot takes 1-3 minutes)"
+  nohup "$EMU" -avd "$AVD" >/dev/null 2>&1 &
+  "$ADB" wait-for-device
+  for _ in $(seq 1 120); do
+    [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 2
+  done
+else
+  echo "    already running: $(device)"
+fi
+export ANDROID_SERIAL="$(device)"
+[ -n "$ANDROID_SERIAL" ] || die "The emulator did not start. Start it from Android Studio (Tools > Device Manager > the play button) and run this again."
+
+say_step "3/6 Build the app (first time: several minutes)"
+cd "$REPO/android" || die "android folder missing"
+[ -f local.properties ] || echo "sdk.dir=$SDK" > local.properties
+TRUSTVOICE_DATA_ROOT="$DATA_ROOT" ./gradlew -q assembleDebug || die "Build failed. Send the lines above to get it fixed."
+APK="$REPO/android/app/build/outputs/apk/debug/app-debug.apk"
+
+say_step "4/6 Install on the emulator"
+"$ADB" install -r "$APK" >/dev/null || die "Install failed."
+echo "    installed"
+
+say_step "5/6 Permissions, default phone and SMS app"
+for p in CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG WRITE_CALL_LOG READ_CONTACTS \
+         READ_SMS SEND_SMS RECEIVE_SMS RECEIVE_MMS POST_NOTIFICATIONS RECORD_AUDIO; do
+  "$ADB" shell pm grant "$PKG" "android.permission.$p" >/dev/null 2>&1 || true
+done
+roles_ok=1
+for role in android.app.role.DIALER android.app.role.SMS; do
+  "$ADB" shell cmd role add-role-holder --user 0 "$role" "$PKG" >/dev/null 2>&1 || roles_ok=0
+done
+holders="$("$ADB" shell cmd role get-role-holders --user 0 android.app.role.DIALER 2>/dev/null | tr -d '\r')"
+case "$holders" in *"$PKG"*) echo "    TrustVoice is the default phone and SMS app" ;; *) roles_ok=0 ;; esac
+[ "$roles_ok" = 1 ] || warn "Could not set the default apps automatically: open TrustVoice and tap 'Set up', then allow each request."
+
+say_step "6/6 Favourite contact '$PAPA_NAME' ($PAPA_NUMBER)"
+existing="$("$ADB" shell "content query --uri content://com.android.contacts/data/phones --projection raw_contact_id --where \"data1='$PAPA_NUMBER'\"" 2>/dev/null | tr -d '\r')"
+if printf '%s' "$existing" | grep -q raw_contact_id; then
+  echo "    already there"
+else
+  "$ADB" shell "content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:" >/dev/null 2>&1
+  rid="$("$ADB" shell "content query --uri content://com.android.contacts/raw_contacts --projection _id --sort '_id DESC'" 2>/dev/null | tr -d '\r' | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -n1)"
+  if [ -n "$rid" ]; then
+    "$ADB" shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$rid --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:$PAPA_NAME" >/dev/null 2>&1
+    "$ADB" shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$rid --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:$PAPA_NUMBER --bind data2:i:2" >/dev/null 2>&1
+    "$ADB" shell "content update --uri content://com.android.contacts/raw_contacts --bind starred:i:1 --where '_id=$rid'" >/dev/null 2>&1
+    echo "    added and starred"
+  else
+    warn "Could not add the contact automatically: in the Contacts app, add $PAPA_NAME ($PAPA_NUMBER) and tap the star."
+  fi
+fi
+
+"$ADB" shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+cat <<EOF
+
+Done. TrustVoice is open on the emulator.
+
+Try it:
+  bash scripts/android_demo.sh sms      a scam SMS arrives and is flagged
+  bash scripts/android_demo.sh audio    puts a scam-call recording in Downloads (macOS)
+  bash scripts/android_demo.sh call     the emulator rings; answer in TrustVoice, tap
+                                        "Check an audio file (demo)" and pick the recording
+  bash scripts/android_demo.sh hangup   ends the call
+
+In TrustVoice Settings you can add your name for the alert text and set alerts to "Right away".
+"No call audio is reaching the app" on the call screen is expected: Android does not let apps hear
+SIM calls, which is why the demo plays a recording.
+EOF

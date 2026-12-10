@@ -72,6 +72,19 @@ it holds both models and the speech library for all four CPU types.
 
 ## Demo on the Android emulator (no phone needed)
 
+**Quickest way:** with Android Studio installed and one virtual phone created (Tools > Device
+Manager > + > Pixel 8 > API 35), run from the repository root:
+
+```bash
+bash scripts/android_demo.sh
+```
+
+It downloads the speech models, starts the emulator, builds and installs the app, grants its
+permissions, makes it the default phone and SMS app where the emulator allows, and adds a starred
+contact "Papa" (5556). Then `bash scripts/android_demo.sh sms` sends a scam SMS,
+`bash scripts/android_demo.sh audio` puts a scam-call recording (macOS voices) in Downloads, and
+`bash scripts/android_demo.sh call` rings the emulator from a scam number. The manual steps follow.
+
 1. In Android Studio, create a Pixel device with a recent system image and start it. Install
    the APK: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 2. Open TrustVoice and tap **Set up** until the banner disappears.
