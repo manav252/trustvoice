@@ -35,11 +35,31 @@ ADB="$SDK/platform-tools/adb"
 EMU="$SDK/emulator/emulator"
 [ -x "$ADB" ] || die "adb not found in $SDK/platform-tools. In Android Studio: Settings > Languages & Frameworks > Android SDK > SDK Tools > tick 'Android SDK Platform-Tools' > Apply."
 
-if [ -z "${JAVA_HOME:-}" ]; then
-  for j in "/Applications/Android Studio.app/Contents/jbr/Contents/Home" "/opt/android-studio/jbr"; do
-    [ -d "$j" ] && export JAVA_HOME="$j" && break
+# Gradle 8.14 runs on Java 17 to 24. Newer Java (for example 25) fails with an error that is
+# only a version number, so pick the first Java home in that range.
+java_major() {
+  "$1/bin/java" -version 2>&1 | awk -F'"' '/version/ {split($2, v, "."); print (v[1] == "1" ? v[2] : v[1]); exit}'
+}
+java_ok() {
+  local m; [ -x "$1/bin/java" ] || return 1
+  m="$(java_major "$1")"; [ -n "$m" ] && [ "$m" -ge 17 ] && [ "$m" -le 24 ]
+}
+pick_java() {
+  local c=() j
+  [ -n "${JAVA_HOME:-}" ] && c+=("$JAVA_HOME")
+  c+=("/Applications/Android Studio.app/Contents/jbr/Contents/Home" "/opt/android-studio/jbr")
+  if [ -x /usr/libexec/java_home ]; then
+    for v in 21 17 24 23 22; do
+      j="$(/usr/libexec/java_home -v "$v" 2>/dev/null)" && c+=("$j")
+    done
+  fi
+  c+=(/opt/homebrew/opt/openjdk@21 /opt/homebrew/opt/openjdk@17 /usr/local/opt/openjdk@21 /usr/local/opt/openjdk@17)
+  for j in /Library/Java/JavaVirtualMachines/*/Contents/Home /usr/lib/jvm/*; do c+=("$j"); done
+  for j in "${c[@]}"; do
+    java_ok "$j" && { echo "$j"; return 0; }
   done
-fi
+  return 1
+}
 
 device() {
   # First running emulator, if any.
@@ -119,6 +139,11 @@ export ANDROID_SERIAL="$(device)"
 say_step "3/6 Build the app (first time: several minutes)"
 cd "$REPO/android" || die "android folder missing"
 [ -f local.properties ] || echo "sdk.dir=$SDK" > local.properties
+JH="$(pick_java)" || die "No suitable Java found (need Java 17 to 24; Java 25 is too new for this build).
+  Install Java 21, then run this again. With Homebrew:  brew install --cask temurin@21
+  Without Homebrew: download the macOS .pkg for Java 21 from https://adoptium.net/temurin/releases/?version=21"
+export JAVA_HOME="$JH"
+echo "    Using Java $(java_major "$JAVA_HOME") at $JAVA_HOME"
 TRUSTVOICE_DATA_ROOT="$DATA_ROOT" ./gradlew -q assembleDebug || die "Build failed. Send the lines above to get it fixed."
 APK="$REPO/android/app/build/outputs/apk/debug/app-debug.apk"
 
