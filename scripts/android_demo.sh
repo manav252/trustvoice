@@ -114,10 +114,16 @@ case "${1:-setup}" in
       afconvert -f m4af -d aac "$tmp/hi.aiff" "$tmp/trustvoice_scam_call_hi.m4a"
       made="$made trustvoice_scam_call_hi.m4a"
     fi
-    for f in $made; do "$ADB" push "$tmp/$f" /sdcard/Download/ >/dev/null; done
-    "$ADB" shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1 || true
+    for f in $made; do
+      "$ADB" push "$tmp/$f" /sdcard/Download/ >/dev/null || die "Could not copy $f to the emulator."
+      # Index it so the file picker's Downloads view lists it (either command may be unsupported).
+      "$ADB" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/$f" >/dev/null 2>&1 || true
+    done
+    "$ADB" shell content call --uri content://media/ --method scan_volume --arg external_primary >/dev/null 2>&1 || true
     rm -rf "$tmp"
-    echo "Saved to the emulator's Downloads: $made"
+    echo "Saved to the emulator's Download folder:"
+    "$ADB" shell ls -l /sdcard/Download/ | grep trustvoice_scam_call || die "The files are not on the emulator. Send these lines to get it fixed."
+    echo "In the file picker: tap the menu (three lines, top left), then 'Pixel 8 API 35' (or 'Downloads'), then Download."
     echo "Start with the _en file. For Hindi without the Lekha voice: System Settings > Accessibility >"
     echo "Spoken Content > System voice > Manage Voices > Hindi > Lekha, then run this again."
     exit 0 ;;
