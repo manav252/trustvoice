@@ -93,6 +93,11 @@ case "${1:-setup}" in
     echo "and pick trustvoice_scam_call_en.m4a (make it with: bash scripts/android_demo.sh audio)."
     echo "Stay on the call 20 s after the warning (or set alerts to 'Right away') for the family alert."
     exit 0 ;;
+  open)
+    need_device
+    "$ADB" shell am start -n "$PKG/.MainActivity" >/dev/null || die "TrustVoice is not installed. Run: bash scripts/android_demo.sh"
+    echo "TrustVoice is open on the emulator."
+    exit 0 ;;
   hangup)
     need_device
     "$ADB" emu gsm cancel "$SCAMMER" >/dev/null && echo "Call ended."
@@ -128,7 +133,7 @@ case "${1:-setup}" in
     echo "Spoken Content > System voice > Manage Voices > Hindi > Lekha, then run this again."
     exit 0 ;;
   setup) ;;
-  *) die "Unknown command '$1'. Use: setup (default), sms, call, hangup, audio" ;;
+  *) die "Unknown command '$1'. Use: setup (default), open, sms, call, hangup, audio" ;;
 esac
 
 # --- Setup ------------------------------------------------------------------------------------
@@ -216,6 +221,7 @@ Try it:
   bash scripts/android_demo.sh call     the emulator rings; answer in TrustVoice, tap
                                         "Check an audio file (demo)" and pick the recording
   bash scripts/android_demo.sh hangup   ends the call
+  bash scripts/android_demo.sh open     brings TrustVoice back to the screen
 
 In TrustVoice Settings you can add your name for the alert text and set alerts to "Right away".
 "No call audio is reaching the app" on the call screen is expected: Android does not let apps hear
