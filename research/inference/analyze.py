@@ -235,6 +235,29 @@ def _verdict(results: list[DetectorResult]) -> str:
     return "inconclusive"
 
 
+def code_version() -> tuple[str | None, bool | None]:
+    """The checked-out commit and whether research/ or backend/ have uncommitted changes.
+
+    Without a git checkout (e.g. the Docker image) the commit passed in at build time through
+    TRUSTVOICE_CODE_COMMIT is used, if any, and the dirty state is unknown.
+    """
+    import subprocess
+
+    try:
+        commit = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain",
+                                     "--untracked-files=no", "--", "research", "backend"],
+                                    capture_output=True, text=True).stdout.strip())  # fmt: skip
+    except (OSError, subprocess.CalledProcessError):
+        return os.environ.get("TRUSTVOICE_CODE_COMMIT") or None, None
+    return commit, dirty
+
+
 class FileAnalyzer:
     """Loads the models once; ``analyze`` can then be called for many files."""
 
@@ -292,25 +315,12 @@ class FileAnalyzer:
         """What exactly is being evaluated: weights, calibration files, routing threshold and
         code version. Recorded with every held-out test result (experiment_protocol §8)."""
         import hashlib
-        import subprocess
 
         def sha(rel: str) -> str:
             return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
 
         files = {PROBE, MULAW_PROBE, ROUTING} | {r for r, _ in THRESHOLD_SOURCES.values()}
-        try:
-            commit = subprocess.run(
-                ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
-                capture_output=True,
-                text=True,
-                check=True,
-            ).stdout.strip()
-            dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain",
-                                         "--untracked-files=no", "--", "research", "backend"],
-                                        capture_output=True, text=True).stdout.strip())  # fmt: skip
-        except (OSError, subprocess.CalledProcessError):
-            # no git checkout (e.g. the Docker image): the commit passed in at build time, if any
-            commit, dirty = os.environ.get("TRUSTVOICE_CODE_COMMIT") or None, None
+        commit, dirty = code_version()
         return {
             "detectors": {n: getattr(m, "weights_sha256", None) for n, m in self.detectors.items()},
             "calibrations": {n: c.source for n, c in self.calibrations.items()},

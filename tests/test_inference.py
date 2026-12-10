@@ -140,16 +140,21 @@ def test_fingerprint_pins_weights_calibrations_and_threshold():
     assert fp["calibrations"]["aasist5"].startswith(an.PROBE)
 
 
-def test_fingerprint_uses_build_commit_without_git(monkeypatch):
+def test_code_version_uses_build_commit_without_git(monkeypatch):
     import subprocess
 
     def no_git(*a, **k):
         raise OSError("git not available")
 
-    fa = an.FileAnalyzer(("aasist5",), threads=1)
     monkeypatch.setattr(subprocess, "run", no_git)
     monkeypatch.setenv("TRUSTVOICE_CODE_COMMIT", "abc123")
-    fp = fa.fingerprint()
-    assert fp["code_commit"] == "abc123" and fp["code_dirty"] is None
+    assert an.code_version() == ("abc123", None)
     monkeypatch.delenv("TRUSTVOICE_CODE_COMMIT")
-    assert fa.fingerprint()["code_commit"] is None
+    assert an.code_version() == (None, None)
+
+
+def test_code_version_reads_the_checkout():
+    commit, dirty = an.code_version()
+    if commit is None:
+        pytest.skip("not a git checkout")
+    assert len(commit) == 40 and isinstance(dirty, bool)
