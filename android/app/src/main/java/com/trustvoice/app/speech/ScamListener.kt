@@ -21,6 +21,9 @@ class ScamListener(private val context: CallContext, private val onMatch: (Best)
     private class Window { val recent = ArrayDeque<String>(); var partial = "" }
 
     private val windows = mutableMapOf<String, Window>()
+
+    /** Testing aid ("show what it hears"): receives each channel's latest words. Null by default. */
+    @Volatile var onHeard: ((channel: String, text: String) -> Unit)? = null
     var best: Best? = null
         private set
 
@@ -35,7 +38,9 @@ class ScamListener(private val context: CallContext, private val onMatch: (Best)
         } else {
             w.partial = text.orEmpty()
         }
-        val r = ScamPhraseMatcher.match((recent + w.partial).joinToString(" "), context)
+        val heard = (recent + w.partial).joinToString(" ").trim()
+        if (heard.isNotEmpty()) onHeard?.invoke(channel, heard)
+        val r = ScamPhraseMatcher.match(heard, context)
         if (r.level == Level.NONE) return
         val prev = best
         val level = if (prev == null || r.level > prev.level) r.level else prev.level

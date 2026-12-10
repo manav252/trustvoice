@@ -12,6 +12,8 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.trustvoice.app.R
 import com.trustvoice.app.alert.FamilyAlert
+import com.trustvoice.app.alert.FamilyPolicy
+import com.trustvoice.app.util.Prefs
 import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
 import com.trustvoice.app.scam.ScamPhraseMatcher.Level
 import com.trustvoice.app.speech.FileFeed
@@ -32,6 +34,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("check_recording")?.setOnPreferenceClickListener {
             pickAudio.launch(arrayOf("audio/*")); true
         }
+        findPreference<Preference>("family_status")?.setOnPreferenceClickListener {
+            AlertDialog.Builder(requireContext()).setMessage(R.string.family_reset_confirm)
+                .setPositiveButton("Clear") { _, _ -> Prefs.setFamilyLog(requireContext(), ""); showFamilyStatus() }
+                .setNegativeButton(android.R.string.cancel, null).show()
+            true
+        }
         findPreference<Preference>("favourites")?.setOnPreferenceClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI)); true
         }
@@ -43,6 +51,16 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("favourites")?.summary =
             if (favs.isEmpty()) "None yet. Star contacts in your Contacts app; they get the scam alert SMS."
             else favs.joinToString(", ") { "${it.name} (${it.number})" }
+        showFamilyStatus()
+    }
+
+    /** Same rule as the web phone: at most [FamilyPolicy.DAILY_MAX] alerts in 24 hours. Tap to clear. */
+    private fun showFamilyStatus() {
+        val now = System.currentTimeMillis()
+        val recent = FamilyPolicy.decode(Prefs.familyLog(requireContext())).filter { now - it.at < FamilyPolicy.PER_CALLER_MS }
+        findPreference<Preference>("family_status")?.summary =
+            if (recent.isEmpty()) getString(R.string.family_status_none, FamilyPolicy.DAILY_MAX)
+            else getString(R.string.family_status, recent.size, FamilyPolicy.DAILY_MAX) + " Tap to clear."
     }
 
     /** Checks a file for scam phrases as an unknown caller's speech. Nothing is kept. */

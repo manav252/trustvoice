@@ -3,6 +3,7 @@ package com.trustvoice.app.scam
 import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
 import com.trustvoice.app.scam.ScamPhraseMatcher.Level
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,5 +69,24 @@ class ScamPhraseMatcherTest {
             .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
         assertTrue(rows.size >= 50)
         for ((level, text) in rows) assertEquals(text, Level.valueOf(level.uppercase()), ScamPhraseMatcher.match(text, unknown).level)
+    }
+
+    // Same cases as tests/js/phone_logic.test.mjs ("contact asking for money").
+    @Test fun contactAskingForMoney() {
+        for (t in listOf("mujhe 5000 rupaye bhej do abhi", "paise bhej do jaldi", "please send 5000 urgently",
+            "is number pe 2000 transfer kar do", "mera phone kho gaya, is number pe paise bhejo",
+            "hospital mein hoon 10000 bhejo", "जल्दी 5000 रुपये भेज दो")) assertTrue(t, ScamPhraseMatcher.contactMoneyAsk(t))
+        for (t in listOf("beta paise bhej dena kal", "pizza ke paise bhej de", "abhi paise bhej deta hoon",
+            "maine 5000 bhej diye", "kal 500 de dena", "hi beta", "abhi aa raha hoon"))
+            assertFalse(t, ScamPhraseMatcher.contactMoneyAsk(t))
+    }
+
+    @Test fun contactMessagesOnlyFlagUnusualAsks() {
+        assertEquals(null, ScamPhraseMatcher.messageCheck("hi beta, khana kha liya?", "Papa"))
+        val money = ScamPhraseMatcher.messageCheck("papa urgent 5000 bhej do", "Papa")!!
+        assertEquals("Papa", money.contact)
+        assertEquals(ScamPhraseMatcher.Level.HIGH, money.level)
+        assertEquals("Papa", ScamPhraseMatcher.messageCheck("apna OTP bata do", "Papa")?.contact)
+        assertEquals(null, ScamPhraseMatcher.messageCheck("hello", null))
     }
 }

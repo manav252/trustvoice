@@ -2,10 +2,12 @@
 <resources>
     <string-array name="family_when_labels">
         <item>Only if I stay on the call 20 s after the warning (recommended)</item>
+        <item>Only if I stay on the call 10 s after the warning</item>
         <item>Right away</item>
     </string-array>
     <string-array name="family_when_values">
         <item>stay</item>
+        <item>10</item>
         <item>now</item>
     </string-array>
 </resources>

@@ -28,11 +28,11 @@ class SmsReceiver : BroadcastReceiver() {
         if (SpamStore.get(context).isBlocked(address)) return  // stored, but no notification
 
         val known = ContactLookup.name(context, address)
-        val scam = if (Prefs.scamPhrasesOn(context) && known == null) ScamPhraseMatcher.match(body) else null
+        val scam = if (Prefs.scamPhrasesOn(context)) ScamPhraseMatcher.messageCheck(body, known) else null
         notify(context, known ?: address, body, scam, SmsRepository.threadIdFor(context, address), address)
     }
 
-    private fun notify(context: Context, title: String, body: String, scam: ScamPhraseMatcher.Result?, threadId: Long, address: String) {
+    private fun notify(context: Context, title: String, body: String, scam: ScamPhraseMatcher.MessageCheck?, threadId: Long, address: String) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.channel_sms), NotificationManager.IMPORTANCE_HIGH))
         val open = Intent(context, ThreadActivity::class.java)
@@ -41,7 +41,9 @@ class SmsReceiver : BroadcastReceiver() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val pi = PendingIntent.getActivity(context, threadId.toInt(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val text = if (scam != null && scam.level == ScamPhraseMatcher.Level.HIGH) {
-            context.getString(R.string.scam_sms_warning, scam.categories.joinToString(", ") { it.label })
+            val cats = scam.categories.joinToString(", ") { it.label }
+            if (scam.contact != null) context.getString(R.string.contact_unusual_short, scam.contact, cats)
+            else context.getString(R.string.scam_sms_warning, cats)
         } else body
         val n = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_message)

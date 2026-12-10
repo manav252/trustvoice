@@ -27,6 +27,10 @@
         <Preference app:key="check_recording" app:iconSpaceReserved="false"
             app:title="Check a recording"
             app:summary="Pick a voice note or call recording to check it for scam phrases on this phone." />
+        <SwitchPreferenceCompat app:key="show_heard" app:defaultValue="false" app:iconSpaceReserved="false"
+            app:dependency="scam_call_check"
+            app:title="Show what it hears (testing)"
+            app:summary="Shows the recognised words on the call screen, to see why a phrase was or was not caught. Shown only on this screen; never stored or sent. Leave off for normal use." />
         <SwitchPreferenceCompat app:key="voice_check" app:defaultValue="false" app:enabled="false" app:iconSpaceReserved="false"
             app:title="AI-voice check during calls"
             app:summary="Coming later." />
@@ -39,6 +43,8 @@
             app:dependency="family_alerts" app:title="When to alert them"
             app:entries="@array/family_when_labels" app:entryValues="@array/family_when_values"
             app:useSimpleSummaryProvider="true" />
+        <Preference app:key="family_status" app:iconSpaceReserved="false" app:dependency="family_alerts"
+            app:title="Alert history" />
         <Preference app:key="favourites" app:iconSpaceReserved="false" app:title="Favourites"
             app:summary="Star contacts in your Contacts app." />
         <EditTextPreference app:key="my_name" app:iconSpaceReserved="false" app:title="Your name in the alert"
@@ -48,6 +54,6 @@
     </PreferenceCategory>
     <PreferenceCategory app:title="Privacy" app:iconSpaceReserved="false">
         <Preference app:selectable="false" app:iconSpaceReserved="false"
-            app:summary="This version has no internet permission. Calls, messages, contacts and your block list never leave the phone. Calls are not recorded. The scam phrase check turns speech into text on the phone, checks it and drops it. Family alerts are ordinary SMS sent from this phone." />
+            app:summary="This version has no internet permission. Calls, messages, contacts and your block list never leave the phone. Calls are not recorded. The scam phrase check turns speech into text on the phone, checks it and drops it (the testing switch only shows the words on the call screen). Family alerts are ordinary SMS sent from this phone." />
     </PreferenceCategory>
 </PreferenceScreen>

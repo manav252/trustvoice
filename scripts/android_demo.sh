@@ -86,6 +86,11 @@ case "${1:-setup}" in
     "$ADB" emu sms send "$SCAMMER" "Aapka ATM card block ho gaya hai. Turant is link par KYC karein: http://bit.ly/kyc-update" >/dev/null
     echo "Scam SMS sent from $SCAMMER. Open Messages in TrustVoice: it should be marked as a possible scam."
     exit 0 ;;
+  papa)
+    need_device
+    "$ADB" emu sms send "$PAPA_NUMBER" "Beta mera phone kho gaya, is number pe 5000 rupaye bhej do jaldi" >/dev/null
+    echo "SMS sent from $PAPA_NAME ($PAPA_NUMBER) asking for money. Open Messages: it should say 'Unusual for $PAPA_NAME'."
+    exit 0 ;;
   call)
     need_device
     "$ADB" emu gsm call "$SCAMMER" >/dev/null
@@ -133,7 +138,7 @@ case "${1:-setup}" in
     echo "Spoken Content > System voice > Manage Voices > Hindi > Lekha, then run this again."
     exit 0 ;;
   setup) ;;
-  *) die "Unknown command '$1'. Use: setup (default), open, sms, call, hangup, audio" ;;
+  *) die "Unknown command '$1'. Use: setup (default), open, sms, papa, call, hangup, audio" ;;
 esac
 
 # --- Setup ------------------------------------------------------------------------------------
@@ -217,6 +222,7 @@ Done. TrustVoice is open on the emulator.
 
 Try it:
   bash scripts/android_demo.sh sms      a scam SMS arrives and is flagged
+  bash scripts/android_demo.sh papa     "Papa" asks for money urgently: flagged as unusual for him
   bash scripts/android_demo.sh audio    puts a scam-call recording in Downloads (macOS)
   bash scripts/android_demo.sh call     the emulator rings; answer in TrustVoice, tap
                                         "Check an audio file (demo)" and pick the recording

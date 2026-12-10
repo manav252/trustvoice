@@ -3,7 +3,7 @@
 // tests/js/phone_logic.test.mjs fails if the Kotlin file is out of date.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { CATEGORIES, COMBOS, DELIVERY_TIP, DELIVERY_WORDS, NEGATIONS, PHRASES, YOU_WORDS } from "../backend/app/static/phone/logic.js";
+import { CATEGORIES, COMBOS, CONTACT_MONEY, DELIVERY_TIP, DELIVERY_WORDS, NEGATIONS, PHRASES, YOU_WORDS } from "../backend/app/static/phone/logic.js";
 
 export const KOTLIN_PATH = fileURLToPath(
   new URL("../android/app/src/main/java/com/trustvoice/app/scam/ScamPhrases.kt", import.meta.url));
@@ -51,6 +51,12 @@ ${rows}
     val DELIVERY_WORDS: List<String> = ${list(DELIVERY_WORDS)}
 
     const val DELIVERY_TIP: String = ${JSON.stringify(DELIVERY_TIP)}
+
+    /** A saved contact asking for money: money + send + (urgent or new number); see contactMoneyAsk. */
+    val CONTACT_MONEY_MONEY: String = ${JSON.stringify(CONTACT_MONEY.money)}
+    val CONTACT_MONEY_SEND: String = ${JSON.stringify(CONTACT_MONEY.send)}
+    val CONTACT_MONEY_URGENT: String = ${JSON.stringify(CONTACT_MONEY.urgent)}
+    val CONTACT_MONEY_NEW_NUMBER: String = ${JSON.stringify(CONTACT_MONEY.newNumber)}
 
     val COMBOS: List<Combo> = listOf(
 ${combos}

@@ -2,11 +2,15 @@ package com.trustvoice.app.sms
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,6 +25,7 @@ class ThreadActivity : AppCompatActivity() {
     private var threadId = -1L
     private lateinit var address: String
     private lateinit var list: RecyclerView
+    private var contactName: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,7 +35,6 @@ class ThreadActivity : AppCompatActivity() {
             ?: ""
         threadId = intent.getLongExtra(EXTRA_THREAD, -1L).takeIf { it >= 0 }
             ?: if (address.isNotBlank()) SmsRepository.threadIdFor(this, address) else -1L
-        title = ContactLookup.name(this, address) ?: address
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         list = findViewById(R.id.messages)
@@ -46,17 +50,54 @@ class ThreadActivity : AppCompatActivity() {
         }
     }
 
+    // Reloaded on resume so a contact added from here takes effect at once.
     override fun onResume() { super.onResume(); load() }
     override fun onSupportNavigateUp(): Boolean { finish(); return true }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        if (contactName == null && address.isNotBlank()) menu.add(0, MENU_ADD, 0, R.string.add_contact)
+        if (threadId >= 0) menu.add(0, MENU_DELETE, 1, R.string.delete_conversation)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        MENU_ADD -> { startActivity(ContactLookup.addContactIntent(address)); true }
+        MENU_DELETE -> {
+            AlertDialog.Builder(this).setMessage(R.string.delete_conversation_confirm)
+                .setPositiveButton(R.string.delete) { _, _ ->
+                    SmsRepository.deleteThread(this, threadId)
+                    finish()
+                }
+                .setNegativeButton(android.R.string.cancel, null).show()
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
+    }
+
     private fun load() {
+        contactName = ContactLookup.name(this, address)
+        title = contactName ?: address
+        invalidateOptionsMenu()
         val msgs = if (threadId >= 0) SmsRepository.thread(this, threadId) else emptyList()
-        val check = Prefs.scamPhrasesOn(this) && ContactLookup.name(this, address) == null
-        list.adapter = Adapter(msgs, check)
+        list.adapter = Adapter(msgs, Prefs.scamPhrasesOn(this), contactName, ::confirmDelete)
         list.scrollToPosition(maxOf(0, msgs.size - 1))
     }
 
-    private class Adapter(val items: List<SmsRepository.Message>, val check: Boolean) : RecyclerView.Adapter<Adapter.VH>() {
+    private fun confirmDelete(m: SmsRepository.Message) {
+        AlertDialog.Builder(this).setMessage(R.string.delete_message_confirm)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                if (!SmsRepository.deleteMessage(this, m.id)) Toast.makeText(this, R.string.delete_failed, Toast.LENGTH_LONG).show()
+                load()
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private class Adapter(
+        val items: List<SmsRepository.Message>,
+        val check: Boolean,
+        val contactName: String?,
+        val onDelete: (SmsRepository.Message) -> Unit,
+    ) : RecyclerView.Adapter<Adapter.VH>() {
         class VH(v: View) : RecyclerView.ViewHolder(v) {
             val body: TextView = v.findViewById(R.id.body)
             val meta: TextView = v.findViewById(R.id.meta)
@@ -68,18 +109,20 @@ class ThreadActivity : AppCompatActivity() {
         override fun getItemCount() = items.size
         override fun onBindViewHolder(h: VH, i: Int) {
             val m = items[i]
+            val ctx = h.itemView.context
             h.body.text = m.body
             h.meta.text = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(m.date)
-            val scam = if (check && m.incoming) ScamPhraseMatcher.match(m.body) else null
-            if (scam != null && scam.level != ScamPhraseMatcher.Level.NONE) {
-                h.warning.visibility = View.VISIBLE
-                val prefix = h.itemView.context.getString(
-                    if (scam.level == ScamPhraseMatcher.Level.HIGH) R.string.scam_high else R.string.scam_low
-                )
-                val tip = if (ScamPhrases.DELIVERY_TIP in scam.reasons) ". " + ScamPhrases.DELIVERY_TIP + "." else ""
-                h.warning.text = prefix + " " + scam.categories.joinToString(", ") { it.label } + tip
+            h.itemView.setOnLongClickListener { onDelete(m); true }
+            val scam = if (check && m.incoming) ScamPhraseMatcher.messageCheck(m.body, contactName) else null
+            if (scam == null) { h.warning.visibility = View.GONE; return }
+            h.warning.visibility = View.VISIBLE
+            val cats = scam.categories.joinToString(", ") { it.label }
+            val tip = if (ScamPhrases.DELIVERY_TIP in scam.reasons) " " + ScamPhrases.DELIVERY_TIP + "." else ""
+            h.warning.text = if (scam.contact != null) {
+                ctx.getString(R.string.contact_unusual, scam.contact, cats) + tip
             } else {
-                h.warning.visibility = View.GONE
+                val prefix = ctx.getString(if (scam.level == ScamPhraseMatcher.Level.HIGH) R.string.scam_high else R.string.scam_low)
+                "$prefix $cats.$tip"
             }
         }
     }
@@ -87,5 +130,7 @@ class ThreadActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_THREAD = "thread_id"
         const val EXTRA_ADDRESS = "address"
+        private const val MENU_ADD = 1
+        private const val MENU_DELETE = 2
     }
 }

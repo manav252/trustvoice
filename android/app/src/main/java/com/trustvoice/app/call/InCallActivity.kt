@@ -14,6 +14,7 @@ import com.trustvoice.app.scam.ScamPhraseMatcher
 import com.trustvoice.app.spam.CallerCheck
 import com.trustvoice.app.spam.SpamDecider
 import com.trustvoice.app.spam.SpamStore
+import com.trustvoice.app.util.ContactLookup
 import com.trustvoice.app.util.Prefs
 
 class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSession.Listener {
@@ -32,6 +33,7 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
     private lateinit var scamText: TextView
     private lateinit var scamWarning: TextView
     private lateinit var scamFile: Button
+    private lateinit var addContact: Button
     private val pickAudio = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) ScamCallSession.useFile(uri)
     }
@@ -54,6 +56,10 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
         scamWarning = findViewById(R.id.scamWarning)
         scamFile = findViewById(R.id.scamFile)
         scamFile.setOnClickListener { pickAudio.launch(arrayOf("audio/*")) }
+        addContact = findViewById(R.id.addContact)
+        addContact.setOnClickListener {
+            CallManager.number(CallManager.current)?.let { startActivity(ContactLookup.addContactIntent(it)) }
+        }
 
         answer.setOnClickListener { CallManager.answer() }
         findViewById<Button>(R.id.hangUp).setOnClickListener { CallManager.hangUp() }
@@ -101,7 +107,8 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
             ScamCallSession.Status.ERROR -> getString(R.string.scam_error, state.error ?: "unknown error")
         }
         val found = best?.let { (it.categories.map { c -> c.label } + it.reasons).joinToString(". ", postfix = ".") }
-        scamText.text = listOfNotNull(found, status.ifEmpty { null }).joinToString("\n")
+        val heard = state.heard.map { (lang, text) -> getString(R.string.scam_heard, "[$lang] $text") }
+        scamText.text = (listOfNotNull(found, status.ifEmpty { null }) + heard).joinToString("\n")
         scamWarning.visibility = if (danger) View.VISIBLE else View.GONE
         if (danger && best != null) {
             val lines = mutableListOf(getString(R.string.scam_warning, best.categories.joinToString(", ") { it.label }))
@@ -130,6 +137,7 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
             label.setTextColor(getColor(if (warn) R.color.warn else R.color.text_secondary))
             // TRAI 1600/140 numbers and contacts cannot be blocked from here.
             block.visibility = if (caller.verdict.seriesLabel == null && caller.name == null) View.VISIBLE else View.GONE
+            addContact.visibility = if (caller.name == null && !number.isNullOrBlank()) View.VISIBLE else View.GONE
         }
         val s = CallManager.state(call)
         state.text = getString(

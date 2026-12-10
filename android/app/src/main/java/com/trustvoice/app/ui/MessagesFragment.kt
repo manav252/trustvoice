@@ -60,10 +60,12 @@ class MessagesFragment : Fragment() {
             val name = ContactLookup.name(ctx, c.address)
             h.title.text = name ?: c.address
             h.subtitle.text = c.snippet.take(80) + " · " + DateUtils.getRelativeTimeSpanString(c.date)
-            val scam = if (check && name == null) ScamPhraseMatcher.match(c.snippet) else null
-            if (scam?.level == ScamPhraseMatcher.Level.HIGH) {
-                h.badge.setText(R.string.badge_scam); h.badge.visibility = View.VISIBLE
-            } else h.badge.visibility = View.GONE
+            val scam = if (check) ScamPhraseMatcher.messageCheck(c.snippet, name) else null
+            when {
+                scam?.contact != null -> { h.badge.setText(R.string.badge_unusual); h.badge.visibility = View.VISIBLE }
+                scam?.level == ScamPhraseMatcher.Level.HIGH -> { h.badge.setText(R.string.badge_scam); h.badge.visibility = View.VISIBLE }
+                else -> h.badge.visibility = View.GONE
+            }
             h.itemView.setOnClickListener {
                 ctx.startActivity(
                     Intent(ctx, ThreadActivity::class.java)

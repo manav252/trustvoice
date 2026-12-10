@@ -20,6 +20,7 @@ import com.trustvoice.app.R
 import com.trustvoice.app.spam.CallerCheck
 import com.trustvoice.app.spam.SpamDecider
 import com.trustvoice.app.spam.SpamStore
+import com.trustvoice.app.util.ContactLookup
 import android.text.format.DateUtils
 
 class CallLogFragment : Fragment() {
@@ -71,6 +72,7 @@ class CallLogFragment : Fragment() {
         PopupMenu(requireContext(), anchor).apply {
             menu.add(0, 1, 0, R.string.action_call)
             menu.add(0, 2, 1, if (blocked) R.string.action_unblock else R.string.action_block_report)
+            if (e.number.isNotEmpty() && ContactLookup.name(requireContext(), e.number) == null) menu.add(0, 3, 2, R.string.add_contact)
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     1 -> call(e.number)
@@ -79,6 +81,7 @@ class CallLogFragment : Fragment() {
                     } else {
                         Toast.makeText(requireContext(), R.string.cannot_block_series, Toast.LENGTH_LONG).show()
                     }
+                    3 -> startActivity(ContactLookup.addContactIntent(e.number))
                 }
                 load(); true
             }

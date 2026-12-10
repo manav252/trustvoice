@@ -17,13 +17,18 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.trustvoice.app.R
 import com.trustvoice.app.spam.CallerCheck
+import com.trustvoice.app.util.ContactLookup
 
 class DialpadFragment : Fragment() {
     private lateinit var number: EditText
     private lateinit var info: TextView
+    private lateinit var addContact: Button
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View =
         inflater.inflate(R.layout.fragment_dialpad, container, false)
+
+    // A contact added from here shows by name when the user comes back.
+    override fun onResume() { super.onResume(); if (::number.isInitialized) updateInfo() }
 
     override fun onViewCreated(view: View, s: Bundle?) {
         number = view.findViewById(R.id.number)
@@ -42,12 +47,16 @@ class DialpadFragment : Fragment() {
             setOnLongClickListener { number.text?.clear(); updateInfo(); true }
         }
         view.findViewById<View>(R.id.call).setOnClickListener { placeCall() }
+        addContact = view.findViewById(R.id.addContact)
+        addContact.setOnClickListener { startActivity(ContactLookup.addContactIntent(number.text.toString().trim())) }
         updateInfo()
     }
 
     private fun updateInfo() {
         val n = number.text.toString()
-        info.text = if (n.length >= 10) CallerCheck.label(CallerCheck.check(requireContext(), n)) else ""
+        val caller = if (n.length >= 10) CallerCheck.check(requireContext(), n) else null
+        info.text = caller?.let { CallerCheck.label(it) } ?: ""
+        addContact.visibility = if (caller != null && caller.name == null) View.VISIBLE else View.GONE
     }
 
     private fun placeCall() {

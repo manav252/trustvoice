@@ -2,6 +2,7 @@ package com.trustvoice.app.util
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
@@ -21,4 +22,10 @@ object ContactLookup {
             null
         }
     }
+
+    /** Opens the Contacts app's "new contact" screen with [number] filled in. */
+    fun addContactIntent(number: String): Intent =
+        Intent(ContactsContract.Intents.Insert.ACTION)
+            .setType(ContactsContract.RawContacts.CONTENT_TYPE)
+            .putExtra(ContactsContract.Intents.Insert.PHONE, number)
 }

@@ -18,6 +18,10 @@
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center" android:minHeight="24dp"
         android:textColor="@color/text_secondary" android:textSize="14sp" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/addContact"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/add_contact" android:visibility="gone" />
     <GridLayout android:id="@+id/keys"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:columnCount="3" android:useDefaultMargins="false" />

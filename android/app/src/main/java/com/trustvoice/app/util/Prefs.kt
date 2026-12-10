@@ -38,8 +38,20 @@ object Prefs {
     fun myName(context: Context): String? = p(context).getString(MY_NAME, null)
     fun myNumber(context: Context): String? = p(context).getString(MY_NUMBER, null)
 
-    /** "stay" (default): alert favourites only if the call continues after the warning; "now": at once. */
-    fun familyAlertNow(context: Context): Boolean = p(context).getString(FAMILY_WHEN, "stay") == "now"
+    const val SHOW_HEARD = "show_heard"
+
+    /**
+     * How long after the warning favourites are alerted if the call is still going: "stay" (default)
+     * 20 s, "10" 10 s, "now" at once. Same choices as the web phone.
+     */
+    fun familyDelayMs(context: Context): Long = when (p(context).getString(FAMILY_WHEN, "stay")) {
+        "now" -> 0L
+        "10" -> 10_000L
+        else -> com.trustvoice.app.alert.FamilyPolicy.DELAY_MS
+    }
+
+    /** Testing aid: show the recognised words on the call screen. Off by default; never stored. */
+    fun showHeard(context: Context): Boolean = p(context).getBoolean(SHOW_HEARD, false)
     fun familyLog(context: Context): String? = p(context).getString(FAMILY_LOG, null)
     fun setFamilyLog(context: Context, value: String) = p(context).edit().putString(FAMILY_LOG, value).apply()
 }

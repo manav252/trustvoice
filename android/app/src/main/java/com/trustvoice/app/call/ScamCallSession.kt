@@ -41,6 +41,8 @@ object ScamCallSession {
         val autoEnding: Boolean = false,
         val error: String? = null,
         val languages: List<String> = emptyList(),
+        /** Latest recognised words per language, only when the "show what it hears" testing aid is on. */
+        val heard: Map<String, String> = emptyMap(),
     )
 
     /** What happened to the family alert in this call. */
@@ -93,7 +95,12 @@ object ScamCallSession {
         number = CallManager.number(call)
         val caller = CallerCheck.check(appContext, number)
         callerIsContact = caller.name != null
-        listener = ScamListener(CallContext(callerIsContact, caller.verdict.seriesLabel), ::onMatch)
+        listener = ScamListener(CallContext(callerIsContact, caller.verdict.seriesLabel), ::onMatch).apply {
+            if (Prefs.showHeard(appContext)) onHeard = { lang, text ->
+                val label = SpeechModel.Lang.entries.find { it.name == lang }?.label ?: lang
+                update { it.copy(heard = it.heard + (label to text)) }
+            }
+        }
         alerted = false
         val micOk = ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (micOk) startFeed(MicFeed()) else set(State(Status.NO_PERMISSION))
@@ -165,7 +172,7 @@ object ScamCallSession {
         }
     }
 
-    /** By default favourites are alerted only if the call is still going [FamilyPolicy.DELAY_MS] later. */
+    /** By default favourites are alerted only if the call is still going [FamilyPolicy.DELAY_MS] later (setting: 20 s, 10 s or at once). */
     private fun scheduleFamily(ctx: Context, caller: String?, best: ScamListener.Best) {
         if (!Prefs.familyAlertsOn(ctx)) return
         if (FamilyAlert.favourites(ctx).isEmpty()) { update { it.copy(family = Family.NoFavourites) }; return }
@@ -180,10 +187,11 @@ object ScamCallSession {
                 update { it.copy(family = family) }
             }.start()
         }
-        if (Prefs.familyAlertNow(ctx)) { send(false); return }
-        update { it.copy(family = Family.Pending(FamilyPolicy.DELAY_MS / 1000)) }
+        val delay = Prefs.familyDelayMs(ctx)
+        if (delay == 0L) { send(false); return }
+        update { it.copy(family = Family.Pending(delay / 1000)) }
         // stop() clears pending callbacks when the call ends, so a call ended in time sends nothing.
-        main.postDelayed({ if (callKey == key) send(true) }, FamilyPolicy.DELAY_MS)
+        main.postDelayed({ if (callKey == key) send(true) }, delay)
     }
 
     private fun vibrate(ctx: Context) {

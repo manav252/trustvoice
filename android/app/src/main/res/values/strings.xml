@@ -83,5 +83,18 @@
     <string name="scam_low">Be careful:</string>
     <string name="scam_sms_warning">Possible scam message (%1$s). Do not share OTPs or send money.</string>
 
+    <string name="badge_unusual">Unusual: check</string>
+    <string name="contact_unusual">Unusual for %1$s: %2$s. Call %1$s on their number to confirm before you share an OTP or send money. Their account may have been hacked.</string>
+    <string name="contact_unusual_short">Unusual for %1$s (%2$s). Call them on their number to confirm before you send money.</string>
+    <string name="add_contact">Add to contacts</string>
+    <string name="delete_conversation">Delete conversation</string>
+    <string name="delete_conversation_confirm">Delete this whole conversation from this phone?</string>
+    <string name="delete_message_confirm">Delete this message from this phone?</string>
+    <string name="delete_failed">Could not delete. TrustVoice must be your SMS app to delete messages.</string>
+    <string name="scam_heard">Heard: %1$s</string>
+    <string name="family_status">Alerts in the last 24 hours: %1$d of %2$d.</string>
+    <string name="family_status_none">No alerts in the last 24 hours (at most %1$d a day).</string>
+    <string name="family_reset_confirm">Clear the alert history? Favourites can then be alerted again about the same numbers today.</string>
+
     <string name="blocked_numbers">Blocked numbers</string>
 </resources>

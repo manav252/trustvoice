@@ -93,6 +93,37 @@ object ScamPhraseMatcher {
         best
     }
 
+    private val cmMoney = Regex(ScamPhrases.CONTACT_MONEY_MONEY)
+    private val cmSend = Regex(ScamPhrases.CONTACT_MONEY_SEND)
+    private val cmUrgent = Regex(ScamPhrases.CONTACT_MONEY_URGENT)
+    private val cmNewNumber = Regex(ScamPhrases.CONTACT_MONEY_NEW_NUMBER)
+
+    /**
+     * A message from a saved contact that asks for money urgently or "on this new number": unusual,
+     * because the contact's account may have been taken over. Same as contactMoneyAsk in logic.js.
+     */
+    fun contactMoneyAsk(text: String?): Boolean {
+        if (text.isNullOrBlank()) return false
+        val t = normalise(text)
+        return cmMoney.containsMatchIn(t) && cmSend.containsMatchIn(t) &&
+            (cmUrgent.containsMatchIn(t) || cmNewNumber.containsMatchIn(t))
+    }
+
+    /**
+     * The check for one incoming message. From an unknown sender: any scam sign. From a saved
+     * contact: only a high-risk claim or an urgent money request, reported as unusual for them.
+     */
+    fun messageCheck(text: String?, contactName: String?): MessageCheck? {
+        val r = match(text)
+        if (contactName == null) return if (r.level == Level.NONE) null else MessageCheck(r.level, r.categories.toList(), r.reasons, null)
+        if (r.level == Level.HIGH) return MessageCheck(Level.HIGH, r.categories.toList(), r.reasons, contactName)
+        if (contactMoneyAsk(text)) return MessageCheck(Level.HIGH, listOf(Category.URGENT_MONEY), emptyList(), contactName)
+        return null
+    }
+
+    /** [contact] is set when the sender is a saved contact. */
+    data class MessageCheck(val level: Level, val categories: List<Category>, val reasons: List<String>, val contact: String?)
+
     fun match(text: String?, call: CallContext? = null): Result {
         if (text.isNullOrBlank()) return Result(Level.NONE, emptyList(), emptyList())
         val t = normalise(text)

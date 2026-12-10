@@ -72,6 +72,12 @@ object ScamPhrases {
 
     const val DELIVERY_TIP: String = "Only give a delivery OTP to the agent at your door, never on a call or message"
 
+    /** A saved contact asking for money: money + send + (urgent or new number); see contactMoneyAsk. */
+    val CONTACT_MONEY_MONEY: String = "(?:^| )(paise|paisa|pese|paisay|rupaye|rupaiye|rupay|rupees|rupee|rs|inr|money|cash|amount|hazaar|hazar|lakh|\\d{3,}|\\d+k|पैसे|पैसा|रुपये|रुपए|हज़ार|हजार|लाख)(?= |$)"
+    val CONTACT_MONEY_SEND: String = "(?:^| )(bhej ?do|bhejo|bhej ?de|bhej ?dena|bhej ?dijiye|bhejiye|bhejna|transfer|send|gpay|phonepe|paytm|upi ?kar|भेज ?दो|भेजो|भेज ?दे|भेज ?दीजिए|भेजिए|ट्रांसफर)(?= |$)"
+    val CONTACT_MONEY_URGENT: String = "(?:^| )(urgent|urgently|jaldi|jaldii|abhi|turant|fauran|emergency|immediately|asap|right now|hospital|accident|musibat|phas gaya|fas gaya|help|madad|जल्दी|अभी|तुरंत|इमरजेंसी|अस्पताल|मदद)(?= |$)"
+    val CONTACT_MONEY_NEW_NUMBER: String = "(?:^| )(naya number|new number|is number|this number|dusre number|doosre number|phone kho|phone kharab|lost my phone|नया नंबर|इस नंबर)(?= |$)"
+
     val COMBOS: List<Combo> = listOf(
         Combo(
             Category.BANK_ACCOUNT, gap = 4, strong = false, negatable = false, youOnly = false,

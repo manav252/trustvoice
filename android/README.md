@@ -11,15 +11,18 @@ Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 | Area | What it does |
 |---|---|
 | Phone app | Asks to become the default phone app. Places calls from the dialpad and the call log. Handles incoming and outgoing calls on its own call screen: answer, decline, end, mute and speaker. Shows a full-screen incoming-call alert. |
-| Call log | Lists recent calls with contact names and a spam or blocked badge. Tap to call back; long-press to block and report, or to unblock. |
+| Call log | Lists recent calls with contact names and a spam or blocked badge. Tap to call back; long-press to block and report, unblock, or add the number to contacts. |
 | Caller ID | Shows the saved contact name, or "Not in your contacts". TRAI 1600-series (bank or government) and 140-series (promotional) numbers are shown with their official meaning. |
 | Spam filtering | A call screening service checks the number before the phone rings. It uses your block list, your reports and withheld numbers. Automatic blocking is optional and off by default, with an adjustable threshold. Blocked calls still appear in the call log. |
-| Messages | Asks to become the default SMS app. Shows the conversation list and threads, and sends and receives SMS. |
+| Messages | Asks to become the default SMS app. Shows the conversation list and threads, and sends and receives SMS. Long-press a message to delete it; the thread menu deletes the whole conversation or adds the sender to contacts. |
+| Add to contacts | On the dialpad (10+ digits), the call screen, the call log menu and a message thread, for numbers not in your contacts. Opens the Contacts app's new-contact screen with the number filled in. |
 | Scam phrase check during calls | On by default. Two speech recognisers (Vosk: `vosk-model-small-hi-0.22` for Hindi and Hinglish, `vosk-model-small-en-in-0.4` for Indian English; Apache-2.0, bundled in the APK) turn the call audio into text on the phone. The text is checked against the scam phrase lists and dropped. Strong claims flag on their own ("aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon", "digital arrest"). Weak ones need a second sign. A police or government claim from a number that is neither a contact nor a TRAI 1600 number is high risk. The call screen shows the result and a warning, and the phone vibrates. |
 | Audio file check | On the call screen, **Check an audio file (demo)** plays a recording aloud and checks it as if it were the caller (see "Call audio" below). **Settings → Check a recording** checks a voice note or call recording without a call. |
-| Family alerts | On a high-risk match in a call, every starred contact in the Contacts app gets one SMS: "TrustVoice family alert: Manav (98…) may be on a scam call right now. Caller: 98…. Detected: …. Time …. They were warned and stayed on the call. Please call Manav (98…) to check. If money or an OTP was shared, call 1930 (cyber crime helpline) …". By default only if you are still on the call 20 s after the warning; at most one alert per scam number per day and 3 a day; never for messages (same rules as the web phone). Your name and number for the message are set in Settings. |
+| Family alerts | On a high-risk match in a call, every starred contact in the Contacts app gets one SMS: "TrustVoice family alert: Manav (98…) may be on a scam call right now. Caller: 98…. Detected: …. Time …. They were warned and stayed on the call. Please call Manav (98…) to check. If money or an OTP was shared, call 1930 (cyber crime helpline) …". By default only if you are still on the call 20 s after the warning; at most one alert per scam number per day and 3 a day; never for messages (same rules as the web phone). Your name and number for the message are set in Settings. **When to alert them**: 20 s (default), 10 s or right away. **Alert history** shows how many of the 3 daily alerts were used; tap to clear it. |
 | Auto-end | Optional, off by default. Ends the call 4 s after a high-risk match, only if the caller is not a contact. |
 | Scam phrases in messages | On by default. Flags messages from unknown senders that contain common Indian scam phrases: lottery, investment, police or court impersonation, KYC or OTP, urgent money, gold find, remote-access apps. Phrases are in English, Hinglish and Hindi, and matching runs on the phone. |
+| Messages from contacts | A saved contact's message is flagged only if it makes a high-risk scam claim or asks for money urgently or on a new number ("mera phone kho gaya, is number pe paise bhejo"). It shows "Unusual for Papa: … Call Papa on their number to confirm …", because their account may have been hacked. Same rule as the web phone (`contactMoneyAsk`). |
+| Show what it hears | Testing switch in Settings, off by default. Shows the recognised words on the call screen; never stored or sent. |
 | Settings | Spam, scam and privacy switches, and the list of blocked numbers. |
 
 ## Privacy
@@ -49,7 +52,7 @@ Version 0.2. Native Kotlin, Android 10 (API 29) and later.
   build was checked with unit tests and a build only, as there was no Android device or emulator.
 - Other Indian languages for the speech check (each needs its own model and phrases).
 - A community spam database. It needs a server, a data source and a moderation process.
-- MMS, group messages, contacts editing and iOS.
+- MMS, group messages, editing contacts inside the app (it opens the Contacts app) and iOS.
 
 ## Build
 

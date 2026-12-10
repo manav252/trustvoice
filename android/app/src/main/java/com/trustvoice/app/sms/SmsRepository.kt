@@ -7,7 +7,7 @@ import android.telephony.SmsManager
 
 object SmsRepository {
     data class Conversation(val threadId: Long, val address: String, val snippet: String, val date: Long)
-    data class Message(val body: String, val date: Long, val incoming: Boolean)
+    data class Message(val id: Long, val body: String, val date: Long, val incoming: Boolean)
 
     /** Latest message per thread, newest first. */
     fun conversations(context: Context): List<Conversation> {
@@ -29,11 +29,11 @@ object SmsRepository {
     fun thread(context: Context, threadId: Long): List<Message> =
         context.contentResolver.query(
             Telephony.Sms.CONTENT_URI,
-            arrayOf(Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.TYPE),
+            arrayOf(Telephony.Sms._ID, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.TYPE),
             "${Telephony.Sms.THREAD_ID} = ?", arrayOf(threadId.toString()), "${Telephony.Sms.DATE} ASC",
         )?.use { c ->
             buildList {
-                while (c.moveToNext()) add(Message(c.getString(0) ?: "", c.getLong(1), c.getInt(2) == Telephony.Sms.MESSAGE_TYPE_INBOX))
+                while (c.moveToNext()) add(Message(c.getLong(0), c.getString(1) ?: "", c.getLong(2), c.getInt(3) == Telephony.Sms.MESSAGE_TYPE_INBOX))
             }
         } ?: emptyList()
 
@@ -59,6 +59,14 @@ object SmsRepository {
             put(Telephony.Sms.READ, 1)
         })
     }
+
+    /** Deletes one message from the phone. Only the default SMS app may do this. */
+    fun deleteMessage(context: Context, id: Long): Boolean =
+        context.contentResolver.delete(android.content.ContentUris.withAppendedId(Telephony.Sms.CONTENT_URI, id), null, null) > 0
+
+    /** Deletes every message in a conversation. */
+    fun deleteThread(context: Context, threadId: Long): Int =
+        context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms.THREAD_ID} = ?", arrayOf(threadId.toString()))
 
     fun threadIdFor(context: Context, address: String): Long =
         Telephony.Threads.getOrCreateThreadId(context, address)
