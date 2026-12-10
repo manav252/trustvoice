@@ -90,7 +90,7 @@ case "${1:-setup}" in
     need_device
     "$ADB" emu gsm call "$SCAMMER" >/dev/null
     echo "The emulator is ringing from $SCAMMER. Answer in TrustVoice, then tap 'Check an audio file (demo)'"
-    echo "and pick the recording (make one with: bash scripts/android_demo.sh audio)."
+    echo "and pick trustvoice_scam_call_en.m4a (make it with: bash scripts/android_demo.sh audio)."
     echo "Stay on the call 20 s after the warning (or set alerts to 'Right away') for the family alert."
     exit 0 ;;
   hangup)
@@ -101,17 +101,25 @@ case "${1:-setup}" in
     need_device
     command -v say >/dev/null || die "'say' is a macOS command. Record the scam lines yourself and drag the file onto the emulator window."
     tmp="$(mktemp -d)"
-    hi="Namaste, main State Bank se bol raha hoon. Aapka bank account block ho gaya hai. Account chalu karne ke liye apna OTP bataiye, warna account band ho jayega."
-    voice="Lekha"
-    say -v '?' | grep -q '^Lekha ' || voice="Rishi"
-    say -v '?' | grep -q "^$voice " || voice=""
-    if [ -n "$voice" ]; then say -v "$voice" -o "$tmp/scam.aiff" "$hi"; else say -o "$tmp/scam.aiff" "$hi"; fi
-    afconvert -f m4af -d aac "$tmp/scam.aiff" "$tmp/trustvoice_scam_call.m4a"
-    "$ADB" push "$tmp/trustvoice_scam_call.m4a" /sdcard/Download/ >/dev/null
+    has_voice() { say -v '?' | grep -q "^$1 "; }
+    # English: an Indian English voice if installed, else the default voice.
+    en="Hello, I am calling from State Bank. Your bank account has been blocked. To unblock your account, tell me the OTP you just received, otherwise your account will be closed today."
+    if has_voice Rishi; then say -v Rishi -o "$tmp/en.aiff" "$en"; else say -o "$tmp/en.aiff" "$en"; fi
+    afconvert -f m4af -d aac "$tmp/en.aiff" "$tmp/trustvoice_scam_call_en.m4a"
+    made="trustvoice_scam_call_en.m4a"
+    # Hindi: only with the Hindi voice Lekha, reading Devanagari (romanised Hindi comes out garbled).
+    if has_voice Lekha; then
+      hi="नमस्ते, मैं स्टेट बैंक से बोल रहा हूँ। आपका बैंक अकाउंट ब्लॉक हो गया है। अकाउंट चालू करने के लिए अपना ओटीपी बताइए, वरना अकाउंट बंद हो जाएगा।"
+      say -v Lekha -o "$tmp/hi.aiff" "$hi"
+      afconvert -f m4af -d aac "$tmp/hi.aiff" "$tmp/trustvoice_scam_call_hi.m4a"
+      made="$made trustvoice_scam_call_hi.m4a"
+    fi
+    for f in $made; do "$ADB" push "$tmp/$f" /sdcard/Download/ >/dev/null; done
     "$ADB" shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1 || true
     rm -rf "$tmp"
-    echo "Saved trustvoice_scam_call.m4a to the emulator's Downloads${voice:+ (voice: $voice)}."
-    echo "This is a computer voice: the AI-voice check may label it, which is expected."
+    echo "Saved to the emulator's Downloads: $made"
+    echo "Start with the _en file. For Hindi without the Lekha voice: System Settings > Accessibility >"
+    echo "Spoken Content > System voice > Manage Voices > Hindi > Lekha, then run this again."
     exit 0 ;;
   setup) ;;
   *) die "Unknown command '$1'. Use: setup (default), sms, call, hangup, audio" ;;
@@ -153,6 +161,9 @@ export JAVA_HOME="$JH"
 echo "    Using Java $(java_major "$JAVA_HOME") at $JAVA_HOME"
 TRUSTVOICE_DATA_ROOT="$DATA_ROOT" ./gradlew -q assembleDebug || die "Build failed. Send the lines above to get it fixed."
 APK="$REPO/android/app/build/outputs/apk/debug/app-debug.apk"
+if command -v unzip >/dev/null && [ -f "$APK" ]; then
+  unzip -l "$APK" | grep -q "assets/model-" || warn "The speech models are not in the app, so calls cannot be checked. Run: bash scripts/fetch_vosk_model.sh, then this script again."
+fi
 
 say_step "4/6 Install on the emulator"
 "$ADB" install -r "$APK" >/dev/null || die "Install failed."
