@@ -105,8 +105,19 @@ def first_time(mask: np.ndarray, ends: np.ndarray) -> np.ndarray:
     return np.where(idx >= 0, ends[np.maximum(idx, 0)], np.nan)
 
 
-def pct(x) -> float:
-    return round(100 * float(np.mean(x)), 2)
+def pct(x) -> float | None:
+    """Percentage of True values, or None when there is nothing to count (NaN is not valid JSON)."""
+    x = np.asarray(x)
+    return round(100 * float(np.mean(x)), 2) if x.size else None
+
+
+def fmt_pct(x: float | None) -> str:
+    return "  n/a " if x is None else f"{x:5.1f}%"
+
+
+def mean(x, digits: int) -> float | None:
+    x = np.asarray(x)
+    return round(float(x.mean()), digits) if x.size else None
 
 
 def quantiles(x: np.ndarray) -> dict:
@@ -135,10 +146,8 @@ def report(v: np.ndarray, rows: list[dict], ends: np.ndarray, switch_s: float) -
             "wrong_decisive_share_of_windows_pct": pct(vk == wrong),
             "time_to_first_correct": quantiles(first_time(vk == want, ends)),
             "never_correct_pct": pct(~(vk == want).any(axis=1)),
-            "flips_per_stream_mean": round(float(flips[m].mean()), 2),
-            "genuine_synthetic_reversals_per_stream_mean": round(
-                float(reversals[m].sum(axis=1).mean()), 3
-            ),
+            "flips_per_stream_mean": mean(flips[m], 2),
+            "genuine_synthetic_reversals_per_stream_mean": mean(reversals[m].sum(axis=1), 3),
         }
     sp = kind == "spoof"
     out["spoof"]["final_20s_synthetic_by_attack_pct"] = {
@@ -218,8 +227,8 @@ def main() -> None:
         r = methods[name]["report"]
         b_, s_, w_ = r["bonafide"], r["spoof"], r["switch"]
         print(
-            f"{name:22s} bona->synth {b_['final_20s']['synthetic']:5.1f}% "
-            f"| spoof->synth {s_['final_20s']['synthetic']:5.1f}% "
+            f"{name:22s} bona->synth {fmt_pct(b_['final_20s']['synthetic'])} "
+            f"| spoof->synth {fmt_pct(s_['final_20s']['synthetic'])} "
             f"t50 {s_['time_to_first_correct']['p50_s']} "
             f"| flips {b_['flips_per_stream_mean']}/{s_['flips_per_stream_mean']} "
             f"| switch {w_['detected_by_20s_pct']}% lat50 {w_['latency_after_switch']['p50_s']}",
@@ -238,7 +247,7 @@ def main() -> None:
         "methods": methods,
         "wall_s": round(time.time() - t0, 1),
     }
-    OUT.write_text(json.dumps(out, indent=2) + "\n")
+    OUT.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
     print(f"wrote {OUT.relative_to(ROOT)}")
 
 

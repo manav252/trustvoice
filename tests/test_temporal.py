@@ -54,3 +54,15 @@ def test_first_time_and_report_switch_latency():
     assert r["detected_by_20s_pct"] == 100.0
     assert r["latency_after_switch"]["p50_s"] == pytest.approx(2.04)
     assert r["false_synthetic_before_switch_pct"] == 0.0
+
+
+def test_report_without_genuine_streams_is_valid_json():
+    import json
+
+    ends = np.array([4.04, 6.04])
+    v = np.array([["synthetic", "synthetic"]], dtype=object)
+    r = te.report(v, [{"kind": "spoof", "attack": "A11"}], ends, 10.0)
+    assert r["bonafide"]["n_streams"] == 0
+    assert r["bonafide"]["final_20s"]["genuine"] is None
+    assert r["bonafide"]["flips_per_stream_mean"] is None
+    json.dumps(r, allow_nan=False)
