@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import score_realworld as sr  # noqa: E402
 
+from research.evaluation import asvspoof5_metrics as a5  # noqa: E402
+
 ROW = {
     "file": "a.wav", "participant": "P01", "label": "bonafide", "channel": "phone_call",
     "device": "android_phone", "language": "en", "generator": "", "consent_id": "C001",
@@ -86,6 +88,8 @@ def test_scores_carry_no_file_names_and_report_per_channel(tmp_path, monkeypatch
 
     clips = sr.score_rows(sr.read_manifest(d), d, Fake())
     assert not any(r["file"] in str(c) for c in clips for r in rows)
+    if not a5.PACKAGE_DIR.exists():
+        pytest.skip("the report uses the official metrics; run scripts/fetch_aasist.sh")
     rep = sr.report(clips, n_boot=50)
     assert rep["overall"]["n"] == {"bonafide": 6, "spoof": 6, "clusters": 3}
     assert rep["overall"]["rates"]["detected_pct"] == 100.0
