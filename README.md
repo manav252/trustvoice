@@ -95,7 +95,13 @@ pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torch
 ```bash
 python scripts/check_environment.py
 pytest
+ruff check . && ruff format --check .
 ```
+
+Tests that need model weights or ASVspoof data skip until the fetch scripts have been run
+(`scripts/fetch_aasist.sh`, `scripts/fetch_rawnet2.sh`, `scripts/fetch_ecapa.py`) or
+`TRUSTVOICE_DATA_ROOT` points at the data. CI (`.github/workflows/ci.yml`) runs the same checks
+without them on every push and pull request.
 
 ### Dependency notes
 
