@@ -136,6 +136,24 @@ def test_any_speaker_failure_is_explained_not_a_bare_500(fake):
         assert "OSError: symlink not permitted" in r.json()["detail"]
 
 
+def test_ffmpeg_timeout_is_a_422_not_a_500(client, monkeypatch):
+    import subprocess
+
+    from backend.app.services import analysis
+
+    def hang(cmd, **kwargs):
+        raise subprocess.TimeoutExpired(cmd, kwargs.get("timeout"))
+
+    svc = client.app.state.service
+    monkeypatch.setattr(svc, "ffmpeg", "/usr/bin/ffmpeg")
+    monkeypatch.setattr(analysis.subprocess, "run", hang)
+    r = client.post(
+        "/api/v1/analyze", files={"audio": ("clip.m4a", b"not really audio", "audio/mp4")}
+    )
+    assert r.status_code == 422
+    assert "took too long" in r.json()["detail"]
+
+
 def test_data_root_defaults_to_home_folder(monkeypatch, tmp_path):
     from research import paths
 

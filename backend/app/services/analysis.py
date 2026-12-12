@@ -84,11 +84,16 @@ class AnalysisService:
                     "m4a/webm/aac, or send WAV, FLAC, OGG or MP3)"
                 ) from None
             wav = workdir / f"{stem}.ffmpeg.wav"
-            p = subprocess.run(
-                [self.ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", str(raw),
-                 "-c:a", "pcm_s16le", str(wav)],
-                capture_output=True, text=True, timeout=60,
-            )  # fmt: skip
+            try:
+                p = subprocess.run(
+                    [self.ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", str(raw),
+                     "-c:a", "pcm_s16le", str(wav)],
+                    capture_output=True, text=True, timeout=60,
+                )  # fmt: skip
+            except subprocess.TimeoutExpired:
+                raise InputError(
+                    f"{up.filename}: decoding took too long; send WAV or FLAC"
+                ) from None
             if p.returncode != 0:
                 raise InputError(f"{up.filename}: not a readable audio file") from None
             raw, notes = wav, ["decoded with ffmpeg to 16-bit PCM WAV (original sample rate)"]
