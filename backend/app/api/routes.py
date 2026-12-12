@@ -64,9 +64,14 @@ async def analyze(
     svc = _service(request)
     if svc.analyzer is None:
         raise HTTPException(503, "models are not loaded on this server")
+    ref_files = [r for r in (references or []) if r.filename]
+    # Check the count before reading, so a request with many large references is
+    # refused without holding all of them in memory.
+    if len(ref_files) > svc.settings.max_references:
+        raise HTTPException(422, f"at most {svc.settings.max_references} reference clips")
     limit = svc.settings.max_upload_mb * 1e6
     up = await _read(audio, limit)
-    refs = [await _read(r, limit) for r in (references or []) if r.filename]
+    refs = [await _read(r, limit) for r in ref_files]
     try:
         result = await run_in_threadpool(svc.analyze, up, refs, consent)
     except InputError as exc:

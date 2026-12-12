@@ -82,6 +82,24 @@ def test_references_need_consent(client):
     assert r.status_code == 200
 
 
+def test_too_many_references_are_refused_before_reading(client, fake, monkeypatch):
+    from backend.app.api import routes
+
+    reads = []
+    real = routes._read
+
+    async def counting_read(f, limit):
+        reads.append(f.filename)
+        return await real(f, limit)
+
+    monkeypatch.setattr(routes, "_read", counting_read)
+    files = [("audio", ("a.wav", wav_bytes(), "audio/wav"))]
+    files += [("references", (f"r{i}.wav", wav_bytes(0.5), "audio/wav")) for i in range(6)]
+    r = client.post("/api/v1/analyze", files=files, data={"consent": "true"})
+    assert r.status_code == 422 and "at most 5" in r.json()["detail"]
+    assert reads == [] and fake.calls == []
+
+
 def test_missing_speaker_model_is_a_clear_503_not_a_500(fake):
     class NoSpeakerModel(FakeAnalyzer):
         def analyze(self, path, references=None):
