@@ -154,6 +154,21 @@ def test_ffmpeg_timeout_is_a_422_not_a_500(client, monkeypatch):
     assert "took too long" in r.json()["detail"]
 
 
+def test_failed_stream_setup_frees_its_slot(fake, monkeypatch):
+    from research.inference import streaming
+
+    svc = AnalysisService(Settings(load_models=False), analyzer=fake)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("resampler missing")
+
+    monkeypatch.setattr(streaming, "StreamSession", broken)
+    for _ in range(svc.MAX_STREAMS + 1):
+        with pytest.raises(RuntimeError):
+            svc.open_stream(16000)
+    assert svc._streams == 0
+
+
 def test_data_root_defaults_to_home_folder(monkeypatch, tmp_path):
     from research import paths
 

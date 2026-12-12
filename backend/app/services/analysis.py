@@ -179,7 +179,12 @@ class AnalysisService:
             if self._streams >= self.MAX_STREAMS:
                 raise InputError("too many live streams on this server; try again shortly")
             self._streams += 1
-        return StreamSession(self.analyzer, sample_rate, max_s=self.settings.max_duration_s)
+        try:
+            return StreamSession(self.analyzer, sample_rate, max_s=self.settings.max_duration_s)
+        except BaseException:
+            # The route only calls close_stream for sessions it got back; free the slot here.
+            self.close_stream(None)
+            raise
 
     def close_stream(self, session) -> None:
         with self._streams_lock:
