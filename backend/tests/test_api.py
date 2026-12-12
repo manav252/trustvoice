@@ -247,6 +247,13 @@ def test_stream_errors(sclient):
         ws.receive_json()
         ws.send_bytes(b"abc")
         assert "float32" in ws.receive_json()["detail"]
+    # A message that mentions "stop" but is not a stop message.
+    with sclient.websocket_connect("/api/v1/stream") as ws:
+        ws.send_json({"type": "start", "sample_rate": 16000})
+        ws.receive_json()
+        ws.send_json({"type": "pause", "reason": "stop"})
+        m = ws.receive_json()
+        assert m["type"] == "error" and "not accepted" in m["detail"]
     with sclient.websocket_connect("/api/v1/stream") as ws:  # longer than max_duration_s
         ws.send_json({"type": "start", "sample_rate": 16000})
         ws.receive_json()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Annotated
 
 from fastapi import (
@@ -81,6 +82,15 @@ async def analyze(
     return AnalysisOut(**result)
 
 
+def _is_stop(text: str) -> bool:
+    """True only for a JSON object whose type is "stop" (not any text that mentions it)."""
+    try:
+        message = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(message, dict) and message.get("type") == "stop"
+
+
 @router.websocket("/stream")
 async def stream(ws: WebSocket) -> None:
     """Live analysis. Client: text {"type": "start", "sample_rate": N}, then binary frames of
@@ -113,7 +123,7 @@ async def stream(ws: WebSocket) -> None:
                 for upd in await run_in_threadpool(svc.stream_push, session, msg["bytes"]):
                     await ws.send_json({"type": "update", **upd})
             elif msg.get("text") is not None:
-                if '"stop"' not in msg["text"]:
+                if not _is_stop(msg["text"]):
                     raise InputError('text messages other than {"type": "stop"} are not accepted')
                 final = await run_in_threadpool(svc.stream_finish, session)
                 await ws.send_json({"type": "final", "disclaimer": DISCLAIMER, **final})
