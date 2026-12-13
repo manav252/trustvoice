@@ -1,0 +1,945 @@
+{
+  "experiment": "MLAAD Indian-language pilot: app verdicts on synthetic speech",
+  "dataset": "huggingface.co/datasets/mueller91/MLAAD (fake/<lang>), CC BY-NC 4.0, research only",
+  "note": "spoof side only, evaluation only (never trained on); MLAAD has no genuine speech",
+  "sample": {
+    "seed": 1234,
+    "clips_per_model": 20,
+    "langs": [
+      "hi",
+      "bn",
+      "ta",
+      "mr",
+      "gu",
+      "kn",
+      "ml",
+      "pa",
+      "or",
+      "ur",
+      "ne"
+    ]
+  },
+  "detector": "aasist5 via research.inference.analyze.FileAnalyzer.analyze (app path)",
+  "reference_asvspoof5_dev_report_spoofs": {
+    "likely synthetic": 75.68,
+    "likely genuine": 5.23,
+    "source": "experiments/fusion/asvspoof5_dev_probe"
+  },
+  "overall": {
+    "n_clips": 760,
+    "n_models": 38,
+    "verdicts_pct": {
+      "likely genuine": 0.66,
+      "inconclusive": 25.66,
+      "likely synthetic": 73.68
+    },
+    "routed_to_phone_calibration_pct": 16.84,
+    "median_score": 4.0572,
+    "sample_rates": [
+      22050
+    ],
+    "median_duration_s": 8.53,
+    "bootstrap_over_models": {
+      "likely_synthetic_pct": {
+        "value": 73.6842,
+        "ci95": [
+          66.5789,
+          80.273
+        ],
+        "sd": 3.6534
+      },
+      "likely_genuine_pct": {
+        "value": 0.6579,
+        "ci95": [
+          0.0,
+          1.9737
+        ],
+        "sd": 0.6452
+      }
+    }
+  },
+  "by_language": {
+    "Hindi": {
+      "n_clips": 220,
+      "n_models": 11,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 34.55,
+        "likely synthetic": 65.45
+      },
+      "routed_to_phone_calibration_pct": 8.18,
+      "median_score": 5.0187,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.12,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 65.4545,
+          "ci95": [
+            50.9091,
+            79.0909
+          ],
+          "sd": 7.1695
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Bengali": {
+      "n_clips": 80,
+      "n_models": 4,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 6.25,
+        "likely synthetic": 93.75
+      },
+      "routed_to_phone_calibration_pct": 3.75,
+      "median_score": 3.4577,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.52,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 93.75,
+          "ci95": [
+            90.0,
+            97.5
+          ],
+          "sd": 2.086
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Tamil": {
+      "n_clips": 120,
+      "n_models": 6,
+      "verdicts_pct": {
+        "likely genuine": 4.17,
+        "inconclusive": 36.67,
+        "likely synthetic": 59.17
+      },
+      "routed_to_phone_calibration_pct": 40.83,
+      "median_score": 4.521,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.16,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 59.1667,
+          "ci95": [
+            33.3333,
+            78.3333
+          ],
+          "sd": 11.911
+        },
+        "likely_genuine_pct": {
+          "value": 4.1667,
+          "ci95": [
+            0.0,
+            12.5
+          ],
+          "sd": 3.8415
+        }
+      }
+    },
+    "Marathi": {
+      "n_clips": 60,
+      "n_models": 3,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 33.33,
+        "likely synthetic": 66.67
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 4.3568,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.86,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 66.6667,
+          "ci95": [
+            45.0,
+            100.0
+          ],
+          "sd": 14.1125
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Gujarati": {
+      "n_clips": 60,
+      "n_models": 3,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 16.67,
+        "likely synthetic": 83.33
+      },
+      "routed_to_phone_calibration_pct": 16.67,
+      "median_score": 2.8815,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.99,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 83.3333,
+          "ci95": [
+            65.0,
+            95.0
+          ],
+          "sd": 7.498
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Kannada": {
+      "n_clips": 60,
+      "n_models": 3,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 13.33,
+        "likely synthetic": 86.67
+      },
+      "routed_to_phone_calibration_pct": 21.67,
+      "median_score": 3.443,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 13.12,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 86.6667,
+          "ci95": [
+            75.0,
+            95.0
+          ],
+          "sd": 4.8696
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Malayalam": {
+      "n_clips": 60,
+      "n_models": 3,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 16.67,
+      "median_score": 2.2237,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.64,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 95.0,
+          "ci95": [
+            90.0,
+            100.0
+          ],
+          "sd": 2.377
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Punjabi": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 3.3094,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.64
+    },
+    "Odia": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 15.0,
+        "likely synthetic": 85.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 3.2012,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.76
+    },
+    "Urdu": {
+      "n_clips": 40,
+      "n_models": 2,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 30.0,
+        "likely synthetic": 70.0
+      },
+      "routed_to_phone_calibration_pct": 10.0,
+      "median_score": 4.5505,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.67,
+      "bootstrap_over_models": {
+        "likely_synthetic_pct": {
+          "value": 70.0,
+          "ci95": [
+            60.0,
+            80.0
+          ],
+          "sd": 7.1859
+        },
+        "likely_genuine_pct": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "sd": 0.0
+        }
+      }
+    },
+    "Nepali": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 4.8678,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.36
+    }
+  },
+  "by_model": {
+    "bn/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 10.0,
+        "likely synthetic": 90.0
+      },
+      "routed_to_phone_calibration_pct": 10.0,
+      "median_score": 3.41,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.8
+    },
+    "bn/mithi-v2-flash": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 0.0,
+        "likely synthetic": 100.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 3.1391,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.61
+    },
+    "bn/tts_models_bn_custom_vits-female": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 3.9987,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.3
+    },
+    "bn/tts_models_bn_custom_vits-male": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 10.0,
+        "likely synthetic": 90.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 3.3894,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 12.25
+    },
+    "gu/Higgs-Audio-V3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 10.0,
+      "median_score": 4.3369,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.68
+    },
+    "gu/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 10.0,
+        "likely synthetic": 90.0
+      },
+      "routed_to_phone_calibration_pct": 35.0,
+      "median_score": 2.0255,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.92
+    },
+    "gu/mithi-v2-flash": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 2.4891,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.6
+    },
+    "hi/Indri-TTS-0.1": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 1.3287,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.72
+    },
+    "hi/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 10.0,
+        "likely synthetic": 90.0
+      },
+      "routed_to_phone_calibration_pct": 30.0,
+      "median_score": 1.7679,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.6
+    },
+    "hi/OmniVoice": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 20.0,
+        "likely synthetic": 80.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 4.8833,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.05
+    },
+    "hi/Paradee-8M-v1.3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 4.7359,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.99
+    },
+    "hi/Ringg Squirrel TTS v1.0": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 75.0,
+        "likely synthetic": 25.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 7.2804,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.73
+    },
+    "hi/Veena": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 20.0,
+        "likely synthetic": 80.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 4.9482,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.34
+    },
+    "hi/VoxCPM2": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 45.0,
+        "likely synthetic": 55.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 5.8063,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.32
+    },
+    "hi/Voxtral": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 70.0,
+        "likely synthetic": 30.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 6.6048,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.44
+    },
+    "hi/rumik-oss-1": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 4.4778,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.28
+    },
+    "hi/tts_models_multilingual_multi-dataset_bark": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 45.0,
+        "likely synthetic": 55.0
+      },
+      "routed_to_phone_calibration_pct": 25.0,
+      "median_score": 5.2828,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 12.59
+    },
+    "hi/tts_models_multilingual_multi-dataset_xtts_v2": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 50.0,
+        "likely synthetic": 50.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 5.7949,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.54
+    },
+    "kn/Edge-TTS": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 10.0,
+        "likely synthetic": 90.0
+      },
+      "routed_to_phone_calibration_pct": 10.0,
+      "median_score": 3.8827,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 14.41
+    },
+    "kn/Higgs-Audio-V3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 25.0,
+        "likely synthetic": 75.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 4.2493,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 11.4
+    },
+    "kn/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 35.0,
+      "median_score": 1.6628,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.88
+    },
+    "ml/Edge-TTS": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 5.0,
+        "likely synthetic": 95.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 2.0804,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.67
+    },
+    "ml/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 0.0,
+        "likely synthetic": 100.0
+      },
+      "routed_to_phone_calibration_pct": 15.0,
+      "median_score": 1.4755,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.2
+    },
+    "ml/mithi-v2-flash": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 10.0,
+        "likely synthetic": 90.0
+      },
+      "routed_to_phone_calibration_pct": 30.0,
+      "median_score": 2.8198,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 5.09
+    },
+    "mr/Higgs-Audio-V3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 45.0,
+        "likely synthetic": 55.0
+      },
+      "routed_to_phone_calibration_pct": 35.0,
+      "median_score": 4.6259,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.52
+    },
+    "mr/drama-3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 55.0,
+        "likely synthetic": 45.0
+      },
+      "routed_to_phone_calibration_pct": 25.0,
+      "median_score": 5.4602,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.38
+    },
+    "mr/mithi-v2-flash": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 0.0,
+        "likely synthetic": 100.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 3.8151,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.66
+    },
+    "ne/Higgs-Audio-V3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 5.0,
+      "median_score": 4.8678,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.36
+    },
+    "or/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 15.0,
+        "likely synthetic": 85.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 3.2012,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.76
+    },
+    "pa/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 3.3094,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 7.64
+    },
+    "ta/HeyGen-Voice-1": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 25.0,
+        "inconclusive": 75.0,
+        "likely synthetic": 0.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 10.2858,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 5.63
+    },
+    "ta/Higgs-Audio-V3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 25.0,
+        "likely synthetic": 75.0
+      },
+      "routed_to_phone_calibration_pct": 25.0,
+      "median_score": 4.2996,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 13.24
+    },
+    "ta/Maya2-Native": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 15.0,
+        "likely synthetic": 85.0
+      },
+      "routed_to_phone_calibration_pct": 75.0,
+      "median_score": 1.9143,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 12.28
+    },
+    "ta/drama-3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 35.0,
+        "likely synthetic": 65.0
+      },
+      "routed_to_phone_calibration_pct": 25.0,
+      "median_score": 4.2668,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.31
+    },
+    "ta/mithi-v2-flash": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 20.0,
+        "likely synthetic": 80.0
+      },
+      "routed_to_phone_calibration_pct": 50.0,
+      "median_score": 3.9916,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 8.4
+    },
+    "ta/rumik-oss-1": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 50.0,
+        "likely synthetic": 50.0
+      },
+      "routed_to_phone_calibration_pct": 50.0,
+      "median_score": 5.0358,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 12.84
+    },
+    "ur/Edge-TTS": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 20.0,
+        "likely synthetic": 80.0
+      },
+      "routed_to_phone_calibration_pct": 0.0,
+      "median_score": 3.6246,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 9.05
+    },
+    "ur/drama-3": {
+      "n_clips": 20,
+      "n_models": 1,
+      "verdicts_pct": {
+        "likely genuine": 0.0,
+        "inconclusive": 40.0,
+        "likely synthetic": 60.0
+      },
+      "routed_to_phone_calibration_pct": 20.0,
+      "median_score": 4.9724,
+      "sample_rates": [
+        22050
+      ],
+      "median_duration_s": 6.83
+    }
+  },
+  "wall_s": 2644.8
+}

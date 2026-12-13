@@ -58,6 +58,27 @@ generated Hindi clips, resampled 24 → 16 kHz; no real Hindi speech, so no EER.
 
 Both detectors miss most Hindi fakes.
 
+### MLAAD v12 Indian languages (spoof only, evaluation only)
+
+Source: `experiments/hindi/mlaad_indian_pilot/results.json` (`scripts/mlaad_indian_pilot.py`, run
+2026-12-13). 760 synthetic clips: 20 per model (seed 1234), 38 TTS models in 11 Indian languages,
+all 22.05 kHz clean audio, through the app path (aasist5). MLAAD has no genuine speech, so there is
+no false-alarm rate and no EER. CC BY-NC 4.0, research use; never used for training.
+
+| Set | Models | "Likely synthetic" % | "Likely genuine" % |
+|---|---|---|---|
+| All 11 languages | 38 | **73.7** [66.6, 80.3] (bootstrap over models) | 0.7 |
+| Hindi | 11 | 65.5 | 0.0 |
+| Tamil | 6 | 59.2 | 4.2 |
+| Bengali | 4 | 93.8 | 0.0 |
+| Marathi / Gujarati / Kannada / Malayalam | 3 each | 66.7 / 83.3 / 86.7 / 95.0 | 0.0 |
+| Urdu | 2 | 70.0 | 0.0 |
+| Punjabi / Odia / Nepali | 1 each | 65.0 / 85.0 / 65.0 | 0.0 |
+
+The rest are "inconclusive". Weakest models (20 clips each, so each figure is about ±20 points):
+Tamil HeyGen-Voice-1 0 %, Hindi Ringg Squirrel TTS v1.0 25 %, Hindi Voxtral 30 %, Marathi drama-3
+45 %, Hindi XTTS v2 50 %. Fakes are rarely called genuine, but about a quarter are left undecided.
+
 ### T7 pilot1: one consenting speaker against Qwen3-TTS clones of their voice
 
 Sources: `experiments/realworld/pilot1/clips.tsv` (aasist5, through the app path) and
