@@ -1323,3 +1323,16 @@ filename	label	latency_ms	audio_duration_sec	score	llr	verdict	band
 1321.mp3	real	4536.5	7.872	4.95530	-1.1596	likely synthetic	wideband
 1322.m4a	real	3207.6	6.641	2.49320	-2.4642	likely synthetic	wideband
 1323.wav	fake	2211.7	2.043	8.26670	0.5949	inconclusive	wideband
+1324.ogg	real	2455.1	1.997	6.73970	-0.2142	inconclusive	wideband
+1325.mp3	real	2550.8	3.274	7.07780	-0.0350	inconclusive	wideband
+1326.m4a	real	3868.9	4.319	5.18020	-1.0405	likely synthetic	wideband
+1327.wav	real	2075.6	3.042	0.92350	-3.2959	likely synthetic	wideband
+1328.flac	real	2169.6	1.333	3.82980	-0.9257	likely synthetic	narrowband
+1329.webm	real	4199.6	6.667	5.48240	-0.8804	likely synthetic	wideband
+1330.flac	fake	4959.9	8.22	11.17020	2.1334	inconclusive	wideband
+1331.webm	fake	2133.5	1.536	7.18430	0.0214	inconclusive	wideband
+1332.wav	real	1661.7	1.115	-0.63170	-4.1200	likely synthetic	wideband
+1333.m4a	real	4864.0	8.87	6.20490	-0.4975	inconclusive	wideband
+1334.ogg	real	2421.6	1.045	1.66330	-2.9039	likely synthetic	wideband
+1335.webm	fake	1800.6	5.994	8.95430	0.9593	inconclusive	wideband
+1336.mp3	real	733.0	0.65	5.30140	-0.9763	likely synthetic	wideband

@@ -1,0 +1,43 @@
+{
+  "model": "Pella v3 (Sadanie/pellav3-audio-deepfake-detector), authors' inference code, CPU",
+  "set": "itw",
+  "n_clips": 10,
+  "limit": 10,
+  "median_model_s_per_clip": 32.98,
+  "n_fake": 3,
+  "n_real": 7,
+  "metrics": {
+    "eer_pct": {
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        100.0
+      ],
+      "sd": 47.6336
+    },
+    "accuracy_pct": {
+      "value": 100.0,
+      "ci95": [
+        100.0,
+        100.0
+      ],
+      "sd": 0.0
+    },
+    "fpr_pct": {
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "sd": 0.0
+    },
+    "fnr_pct": {
+      "value": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "sd": 0.0
+    }
+  }
+}
