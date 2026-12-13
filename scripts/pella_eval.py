@@ -8,7 +8,8 @@ normalisation, mean logit); FAKE at logit >= 0 (p_fake >= 0.5), as the authors' 
 
 Sets (``--set``):
 - ``itw``: In-the-Wild seeded 10 % subset (3,178 clips, real and fake; the same subset as
-  docs/MODEL_BENCHMARK.md), EER and accuracy at the authors' threshold, 95 % bootstrap over speakers.
+  docs/MODEL_BENCHMARK.md), EER and accuracy at the authors' threshold, 95 % bootstrap over
+  speakers.
 - ``mlaad``: the clips of ``experiments/hindi/mlaad_indian_pilot/clips.tsv`` (fake only, 11 Indian
   languages): share called FAKE per language and model.
 - ``indicsynth``: not wired (its clips are not kept on disk).
@@ -63,8 +64,11 @@ def items(name: str, data: Path, limit: int) -> list[dict]:
         tsv = ROOT / "experiments/hindi/mlaad_indian_pilot/clips.tsv"
         rows = [ln.split("\t") for ln in tsv.read_text().splitlines()]
         h = {k: i for i, k in enumerate(rows[0])}
-        out = [{"id": r[h["id"]], "path": data / "MLAAD/fake" / r[h["id"]],
-                "group": f"{r[h['lang']]}/{r[h['model']]}", "fake": True} for r in rows[1:]]  # fmt: skip
+        out = [
+            {"id": r[h["id"]], "path": data / "MLAAD/fake" / r[h["id"]],
+             "group": f"{r[h['lang']]}/{r[h['model']]}", "fake": True}
+            for r in rows[1:]
+        ]  # fmt: skip
     else:
         raise SystemExit(f"unknown set {name}")
     if limit:
