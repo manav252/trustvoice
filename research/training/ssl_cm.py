@@ -1,0 +1,517 @@
+#!/usr/bin/env python
+"""SSL deepfake detector: XLS-R 300M + layer mix + attentive statistics pooling (one file).
+
+Self-contained (no repo imports) so it runs as a Kaggle script kernel as is. Stages:
+
+``prep``  builds a training mix of 16 kHz clips (int16 .npy, at most 6 s each) and ``mix.tsv``:
+  - real: FLEURS train (google/fleurs, CC BY 4.0; read speech in many languages, Indian ones
+    included) and ASVspoof 5 train bona fide (MLS English; ODC-By / CC BY 4.0);
+  - fake: MLAAD v12 (mueller91/MLAAD, CC BY NC 4.0, research only; gated, needs HF_TOKEN) and
+    ASVspoof 5 train spoofs.
+  Held out of training on purpose:
+  - every MLAAD folder of an Indian language (hi bn ta mr gu kn ml pa or ur ne): a test of
+    unseen Indian generators, paired with FLEURS test speech in the same languages;
+  - VCTK, LJ Speech and LibriTTS, the real sources of the Podonos benchmark, and corpora built
+    on them (ASVspoof 2019 LA is VCTK, WaveFake is LJ Speech), so the benchmark stays unseen;
+  - In-the-Wild (the existing real-world test).
+``train`` fine-tunes on ``mix.tsv`` with random 4 s crops and channel augmentation (lossy
+  formats and phone codecs via ffmpeg, band limits, noise, gain); a seeded 3 % of clips
+  plus 5 % of the MLAAD models is the validation set; best.pt has the lowest validation EER.
+
+The licence of MLAAD makes a model trained here research-only (non-commercial). Logit > 0 means
+fake. Output: ``<out>/best.pt`` (fp16 state dict + config), ``metrics.jsonl``.
+
+    python research/training/ssl_cm.py prep --work /tmp/mix
+    python research/training/ssl_cm.py train --work /tmp/mix --out runs/ssl --hours 7
+    python research/training/ssl_cm.py            # Kaggle: prep, then train in the time left
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+SR = 16000
+CROP = 4 * SR
+KEEP = 6 * SR
+BACKBONE = "facebook/wav2vec2-xls-r-300m"
+HELD_OUT_LANGS = {"hi", "bn", "ta", "mr", "gu", "kn", "ml", "pa", "or", "ur", "ne"}
+# FLEURS training languages: English, the Indian test languages (their *real* speech is safe to
+# train on: only their MLAAD fakes are held out) and widely spoken others that MLAAD also has.
+FLEURS = ["en_us", "hi_in", "bn_in", "ta_in", "te_in", "mr_in", "gu_in", "kn_in", "ml_in", "pa_in",
+          "or_in", "ur_pk", "ne_np", "as_in", "ar_eg", "zh", "es_419", "fr_fr", "de_de", "ru_ru",
+          "pt_br", "id_id", "ja_jp", "ko_kr", "tr_tr", "vi_vn", "it_it", "pl_pl", "uk_ua", "fa_ir",
+          "sw_ke", "th_th"]  # fmt: skip
+FLEURS_ALIAS = {"zh": "cmn_hans_cn"}
+HF = "https://huggingface.co"
+ZENODO = "https://zenodo.org/records/14498691/files/"
+
+
+# --- data ------------------------------------------------------------------------------------
+def http(url: str, token: str | None = None, rng: tuple[int, int] | None = None, timeout=300):
+    h = {"Authorization": f"Bearer {token}"} if token else {}
+    if rng:
+        h["Range"] = f"bytes={rng[0]}-"
+    for wait in [5, 15, 60, 120, 300, None]:
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout)
+        except Exception as e:  # noqa: BLE001
+            if wait is None or getattr(e, "code", 500) in (401, 403, 404):
+                raise
+            print(f"  retry {url[:90]} in {wait} s ({e})", flush=True)
+            time.sleep(wait)
+
+
+class Resuming(io.RawIOBase):
+    """Read-only stream of a large download that reopens at the same byte when it breaks."""
+
+    def __init__(self, url: str):
+        self.url, self.pos, self.r = url, 0, None
+
+    def readable(self):
+        return True
+
+    def readinto(self, b):
+        for _ in range(20):
+            try:
+                if self.r is None:
+                    self.r = http(self.url, rng=(self.pos, 0) if self.pos else None)
+                n = self.r.readinto(b)
+                self.pos += n
+                return n
+            except Exception as e:  # noqa: BLE001
+                print(f"  stream broke at {self.pos / 1e9:.2f} GB ({e}); resuming", flush=True)
+                self.r = None
+                time.sleep(10)
+        raise RuntimeError("download kept failing")
+
+
+def to16k(data: bytes) -> np.ndarray | None:
+    args = ["-i", "pipe:0", "-ac", "1", "-ar", str(SR), "-f", "s16le", "pipe:1"]
+    p = subprocess.run(
+        ["ffmpeg", "-v", "error", "-nostdin"] + args, input=data, capture_output=True
+    )
+    if p.returncode or len(p.stdout) < SR:  # under 0.5 s
+        return None
+    x = np.frombuffer(p.stdout, dtype=np.int16)
+    if len(x) > KEEP:
+        o = random.randrange(len(x) - KEEP)
+        x = x[o : o + KEEP]
+    return x.copy()
+
+
+def save(work: Path, rows: list, src: str, key: str, x: np.ndarray, label: int, group: str):
+    f = work / "clips" / src / (key.replace("/", "_") + ".npy")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    np.save(f, x)
+    rows.append((str(f.relative_to(work)), label, src, group))
+
+
+def prep_fleurs(work: Path, per_lang: int) -> list:
+    rows = []
+    for lang in FLEURS:
+        code = FLEURS_ALIAS.get(lang, lang)
+        url = f"{HF}/datasets/google/fleurs/resolve/main/data/{code}/audio/train.tar.gz"
+        n = 0
+        with tarfile.open(fileobj=io.BufferedReader(Resuming(url), 1 << 20), mode="r|gz") as tf:
+            for m in tf:
+                if n >= per_lang:
+                    break
+                if m.isfile() and m.name.endswith(".wav"):
+                    x = to16k(tf.extractfile(m).read())
+                    if x is not None:
+                        save(work, rows, "fleurs", f"{code}/{Path(m.name).stem}", x, 0, code)
+                        n += 1
+        print(f"fleurs {code}: {n}", flush=True)
+    return rows
+
+
+def prep_mlaad(work: Path, per_model: int, token: str) -> list:
+    api = f"{HF}/api/datasets/mueller91/MLAAD/tree/main/"
+
+    def tree(p):
+        out, url = [], api + urllib.parse.quote(p)
+        while url:
+            r = http(url, token)
+            out += json.load(r)
+            link, url = r.headers.get("Link", ""), None
+            if 'rel="next"' in link:
+                url = link.split("<")[1].split(">")[0]
+        return out
+
+    langs = [x["path"].split("/")[-1] for x in tree("fake") if x["type"] == "directory"]
+    jobs = []
+    rnd = random.Random(1234)
+    for lang in sorted(set(langs) - HELD_OUT_LANGS):
+        for m in [x["path"] for x in tree(f"fake/{lang}") if x["type"] == "directory"]:
+            wavs = sorted(f["path"] for f in tree(m) if f["path"].endswith(".wav"))
+            jobs += [
+                (p, f"{lang}/{m.split('/')[-1]}")
+                for p in rnd.sample(wavs, min(per_model, len(wavs)))
+            ]
+    print(f"mlaad: {len(jobs)} clips from {len({g for _, g in jobs})} models", flush=True)
+    rows = []
+
+    def one(job):
+        p, g = job
+        try:
+            x = to16k(
+                http(
+                    f"{HF}/datasets/mueller91/MLAAD/resolve/main/{urllib.parse.quote(p)}", token
+                ).read()
+            )
+        except Exception as e:  # noqa: BLE001
+            print(f"  skip {p}: {e}", flush=True)
+            return
+        if x is not None:
+            save(work, rows, "mlaad", p.removeprefix("fake/"), x, 1, g)
+
+    with ThreadPoolExecutor(16) as ex:
+        list(ex.map(one, jobs))
+    return rows
+
+
+def prep_asv5(work: Path, parts: list[str], max_each: int) -> list:
+    proto = {}
+    with tarfile.open(
+        fileobj=io.BufferedReader(Resuming(ZENODO + "ASVspoof5_protocols.tar.gz")), mode="r|gz"
+    ) as tf:
+        for m in tf:
+            if m.name.endswith("ASVspoof5.train.tsv"):
+                for ln in tf.extractfile(m).read().decode().splitlines():
+                    c = ln.split()
+                    proto[c[1]] = (c[0], c[-2], c[-3])  # speaker, label, attack
+    rows, cnt = [], {0: 0, 1: 0}
+    for part in parts:
+        with tarfile.open(
+            fileobj=io.BufferedReader(Resuming(ZENODO + part), 1 << 20), mode="r|"
+        ) as tf:
+            for m in tf:
+                if not (m.isfile() and m.name.endswith(".flac")):
+                    continue
+                spk, lab, att = proto.get(Path(m.name).stem, (None, None, None))
+                y = 0 if lab == "bonafide" else 1
+                if cnt[0] >= max_each and cnt[1] >= max_each:
+                    break
+                if lab is None or cnt[y] >= max_each or (y == 1 and random.random() > 0.15):
+                    continue
+                x = to16k(tf.extractfile(m).read())
+                if x is not None:
+                    save(
+                        work, rows, "asv5", Path(m.name).stem, x, y, f"{'bona' if y == 0 else att}"
+                    )
+                    cnt[y] += 1
+        print(f"asv5 {part}: bona fide {cnt[0]}, spoof {cnt[1]}", flush=True)
+    return rows
+
+
+def prep(work: Path, a) -> None:
+    work.mkdir(parents=True, exist_ok=True)
+    random.seed(1234)
+    rows = []
+    rows += prep_fleurs(work, a.fleurs_per_lang)
+    rows += prep_asv5(work, a.asv5_parts.split(","), a.asv5_max)
+    rows += prep_mlaad(work, a.mlaad_per_model, a.hf_token or os.environ.get("HF_TOKEN", ""))
+    with (work / "mix.tsv").open("w") as fh:
+        fh.write("path\tlabel\tsource\tgroup\n")
+        fh.writelines(f"{p}\t{y}\t{s}\t{g}\n" for p, y, s, g in rows)
+    tot = {(s, y): 0 for _, y, s, _ in rows}
+    for _, y, s, _ in rows:
+        tot[(s, y)] += 1
+    print(
+        "mix:",
+        {f"{s}/{'fake' if y else 'real'}": n for (s, y), n in sorted(tot.items())},
+        flush=True,
+    )
+
+
+# --- augmentation ---------------------------------------------------------------------------
+def _ff(args: list[str], data: bytes) -> bytes:
+    p = subprocess.run(
+        ["ffmpeg", "-v", "error", "-nostdin"] + args, input=data, capture_output=True
+    )
+    if p.returncode:
+        raise RuntimeError(p.stderr.decode(errors="replace")[-200:])
+    return p.stdout
+
+
+def _encoders() -> set[str]:
+    out = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True
+    ).stdout
+    return {ln.split()[1] for ln in out.splitlines()[10:] if len(ln.split()) > 1}
+
+
+CHANNELS = [  # (name, sample rate, ffmpeg encode args, container); kept if the encoder exists
+    ("mp3", 16000, ["-c:a", "libmp3lame", "-b:a", "{b}k"], "mp3", [32, 64, 128]),
+    ("aac", 16000, ["-c:a", "aac", "-b:a", "{b}k"], "adts", [24, 48, 96]),
+    ("vorbis", 16000, ["-c:a", "libvorbis", "-q:a", "{b}"], "ogg", [1, 4]),
+    ("opus", 16000, ["-c:a", "libopus", "-b:a", "{b}k"], "ogg", [12, 24, 48]),
+    ("alaw", 8000, ["-c:a", "pcm_alaw"], "alaw", [0]),
+    ("mulaw", 8000, ["-c:a", "pcm_mulaw"], "mulaw", [0]),
+    ("gsm", 8000, ["-c:a", "libgsm"], "gsm", [0]),
+    ("amrnb", 8000, ["-c:a", "libopencore_amrnb", "-b:a", "{b}"], "amr", [7950, 12200]),
+    ("amrwb", 16000, ["-c:a", "libvo_amrwbenc", "-b:a", "{b}"], "amr", [12650, 23850]),
+    ("g722", 16000, ["-c:a", "g722"], "g722", [0]),
+]
+
+
+def channel(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
+    ok = [c for c in CHANNELS if c[2][1] in enc]
+    name, csr, args, fmt, rates = rng.choice(ok)
+    b = rng.choice(rates)
+    args = [a.replace("{b}", str(b)) for a in args]
+    raw = ["-f", "f32le", "-ac", "1"]
+    band = "highpass=f=300,lowpass=f=3400" if csr == 8000 else "highpass=f=50,lowpass=f=7000"
+    pre = ["-af", band] if rng.random() < 0.7 else []
+    enc_args = ["-ar", str(SR), "-i", "pipe:0"] + pre + ["-ar", str(csr)] + args
+    coded = _ff(raw + enc_args + ["-f", fmt, "pipe:1"],
+                np.clip(x, -1, 1).astype("<f4").tobytes())  # fmt: skip
+    demux = {"adts": ["-f", "aac"], "alaw": ["-f", "alaw", "-ar", "8000", "-ac", "1"],
+             "mulaw": ["-f", "mulaw", "-ar", "8000", "-ac", "1"]}.get(fmt, ["-f", fmt])  # fmt: skip
+    y = np.frombuffer(
+        _ff(demux + ["-i", "pipe:0"] + raw + ["-ar", str(SR), "pipe:1"], coded), "<f4"
+    )
+    return y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+
+
+def augment(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
+    x = x * 10 ** (rng.uniform(-12, 6) / 20)
+    if rng.random() < 0.6:
+        try:
+            x = channel(x, enc, rng)
+        except Exception:  # noqa: BLE001
+            pass
+    if rng.random() < 0.3:
+        p = float(np.mean(x**2)) + 1e-9
+        x = x + np.random.default_rng(rng.randrange(1 << 30)).normal(0, 1, len(x)) * math.sqrt(
+            p / 10 ** (rng.uniform(10, 40) / 10)
+        )
+    return np.clip(x, -1, 1).astype(np.float32)
+
+
+def crop(x: np.ndarray, rng: random.Random | None) -> np.ndarray:
+    if len(x) < CROP:
+        x = np.tile(x, CROP // len(x) + 1)
+    o = rng.randrange(len(x) - CROP + 1) if rng else (len(x) - CROP) // 2
+    return x[o : o + CROP]
+
+
+# --- model ----------------------------------------------------------------------------------
+def build_model(pretrained: bool = True):
+    import torch
+    from torch import nn
+    from transformers import Wav2Vec2Config, Wav2Vec2Model
+
+    class Detector(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.ssl = (Wav2Vec2Model.from_pretrained(BACKBONE) if pretrained
+                        else Wav2Vec2Model(Wav2Vec2Config.from_pretrained(BACKBONE)))  # fmt: skip
+            c = self.ssl.config
+            self.layer_w = nn.Parameter(torch.zeros(c.num_hidden_layers + 1))
+            self.proj = nn.Sequential(nn.Linear(c.hidden_size, 256), nn.GELU(), nn.Dropout(0.1))
+            self.att = nn.Sequential(nn.Linear(256, 128), nn.Tanh(), nn.Linear(128, 1))
+            self.head = nn.Linear(512, 1)
+
+        def forward(self, wav):
+            wav = (wav - wav.mean(1, keepdim=True)) / (wav.std(1, keepdim=True) + 1e-7)
+            hs = self.ssl(wav, output_hidden_states=True).hidden_states
+            w = torch.softmax(self.layer_w, 0)
+            z = self.proj(torch.stack(hs).mul(w[:, None, None, None]).sum(0).float())
+            a = torch.softmax(self.att(z).squeeze(-1), 1)[..., None]
+            mu = (a * z).sum(1)
+            sd = torch.sqrt(((a * z * z).sum(1) - mu**2).clamp(min=1e-6))
+            return self.head(torch.cat([mu, sd], 1)).squeeze(-1)
+
+    m = Detector()
+    m.ssl.freeze_feature_encoder()
+    return m
+
+
+def eer(scores: np.ndarray, y: np.ndarray) -> float:
+    o = np.argsort(-scores)
+    f, r = y[o] == 1, y[o] == 0
+    fnr = 1 - np.cumsum(f) / max(f.sum(), 1)
+    fpr = np.cumsum(r) / max(r.sum(), 1)
+    i = int(np.argmin(np.abs(fnr - fpr)))
+    return float(100 * (fnr[i] + fpr[i]) / 2)
+
+
+# --- training -------------------------------------------------------------------------------
+def train(work: Path, out: Path, a) -> None:
+    import torch
+    from torch.utils.data import DataLoader, Dataset
+
+    out.mkdir(parents=True, exist_ok=True)
+    rows = [ln.split("\t") for ln in (work / "mix.tsv").read_text().splitlines()[1:]]
+    # validation: 5 % of the MLAAD models (unseen generators) and a seeded 3 % of other clips
+    models = sorted({r[3] for r in rows if r[2] == "mlaad"})
+    vg = set(random.Random(1234).sample(models, max(1, len(models) // 20)))
+    vr = random.Random(4321)
+    isval = [(r[3] in vg) if r[2] == "mlaad" else vr.random() < 0.03 for r in rows]
+    val = [r for r, v in zip(rows, isval, strict=True) if v]
+    tr = [r for r, v in zip(rows, isval, strict=True) if not v]
+    enc = _encoders()
+
+    class DS(Dataset):
+        def __init__(self, rs, aug):
+            self.rs, self.aug = rs, aug
+
+        def __len__(self):
+            return len(self.rs)
+
+        def __getitem__(self, i):
+            r = self.rs[i]
+            x = np.load(work / r[0]).astype(np.float32) / 32768
+            rng = random.Random() if self.aug else None
+            x = crop(x, rng)
+            if self.aug:
+                x = augment(x, enc, rng)
+            return torch.from_numpy(np.ascontiguousarray(x)), float(r[1])
+
+    # balance real and fake per batch through sample weights
+    y = np.array([int(r[1]) for r in tr])
+    w = np.where(y == 1, 0.5 / max(y.sum(), 1), 0.5 / max((1 - y).sum(), 1))
+    sampler = torch.utils.data.WeightedRandomSampler(
+        torch.tensor(w), num_samples=len(tr), replacement=True
+    )
+    nw = os.cpu_count() or 2
+    dl = DataLoader(
+        DS(tr, True),
+        a.batch,
+        sampler=sampler,
+        num_workers=nw,
+        drop_last=True,
+        persistent_workers=True,
+    )
+    vdl = DataLoader(DS(val, False), a.batch * 2, num_workers=nw)
+
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model = build_model(pretrained=not a.random_init).to(dev)
+    model.ssl.gradient_checkpointing_enable()
+    head = [p for n, p in model.named_parameters() if not n.startswith("ssl.")]
+    opt = torch.optim.AdamW([{"params": model.ssl.parameters(), "lr": a.lr},
+                             {"params": head, "lr": a.lr * 20}], weight_decay=1e-4)  # fmt: skip
+    total = a.max_steps
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt,
+        lambda s: (
+            min(1, (s + 1) / 500)
+            * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(s, total) / total)))
+        ),
+    )
+    scaler = torch.amp.GradScaler(enabled=dev == "cuda")
+    lossf = torch.nn.BCEWithLogitsLoss()
+    t0, step, best = time.time(), 0, 1e9
+    log = (out / "metrics.jsonl").open("a")
+    args = {k: str(v) for k, v in vars(a).items() if k != "hf_token"}  # never log the token
+    info = {"backbone": BACKBONE, "n_train": len(tr), "n_val": len(val), "val_groups": sorted(vg),
+            "args": args, "crop_s": CROP / SR}  # fmt: skip
+    (out / "run_info.json").write_text(json.dumps(info, indent=1))
+
+    def validate():
+        model.eval()
+        s, t = [], []
+        with torch.no_grad(), torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
+            for xb, yb in vdl:
+                s.append(model(xb.to(dev)).float().cpu().numpy())
+                t.append(yb.numpy())
+        model.train()
+        s, t = np.concatenate(s), np.concatenate(t)
+        return eer(s, t), float(((s > 0) == (t == 1)).mean() * 100)
+
+    model.train()
+    done = False
+    while not done:
+        for xb, yb in dl:
+            with torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
+                loss = lossf(model(xb.to(dev)).float(), yb.float().to(dev))
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+            scaler.step(opt)
+            scaler.update()
+            sched.step()
+            step += 1
+            hours = (time.time() - t0) / 3600
+            if step % 50 == 0:
+                print(f"step {step} loss {loss.item():.4f} {hours:.2f} h", flush=True)
+            if step % a.val_every == 0 or hours > a.hours or step >= total:
+                e, acc = validate()
+                rec = {
+                    "step": step,
+                    "hours": round(hours, 3),
+                    "val_eer": round(e, 3),
+                    "val_acc": round(acc, 2),
+                }
+                print(rec, flush=True)
+                log.write(json.dumps(rec) + "\n")
+                log.flush()
+                if e < best:
+                    best = e
+                    sd = {k: v.half() for k, v in model.state_dict().items()}
+                    torch.save(
+                        {"model": sd, "backbone": BACKBONE, "step": step, "val_eer": e},
+                        out / "best.pt",
+                    )
+                if hours > a.hours or step >= total:
+                    done = True
+                    break
+    log.write(json.dumps({"done": step, "best_val_eer": best}) + "\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("stage", nargs="?", default="kaggle", choices=("prep", "train", "kaggle"))
+    ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
+    ap.add_argument("--out", type=Path, default=Path("/kaggle/working/ssl_cm"))
+    ap.add_argument("--fleurs-per-lang", type=int, default=500)
+    ap.add_argument("--mlaad-per-model", type=int, default=60)
+    ap.add_argument("--asv5-parts", default="flac_T_aa.tar")
+    ap.add_argument("--asv5-max", type=int, default=6000)
+    ap.add_argument("--hf-token", default=None)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=5e-6)
+    ap.add_argument("--max-steps", type=int, default=20000)
+    ap.add_argument("--val-every", type=int, default=1000)
+    ap.add_argument("--hours", type=float, default=7.0, help="training time budget")
+    ap.add_argument("--random-init", action="store_true", help="smoke tests only")
+    a = ap.parse_args()
+    if a.stage == "kaggle":
+        t0 = time.time()
+        if not a.hf_token:
+            try:
+                from kaggle_secrets import UserSecretsClient
+
+                a.hf_token = UserSecretsClient().get_secret("HF_TOKEN")
+            except Exception as e:  # noqa: BLE001
+                sys.exit(f"Add the HF_TOKEN secret to this notebook (Add-ons > Secrets): {e}")
+        if not (a.work / "mix.tsv").exists():
+            prep(a.work, a)
+        a.hours = min(a.hours, 11.2 - (time.time() - t0) / 3600)
+        print(f"training for up to {a.hours:.2f} h", flush=True)
+        train(a.work, a.out, a)
+    elif a.stage == "prep":
+        prep(a.work, a)
+    else:
+        train(a.work, a.out, a)
+
+
+if __name__ == "__main__":
+    main()
