@@ -1999,3 +1999,15 @@ filename	label	latency_ms	audio_duration_sec	score	llr	verdict	band
 1997.mp3	real	1405.4	8.847	3.82940	-1.7562	likely synthetic	wideband
 1998.m4a	real	321.3	2.322	5.83350	-0.6943	likely synthetic	wideband
 1999.m4a	real	1035.8	6.734	4.37910	-1.4649	likely synthetic	wideband
+2000.ogg	real	1144.5	6.93	2.01270	-2.7188	likely synthetic	wideband
+2001.m4a	real	299.4	1.904	2.99240	-2.1997	likely synthetic	wideband
+2002.mp3	fake	1556.1	9.66	10.23010	1.6352	inconclusive	wideband
+2003.ogg	real	1069.4	7.082	4.09950	-1.6131	likely synthetic	wideband
+2004.flac	real	656.6	5.63	-0.57390	-4.0894	likely synthetic	wideband
+2005.webm	real	279.4	2.465	5.36020	-0.9451	likely synthetic	wideband
+2006.wav	fake	303.3	3.204	11.72640	2.4281	inconclusive	wideband
+2007.wav	real	1117.9	7.105	0.45960	-3.5417	likely synthetic	wideband
+2008.m4a	fake	1497.0	8.591	7.73010	0.3106	inconclusive	wideband
+2009.m4a	real	659.0	5.526	3.62890	-1.8624	likely synthetic	wideband
+2010.flac	real	1043.3	7.477	6.55450	-0.3123	inconclusive	wideband
+2011.m4a	fake	292.7	1.347	8.64680	0.7963	inconclusive	wideband
