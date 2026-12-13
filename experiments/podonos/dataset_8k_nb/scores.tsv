@@ -664,3 +664,184 @@ filename	label	latency_ms	audio_duration_sec	score	llr	verdict	band
 662.wav	fake	1289.1	7.245	7.76130	1.0856	inconclusive	narrowband
 663.wav	fake	675.2	5.41	8.54420	1.4862	inconclusive	narrowband
 664.wav	fake	323.3	3.994	6.80380	0.5958	inconclusive	narrowband
+665.wav	fake	1627.5	8.452	9.66810	2.0611	inconclusive	narrowband
+666.wav	fake	458.9	1.397	7.19160	0.7942	inconclusive	narrowband
+667.wav	real	1158.2	7.036	4.68570	-0.4878	inconclusive	narrowband
+668.wav	fake	678.0	5.205	7.93350	1.1737	inconclusive	narrowband
+669.wav	fake	297.4	1.393	8.63560	1.5329	inconclusive	narrowband
+670.wav	fake	348.0	2.067	11.82630	3.1652	likely genuine	narrowband
+671.wav	real	675.0	4.923	3.76230	-0.9603	likely synthetic	narrowband
+672.wav	fake	766.7	4.574	8.95580	1.6967	inconclusive	narrowband
+673.wav	real	331.3	2.67	5.06400	-0.2943	inconclusive	narrowband
+674.wav	real	772.6	4.876	5.16320	-0.2435	inconclusive	narrowband
+675.wav	fake	295.8	1.904	6.66790	0.5262	inconclusive	narrowband
+676.wav	fake	1453.7	8.824	7.18120	0.7888	inconclusive	narrowband
+677.wav	real	337.6	2.813	5.25300	-0.1976	inconclusive	narrowband
+678.wav	fake	1872.1	10.588	5.87860	0.1224	inconclusive	narrowband
+679.wav	fake	1457.7	9.613	7.38890	0.8951	inconclusive	narrowband
+680.wav	fake	338.0	1.532	8.28230	1.3522	inconclusive	narrowband
+681.wav	fake	317.9	3.51	5.94850	0.1582	inconclusive	narrowband
+682.wav	fake	1463.4	9.659	8.92280	1.6798	inconclusive	narrowband
+683.wav	real	320.1	0.371	5.07900	-0.2866	inconclusive	narrowband
+684.wav	fake	360.1	1.556	8.11320	1.2656	inconclusive	narrowband
+685.wav	fake	318.2	1.718	6.29390	0.3349	inconclusive	narrowband
+686.wav	fake	641.6	5.898	5.96420	0.1662	inconclusive	narrowband
+687.wav	fake	289.2	2.763	11.35740	2.9254	likely genuine	narrowband
+688.wav	fake	1083.4	7.384	7.40670	0.9042	inconclusive	narrowband
+689.wav	fake	1704.1	10.499	7.29940	0.8493	inconclusive	narrowband
+690.wav	fake	717.1	4.113	9.97140	2.2163	likely genuine	narrowband
+691.wav	fake	1028.9	6.525	7.32720	0.8635	inconclusive	narrowband
+692.wav	fake	629.9	4.621	10.70540	2.5918	likely genuine	narrowband
+693.wav	real	995.7	6.78	4.80920	-0.4247	inconclusive	narrowband
+694.wav	fake	588.1	5.573	6.29650	0.3362	inconclusive	narrowband
+695.wav	fake	371.6	2.786	7.40000	0.9008	inconclusive	narrowband
+696.wav	fake	643.5	5.085	8.35350	1.3886	inconclusive	narrowband
+697.wav	fake	1373.8	9.848	9.00750	1.7232	inconclusive	narrowband
+698.wav	real	1180.3	6.064	3.72910	-0.9772	likely synthetic	narrowband
+699.wav	fake	328.1	2.67	9.74950	2.1028	likely genuine	narrowband
+700.wav	fake	252.2	2.418	12.68630	3.6052	likely genuine	narrowband
+701.wav	fake	313.8	3.529	7.43350	0.9179	inconclusive	narrowband
+702.wav	fake	343.1	2.856	6.21460	0.2943	inconclusive	narrowband
+703.wav	fake	321.6	3.44	7.03970	0.7164	inconclusive	narrowband
+704.wav	real	265.4	2.438	5.23260	-0.2081	inconclusive	narrowband
+705.wav	fake	1109.2	6.226	6.42900	0.4040	inconclusive	narrowband
+706.wav	fake	368.0	2.418	6.49540	0.4380	inconclusive	narrowband
+707.wav	fake	330.6	1.95	7.39860	0.9001	inconclusive	narrowband
+708.wav	fake	1010.6	7.663	8.57340	1.5011	inconclusive	narrowband
+709.wav	fake	992.9	7.57	8.05860	1.2377	inconclusive	narrowband
+710.wav	fake	313.4	1.347	9.50790	1.9792	inconclusive	narrowband
+711.wav	fake	642.0	4.76	8.87690	1.6563	inconclusive	narrowband
+712.wav	real	307.5	3.994	3.74250	-0.9704	likely synthetic	narrowband
+713.wav	real	272.5	1.602	4.42130	-0.6231	inconclusive	narrowband
+714.wav	fake	1345.8	8.893	7.71080	1.0598	inconclusive	narrowband
+715.wav	real	298.7	3.925	2.94280	-1.3795	likely synthetic	narrowband
+716.wav	fake	623.7	5.062	7.88860	1.1507	inconclusive	narrowband
+717.wav	fake	1251.7	8.432	8.83770	1.6363	inconclusive	narrowband
+718.wav	fake	679.0	5.666	6.86830	0.6288	inconclusive	narrowband
+719.wav	fake	1127.8	6.478	5.77520	0.0695	inconclusive	narrowband
+720.wav	real	1332.2	9.009	4.23960	-0.7160	inconclusive	narrowband
+721.wav	fake	4363.4	24.776	5.78980	0.0770	inconclusive	narrowband
+722.wav	real	685.4	5.201	4.44050	-0.6133	inconclusive	narrowband
+723.wav	fake	1799.4	11.192	6.73940	0.5628	inconclusive	narrowband
+724.wav	fake	700.0	4.155	10.88320	2.6828	likely genuine	narrowband
+725.wav	fake	1321.8	8.986	7.83980	1.1257	inconclusive	narrowband
+726.wav	fake	290.9	1.625	7.28600	0.8425	inconclusive	narrowband
+727.wav	fake	716.0	4.946	8.04120	1.2288	inconclusive	narrowband
+728.wav	fake	304.6	2.365	7.99610	1.2057	inconclusive	narrowband
+729.wav	fake	287.6	3.529	5.74980	0.0565	inconclusive	narrowband
+730.wav	real	304.7	2.554	5.40830	-0.1182	inconclusive	narrowband
+731.wav	fake	287.7	2.392	10.87420	2.6782	likely genuine	narrowband
+732.wav	fake	1422.1	8.513	5.87720	0.1217	inconclusive	narrowband
+733.wav	fake	369.5	2.163	6.59810	0.4905	inconclusive	narrowband
+734.wav	fake	1414.1	9.242	7.55600	0.9806	inconclusive	narrowband
+735.wav	real	1297.9	8.403	5.53460	-0.0536	inconclusive	narrowband
+736.wav	fake	1429.9	9.474	6.20270	0.2882	inconclusive	narrowband
+737.wav	real	307.2	2.68	5.14360	-0.2536	inconclusive	narrowband
+738.wav	fake	1511.7	9.799	7.22450	0.8110	inconclusive	narrowband
+739.wav	fake	354.8	2.116	8.17430	1.2969	inconclusive	narrowband
+740.wav	real	308.5	2.229	4.52980	-0.5676	inconclusive	narrowband
+741.wav	fake	379.3	2.438	9.75400	2.1051	likely genuine	narrowband
+742.wav	fake	339.8	2.276	7.50820	0.9561	inconclusive	narrowband
+743.wav	fake	576.3	4.644	6.58300	0.4828	inconclusive	narrowband
+744.wav	fake	340.8	2.183	8.83040	1.6326	inconclusive	narrowband
+745.wav	real	366.4	0.789	2.88850	-1.4073	likely synthetic	narrowband
+746.wav	real	329.0	0.604	3.71700	-0.9834	likely synthetic	narrowband
+747.wav	real	305.0	2.02	4.08200	-0.7967	inconclusive	narrowband
+748.wav	fake	349.2	0.371	7.35750	0.8790	inconclusive	narrowband
+749.wav	fake	360.2	1.393	7.14880	0.7723	inconclusive	narrowband
+750.wav	fake	373.7	2.368	6.86420	0.6267	inconclusive	narrowband
+751.wav	fake	1477.3	9.845	7.65120	1.0293	inconclusive	narrowband
+752.wav	fake	656.9	4.714	6.11280	0.2422	inconclusive	narrowband
+753.wav	fake	4150.3	22.523	6.45180	0.4157	inconclusive	narrowband
+754.wav	fake	310.8	1.486	8.46880	1.4476	inconclusive	narrowband
+755.wav	fake	288.4	0.793	6.28210	0.3289	inconclusive	narrowband
+756.wav	fake	341.0	2.047	8.79020	1.6120	inconclusive	narrowband
+757.wav	real	297.5	1.907	5.10810	-0.2717	inconclusive	narrowband
+758.wav	fake	382.4	1.138	6.58320	0.4829	inconclusive	narrowband
+759.wav	fake	1085.0	7.918	7.81160	1.1113	inconclusive	narrowband
+760.wav	fake	328.9	1.234	6.09910	0.2352	inconclusive	narrowband
+761.wav	fake	263.7	3.692	7.54710	0.9760	inconclusive	narrowband
+762.wav	real	320.4	2.949	5.49580	-0.0734	inconclusive	narrowband
+763.wav	fake	322.7	3.297	11.02760	2.7566	likely genuine	narrowband
+764.wav	fake	282.7	2.833	8.35310	1.3884	inconclusive	narrowband
+765.wav	fake	330.8	2.325	9.82260	2.1402	likely genuine	narrowband
+766.wav	fake	317.8	3.437	7.93090	1.1724	inconclusive	narrowband
+767.wav	fake	335.9	2.023	11.48910	2.9927	likely genuine	narrowband
+768.wav	real	1103.7	7.663	5.35170	-0.1471	inconclusive	narrowband
+769.wav	fake	1081.4	7.712	6.76050	0.5736	inconclusive	narrowband
+770.wav	fake	301.9	2.136	7.53280	0.9687	inconclusive	narrowband
+771.wav	fake	1395.8	9.961	9.22590	1.8349	inconclusive	narrowband
+772.wav	real	305.9	1.44	3.10020	-1.2990	likely synthetic	narrowband
+773.wav	fake	1510.4	9.45	7.32280	0.8613	inconclusive	narrowband
+774.wav	real	2554.3	17.229	3.22430	-1.2355	likely synthetic	narrowband
+775.wav	fake	723.6	5.811	5.88620	0.1263	inconclusive	narrowband
+776.wav	fake	614.9	5.971	6.86110	0.6251	inconclusive	narrowband
+777.wav	fake	319.5	2.368	8.53630	1.4821	inconclusive	narrowband
+778.wav	fake	4063.5	22.129	9.25960	1.8521	inconclusive	narrowband
+779.wav	fake	315.1	2.09	7.58480	0.9953	inconclusive	narrowband
+780.wav	fake	304.1	1.231	10.93770	2.7106	likely genuine	narrowband
+781.wav	fake	349.1	2.09	5.63940	0.0001	inconclusive	narrowband
+782.wav	fake	308.2	3.576	8.50130	1.4642	inconclusive	narrowband
+783.wav	fake	323.6	1.022	8.58320	1.5061	inconclusive	narrowband
+784.wav	real	2337.3	12.655	5.47010	-0.0866	inconclusive	narrowband
+785.wav	fake	323.7	1.35	9.23050	1.8372	inconclusive	narrowband
+786.wav	fake	280.2	2.034	6.59990	0.4914	inconclusive	narrowband
+787.wav	real	336.1	1.811	0.53480	-2.6114	likely synthetic	narrowband
+788.wav	real	309.5	2.276	5.47620	-0.0834	inconclusive	narrowband
+789.wav	fake	1124.0	6.404	7.26410	0.8312	inconclusive	narrowband
+790.wav	fake	1380.3	8.127	6.14900	0.2608	inconclusive	narrowband
+791.wav	fake	697.9	4.783	6.00690	0.1881	inconclusive	narrowband
+792.wav	fake	1016.2	6.85	7.23140	0.8145	inconclusive	narrowband
+793.wav	fake	1426.4	8.452	5.96950	0.1689	inconclusive	narrowband
+794.wav	fake	269.3	1.3	7.60450	1.0054	inconclusive	narrowband
+795.wav	fake	298.0	2.461	6.29260	0.3342	inconclusive	narrowband
+796.wav	real	322.9	2.043	4.33200	-0.6688	inconclusive	narrowband
+797.wav	fake	290.1	3.277	11.05370	2.7700	likely genuine	narrowband
+798.wav	fake	598.1	5.503	8.19590	1.3079	inconclusive	narrowband
+799.wav	fake	972.5	6.386	8.45390	1.4399	inconclusive	narrowband
+800.wav	real	334.1	2.183	3.38980	-1.1508	likely synthetic	narrowband
+801.wav	fake	297.6	2.859	5.84940	0.1075	inconclusive	narrowband
+802.wav	fake	326.9	1.118	12.84150	3.6846	likely genuine	narrowband
+803.wav	fake	339.7	0.923	8.48670	1.4567	inconclusive	narrowband
+804.wav	real	255.9	1.695	3.94410	-0.8672	likely synthetic	narrowband
+805.wav	fake	329.2	2.461	11.56860	3.0334	likely genuine	narrowband
+806.wav	real	1683.2	11.099	5.61110	-0.0144	inconclusive	narrowband
+807.wav	fake	2082.8	13.262	9.23640	1.8403	inconclusive	narrowband
+808.wav	real	328.4	2.256	5.26920	-0.1893	inconclusive	narrowband
+809.wav	fake	321.9	2.0	8.14950	1.2842	inconclusive	narrowband
+810.wav	real	271.5	3.622	4.09940	-0.7878	inconclusive	narrowband
+811.wav	real	292.5	1.045	3.94050	-0.8691	likely synthetic	narrowband
+812.wav	fake	668.2	5.294	8.08320	1.2503	inconclusive	narrowband
+813.wav	real	297.8	0.597	4.52460	-0.5703	inconclusive	narrowband
+814.wav	fake	288.3	1.3	8.13570	1.2772	inconclusive	narrowband
+815.wav	real	356.3	3.506	4.29890	-0.6857	inconclusive	narrowband
+816.wav	fake	1075.0	7.755	6.30820	0.3422	inconclusive	narrowband
+817.wav	fake	2158.7	12.744	10.25830	2.3631	likely genuine	narrowband
+818.wav	fake	296.7	2.067	6.60200	0.4925	inconclusive	narrowband
+819.wav	fake	307.9	2.206	8.54690	1.4875	inconclusive	narrowband
+820.wav	real	1759.3	10.588	4.13510	-0.7695	inconclusive	narrowband
+821.wav	fake	363.1	1.37	9.30170	1.8737	inconclusive	narrowband
+822.wav	real	748.5	5.968	4.40310	-0.6324	inconclusive	narrowband
+823.wav	fake	324.1	1.718	7.58150	0.9936	inconclusive	narrowband
+824.wav	fake	1494.7	8.591	6.93890	0.6649	inconclusive	narrowband
+825.wav	fake	328.7	3.715	10.61210	2.5441	likely genuine	narrowband
+826.wav	fake	279.3	1.672	8.50200	1.4645	inconclusive	narrowband
+827.wav	fake	631.8	5.712	5.83110	0.0981	inconclusive	narrowband
+828.wav	fake	1069.1	7.616	6.33150	0.3541	inconclusive	narrowband
+829.wav	fake	334.4	2.531	8.31510	1.3689	inconclusive	narrowband
+830.wav	real	1329.4	8.41	5.35980	-0.1430	inconclusive	narrowband
+831.wav	fake	284.8	1.532	8.58150	1.5052	inconclusive	narrowband
+832.wav	fake	293.0	3.297	8.61760	1.5237	inconclusive	narrowband
+833.wav	real	311.8	1.138	5.62960	-0.0050	inconclusive	narrowband
+834.wav	fake	361.0	1.509	6.56030	0.4712	inconclusive	narrowband
+835.wav	fake	554.2	5.921	7.54010	0.9724	inconclusive	narrowband
+836.wav	fake	312.4	0.667	9.10520	1.7731	inconclusive	narrowband
+837.wav	real	333.8	1.509	5.04690	-0.3031	inconclusive	narrowband
+838.wav	fake	344.6	2.577	7.27770	0.8382	inconclusive	narrowband
+839.wav	fake	347.8	2.206	11.29850	2.8952	likely genuine	narrowband
+840.wav	fake	1374.4	8.313	7.77880	1.0945	inconclusive	narrowband
+841.wav	fake	319.4	3.437	7.66260	1.0351	inconclusive	narrowband
+842.wav	fake	599.2	4.602	5.78630	0.0752	inconclusive	narrowband
+843.wav	fake	673.2	5.205	6.69360	0.5394	inconclusive	narrowband
+844.wav	fake	338.2	1.768	6.48440	0.4324	inconclusive	narrowband
+845.wav	real	330.1	1.629	3.92740	-0.8758	likely synthetic	narrowband
