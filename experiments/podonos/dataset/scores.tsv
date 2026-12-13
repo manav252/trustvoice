@@ -112,3 +112,800 @@ filename	label	latency_ms	audio_duration_sec	score	llr	verdict	band
 110.flac	fake	714.5	4.458	7.54070	0.2102	inconclusive	wideband
 111.ogg	real	310.3	1.625	4.68630	-1.3022	likely synthetic	wideband
 112.webm	real	775.0	4.578	7.07460	-0.0367	inconclusive	wideband
+113.mp3	fake	373.8	3.924	7.42010	0.1463	inconclusive	wideband
+114.ogg	real	335.1	2.531	2.88870	-2.2546	likely synthetic	wideband
+115.m4a	real	411.1	2.229	-0.19230	-3.8871	likely synthetic	wideband
+116.flac	fake	1032.4	6.153	10.93970	2.0112	inconclusive	wideband
+117.mp3	real	767.3	4.04	4.67690	-1.3072	likely synthetic	wideband
+118.wav	fake	362.3	3.321	9.42870	1.2106	inconclusive	wideband
+119.webm	real	314.5	3.417	5.73700	-0.7455	likely synthetic	wideband
+120.webm	fake	701.0	4.787	8.16950	0.5434	inconclusive	wideband
+121.mp3	real	1198.4	6.943	4.25070	-1.5330	likely synthetic	wideband
+122.webm	fake	726.4	5.553	10.49940	1.7780	inconclusive	wideband
+123.webm	fake	1518.1	8.084	8.57090	0.7561	inconclusive	wideband
+124.mp3	real	380.3	3.738	0.51230	-3.5138	likely synthetic	wideband
+125.mp3	fake	358.0	1.834	7.68670	0.2876	inconclusive	wideband
+126.m4a	real	314.4	1.997	-1.73820	-4.7062	likely synthetic	wideband
+127.mp3	fake	1155.3	7.012	9.21270	1.0962	inconclusive	wideband
+128.m4a	real	350.6	1.811	-2.57520	-5.1497	likely synthetic	wideband
+129.wav	real	681.6	5.503	6.34990	-0.4207	inconclusive	wideband
+130.ogg	real	388.2	1.718	5.71390	-0.7577	likely synthetic	wideband
+131.wav	real	343.1	1.718	1.87250	-2.7931	likely synthetic	wideband
+132.webm	real	296.9	1.188	2.82490	-2.2885	likely synthetic	wideband
+133.mp3	fake	673.9	5.294	10.40150	1.7260	inconclusive	wideband
+134.flac	real	1167.4	7.338	6.36860	-0.4108	inconclusive	wideband
+135.ogg	real	704.8	5.341	4.55840	-1.3699	likely synthetic	wideband
+136.mp3	fake	1091.3	6.687	7.64100	0.2634	inconclusive	wideband
+137.mp3	real	310.3	1.765	6.05090	-0.5791	inconclusive	wideband
+138.mp3	real	274.0	1.718	5.27350	-0.9910	likely synthetic	wideband
+139.ogg	real	1069.0	6.803	5.52000	-0.8604	likely synthetic	wideband
+140.flac	real	318.2	2.345	-3.45640	-5.6166	likely synthetic	wideband
+141.ogg	real	1034.0	7.523	5.02180	-1.1244	likely synthetic	wideband
+142.ogg	fake	365.8	2.09	10.15690	1.5965	inconclusive	wideband
+143.ogg	fake	1042.1	6.316	7.27820	0.0712	inconclusive	wideband
+144.webm	real	355.8	3.022	2.21870	-2.6097	likely synthetic	wideband
+145.mp3	real	335.8	2.067	-3.02990	-5.3907	likely synthetic	wideband
+146.mp3	real	361.1	2.879	2.72660	-2.3405	likely synthetic	wideband
+147.wav	real	364.6	2.295	-1.99150	-4.8405	likely synthetic	wideband
+148.flac	fake	308.7	2.647	9.91500	1.4683	inconclusive	wideband
+149.webm	fake	1072.2	6.946	8.74320	1.5879	inconclusive	narrowband
+150.webm	fake	349.5	2.349	7.80530	0.3504	inconclusive	wideband
+151.ogg	real	793.3	5.059	6.30790	-0.4430	inconclusive	wideband
+152.mp3	real	289.7	1.788	-5.07360	-6.4735	likely synthetic	wideband
+153.mp3	real	302.4	2.902	5.29600	-0.9791	likely synthetic	wideband
+154.ogg	real	338.5	2.68	0.58950	-3.4729	likely synthetic	wideband
+155.webm	real	1061.9	6.551	3.75070	-1.7979	likely synthetic	wideband
+156.wav	real	360.9	3.225	3.44660	-1.9590	likely synthetic	wideband
+157.ogg	real	328.8	2.043	4.96740	-1.1532	likely synthetic	wideband
+158.webm	fake	1131.7	6.458	11.01980	2.0537	inconclusive	wideband
+159.ogg	fake	1463.2	8.382	8.38620	0.6582	inconclusive	wideband
+160.m4a	real	339.5	1.579	-1.45980	-4.5587	likely synthetic	wideband
+161.m4a	real	318.1	2.601	6.56160	-0.3085	inconclusive	wideband
+162.webm	fake	314.8	2.418	7.81880	0.3576	inconclusive	wideband
+163.wav	real	357.3	1.091	4.53060	-1.3847	likely synthetic	wideband
+164.wav	fake	1540.8	9.752	9.87740	1.4484	inconclusive	wideband
+165.webm	fake	1006.8	6.76	11.09030	2.0910	inconclusive	wideband
+166.ogg	fake	1084.3	6.664	9.13670	1.0559	inconclusive	wideband
+167.ogg	real	332.7	2.67	3.74170	-1.8027	likely synthetic	wideband
+168.m4a	real	322.3	2.368	6.99310	-0.0799	inconclusive	wideband
+169.webm	fake	309.8	1.443	7.77310	1.0916	inconclusive	narrowband
+170.webm	fake	2588.5	14.307	9.30560	1.1454	inconclusive	wideband
+171.webm	fake	324.3	2.813	7.27500	0.8368	inconclusive	narrowband
+172.webm	real	344.9	1.07	3.43820	-1.9635	likely synthetic	wideband
+173.m4a	fake	662.3	4.272	10.67290	1.8699	inconclusive	wideband
+174.ogg	fake	1299.2	8.893	9.43270	1.2127	inconclusive	wideband
+175.flac	real	345.7	1.463	6.91570	-0.1209	inconclusive	wideband
+176.flac	real	615.6	5.55	2.24150	-2.5976	likely synthetic	wideband
+177.mp3	real	297.8	2.543	5.44530	-0.9000	likely synthetic	wideband
+178.webm	real	694.4	4.787	5.23390	-1.0120	likely synthetic	wideband
+179.m4a	real	318.9	1.44	2.07880	-2.6838	likely synthetic	wideband
+180.wav	real	677.2	4.783	6.13290	-0.5357	inconclusive	wideband
+181.ogg	real	293.1	2.624	6.21590	-0.4917	inconclusive	wideband
+182.webm	real	304.4	1.629	4.36630	-1.4717	likely synthetic	wideband
+183.flac	real	322.9	3.367	2.68160	-2.3644	likely synthetic	wideband
+184.mp3	real	705.7	5.991	3.38650	-1.9909	likely synthetic	wideband
+185.m4a	fake	725.5	5.108	9.01260	0.9901	inconclusive	wideband
+186.flac	real	310.7	2.252	-1.50270	-4.5815	likely synthetic	wideband
+187.mp3	real	325.5	2.732	4.54490	-1.3771	likely synthetic	wideband
+188.mp3	real	337.1	1.416	5.01980	-1.1255	likely synthetic	wideband
+189.m4a	fake	1031.1	6.177	9.03710	1.0031	inconclusive	wideband
+190.webm	real	326.3	0.932	0.64020	-3.4460	likely synthetic	wideband
+191.webm	real	1322.0	9.477	6.09360	-0.5565	inconclusive	wideband
+192.webm	real	309.9	2.859	5.17320	-1.0442	likely synthetic	wideband
+193.m4a	fake	3162.8	16.3	6.85270	0.6208	inconclusive	narrowband
+194.m4a	real	362.1	1.533	4.77470	-1.2553	likely synthetic	wideband
+195.webm	real	3032.1	16.629	2.32280	-2.5545	likely synthetic	wideband
+196.mp3	real	316.0	2.833	6.91320	-0.1222	inconclusive	wideband
+197.webm	real	3411.5	18.045	5.56440	-0.8369	likely synthetic	wideband
+198.flac	real	257.0	0.836	4.29980	-1.5070	likely synthetic	wideband
+199.flac	real	290.6	1.765	-2.81950	-5.2792	likely synthetic	wideband
+200.flac	fake	1523.6	8.127	10.98670	2.0361	inconclusive	wideband
+201.ogg	fake	1504.2	8.731	10.75500	1.9133	inconclusive	wideband
+202.wav	fake	319.3	2.392	9.11650	1.0452	inconclusive	wideband
+203.mp3	real	686.7	4.132	0.82600	-3.3476	likely synthetic	wideband
+204.mp3	real	609.3	5.782	6.46330	-0.3606	inconclusive	wideband
+205.ogg	real	1015.3	6.525	5.91020	-0.6537	likely synthetic	wideband
+206.wav	fake	290.5	2.554	10.08580	1.5588	inconclusive	wideband
+207.ogg	fake	982.2	7.477	11.80180	2.4680	inconclusive	wideband
+208.m4a	real	283.7	1.393	-5.58430	-6.7441	likely synthetic	wideband
+209.m4a	real	265.3	1.997	3.77210	-1.7866	likely synthetic	wideband
+210.wav	real	266.3	3.228	6.84150	-0.1602	inconclusive	wideband
+211.m4a	fake	929.5	6.13	10.94390	2.0135	inconclusive	wideband
+212.flac	real	244.9	2.485	5.06850	-1.0997	likely synthetic	wideband
+213.mp3	fake	277.7	3.553	9.34880	1.1683	inconclusive	wideband
+214.mp3	fake	274.8	1.834	7.41850	0.1455	inconclusive	wideband
+215.ogg	real	280.7	2.09	6.23190	-0.4832	inconclusive	wideband
+216.webm	fake	280.3	3.951	7.72240	0.3065	inconclusive	wideband
+217.m4a	real	714.1	4.644	2.00450	-2.7232	likely synthetic	wideband
+218.webm	real	685.9	5.181	4.45500	-1.4248	likely synthetic	wideband
+219.flac	fake	1280.2	9.613	10.24090	1.6409	inconclusive	wideband
+220.flac	fake	667.1	4.435	8.71680	0.8334	inconclusive	wideband
+221.webm	fake	327.1	2.534	8.70550	0.8274	inconclusive	wideband
+222.m4a	fake	296.7	3.483	7.54310	0.2115	inconclusive	wideband
+223.ogg	real	295.9	3.785	6.44430	-0.3707	inconclusive	wideband
+224.m4a	real	256.2	3.855	6.14730	-0.5281	inconclusive	wideband
+225.m4a	real	615.0	4.876	5.16240	-1.0499	likely synthetic	wideband
+226.mp3	real	580.8	5.666	7.11840	-0.0135	inconclusive	wideband
+227.flac	real	262.8	1.068	5.23050	-1.0138	likely synthetic	wideband
+228.m4a	real	281.2	1.115	-0.49000	-3.1357	likely synthetic	narrowband
+229.mp3	real	297.2	1.463	6.65540	-0.2588	inconclusive	wideband
+230.ogg	real	334.5	1.649	4.94200	-1.1667	likely synthetic	wideband
+231.wav	real	306.6	1.602	3.16790	-2.1067	likely synthetic	wideband
+232.flac	real	275.1	3.297	4.57230	-1.3626	likely synthetic	wideband
+233.wav	real	241.3	1.556	6.78610	-0.1896	inconclusive	wideband
+234.webm	real	263.7	2.511	5.38800	-0.9304	likely synthetic	wideband
+235.mp3	real	281.3	3.599	5.19230	-1.0341	likely synthetic	wideband
+236.wav	fake	297.8	2.113	8.52710	0.7329	inconclusive	wideband
+237.mp3	real	1025.8	6.92	6.99430	-0.0793	inconclusive	wideband
+238.ogg	fake	288.9	3.762	9.36580	1.1773	inconclusive	wideband
+239.webm	fake	652.8	4.322	9.95080	1.4873	inconclusive	wideband
+240.ogg	fake	285.6	1.742	8.95000	0.9570	inconclusive	wideband
+241.m4a	real	282.8	1.486	5.28000	-0.9876	likely synthetic	wideband
+242.m4a	real	1773.8	11.703	6.77310	-0.1965	inconclusive	wideband
+243.mp3	fake	2245.8	12.144	6.37450	0.3761	inconclusive	narrowband
+244.flac	real	315.5	0.65	4.99640	-1.1379	likely synthetic	wideband
+245.flac	real	684.1	5.108	3.25950	-2.0582	likely synthetic	wideband
+246.webm	real	269.6	2.349	2.53900	-2.4399	likely synthetic	wideband
+247.mp3	real	283.5	1.324	5.56670	-0.8357	likely synthetic	wideband
+248.m4a	fake	660.3	5.619	8.54870	0.7443	inconclusive	wideband
+249.webm	real	1015.7	7.643	4.30020	-1.5068	likely synthetic	wideband
+250.mp3	real	291.8	1.834	0.65850	-3.4363	likely synthetic	wideband
+251.ogg	fake	1329.7	8.893	7.47320	0.1745	inconclusive	wideband
+252.mp3	real	699.6	4.087	6.40620	-0.3909	inconclusive	wideband
+253.webm	fake	3850.2	21.296	8.39690	0.6639	inconclusive	wideband
+254.ogg	real	2520.8	12.074	0.44860	-3.5476	likely synthetic	wideband
+255.webm	real	312.9	3.045	6.55080	-0.3143	inconclusive	wideband
+256.wav	fake	1380.0	9.613	10.63800	1.8514	inconclusive	wideband
+257.mp3	real	1051.3	7.663	2.65080	-2.3807	likely synthetic	wideband
+258.m4a	fake	1351.6	9.288	10.36950	1.7091	inconclusive	wideband
+259.m4a	real	2288.9	12.353	6.94830	-0.1036	inconclusive	wideband
+260.webm	fake	337.1	3.649	5.71360	0.0380	inconclusive	narrowband
+261.flac	real	281.9	2.159	2.01080	-2.7198	likely synthetic	wideband
+262.flac	real	318.2	1.974	6.99870	-0.0769	inconclusive	wideband
+263.ogg	real	259.1	2.368	-2.09440	-4.8950	likely synthetic	wideband
+264.flac	fake	282.9	1.718	8.43500	0.6841	inconclusive	wideband
+265.wav	real	707.4	5.178	5.41550	-0.9158	likely synthetic	wideband
+266.ogg	fake	303.9	2.67	10.71740	1.8934	inconclusive	wideband
+267.mp3	fake	316.0	2.833	7.52960	0.2044	inconclusive	wideband
+268.webm	real	299.3	1.698	4.40930	-1.4489	likely synthetic	wideband
+269.mp3	fake	653.0	4.087	10.60410	1.8334	inconclusive	wideband
+270.m4a	real	611.5	5.666	6.11570	-0.5448	inconclusive	wideband
+271.wav	real	1920.9	12.794	6.35450	-0.4182	inconclusive	wideband
+272.ogg	real	284.6	1.602	4.66610	-1.3129	likely synthetic	wideband
+273.m4a	fake	322.9	1.347	9.30690	1.1461	inconclusive	wideband
+274.ogg	real	1917.8	10.179	-0.11140	-3.8443	likely synthetic	wideband
+275.flac	fake	322.4	1.742	7.87490	0.3873	inconclusive	wideband
+276.webm	real	288.0	1.931	5.36830	-0.9408	likely synthetic	wideband
+277.ogg	fake	305.3	1.579	8.28550	0.6049	inconclusive	wideband
+278.webm	real	310.6	1.188	1.29810	-3.0974	likely synthetic	wideband
+279.wav	real	292.3	1.416	6.97670	-0.0886	inconclusive	wideband
+280.flac	real	292.1	0.557	-0.73080	-3.2589	likely synthetic	narrowband
+281.flac	real	615.8	4.574	6.05160	-0.5788	inconclusive	wideband
+282.flac	fake	947.4	7.175	13.46530	3.3494	likely genuine	wideband
+283.mp3	fake	1173.1	8.406	7.95130	0.4278	inconclusive	wideband
+284.mp3	real	627.9	4.342	2.40000	-2.5136	likely synthetic	wideband
+285.m4a	real	547.3	5.201	7.11300	-0.0164	inconclusive	wideband
+286.wav	real	304.2	2.368	2.96350	-2.2150	likely synthetic	wideband
+287.wav	fake	619.0	5.759	7.60980	0.2469	inconclusive	wideband
+288.ogg	real	293.6	2.694	5.67480	-0.7784	likely synthetic	wideband
+289.flac	real	1266.7	8.266	6.46900	-0.3576	inconclusive	wideband
+290.ogg	real	626.5	6.037	1.71190	-2.8782	likely synthetic	wideband
+291.mp3	fake	284.3	3.321	9.14850	1.0622	inconclusive	wideband
+292.wav	fake	1376.0	8.591	10.54910	1.8043	inconclusive	wideband
+293.ogg	real	280.5	3.135	-0.49220	-4.0460	likely synthetic	wideband
+294.flac	fake	283.9	2.02	7.42230	0.1475	inconclusive	wideband
+295.mp3	fake	658.2	4.574	7.76530	0.3293	inconclusive	wideband
+296.flac	real	334.6	2.879	5.00750	-1.1320	likely synthetic	wideband
+297.flac	real	284.1	2.345	0.98060	-3.2657	likely synthetic	wideband
+298.flac	real	305.8	2.02	5.64750	-0.7929	likely synthetic	wideband
+299.mp3	real	967.0	7.477	3.40090	-1.9833	likely synthetic	wideband
+300.m4a	real	313.9	0.882	0.18940	-3.6849	likely synthetic	wideband
+301.m4a	real	293.9	1.672	4.99780	-1.1371	likely synthetic	wideband
+302.flac	real	309.2	1.277	6.62440	-0.2753	inconclusive	wideband
+303.ogg	real	293.4	2.415	6.23000	-0.4842	inconclusive	wideband
+304.webm	fake	1262.4	8.339	7.52240	0.2006	inconclusive	wideband
+305.flac	real	256.0	2.577	4.02670	-1.6517	likely synthetic	wideband
+306.flac	real	676.0	4.087	-3.09780	-5.4266	likely synthetic	wideband
+307.m4a	fake	286.5	3.437	9.46880	1.2319	inconclusive	wideband
+308.wav	real	1060.1	6.873	4.59050	-1.3529	likely synthetic	wideband
+309.wav	fake	1083.1	6.362	9.82430	1.4202	inconclusive	wideband
+310.mp3	fake	556.9	5.875	10.49090	1.7735	inconclusive	wideband
+311.webm	real	647.9	5.622	3.51140	-1.0886	likely synthetic	narrowband
+312.webm	real	592.2	4.067	6.22120	-0.4889	inconclusive	wideband
+313.ogg	fake	946.2	7.755	8.10470	0.5091	inconclusive	wideband
+314.ogg	real	972.6	6.084	3.26830	-2.0535	likely synthetic	wideband
+315.wav	real	311.7	1.068	3.91390	-1.7114	likely synthetic	wideband
+316.mp3	fake	313.1	3.622	8.15840	0.5375	inconclusive	wideband
+317.mp3	real	264.9	0.859	4.33980	-1.4858	likely synthetic	wideband
+318.wav	fake	1016.7	7.059	8.47420	0.7049	inconclusive	wideband
+319.ogg	fake	612.7	4.528	8.97910	0.9724	inconclusive	wideband
+320.ogg	real	1482.3	8.15	0.58520	-3.4752	likely synthetic	wideband
+321.wav	fake	1461.0	9.32	8.35740	0.6430	inconclusive	wideband
+322.ogg	real	1099.1	7.407	1.20540	-3.1466	likely synthetic	wideband
+323.ogg	real	3698.7	18.622	-0.88220	-4.2527	likely synthetic	wideband
+324.ogg	fake	646.6	5.41	9.58520	1.2935	inconclusive	wideband
+325.ogg	real	985.8	6.618	7.07370	-0.0372	inconclusive	wideband
+326.m4a	fake	1628.0	8.638	9.33500	1.1610	inconclusive	wideband
+327.ogg	real	321.3	2.438	5.46160	-0.8914	likely synthetic	wideband
+328.ogg	real	2214.3	12.098	4.05790	-1.6352	likely synthetic	wideband
+329.flac	real	327.7	1.533	6.23600	-0.4811	inconclusive	wideband
+330.ogg	fake	1601.9	8.893	9.96540	1.4950	inconclusive	wideband
+331.ogg	fake	337.7	2.995	8.03590	0.4726	inconclusive	wideband
+332.ogg	real	329.3	3.088	2.19200	-2.6238	likely synthetic	wideband
+333.flac	real	311.4	1.533	0.46690	-2.6462	likely synthetic	narrowband
+334.wav	real	299.0	1.6	1.63340	-2.0494	likely synthetic	narrowband
+335.wav	real	962.6	7.012	0.77200	-3.3762	likely synthetic	wideband
+336.wav	real	302.1	1.324	1.60690	-2.9338	likely synthetic	wideband
+337.m4a	real	615.4	4.83	3.01830	-2.1860	likely synthetic	wideband
+338.flac	fake	1106.2	6.269	12.20540	2.6819	inconclusive	wideband
+339.mp3	real	301.1	1.37	-3.87300	-5.8374	likely synthetic	wideband
+340.mp3	real	698.6	4.591	0.37540	-3.5863	likely synthetic	wideband
+341.mp3	real	298.5	2.485	3.93520	-1.7002	likely synthetic	wideband
+342.ogg	real	271.0	2.136	4.39520	-1.4564	likely synthetic	wideband
+343.flac	real	602.2	4.365	0.94410	-3.2850	likely synthetic	wideband
+344.wav	fake	920.7	8.034	8.04170	0.4757	inconclusive	wideband
+345.m4a	real	234.5	0.929	3.71330	-0.9853	likely synthetic	narrowband
+346.flac	fake	513.5	4.412	7.41180	0.1419	inconclusive	wideband
+347.webm	real	1087.1	6.853	4.12990	-1.5970	likely synthetic	wideband
+348.ogg	real	284.7	1.811	6.64270	-0.2656	inconclusive	wideband
+349.flac	fake	585.0	4.11	11.03090	2.0596	inconclusive	wideband
+350.mp3	real	284.8	3.628	5.23390	-1.0120	likely synthetic	wideband
+351.webm	real	308.1	1.73	3.78960	-1.7773	likely synthetic	wideband
+352.wav	real	4069.6	22.129	4.22560	-1.5463	likely synthetic	wideband
+353.mp3	real	1059.6	6.107	6.61160	-0.2820	inconclusive	wideband
+354.m4a	real	1388.6	8.406	5.44780	-0.8987	likely synthetic	wideband
+355.m4a	real	280.2	1.625	-4.93520	-6.4002	likely synthetic	wideband
+356.webm	real	333.6	1.629	5.33400	-0.9590	likely synthetic	wideband
+357.m4a	fake	979.8	7.523	10.33600	1.6914	inconclusive	wideband
+358.wav	real	274.4	1.811	-0.25900	-3.9225	likely synthetic	wideband
+359.mp3	real	1350.4	8.452	5.07980	-1.0937	likely synthetic	wideband
+360.m4a	real	252.7	0.65	-3.08990	-5.4224	likely synthetic	wideband
+361.webm	real	271.8	2.906	7.09570	-0.0255	inconclusive	wideband
+362.ogg	real	274.9	0.382	-3.91350	-5.8588	likely synthetic	wideband
+363.m4a	real	288.4	3.251	5.12100	-1.0718	likely synthetic	wideband
+364.mp3	real	280.2	1.765	6.43860	-0.3737	inconclusive	wideband
+365.flac	real	275.0	0.72	5.04730	-0.3029	inconclusive	narrowband
+366.ogg	real	283.4	2.717	5.56840	-0.8348	likely synthetic	wideband
+367.flac	real	1673.8	10.588	5.44160	-0.9020	likely synthetic	wideband
+368.wav	fake	1023.7	7.187	11.81410	2.4745	inconclusive	wideband
+369.m4a	real	334.3	1.254	3.43100	-1.9673	likely synthetic	wideband
+370.webm	real	286.6	1.814	2.76040	-2.3226	likely synthetic	wideband
+371.ogg	real	1139.6	7.895	4.36570	-1.4720	likely synthetic	wideband
+372.ogg	fake	653.4	5.689	8.78870	0.8715	inconclusive	wideband
+373.wav	real	689.6	4.11	0.99700	-3.2570	likely synthetic	wideband
+374.m4a	real	1303.8	8.87	0.81320	-3.3544	likely synthetic	wideband
+375.m4a	real	306.5	3.529	5.29260	-0.9809	likely synthetic	wideband
+376.mp3	fake	696.0	6.014	10.99570	2.0409	inconclusive	wideband
+377.ogg	fake	985.8	7.082	13.15130	3.1831	likely genuine	wideband
+378.flac	real	309.4	2.856	0.67780	-3.4261	likely synthetic	wideband
+379.mp3	fake	278.3	1.718	9.39400	1.1922	inconclusive	wideband
+380.webm	fake	1045.8	7.341	9.64270	1.3240	inconclusive	wideband
+381.ogg	real	1703.2	10.983	5.38550	-0.9317	likely synthetic	wideband
+382.wav	fake	2149.2	13.003	10.53410	1.7963	inconclusive	wideband
+383.m4a	real	1507.1	8.266	1.62060	-2.9265	likely synthetic	wideband
+384.mp3	fake	1330.2	8.173	11.95820	2.5509	inconclusive	wideband
+385.flac	fake	878.7	7.198	8.94630	0.9550	inconclusive	wideband
+386.m4a	real	1385.1	8.173	3.25260	-2.0618	likely synthetic	wideband
+387.m4a	real	3502.0	18.622	6.63500	-0.2696	inconclusive	wideband
+388.m4a	real	308.6	2.926	-0.15780	-3.8689	likely synthetic	wideband
+389.flac	real	1544.0	10.032	-1.33590	-4.4931	likely synthetic	wideband
+390.webm	real	666.9	5.855	2.76900	-2.3181	likely synthetic	wideband
+391.flac	fake	340.6	1.858	7.55760	0.2192	inconclusive	wideband
+392.ogg	fake	695.5	5.317	8.35990	0.6443	inconclusive	wideband
+393.m4a	real	599.0	5.062	4.75040	-1.2682	likely synthetic	wideband
+394.mp3	fake	296.7	3.483	9.43190	1.2123	inconclusive	wideband
+395.mp3	real	239.0	2.415	-0.34110	-3.9660	likely synthetic	wideband
+396.ogg	fake	1058.4	6.478	9.62820	1.3163	inconclusive	wideband
+397.mp3	fake	283.5	2.554	8.64860	0.7973	inconclusive	wideband
+398.flac	fake	2106.7	12.724	8.21050	0.5651	inconclusive	wideband
+399.webm	fake	632.6	4.903	8.04730	0.4787	inconclusive	wideband
+400.m4a	real	651.0	4.551	5.35050	-0.9502	likely synthetic	wideband
+401.webm	real	659.0	5.944	3.28920	-2.0424	likely synthetic	wideband
+402.wav	fake	878.1	7.988	12.08520	2.6182	inconclusive	wideband
+403.m4a	fake	315.8	2.601	8.16870	0.5430	inconclusive	wideband
+404.flac	fake	281.6	3.994	9.01190	0.9898	inconclusive	wideband
+405.webm	real	933.7	6.18	5.12840	-1.0679	likely synthetic	wideband
+406.mp3	real	302.4	1.509	4.41640	-1.4452	likely synthetic	wideband
+407.ogg	real	560.8	4.68	0.11420	-3.7247	likely synthetic	wideband
+408.ogg	fake	1012.3	7.57	11.41910	2.2652	inconclusive	wideband
+409.ogg	real	297.7	1.068	7.05670	-0.0462	inconclusive	wideband
+410.wav	real	979.0	7.755	6.85400	-0.1536	inconclusive	wideband
+411.m4a	real	620.7	5.248	5.01000	-1.1307	likely synthetic	wideband
+412.flac	real	607.4	5.327	0.47330	-3.5345	likely synthetic	wideband
+413.flac	real	245.6	2.183	4.13040	-1.5967	likely synthetic	wideband
+414.ogg	real	265.7	3.022	4.81310	-1.2350	likely synthetic	wideband
+415.wav	fake	268.7	1.347	8.72670	0.8387	inconclusive	wideband
+416.webm	real	248.4	1.977	-2.45270	-5.0848	likely synthetic	wideband
+417.ogg	real	317.8	2.377	-0.56150	-4.0828	likely synthetic	wideband
+418.m4a	real	628.9	4.923	5.68520	-0.7729	likely synthetic	wideband
+419.ogg	real	321.6	3.738	5.56400	-0.8371	likely synthetic	wideband
+420.mp3	fake	302.8	3.785	8.08190	0.4970	inconclusive	wideband
+421.wav	real	292.6	1.347	3.71810	-1.8152	likely synthetic	wideband
+422.wav	real	302.9	0.348	6.49330	-0.3447	inconclusive	wideband
+423.ogg	real	282.3	1.974	-0.51100	-4.0560	likely synthetic	wideband
+424.m4a	fake	971.1	6.548	9.44700	1.2203	inconclusive	wideband
+425.flac	real	320.7	2.763	6.07350	-0.5672	inconclusive	wideband
+426.mp3	real	1075.4	7.895	1.53880	-2.9699	likely synthetic	wideband
+427.wav	real	262.6	1.324	6.02230	-0.5943	inconclusive	wideband
+428.ogg	fake	667.6	4.528	7.67650	0.2822	inconclusive	wideband
+429.wav	real	274.9	2.113	7.01440	-0.0686	inconclusive	wideband
+430.flac	fake	286.9	2.136	9.67400	1.3406	inconclusive	wideband
+431.mp3	fake	602.8	5.828	9.11480	1.0443	inconclusive	wideband
+432.webm	fake	279.3	3.858	7.24350	0.0528	inconclusive	wideband
+433.ogg	real	342.0	1.834	-1.09830	-4.3672	likely synthetic	wideband
+434.mp3	real	963.2	6.595	4.82350	-1.2295	likely synthetic	wideband
+435.flac	real	1638.5	10.379	0.76350	-3.3807	likely synthetic	wideband
+436.wav	fake	2586.7	15.534	7.91200	0.4070	inconclusive	wideband
+437.ogg	real	302.0	2.067	5.53950	-0.8501	likely synthetic	wideband
+438.flac	fake	1365.7	8.499	9.96310	1.4938	inconclusive	wideband
+439.webm	real	1019.7	7.968	0.15020	-3.7057	likely synthetic	wideband
+440.m4a	real	1363.4	8.963	2.90310	-2.2470	likely synthetic	wideband
+441.mp3	fake	588.5	4.11	8.22570	0.5732	inconclusive	wideband
+442.webm	fake	1786.6	11.706	8.09770	0.5054	inconclusive	wideband
+443.m4a	real	309.7	1.022	0.32000	-3.6157	likely synthetic	wideband
+444.mp3	real	267.9	1.579	2.44750	-2.4884	likely synthetic	wideband
+445.mp3	fake	1366.9	8.986	8.97120	0.9682	inconclusive	wideband
+446.wav	fake	1315.7	9.961	10.98080	2.0330	inconclusive	wideband
+447.flac	fake	1391.4	8.824	8.33900	0.6332	inconclusive	wideband
+448.wav	fake	986.2	7.616	9.65540	1.3307	inconclusive	wideband
+449.wav	fake	287.1	0.952	7.24380	0.0529	inconclusive	wideband
+450.ogg	real	306.3	2.856	-0.78400	-4.2007	likely synthetic	wideband
+451.wav	fake	256.5	2.09	7.81940	0.3579	inconclusive	wideband
+452.webm	fake	566.5	4.996	8.90130	0.9311	inconclusive	wideband
+453.flac	real	279.9	1.904	3.76940	-1.7880	likely synthetic	wideband
+454.wav	fake	1281.9	9.776	11.10030	2.0964	inconclusive	wideband
+455.flac	real	268.8	1.577	1.15970	-3.1708	likely synthetic	wideband
+456.mp3	real	258.1	1.904	5.03790	-1.1159	likely synthetic	wideband
+457.webm	real	248.8	3.184	1.03220	-3.2383	likely synthetic	wideband
+458.flac	real	2701.6	17.554	5.06700	-1.1005	likely synthetic	wideband
+459.ogg	real	716.7	5.526	3.49730	-1.9321	likely synthetic	wideband
+460.webm	real	292.1	3.765	4.03680	-1.6463	likely synthetic	wideband
+461.ogg	real	1039.7	7.129	3.82220	-1.7600	likely synthetic	wideband
+462.ogg	real	326.1	1.022	3.81050	-1.7662	likely synthetic	wideband
+463.webm	fake	590.2	4.322	7.76580	0.3295	inconclusive	wideband
+464.ogg	real	604.8	5.434	4.81630	-1.2333	likely synthetic	wideband
+465.flac	real	270.2	0.697	2.08900	-1.8163	likely synthetic	narrowband
+466.wav	real	928.2	7.291	4.42750	-1.4393	likely synthetic	wideband
+467.flac	fake	298.2	2.786	9.41240	1.2020	inconclusive	wideband
+468.m4a	fake	578.8	5.294	7.83790	0.3677	inconclusive	wideband
+469.webm	fake	1111.3	9.663	7.97100	0.4382	inconclusive	wideband
+470.mp3	fake	315.1	3.019	10.12420	1.5791	inconclusive	wideband
+471.mp3	real	270.9	2.392	6.29510	-0.4497	inconclusive	wideband
+472.ogg	fake	265.6	3.669	9.52500	1.2616	inconclusive	wideband
+473.mp3	fake	925.0	7.779	11.17210	2.1344	inconclusive	wideband
+474.flac	real	610.3	4.946	5.43030	-0.9079	likely synthetic	wideband
+475.flac	real	2705.0	17.16	3.40930	-1.9788	likely synthetic	wideband
+476.flac	fake	576.0	4.899	7.55670	0.2187	inconclusive	wideband
+477.m4a	real	266.6	1.95	5.63760	-0.7981	likely synthetic	wideband
+478.webm	real	1393.4	8.479	2.47500	-2.4738	likely synthetic	wideband
+479.m4a	fake	877.2	6.827	8.88300	0.9215	inconclusive	wideband
+480.flac	real	611.7	4.412	3.20220	-2.0885	likely synthetic	wideband
+481.wav	real	625.9	5.178	1.67190	-2.8994	likely synthetic	wideband
+482.webm	real	302.6	1.28	5.21680	-1.0211	likely synthetic	wideband
+483.m4a	real	296.2	1.208	5.82940	-0.6965	likely synthetic	wideband
+484.webm	real	932.9	6.249	6.33130	-0.4306	inconclusive	wideband
+485.ogg	real	703.3	5.41	4.41330	-1.4468	likely synthetic	wideband
+486.m4a	real	1068.8	7.198	5.16500	-1.0485	likely synthetic	wideband
+487.m4a	fake	1184.8	9.613	10.01180	1.5196	inconclusive	wideband
+488.flac	real	594.2	5.41	1.79540	-2.8339	likely synthetic	wideband
+489.mp3	real	618.4	4.244	-1.03810	-4.3353	likely synthetic	wideband
+490.mp3	fake	296.7	2.043	7.19900	0.0292	inconclusive	wideband
+491.mp3	real	313.5	2.485	5.20910	-1.0252	likely synthetic	wideband
+492.flac	fake	310.4	2.368	8.15220	0.5343	inconclusive	wideband
+493.wav	real	270.3	2.624	-0.56780	-4.0861	likely synthetic	wideband
+494.m4a	real	287.1	1.486	4.21160	-1.5537	likely synthetic	wideband
+495.flac	fake	855.6	7.221	9.52060	1.2593	inconclusive	wideband
+496.webm	real	287.1	2.093	5.12910	-1.0676	likely synthetic	wideband
+497.webm	real	304.3	2.674	6.32450	-0.4342	inconclusive	wideband
+498.mp3	real	335.0	2.159	4.55150	-1.3736	likely synthetic	wideband
+499.webm	real	354.9	2.537	4.03900	-0.8187	inconclusive	narrowband
+500.m4a	real	1400.1	8.22	2.96840	-2.2124	likely synthetic	wideband
+501.webm	fake	1394.1	8.293	8.85440	0.9063	inconclusive	wideband
+502.flac	fake	317.9	1.834	8.34230	0.6350	inconclusive	wideband
+503.webm	fake	253.1	2.604	7.50070	0.1891	inconclusive	wideband
+504.mp3	real	2294.6	12.678	5.54020	-0.8497	likely synthetic	wideband
+505.mp3	fake	1208.0	7.454	8.01590	0.4620	inconclusive	wideband
+506.m4a	real	288.9	3.529	6.67480	-0.2486	inconclusive	wideband
+507.wav	fake	285.4	1.788	7.88400	1.1484	inconclusive	narrowband
+508.flac	fake	990.1	7.012	11.40330	2.2569	inconclusive	wideband
+509.flac	real	945.4	6.177	2.76670	-2.3193	likely synthetic	wideband
+510.mp3	real	310.5	1.138	1.86380	-2.7977	likely synthetic	wideband
+511.wav	fake	1298.6	9.567	11.24780	2.1745	inconclusive	wideband
+512.m4a	real	612.4	5.619	-2.78710	-5.2620	likely synthetic	wideband
+513.m4a	fake	571.2	4.69	8.21970	0.5700	inconclusive	wideband
+514.wav	fake	294.7	3.831	8.95840	0.9614	inconclusive	wideband
+515.wav	fake	2341.6	14.814	8.82880	0.8928	inconclusive	wideband
+516.mp3	fake	312.3	3.228	8.61610	0.7801	inconclusive	wideband
+517.ogg	real	272.2	1.161	3.12440	-2.1298	likely synthetic	wideband
+518.wav	real	1088.4	6.503	5.90830	-0.6547	likely synthetic	wideband
+519.m4a	real	238.3	1.44	4.66430	-1.3138	likely synthetic	wideband
+520.ogg	real	294.0	2.007	2.79330	-2.3052	likely synthetic	wideband
+521.mp3	real	916.6	6.966	4.53470	-0.5651	inconclusive	narrowband
+522.webm	fake	676.6	4.856	8.98860	0.9774	inconclusive	wideband
+523.wav	real	238.2	2.74	1.37810	-3.0550	likely synthetic	wideband
+524.m4a	real	576.2	4.737	6.13570	-0.5342	inconclusive	wideband
+525.flac	fake	1319.0	8.847	8.77500	0.8642	inconclusive	wideband
+526.flac	fake	977.2	7.43	7.98400	0.4451	inconclusive	wideband
+527.webm	fake	601.7	4.113	8.64020	0.7928	inconclusive	wideband
+528.m4a	fake	292.2	2.508	12.11870	2.6359	inconclusive	wideband
+529.ogg	real	314.6	3.297	5.07510	-1.0962	likely synthetic	wideband
+530.ogg	real	309.7	2.879	2.81640	-1.4442	likely synthetic	narrowband
+531.mp3	fake	282.4	1.254	6.15490	0.2638	inconclusive	narrowband
+532.flac	fake	593.7	5.712	10.95270	2.0181	inconclusive	wideband
+533.m4a	fake	1600.6	8.963	10.19870	2.3326	likely genuine	narrowband
+534.m4a	real	313.8	1.579	2.21030	-2.6141	likely synthetic	wideband
+535.flac	real	1004.0	6.78	6.80650	-0.1788	inconclusive	wideband
+536.ogg	real	1767.7	11.726	5.93190	-0.6422	likely synthetic	wideband
+537.mp3	fake	1071.0	7.523	11.85820	2.4979	inconclusive	wideband
+538.webm	fake	1004.5	6.714	7.33750	0.1026	inconclusive	wideband
+539.m4a	fake	747.4	4.783	8.24070	0.5812	inconclusive	wideband
+540.ogg	real	1630.0	8.847	6.82810	-0.1674	inconclusive	wideband
+541.ogg	real	636.2	4.644	3.19430	-2.0927	likely synthetic	wideband
+542.ogg	real	311.3	2.183	3.41140	-1.9777	likely synthetic	wideband
+543.flac	fake	1111.5	7.454	10.44200	1.7475	inconclusive	wideband
+544.mp3	real	250.6	2.322	6.48070	-0.3514	inconclusive	wideband
+545.ogg	real	285.5	1.254	1.74540	-2.8604	likely synthetic	wideband
+546.webm	real	271.3	1.513	2.13030	-2.6565	likely synthetic	wideband
+547.ogg	real	319.6	1.416	3.16980	-2.1057	likely synthetic	wideband
+548.ogg	real	339.6	1.974	2.05750	-2.6951	likely synthetic	wideband
+549.flac	real	587.1	5.643	4.86810	-1.2058	likely synthetic	wideband
+550.m4a	real	369.8	1.672	-0.66950	-4.1400	likely synthetic	wideband
+551.wav	real	347.1	1.509	5.20430	-1.0277	likely synthetic	wideband
+552.wav	real	280.3	1.904	2.88660	-2.2558	likely synthetic	wideband
+553.ogg	real	1045.0	8.004	3.16220	-2.1097	likely synthetic	wideband
+554.flac	real	978.6	7.184	-2.58580	-5.1553	likely synthetic	wideband
+555.webm	real	266.6	1.211	3.73760	-1.8049	likely synthetic	wideband
+556.wav	real	617.0	4.226	2.86190	-2.2689	likely synthetic	wideband
+557.webm	real	287.8	2.697	3.86020	-1.7399	likely synthetic	wideband
+558.wav	fake	935.8	6.734	9.94500	1.4842	inconclusive	wideband
+559.webm	real	263.0	1.443	5.18890	-1.0359	likely synthetic	wideband
+560.m4a	real	237.8	3.483	6.95710	-0.0990	inconclusive	wideband
+561.ogg	real	4093.1	23.383	4.75830	-1.2640	likely synthetic	wideband
+562.ogg	fake	737.2	4.853	12.32490	2.7452	likely genuine	wideband
+563.wav	fake	277.8	3.042	9.03660	1.0029	inconclusive	wideband
+564.ogg	real	271.6	0.302	-0.39460	-3.9943	likely synthetic	wideband
+565.m4a	real	284.3	1.718	6.74660	-0.2105	inconclusive	wideband
+566.ogg	real	927.7	7.802	2.31860	-2.5567	likely synthetic	wideband
+567.wav	real	266.6	0.906	0.78030	-3.3718	likely synthetic	wideband
+568.mp3	real	602.1	5.735	4.55300	-1.3728	likely synthetic	wideband
+569.flac	fake	659.3	5.271	8.23230	0.5767	inconclusive	wideband
+570.webm	fake	1035.7	6.249	11.89980	2.5199	inconclusive	wideband
+571.m4a	real	874.5	6.548	3.67660	-1.8372	likely synthetic	wideband
+572.wav	fake	1278.3	9.567	11.28930	2.1965	inconclusive	wideband
+573.flac	fake	277.8	1.931	11.15570	2.1257	inconclusive	wideband
+574.flac	real	282.5	2.252	4.44180	-1.4317	likely synthetic	wideband
+575.m4a	fake	716.0	4.783	7.35400	0.1114	inconclusive	wideband
+576.ogg	real	1016.6	6.455	5.86660	-0.6768	likely synthetic	wideband
+577.webm	fake	280.8	2.999	8.46500	0.7000	inconclusive	wideband
+578.mp3	fake	639.3	6.037	12.89930	3.0495	likely genuine	wideband
+579.webm	real	258.2	1.884	4.19120	-1.5645	likely synthetic	wideband
+580.mp3	real	285.9	1.625	3.89360	-1.7222	likely synthetic	wideband
+581.flac	fake	670.6	5.677	8.94520	0.9544	inconclusive	wideband
+582.wav	real	281.9	2.392	6.60030	-0.2880	inconclusive	wideband
+583.flac	fake	974.5	7.663	11.39320	2.2515	inconclusive	wideband
+584.webm	real	625.8	5.692	7.03010	-0.0603	inconclusive	wideband
+585.ogg	real	318.1	2.392	3.91500	-1.7109	likely synthetic	wideband
+586.webm	fake	732.5	4.508	9.80490	1.4100	inconclusive	wideband
+587.m4a	fake	611.7	4.923	7.97560	0.4407	inconclusive	wideband
+588.ogg	real	510.8	5.178	6.47490	-0.3545	inconclusive	wideband
+589.wav	fake	507.0	6.014	10.66850	1.8675	inconclusive	wideband
+590.flac	real	245.6	4.017	6.24440	-0.4766	inconclusive	wideband
+591.mp3	real	1978.4	11.494	6.69310	-0.2389	inconclusive	wideband
+592.mp3	real	269.3	2.601	6.99860	-0.0770	inconclusive	wideband
+593.webm	real	312.6	1.652	1.59720	-2.9390	likely synthetic	wideband
+594.mp3	fake	565.0	4.528	10.58820	1.8250	inconclusive	wideband
+595.webm	real	305.4	1.698	6.19640	-0.5020	inconclusive	wideband
+596.mp3	fake	1002.6	7.988	9.10690	1.0401	inconclusive	wideband
+597.wav	fake	309.0	1.556	9.44540	1.2195	inconclusive	wideband
+598.m4a	fake	657.5	4.551	9.17860	1.0781	inconclusive	wideband
+599.m4a	fake	632.8	4.505	10.52840	1.7933	inconclusive	wideband
+600.wav	fake	718.6	4.714	9.30220	1.1436	inconclusive	wideband
+601.webm	fake	1127.8	6.366	9.12690	1.0507	inconclusive	wideband
+602.wav	real	257.2	1.509	4.15500	-1.5837	likely synthetic	wideband
+603.webm	real	304.7	0.955	4.17290	-1.5742	likely synthetic	wideband
+604.flac	fake	1250.0	8.313	12.66080	2.9232	likely genuine	wideband
+605.mp3	fake	693.9	4.296	9.45030	1.2221	inconclusive	wideband
+606.flac	fake	362.1	2.531	9.11010	1.0418	inconclusive	wideband
+607.m4a	real	390.9	2.461	1.14090	-3.1807	likely synthetic	wideband
+608.m4a	real	742.9	5.666	5.10670	-1.0794	likely synthetic	wideband
+609.flac	fake	615.8	4.598	12.93620	3.0691	likely genuine	wideband
+610.wav	real	636.5	4.155	4.03540	-1.6471	likely synthetic	wideband
+611.wav	fake	648.1	5.712	10.37440	1.7117	inconclusive	wideband
+612.ogg	fake	1374.5	8.359	7.69440	0.2917	inconclusive	wideband
+613.mp3	real	566.4	4.644	5.82130	-0.7008	likely synthetic	wideband
+614.wav	fake	298.9	2.485	8.72370	0.8371	inconclusive	wideband
+615.flac	fake	644.0	4.133	7.38440	0.1274	inconclusive	wideband
+616.flac	fake	276.3	2.554	10.16130	1.5988	inconclusive	wideband
+617.ogg	fake	316.6	1.231	8.45270	0.6935	inconclusive	wideband
+618.flac	fake	250.4	0.882	7.90440	0.4030	inconclusive	wideband
+619.ogg	fake	311.9	3.622	8.77310	0.8632	inconclusive	wideband
+620.mp3	fake	335.3	2.926	9.21420	1.0970	inconclusive	wideband
+621.wav	real	1350.4	8.475	3.59780	-1.8789	likely synthetic	wideband
+622.mp3	real	270.1	2.183	1.70940	-2.8795	likely synthetic	wideband
+623.m4a	fake	952.9	7.198	8.65650	0.8015	inconclusive	wideband
+624.wav	fake	652.5	5.596	8.94040	0.9519	inconclusive	wideband
+625.m4a	real	285.7	1.533	7.02390	-0.0636	inconclusive	wideband
+626.flac	real	1411.8	8.591	5.51320	-0.8640	likely synthetic	wideband
+627.mp3	fake	1110.0	7.291	9.04810	1.0090	inconclusive	wideband
+628.wav	real	289.3	1.208	6.49160	-0.3456	inconclusive	wideband
+629.webm	fake	2235.7	12.844	10.24780	1.6446	inconclusive	wideband
+630.webm	fake	287.0	1.768	8.80380	0.8795	inconclusive	wideband
+631.webm	real	315.4	1.211	-2.41340	-5.0640	likely synthetic	wideband
+632.ogg	real	1770.1	10.472	7.08630	-0.0305	inconclusive	wideband
+633.wav	fake	656.6	5.851	7.35860	0.1138	inconclusive	wideband
+634.flac	real	635.2	4.783	6.75980	-0.2035	inconclusive	wideband
+635.ogg	real	610.0	4.805	-2.52440	-5.1228	likely synthetic	wideband
+636.ogg	fake	228.2	2.694	8.16450	0.5408	inconclusive	wideband
+637.webm	real	1877.9	13.308	0.36340	-3.5927	likely synthetic	wideband
+638.ogg	real	278.7	2.926	1.54400	-2.9671	likely synthetic	wideband
+639.flac	fake	564.9	6.014	10.89020	1.9850	inconclusive	wideband
+640.m4a	fake	274.1	2.879	8.69730	0.8231	inconclusive	wideband
+641.m4a	real	277.9	2.601	3.67040	-1.8405	likely synthetic	wideband
+642.webm	real	1034.2	7.643	5.57860	-0.8294	likely synthetic	wideband
+643.ogg	real	952.1	6.687	5.76630	-0.7299	likely synthetic	wideband
+644.wav	real	281.4	2.322	6.02810	-0.5912	inconclusive	wideband
+645.webm	real	1360.9	8.513	5.31950	-0.9667	likely synthetic	wideband
+646.m4a	real	1159.7	8.452	5.67150	-0.7801	likely synthetic	wideband
+647.webm	real	1178.7	6.876	6.54010	-0.3199	inconclusive	wideband
+648.wav	real	1054.5	6.153	6.66960	-0.2513	inconclusive	wideband
+649.ogg	real	325.9	1.927	3.39150	-1.9882	likely synthetic	wideband
+650.webm	real	324.1	2.465	5.22410	-1.0172	likely synthetic	wideband
+651.wav	fake	1500.1	8.104	9.84880	1.4332	inconclusive	wideband
+652.flac	real	607.3	4.899	4.58790	-1.3543	likely synthetic	wideband
+653.webm	real	310.6	2.325	-1.21060	-4.4267	likely synthetic	wideband
+654.ogg	real	1347.0	8.452	7.04140	-0.0543	inconclusive	wideband
+655.ogg	fake	610.9	5.387	10.92920	2.0057	inconclusive	wideband
+656.m4a	real	315.7	0.697	-2.48700	-5.1030	likely synthetic	wideband
+657.ogg	real	600.4	4.582	-0.65230	-4.1309	likely synthetic	wideband
+658.flac	fake	288.9	1.997	8.47880	0.7073	inconclusive	wideband
+659.webm	real	657.3	4.067	4.60440	-1.3456	likely synthetic	wideband
+660.wav	real	277.0	3.831	0.21950	-3.6689	likely synthetic	wideband
+661.ogg	real	331.1	1.138	3.70380	-1.8228	likely synthetic	wideband
+662.m4a	fake	298.7	2.508	7.60800	0.2459	inconclusive	wideband
+663.ogg	real	270.3	2.252	6.42980	-0.3784	inconclusive	wideband
+664.m4a	fake	1246.3	9.613	11.10210	2.0973	inconclusive	wideband
+665.m4a	real	298.0	3.715	1.51890	-2.9804	likely synthetic	wideband
+666.wav	real	599.8	5.851	2.21120	-2.6136	likely synthetic	wideband
+667.mp3	real	317.3	1.161	3.02420	-2.1829	likely synthetic	wideband
+668.wav	real	594.0	4.156	5.45520	-0.8947	likely synthetic	wideband
+669.wav	real	273.2	2.763	5.62540	-0.8046	likely synthetic	wideband
+670.ogg	real	586.6	5.991	-0.14260	-3.8608	likely synthetic	wideband
+671.ogg	fake	1326.5	8.475	9.22330	1.1018	inconclusive	wideband
+672.m4a	real	688.9	4.923	6.18280	-0.5093	inconclusive	wideband
+673.mp3	fake	1333.9	8.754	10.75240	1.9120	inconclusive	wideband
+674.mp3	real	350.1	2.392	4.62550	-1.3344	likely synthetic	wideband
+675.flac	fake	336.0	2.043	12.18830	2.6728	inconclusive	wideband
+676.ogg	real	609.0	5.48	1.69200	-2.8888	likely synthetic	wideband
+677.flac	fake	601.8	5.016	10.63040	1.8474	inconclusive	wideband
+678.flac	fake	1229.8	8.545	10.26990	1.6564	inconclusive	wideband
+679.ogg	real	292.6	3.483	5.41390	-0.9167	likely synthetic	wideband
+680.ogg	real	653.8	5.561	1.64340	-2.9145	likely synthetic	wideband
+681.flac	real	283.5	0.999	0.46140	-3.5408	likely synthetic	wideband
+682.m4a	real	1774.7	11.517	-2.33040	-5.0200	likely synthetic	wideband
+683.webm	real	289.8	0.398	-2.74480	-5.2396	likely synthetic	wideband
+684.flac	fake	1007.1	6.142	9.14690	1.0613	inconclusive	wideband
+685.flac	fake	282.0	3.529	8.20280	0.5611	inconclusive	wideband
+686.ogg	fake	534.2	5.48	8.93940	0.9513	inconclusive	wideband
+687.m4a	fake	1430.7	9.706	8.67230	0.8099	inconclusive	wideband
+688.wav	fake	609.5	4.319	7.54610	0.2131	inconclusive	wideband
+689.m4a	real	575.5	4.644	2.61550	-2.3994	likely synthetic	wideband
+690.wav	fake	308.5	3.878	8.65500	0.8007	inconclusive	wideband
+691.webm	fake	265.3	3.347	8.80140	0.8782	inconclusive	wideband
+692.webm	fake	317.2	2.836	8.10620	0.5099	inconclusive	wideband
+693.ogg	fake	581.4	5.968	7.74810	0.3202	inconclusive	wideband
+694.webm	real	300.9	3.115	3.99180	-1.6702	likely synthetic	wideband
+695.m4a	fake	1364.8	8.591	7.25440	0.0585	inconclusive	wideband
+696.wav	real	1793.7	10.658	-2.07110	-4.8826	likely synthetic	wideband
+697.mp3	fake	577.9	5.851	7.98470	0.4455	inconclusive	wideband
+698.m4a	real	640.1	5.573	4.32590	-1.4931	likely synthetic	wideband
+699.flac	fake	341.2	3.158	7.59490	0.2390	inconclusive	wideband
+700.mp3	real	3263.5	18.437	0.03110	-3.7688	likely synthetic	wideband
+701.mp3	real	1818.5	11.099	6.34740	-0.4220	inconclusive	wideband
+702.m4a	real	255.3	2.322	-1.33360	-4.4919	likely synthetic	wideband
+703.wav	real	296.4	1.115	-1.09790	-4.3670	likely synthetic	wideband
+704.webm	fake	336.0	2.906	7.68760	0.2881	inconclusive	wideband
+705.m4a	real	694.9	5.666	1.58110	-2.9475	likely synthetic	wideband
+706.flac	real	261.4	0.395	4.49630	-1.4028	likely synthetic	wideband
+707.webm	real	1048.1	6.784	4.93420	-1.1708	likely synthetic	wideband
+708.webm	real	1029.4	6.644	2.76160	-2.3220	likely synthetic	wideband
+709.flac	real	235.9	0.766	4.33460	-1.4885	likely synthetic	wideband
+710.webm	real	278.8	1.489	2.47160	-2.4756	likely synthetic	wideband
+711.webm	real	335.7	1.118	6.73190	-0.2183	inconclusive	wideband
+712.mp3	real	1473.6	8.327	-0.21160	-3.8973	likely synthetic	wideband
+713.flac	real	329.5	2.81	4.49840	-1.4017	likely synthetic	wideband
+714.wav	fake	1155.2	7.872	9.41830	1.2051	inconclusive	wideband
+715.ogg	fake	1133.1	6.966	14.62520	3.9640	likely genuine	wideband
+716.m4a	fake	303.4	3.576	11.99710	2.5715	inconclusive	wideband
+717.webm	fake	714.8	5.971	11.99490	2.5703	inconclusive	wideband
+718.webm	real	305.6	1.429	2.18510	-2.6275	likely synthetic	wideband
+719.wav	real	307.4	0.952	1.95740	-2.7481	likely synthetic	wideband
+720.mp3	real	315.7	3.158	0.81300	-3.3545	likely synthetic	wideband
+721.webm	real	272.6	2.047	6.64290	-0.2655	inconclusive	wideband
+722.m4a	real	719.2	4.783	3.54440	-1.9072	likely synthetic	wideband
+723.webm	real	284.2	1.907	4.81500	-1.2340	likely synthetic	wideband
+724.webm	real	1805.0	10.499	6.41670	-0.3853	inconclusive	wideband
+725.wav	real	297.3	1.416	4.11220	-1.6064	likely synthetic	wideband
+726.ogg	fake	1297.1	9.102	9.40370	1.1974	inconclusive	wideband
+727.flac	real	302.9	2.438	5.91480	-0.6512	likely synthetic	wideband
+728.wav	real	1524.9	10.008	6.42610	-0.3803	inconclusive	wideband
+729.ogg	fake	304.5	1.509	8.47280	0.7041	inconclusive	wideband
+730.flac	fake	277.5	1.602	8.01720	0.4627	inconclusive	wideband
+731.ogg	real	309.5	1.091	3.73840	-1.8044	likely synthetic	wideband
+732.flac	real	284.8	2.461	4.80080	-1.2415	likely synthetic	wideband
+733.mp3	real	272.8	3.321	1.69980	-2.8846	likely synthetic	wideband
+734.wav	real	292.2	3.576	4.08470	-1.6209	likely synthetic	wideband
+735.flac	real	261.7	0.667	-2.35530	-5.0332	likely synthetic	wideband
+736.m4a	real	289.6	1.765	4.58170	-1.3576	likely synthetic	wideband
+737.webm	real	1370.5	8.339	3.86350	-1.7381	likely synthetic	wideband
+738.webm	real	281.1	2.937	6.53920	-0.3204	inconclusive	wideband
+739.wav	real	1676.1	11.177	1.83710	-2.8118	likely synthetic	wideband
+740.flac	real	1461.7	8.243	4.48460	-1.4091	likely synthetic	wideband
+741.wav	fake	474.6	4.888	7.65140	0.2689	inconclusive	wideband
+742.flac	fake	1376.9	8.29	12.68550	2.9363	likely genuine	wideband
+743.mp3	real	1038.0	7.082	5.12290	-1.0708	likely synthetic	wideband
+744.mp3	fake	299.8	3.483	11.38680	2.2481	inconclusive	wideband
+745.mp3	real	305.4	1.718	0.27040	-3.6420	likely synthetic	wideband
+746.ogg	real	287.5	1.115	5.86570	-0.6773	likely synthetic	wideband
+747.webm	real	1402.4	8.087	1.75320	-2.8563	likely synthetic	wideband
+748.wav	fake	1604.5	10.844	9.70180	1.3553	inconclusive	wideband
+749.wav	fake	300.6	3.529	10.93390	2.0082	inconclusive	wideband
+750.webm	real	1036.2	6.574	4.74380	-1.2717	likely synthetic	wideband
+751.webm	fake	300.4	1.559	7.63310	0.2592	inconclusive	wideband
+752.webm	real	301.2	1.025	6.56290	-0.3078	inconclusive	wideband
+753.ogg	real	283.6	0.639	3.69420	-0.9951	likely synthetic	narrowband
+754.ogg	real	323.8	2.647	0.94620	-3.2839	likely synthetic	wideband
+755.m4a	real	268.0	1.95	2.48160	-2.4704	likely synthetic	wideband
+756.webm	real	786.8	4.067	2.80040	-2.3014	likely synthetic	wideband
+757.ogg	real	370.8	1.927	5.01830	-1.1263	likely synthetic	wideband
+758.m4a	real	2562.3	14.396	6.47750	-0.3531	inconclusive	wideband
+759.m4a	real	293.0	0.929	2.38220	-1.6663	likely synthetic	narrowband
+760.webm	real	1081.2	7.596	7.07630	-0.0358	inconclusive	wideband
+761.wav	fake	1967.5	8.568	8.54190	0.7408	inconclusive	wideband
+762.webm	fake	1168.3	6.458	12.76670	2.9793	likely genuine	wideband
+763.webm	real	953.7	7.201	-0.53020	-4.0662	likely synthetic	wideband
+764.mp3	real	689.1	4.621	1.02670	-3.2413	likely synthetic	wideband
+765.webm	real	267.7	1.884	4.66630	-0.4978	inconclusive	narrowband
+766.flac	fake	1332.5	9.334	8.58780	0.7651	inconclusive	wideband
+767.mp3	real	295.4	1.811	3.82950	-1.7562	likely synthetic	wideband
+768.wav	real	695.4	5.364	-0.42230	-4.0090	likely synthetic	wideband
+769.ogg	real	640.1	4.737	6.62350	-0.2757	inconclusive	wideband
+770.ogg	real	971.6	7.291	5.27130	-0.9922	likely synthetic	wideband
+771.ogg	fake	1429.1	9.288	8.87500	0.9172	inconclusive	wideband
+772.wav	real	312.4	2.461	4.09440	-1.6158	likely synthetic	wideband
+773.ogg	real	1565.1	8.104	1.97310	-2.7398	likely synthetic	wideband
+774.flac	real	293.9	3.228	2.31640	-2.5579	likely synthetic	wideband
+775.flac	fake	711.4	4.342	9.54770	1.2737	inconclusive	wideband
+776.webm	real	956.0	7.759	0.61370	-3.4601	likely synthetic	wideband
+777.webm	fake	307.4	2.743	8.66330	0.8051	inconclusive	wideband
+778.m4a	fake	603.3	5.898	7.58440	0.2334	inconclusive	wideband
+779.mp3	real	314.8	2.995	-1.15720	-4.3984	likely synthetic	wideband
+780.flac	fake	282.7	3.994	7.97280	0.4392	inconclusive	wideband
+781.webm	fake	290.6	2.0	11.82980	2.4829	inconclusive	wideband
+782.m4a	fake	1330.6	9.845	11.33970	2.2231	inconclusive	wideband
+783.flac	real	2018.4	12.957	3.97470	-1.6792	likely synthetic	wideband
+784.wav	real	291.6	2.624	4.65580	-1.3183	likely synthetic	wideband
+785.flac	real	705.5	5.898	2.05210	-2.6979	likely synthetic	wideband
+786.webm	fake	1293.4	9.129	8.61650	0.7802	inconclusive	wideband
+787.mp3	real	261.2	2.299	6.58710	-0.2950	inconclusive	wideband
+788.ogg	real	301.8	3.111	4.80380	-1.2399	likely synthetic	wideband
+789.ogg	fake	306.8	3.251	7.30060	0.0830	inconclusive	wideband
+790.wav	real	1503.0	8.429	-0.35550	-3.9736	likely synthetic	wideband
+791.m4a	fake	335.5	1.718	8.98640	0.9763	inconclusive	wideband
+792.wav	fake	613.9	5.666	9.89890	1.4598	inconclusive	wideband
+793.ogg	fake	300.9	2.322	7.53680	0.2082	inconclusive	wideband
+794.mp3	fake	276.9	3.924	10.15400	1.5949	inconclusive	wideband
+795.ogg	real	302.4	2.638	-2.95680	-5.3519	likely synthetic	wideband
+796.mp3	real	611.8	4.667	3.80770	-1.7677	likely synthetic	wideband
+797.mp3	fake	309.7	1.927	7.88900	0.3948	inconclusive	wideband
+798.webm	real	271.2	1.603	2.31880	-2.5566	likely synthetic	wideband
+799.flac	fake	268.6	1.904	9.51380	1.2557	inconclusive	wideband
+800.webm	fake	858.7	6.598	7.38760	0.1291	inconclusive	wideband
+801.wav	fake	936.9	7.477	10.86870	1.9736	inconclusive	wideband
+802.wav	fake	278.3	1.695	8.17680	0.5473	inconclusive	wideband
+803.mp3	real	1349.9	8.963	3.19070	-2.0946	likely synthetic	wideband
+804.webm	real	635.2	4.165	-1.56280	-4.6133	likely synthetic	wideband
+805.wav	fake	269.8	3.228	9.03440	1.0017	inconclusive	wideband
+806.wav	fake	971.9	8.011	8.02970	0.4693	inconclusive	wideband
+807.mp3	real	1011.6	6.105	-0.94840	-4.2878	likely synthetic	wideband
+808.flac	fake	1354.9	9.543	9.45880	1.2266	inconclusive	wideband
+809.mp3	real	312.8	2.879	-0.95860	-4.2932	likely synthetic	wideband
+810.ogg	real	2261.9	13.955	4.07660	-1.6252	likely synthetic	wideband
+811.wav	real	701.2	4.899	0.30920	-3.6214	likely synthetic	wideband
+812.wav	real	308.1	1.927	5.10630	-1.0796	likely synthetic	wideband
+813.flac	real	310.8	1.115	4.06340	-1.6322	likely synthetic	wideband
+814.m4a	fake	281.2	2.183	8.43360	0.6834	inconclusive	wideband
+815.webm	fake	1475.4	8.78	9.05130	1.0107	inconclusive	wideband
+816.wav	fake	635.0	4.644	7.16600	0.0117	inconclusive	wideband
+817.ogg	real	265.8	1.858	2.58520	-2.4155	likely synthetic	wideband
+818.m4a	fake	276.3	1.44	7.69380	0.2914	inconclusive	wideband
+819.ogg	fake	1528.4	10.426	10.38940	1.7197	inconclusive	wideband
+820.webm	real	262.4	3.841	1.55980	-2.9588	likely synthetic	wideband
+821.mp3	real	311.5	1.95	2.24950	-2.5933	likely synthetic	wideband
+822.webm	real	1036.2	6.551	3.48240	-1.9401	likely synthetic	wideband
+823.flac	real	677.0	5.317	0.71380	-3.4071	likely synthetic	wideband
+824.wav	real	594.5	4.621	5.23010	-1.0140	likely synthetic	wideband
+825.m4a	real	579.5	5.619	5.36620	-0.9419	likely synthetic	wideband
+826.m4a	real	263.5	0.697	5.48670	-0.8781	likely synthetic	wideband
+827.m4a	fake	973.4	7.105	8.14910	0.5326	inconclusive	wideband
+828.ogg	real	681.8	5.503	4.27990	-1.5175	likely synthetic	wideband
+829.webm	real	310.3	2.418	5.93240	-0.6419	likely synthetic	wideband
+830.webm	real	1376.4	8.246	2.53940	-2.4397	likely synthetic	wideband
+831.flac	real	291.2	2.183	2.88140	-2.2585	likely synthetic	wideband
+832.webm	real	292.7	2.42	-1.78830	-3.7999	likely synthetic	narrowband
+833.m4a	real	285.2	2.322	4.07760	-1.6247	likely synthetic	wideband
+834.flac	real	320.5	3.947	3.96200	-1.6860	likely synthetic	wideband
+835.wav	fake	345.3	1.997	8.37760	0.6537	inconclusive	wideband
+836.flac	real	506.1	5.851	6.10110	-0.5525	inconclusive	wideband
+837.wav	real	302.5	2.415	1.80480	-2.8290	likely synthetic	wideband
+838.mp3	fake	625.1	4.621	12.10670	2.6296	inconclusive	wideband
+839.wav	real	291.5	3.181	-0.43630	-4.0164	likely synthetic	wideband
+840.wav	fake	942.3	6.2	8.82850	0.8926	inconclusive	wideband
+841.webm	fake	1298.6	8.595	9.53350	1.2661	inconclusive	wideband
+842.ogg	real	621.9	5.782	5.68670	-0.7721	likely synthetic	wideband
+843.mp3	fake	293.2	1.184	12.42630	2.7989	likely genuine	wideband
+844.mp3	fake	1421.8	9.126	8.00530	0.4564	inconclusive	wideband
+845.mp3	real	1016.3	6.664	7.07320	-0.0375	inconclusive	wideband
+846.wav	fake	1338.0	8.545	8.23150	0.5762	inconclusive	wideband
+847.ogg	real	299.3	2.624	4.95680	-1.1588	likely synthetic	wideband
+848.webm	fake	1254.2	8.409	10.32840	1.6873	inconclusive	wideband
+849.webm	real	288.4	1.629	2.88470	-2.2568	likely synthetic	wideband
+850.webm	real	675.3	4.879	5.69570	-0.7674	likely synthetic	wideband
+851.flac	fake	578.0	4.11	9.31460	1.1501	inconclusive	wideband
+852.mp3	fake	1465.2	9.033	10.31160	1.6784	inconclusive	wideband
+853.flac	fake	1352.4	8.615	8.31620	0.6211	inconclusive	wideband
+854.webm	fake	634.7	4.926	12.90360	3.0518	likely genuine	wideband
+855.m4a	fake	1029.3	7.105	8.56090	0.7508	inconclusive	wideband
+856.m4a	fake	288.3	3.297	7.17130	0.0145	inconclusive	wideband
+857.wav	real	336.2	1.556	4.85400	-1.2133	likely synthetic	wideband
+858.m4a	real	283.0	1.95	5.07360	-1.0970	likely synthetic	wideband
+859.mp3	real	320.6	1.579	6.60980	-0.2830	inconclusive	wideband
+860.flac	real	278.9	0.72	4.98720	-0.3336	inconclusive	narrowband
+861.wav	fake	364.8	0.999	12.16330	2.6596	inconclusive	wideband
+862.flac	fake	1062.4	6.711	9.87870	1.4491	inconclusive	wideband
+863.m4a	fake	1486.9	9.102	9.80250	1.4087	inconclusive	wideband
+864.wav	real	363.5	1.347	1.27620	-3.1090	likely synthetic	wideband
+865.webm	real	277.0	1.234	-0.35040	-3.0643	likely synthetic	narrowband
+866.m4a	real	285.0	2.601	6.87680	-0.1415	inconclusive	wideband
+867.webm	real	637.8	4.46	-1.18810	-4.4147	likely synthetic	wideband
+868.mp3	real	642.4	4.528	0.30120	-3.6257	likely synthetic	wideband
+869.m4a	real	1345.7	9.474	4.28100	-0.6949	inconclusive	narrowband
+870.m4a	real	312.5	1.811	4.83930	-1.2211	likely synthetic	wideband
+871.ogg	fake	1552.0	8.545	10.88130	1.9803	inconclusive	wideband
+872.m4a	real	709.9	4.226	2.65530	-2.3783	likely synthetic	wideband
+873.webm	fake	1162.7	7.434	7.56630	0.2238	inconclusive	wideband
+874.wav	fake	363.7	1.625	9.10050	1.0367	inconclusive	wideband
+875.m4a	real	676.9	5.248	6.24410	-0.4767	inconclusive	wideband
+876.flac	real	535.5	4.783	3.53030	-1.9147	likely synthetic	wideband
+877.wav	real	1001.8	6.478	5.04760	-1.1107	likely synthetic	wideband
+878.ogg	real	286.7	1.347	2.88610	-2.2560	likely synthetic	wideband
+879.flac	real	263.4	2.902	4.45800	-1.4231	likely synthetic	wideband
+880.ogg	fake	1825.5	4.365	8.72150	0.8359	inconclusive	wideband
+881.ogg	real	485.7	1.742	2.48680	-2.4676	likely synthetic	wideband
+882.wav	fake	1070.3	3.692	7.56590	0.2236	inconclusive	wideband
+883.ogg	real	1085.2	0.673	-0.18450	-3.8830	likely synthetic	wideband
+884.m4a	real	2514.9	7.802	5.65590	-0.7884	likely synthetic	wideband
+885.m4a	real	389.5	1.718	4.28440	-1.5151	likely synthetic	wideband
+886.ogg	real	1481.6	2.647	2.94280	-2.2260	likely synthetic	wideband
+887.webm	fake	1545.5	6.203	7.32840	0.0978	inconclusive	wideband
+888.mp3	real	557.6	2.382	0.14070	-3.7107	likely synthetic	wideband
+889.m4a	real	997.4	4.923	1.18750	-3.1560	likely synthetic	wideband
+890.flac	fake	3406.6	9.381	9.60690	1.3050	inconclusive	wideband
+891.wav	real	1267.0	1.37	4.90700	-1.1852	likely synthetic	wideband
+892.m4a	fake	1680.6	7.291	9.55280	1.2764	inconclusive	wideband
+893.wav	fake	3225.4	8.243	9.89800	1.4593	inconclusive	wideband
+894.m4a	real	1096.6	1.858	6.08150	-0.5629	inconclusive	wideband
+895.webm	real	1146.2	1.025	2.66090	-2.3753	likely synthetic	wideband
+896.webm	real	917.8	2.116	1.86750	-2.7957	likely synthetic	wideband
+897.webm	fake	859.8	3.073	7.32170	0.0942	inconclusive	wideband
+898.flac	real	987.6	2.368	5.35610	-0.9473	likely synthetic	wideband
+899.ogg	real	768.5	2.485	6.34100	-0.4254	inconclusive	wideband
+900.wav	real	1025.1	2.717	-0.20200	-3.8923	likely synthetic	wideband
+901.flac	fake	1031.1	4.598	13.47190	3.3529	likely genuine	wideband
+902.mp3	real	7084.3	25.797	3.57320	-1.8920	likely synthetic	wideband
+903.wav	real	997.7	0.859	1.03670	-3.2359	likely synthetic	wideband
+904.wav	fake	1877.8	7.523	8.56200	0.7514	inconclusive	wideband
+905.wav	real	1129.1	1.672	1.67970	-2.8952	likely synthetic	wideband
+906.mp3	fake	880.9	1.985	9.08230	1.0271	inconclusive	wideband
+907.mp3	real	1873.8	4.802	3.66600	-1.8428	likely synthetic	wideband
+908.m4a	fake	2680.8	6.269	7.76360	0.3284	inconclusive	wideband
+909.webm	fake	2880.8	8.084	10.89330	1.9867	inconclusive	wideband
