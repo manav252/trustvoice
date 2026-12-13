@@ -105,3 +105,10 @@ def test_cluster_bootstrap_mean_interval():
     assert r["sd"] == pytest.approx(se, rel=0.25)
     width_trial = 2 * 1.96 * x.std() / np.sqrt(2000)
     assert r["ci95"][1] - r["ci95"][0] > 2 * width_trial
+
+
+@pytest.mark.parametrize("prior", [0.0, 1.0, -0.1, 1.5])
+@pytest.mark.parametrize("cls", [LogisticCalibrator, LogisticFusion])
+def test_calibrators_reject_degenerate_prior(cls, prior):
+    with pytest.raises(ValueError, match="prior"):
+        cls(prior=prior)

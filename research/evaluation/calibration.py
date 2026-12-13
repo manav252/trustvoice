@@ -30,12 +30,21 @@ def cllr(bonafide_llr: np.ndarray, spoof_llr: np.ndarray) -> float:
     return float(0.5 * (np.mean(np.logaddexp(0, -b)) + np.mean(np.logaddexp(0, s))) / np.log(2))
 
 
+def _check_prior(prior: float) -> None:
+    # prior 0 or 1 makes the logit infinite and the optimiser fails with an opaque message
+    if not 0.0 < prior < 1.0:
+        raise ValueError(f"prior must be strictly between 0 and 1, got {prior}")
+
+
 @dataclass
 class LogisticCalibrator:
     prior: float = 0.5  # effective prior of bona fide during training
     a: float = 1.0
     b: float = 0.0
     fitted: bool = False
+
+    def __post_init__(self) -> None:
+        _check_prior(self.prior)
 
     def fit(self, bonafide: np.ndarray, spoof: np.ndarray) -> LogisticCalibrator:
         bona = np.asarray(bonafide, dtype=np.float64)
@@ -113,6 +122,9 @@ class LogisticFusion:
     prior: float = 0.5
     w: np.ndarray | None = None
     b: float = 0.0
+
+    def __post_init__(self) -> None:
+        _check_prior(self.prior)
 
     def fit(self, bonafide: np.ndarray, spoof: np.ndarray) -> LogisticFusion:
         bona = np.atleast_2d(np.asarray(bonafide, dtype=np.float64))
