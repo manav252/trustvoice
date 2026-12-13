@@ -4084,3 +4084,11 @@ filename	label	latency_ms	audio_duration_sec	score	llr	verdict	band
 4082.ogg	fake	1643.8	8.916	10.99690	2.0415	inconclusive	wideband
 4083.flac	real	668.2	4.667	4.56470	-1.3666	likely synthetic	wideband
 4084.mp3	real	324.0	2.982	-1.93640	-4.8113	likely synthetic	wideband
+4085.m4a	fake	1109.0	7.338	10.06440	1.5474	inconclusive	wideband
+4086.m4a	fake	661.6	5.666	8.94980	0.9569	inconclusive	wideband
+4087.mp3	real	317.1	3.179	-1.66960	-4.6699	likely synthetic	wideband
+4088.wav	fake	1115.4	7.129	7.23970	0.0508	inconclusive	wideband
+4089.ogg	fake	1584.5	8.916	8.79420	0.8744	inconclusive	wideband
+4090.mp3	real	1516.4	9.451	7.03540	-0.0575	inconclusive	wideband
+4091.m4a	real	272.1	1.3	6.39420	-0.3972	inconclusive	wideband
+4092.wav	real	2018.8	10.449	4.03310	-1.6483	likely synthetic	wideband
