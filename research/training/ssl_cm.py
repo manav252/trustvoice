@@ -180,7 +180,7 @@ def prep_mlaad(work: Path, per_model: int, token: str) -> list:
         if x is not None:
             save(work, rows, "mlaad", p.removeprefix("fake/"), x, 1, g)
 
-    with ThreadPoolExecutor(16) as ex:
+    with ThreadPoolExecutor(6) as ex:  # 16 drew HTTP 429 from Hugging Face
         list(ex.map(one, jobs))
     return rows
 
@@ -320,8 +320,10 @@ def build_model(pretrained: bool = True):
     class Detector(nn.Module):
         def __init__(self):
             super().__init__()
-            self.ssl = (Wav2Vec2Model.from_pretrained(BACKBONE) if pretrained
-                        else Wav2Vec2Model(Wav2Vec2Config.from_pretrained(BACKBONE)))  # fmt: skip
+            # layerdrop off: every layer must report its hidden state for the layer mix
+            cfg = Wav2Vec2Config.from_pretrained(BACKBONE, layerdrop=0.0)
+            self.ssl = (Wav2Vec2Model.from_pretrained(BACKBONE, config=cfg) if pretrained
+                        else Wav2Vec2Model(cfg))  # fmt: skip
             c = self.ssl.config
             self.layer_w = nn.Parameter(torch.zeros(c.num_hidden_layers + 1))
             self.proj = nn.Sequential(nn.Linear(c.hidden_size, 256), nn.GELU(), nn.Dropout(0.1))
