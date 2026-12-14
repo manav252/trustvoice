@@ -82,13 +82,21 @@ async def analyze(
     return AnalysisOut(**result)
 
 
-def _is_stop(text: str) -> bool:
-    """True only for a JSON object whose type is "stop" (not any text that mentions it)."""
+def _json_object(text: str | None) -> dict | None:
+    """The JSON object in a text frame, or None for binary frames, invalid JSON and non-objects."""
+    if text is None:
+        return None
     try:
         message = json.loads(text)
     except ValueError:
-        return False
-    return isinstance(message, dict) and message.get("type") == "stop"
+        return None
+    return message if isinstance(message, dict) else None
+
+
+def _is_stop(text: str) -> bool:
+    """True only for a JSON object whose type is "stop" (not any text that mentions it)."""
+    message = _json_object(text)
+    return message is not None and message.get("type") == "stop"
 
 
 @router.websocket("/stream")
@@ -102,12 +110,16 @@ async def stream(ws: WebSocket) -> None:
     session = None
     try:
         try:
-            start = await asyncio.wait_for(ws.receive_json(), timeout=10)
-        except (TimeoutError, ValueError):
+            first = await asyncio.wait_for(ws.receive(), timeout=10)
+        except TimeoutError:
             await ws.send_json({"type": "error", "detail": "send a start message first"})
             await ws.close(code=1008)
             return
-        if start.get("type") != "start":
+        if first["type"] == "websocket.disconnect":
+            return
+        start = _json_object(first.get("text"))
+        if start is None or start.get("type") != "start":
+            # Also covers audio sent before the start message, and JSON that is not an object.
             raise InputError('first message must be {"type": "start", "sample_rate": N}')
         if svc.analyzer is None:
             await ws.send_json({"type": "error", "detail": "models are not loaded on this server"})

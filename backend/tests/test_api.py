@@ -272,6 +272,17 @@ def test_stream_errors(sclient):
     with sclient.websocket_connect("/api/v1/stream") as ws:
         ws.send_json({"type": "hello"})
         assert ws.receive_json()["type"] == "error"
+    # Audio, a JSON array, a JSON string or plain text before the start message.
+    for send in (
+        lambda ws: ws.send_bytes(b"\0\0\0\0"),
+        lambda ws: ws.send_json([1]),
+        lambda ws: ws.send_text('"start"'),
+        lambda ws: ws.send_text("start"),
+    ):
+        with sclient.websocket_connect("/api/v1/stream") as ws:
+            send(ws)
+            m = ws.receive_json()
+            assert m["type"] == "error" and "first message" in m["detail"]
     with sclient.websocket_connect("/api/v1/stream") as ws:
         ws.send_json({"type": "start", "sample_rate": 1000})
         assert "sample_rate" in ws.receive_json()["detail"]
