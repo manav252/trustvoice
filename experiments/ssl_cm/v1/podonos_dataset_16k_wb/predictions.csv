@@ -1,0 +1,4 @@
+filename,label,latency_ms,audio_duration_sec
+0.wav,fake,1901.6,5.484
+1.wav,fake,525.6,1.765
+2.wav,real,2175.5,8.293
