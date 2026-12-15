@@ -1,0 +1,6 @@
+{
+ "threshold_logit": 6.25,
+ "rule": "minimise the mean of balanced error on In-the-Wild and the Indian test (both held out); fixed before scoring any Podonos clip",
+ "itw_balanced_error_pct": 3.78,
+ "indian_balanced_error_pct": 1.78
+}
