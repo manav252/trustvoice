@@ -96,17 +96,33 @@ class Resuming(io.RawIOBase):
     """Read-only stream of a large download that reopens at the same byte when it breaks."""
 
     def __init__(self, url: str):
-        self.url, self.pos, self.r = url, 0, None
+        self.url, self.pos, self.r, self.total = url, 0, None, None
 
     def readable(self):
         return True
 
     def readinto(self, b):
-        for _ in range(20):
+        for _ in range(40):
             try:
                 if self.r is None:
                     self.r = http(self.url, rng=(self.pos, 0) if self.pos else None)
+                    cr = self.r.headers.get("Content-Range", "")
+                    cl = self.r.headers.get("Content-Length")
+                    if "/" in cr and cr.rsplit("/", 1)[1].isdigit():
+                        self.total = int(cr.rsplit("/", 1)[1])
+                    elif self.pos == 0 and cl:
+                        self.total = int(cl)
+                    elif self.pos:  # server ignored the range: skip what was already read
+                        left = self.pos
+                        while left:
+                            d = self.r.read(min(left, 1 << 20))
+                            if not d:
+                                raise ConnectionError("restart ended early")
+                            left -= len(d)
                 n = self.r.readinto(b)
+                if n == 0 and self.total is not None and self.pos < self.total:
+                    # the server closed the connection early without an error: not the end
+                    raise ConnectionError(f"short read ({self.pos} of {self.total} bytes)")
                 self.pos += n
                 return n
             except Exception as e:  # noqa: BLE001
@@ -321,24 +337,27 @@ def prep_asv5(work: Path, parts: list[str], max_each: int) -> list:
                     proto[c[1]] = (c[0], c[-2], c[-3])  # speaker, label, attack
     rows, cnt = [], {0: 0, 1: 0}
     for pi, part in enumerate(parts):
-        with tarfile.open(
-            fileobj=io.BufferedReader(Resuming(ZENODO + part), 1 << 20), mode="r|"
-        ) as tf:
-            for m in tf:
-                if not (m.isfile() and m.name.endswith(".flac")):
-                    continue
-                spk, lab, att = proto.get(Path(m.name).stem, (None, None, None))
-                y = 0 if lab == "bonafide" else 1
-                if cnt[0] >= max_each * (pi + 1) and cnt[1] >= max_each * (pi + 1):
-                    break
-                if lab is None or cnt[y] >= max_each * (pi + 1) or (y == 1 and random.random() > 0.15):
-                    continue
-                x = to16k(tf.extractfile(m).read())
-                if x is not None:
-                    save(
-                        work, rows, "asv5", Path(m.name).stem, x, y, f"{'bona' if y == 0 else att}"
-                    )
-                    cnt[y] += 1
+        try:
+            with tarfile.open(
+                fileobj=io.BufferedReader(Resuming(ZENODO + part), 1 << 20), mode="r|"
+            ) as tf:
+                for m in tf:
+                    if not (m.isfile() and m.name.endswith(".flac")):
+                        continue
+                    spk, lab, att = proto.get(Path(m.name).stem, (None, None, None))
+                    y = 0 if lab == "bonafide" else 1
+                    if cnt[0] >= max_each * (pi + 1) and cnt[1] >= max_each * (pi + 1):
+                        break
+                    if lab is None or cnt[y] >= max_each * (pi + 1) or (y == 1 and random.random() > 0.15):
+                        continue
+                    x = to16k(tf.extractfile(m).read())
+                    if x is not None:
+                        save(
+                            work, rows, "asv5", Path(m.name).stem, x, y, f"{'bona' if y == 0 else att}"
+                        )
+                        cnt[y] += 1
+        except (tarfile.ReadError, RuntimeError) as e:  # keep the clips read so far
+            print(f"asv5 {part}: stopped early ({e})", flush=True)
         print(f"asv5 {part}: bona fide {cnt[0]}, spoof {cnt[1]}", flush=True)
     return rows
 
