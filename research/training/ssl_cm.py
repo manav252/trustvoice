@@ -6,6 +6,12 @@ Self-contained (no repo imports) so it runs as a Kaggle script kernel as is. Sta
 ``prep``  builds a training mix of 16 kHz clips (int16 .npy, at most 6 s each) and ``mix.tsv``:
   - real: FLEURS train (google/fleurs, CC BY 4.0; read speech in many languages, Indian ones
     included) and ASVspoof 5 train bona fide (MLS English; ODC-By / CC BY 4.0);
+  - real, added in v2 for variety (spontaneous, far-field, phone-like, noisy), read from parquet
+    shards on Hugging Face with HTTP range requests (only the row groups used are fetched):
+    VoxPopuli (facebook/voxpopuli, CC0; European Parliament), AMI (edinburghcstr/ami,
+    CC BY 4.0; meetings, headset and far-field), Earnings-22 (distil-whisper/earnings22;
+    CC BY-SA 4.0 upstream at revdotcom/speech-datasets; earnings calls) and The People's
+    Speech (MLCommons/peoples_speech "dirty"; CC BY / CC BY-SA; varied public recordings);
   - fake: MLAAD v12 (mueller91/MLAAD, CC BY NC 4.0, research only; gated, needs HF_TOKEN) and
     ASVspoof 5 train spoofs.
   Held out of training on purpose:
@@ -44,6 +50,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+
+# v2 extra real speech: (name, dataset, shard prefixes); v2 samples a few shards of each
+EXTRA_REAL = [
+    ("voxpopuli", "facebook/voxpopuli",
+     ["en/train", "de/train", "fr/train", "es/train", "it/train", "pl/train", "nl/train",
+      "ro/train", "hu/train", "cs/train"]),
+    ("ami", "edinburghcstr/ami", ["ihm/train", "sdm/train"]),
+    ("earnings22", "distil-whisper/earnings22", ["chunked/test"]),
+    ("peoples", "MLCommons/peoples_speech", ["dirty/train"]),
+]  # fmt: skip
 
 SR = 16000
 CROP = 4 * SR
@@ -98,6 +114,49 @@ class Resuming(io.RawIOBase):
                 self.r = None
                 time.sleep(10)
         raise RuntimeError("download kept failing")
+
+
+class RangeFile(io.RawIOBase):
+    """Seekable remote file over HTTP range requests (so pyarrow reads only what it needs)."""
+
+    def __init__(self, url: str, token: str | None = None):
+        self.url, self.token, self.pos = url, token, 0
+        h = {"Authorization": f"Bearer {token}"} if token else {}
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=h, method="HEAD"), timeout=120)
+        self.size = int(r.headers["Content-Length"])
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, o, whence=0):
+        self.pos = o if whence == 0 else self.pos + o if whence == 1 else self.size + o
+        return self.pos
+
+    def readinto(self, b):
+        n = min(len(b), self.size - self.pos)
+        if n <= 0:
+            return 0
+        h = {"Range": f"bytes={self.pos}-{self.pos + n - 1}"}
+        if self.token:
+            h["Authorization"] = f"Bearer {self.token}"
+        for wait in [5, 30, 120, None]:
+            try:
+                d = urllib.request.urlopen(urllib.request.Request(self.url, headers=h), timeout=300).read()
+                break
+            except Exception as e:  # noqa: BLE001
+                if wait is None:
+                    raise
+                print(f"  range retry ({e})", flush=True)
+                time.sleep(wait)
+        b[: len(d)] = d
+        self.pos += len(d)
+        return len(d)
 
 
 def to16k(data: bytes) -> np.ndarray | None:
@@ -185,6 +244,71 @@ def prep_mlaad(work: Path, per_model: int, token: str) -> list:
     return rows
 
 
+def hf_files(repo: str, prefix: str, token: str | None) -> list[str]:
+    d = prefix.rsplit("/", 1)[0]
+    out, url = [], f"{HF}/api/datasets/{repo}/tree/main/{d}"
+    while url:  # the listing is paged (Link: rel="next")
+        r = http(url, token)
+        out += json.load(r)
+        link, url = r.headers.get("Link", ""), None
+        if 'rel="next"' in link:
+            url = link.split("<")[1].split(">")[0]
+    return sorted(
+        x["path"] for x in out if x["path"].startswith(prefix) and x["path"].endswith(".parquet")
+    )
+
+
+def prep_parquet(work: Path, per_source: int, token: str | None) -> list:
+    """Real speech from parquet shards: random row groups of a few random shards per prefix."""
+    import pyarrow.parquet as pq
+
+    rows = []
+    rnd = random.Random(99)
+    jobs = []
+    for name, repo, prefixes in EXTRA_REAL:
+        per_prefix = max(1, per_source // len(prefixes))
+        for pre in prefixes:
+            files = hf_files(repo, pre, token)
+            k = min(len(files), 1 if len(prefixes) > 3 else 4)
+            for f in rnd.sample(files, k):
+                jobs.append((name, repo, f, per_prefix // k + 1, rnd.randrange(1 << 30)))
+
+    def one(job):
+        name, repo, f, want, seed = job
+        got, out = 0, []
+        try:
+            pf = pq.ParquetFile(io.BufferedReader(RangeFile(f"{HF}/datasets/{repo}/resolve/main/{f}", token), 1 << 22))
+            rg = list(range(pf.metadata.num_row_groups))
+            r = random.Random(seed)
+            r.shuffle(rg)
+            for g in rg:
+                if got >= want:
+                    break
+                col = pf.read_row_group(g, columns=["audio"]).column("audio").to_pylist()
+                idx = list(range(len(col)))
+                r.shuffle(idx)
+                for i in idx[: max(1, (want - got) // 2 + 1)]:  # spread over row groups
+                    a = col[i]
+                    data = a.get("bytes") if isinstance(a, dict) else None
+                    x = to16k(data) if data else None
+                    if x is None or len(x) < int(1.5 * SR):
+                        continue
+                    out.append((f"{f.replace('/', '_')}_{g}_{i}", x))
+                    got += 1
+                    if got >= want:
+                        break
+        except Exception as e:  # noqa: BLE001
+            print(f"  skip {repo}/{f}: {e}", flush=True)
+        return name, f, out
+
+    with ThreadPoolExecutor(4) as ex:
+        for name, f, out in ex.map(one, jobs):
+            for key, x in out:
+                save(work, rows, name, key, x, 0, f"{name}/{f.split('/')[0]}")
+            print(f"{name} {f}: {len(out)}", flush=True)
+    return rows
+
+
 def prep_asv5(work: Path, parts: list[str], max_each: int) -> list:
     proto = {}
     with tarfile.open(
@@ -196,7 +320,7 @@ def prep_asv5(work: Path, parts: list[str], max_each: int) -> list:
                     c = ln.split()
                     proto[c[1]] = (c[0], c[-2], c[-3])  # speaker, label, attack
     rows, cnt = [], {0: 0, 1: 0}
-    for part in parts:
+    for pi, part in enumerate(parts):
         with tarfile.open(
             fileobj=io.BufferedReader(Resuming(ZENODO + part), 1 << 20), mode="r|"
         ) as tf:
@@ -205,9 +329,9 @@ def prep_asv5(work: Path, parts: list[str], max_each: int) -> list:
                     continue
                 spk, lab, att = proto.get(Path(m.name).stem, (None, None, None))
                 y = 0 if lab == "bonafide" else 1
-                if cnt[0] >= max_each and cnt[1] >= max_each:
+                if cnt[0] >= max_each * (pi + 1) and cnt[1] >= max_each * (pi + 1):
                     break
-                if lab is None or cnt[y] >= max_each or (y == 1 and random.random() > 0.15):
+                if lab is None or cnt[y] >= max_each * (pi + 1) or (y == 1 and random.random() > 0.15):
                     continue
                 x = to16k(tf.extractfile(m).read())
                 if x is not None:
@@ -223,9 +347,12 @@ def prep(work: Path, a) -> None:
     work.mkdir(parents=True, exist_ok=True)
     random.seed(1234)
     rows = []
+    tok = a.hf_token or os.environ.get("HF_TOKEN", "")
+    if a.extra_real_per_source > 0:
+        rows += prep_parquet(work, a.extra_real_per_source, tok or None)
     rows += prep_fleurs(work, a.fleurs_per_lang)
     rows += prep_asv5(work, a.asv5_parts.split(","), a.asv5_max)
-    rows += prep_mlaad(work, a.mlaad_per_model, a.hf_token or os.environ.get("HF_TOKEN", ""))
+    rows += prep_mlaad(work, a.mlaad_per_model, tok)
     with (work / "mix.tsv").open("w") as fh:
         fh.write("path\tlabel\tsource\tgroup\n")
         fh.writelines(f"{p}\t{y}\t{s}\t{g}\n" for p, y, s, g in rows)
@@ -289,7 +416,23 @@ def channel(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
     return y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
 
 
+def reverb(x: np.ndarray, rng: random.Random) -> np.ndarray:
+    """Synthetic room: exponentially decaying noise impulse response (RT60 0.15 to 0.9 s)."""
+    rt60 = rng.uniform(0.15, 0.9)
+    n = int(rt60 * SR)
+    g = np.random.default_rng(rng.randrange(1 << 30))
+    h = g.normal(0, 1, n) * np.exp(-6.9 * np.arange(n) / n)
+    h[0] = rng.uniform(1, 4)  # direct path
+    y = np.convolve(x, h / np.sqrt(np.sum(h**2)))[: len(x)]
+    return y * (np.sqrt(np.mean(x**2)) / (np.sqrt(np.mean(y**2)) + 1e-9))
+
+
+REVERB_P = 0.0  # set from --reverb (v1: 0)
+
+
 def augment(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
+    if rng.random() < REVERB_P:
+        x = reverb(x, rng)
     x = x * 10 ** (rng.uniform(-12, 6) / 20)
     if rng.random() < 0.6:
         try:
@@ -369,6 +512,8 @@ def train(work: Path, out: Path, a) -> None:
     val = [r for r, v in zip(rows, isval, strict=True) if v]
     tr = [r for r, v in zip(rows, isval, strict=True) if not v]
     enc = _encoders()
+    global REVERB_P
+    REVERB_P = a.reverb
 
     class DS(Dataset):
         def __init__(self, rs, aug):
@@ -388,7 +533,16 @@ def train(work: Path, out: Path, a) -> None:
 
     # balance real and fake per batch through sample weights
     y = np.array([int(r[1]) for r in tr])
-    w = np.where(y == 1, 0.5 / max(y.sum(), 1), 0.5 / max((1 - y).sum(), 1))
+    if a.balance == "sqrt":
+        # within each class, a source gets a share proportional to sqrt(its size), so big
+        # sources (FLEURS, MLAAD) no longer drown the small, varied ones
+        n = {}
+        for r in tr:
+            n[(r[1], r[2])] = n.get((r[1], r[2]), 0) + 1
+        z = {c: sum(math.sqrt(v) for (c2, _), v in n.items() if c2 == c) for c in ("0", "1")}
+        w = np.array([0.5 * math.sqrt(n[(r[1], r[2])]) / z[r[1]] / n[(r[1], r[2])] for r in tr])
+    else:
+        w = np.where(y == 1, 0.5 / max(y.sum(), 1), 0.5 / max((1 - y).sum(), 1))
     sampler = torch.utils.data.WeightedRandomSampler(
         torch.tensor(w), num_samples=len(tr), replacement=True
     )
@@ -483,10 +637,15 @@ def main() -> None:
     ap.add_argument("stage", nargs="?", default="kaggle", choices=("prep", "train", "kaggle"))
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
     ap.add_argument("--out", type=Path, default=Path("/kaggle/working/ssl_cm"))
-    ap.add_argument("--fleurs-per-lang", type=int, default=500)
+    ap.add_argument("--fleurs-per-lang", type=int, default=400)
+    ap.add_argument("--extra-real-per-source", type=int, default=2500,
+                    help="v2 parquet real speech per source (0 = v1 recipe)")
     ap.add_argument("--mlaad-per-model", type=int, default=60)
-    ap.add_argument("--asv5-parts", default="flac_T_aa.tar")
-    ap.add_argument("--asv5-max", type=int, default=6000)
+    ap.add_argument("--asv5-parts", default="flac_T_aa.tar,flac_T_ad.tar")
+    ap.add_argument("--asv5-max", type=int, default=4000, help="per class, per part")
+    ap.add_argument("--reverb", type=float, default=0.25, help="reverb probability (v1: 0)")
+    ap.add_argument("--balance", choices=("class", "sqrt"), default="sqrt",
+                    help="sampling weights (v1: class)")
     ap.add_argument("--hf-token", default=None)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=5e-6)
