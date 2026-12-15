@@ -121,7 +121,10 @@ def fleurs_test(lang: str, n: int, cache: Path) -> list[Path]:
             if k >= n:
                 break
             if m.isfile() and m.name.endswith(".wav"):
-                np.save(d / (Path(m.name).stem + ".npy"), decode(tf.extractfile(m).read()))
+                x = decode(tf.extractfile(m).read())
+                np.save(
+                    d / (Path(m.name).stem + ".npy"), (np.clip(x, -1, 1) * 32767).astype(np.int16)
+                )
                 k += 1
     return sorted(d.glob("*.npy"))[:n]
 
@@ -203,6 +206,8 @@ def main() -> None:
         fh.write("id\tfake\tgroup\tlogit\n")
         for k, (p, fake, g) in enumerate(items):
             x = np.load(p) if str(p).endswith(".npy") else decode(p)
+            if x.dtype == np.int16:
+                x = x.astype(np.float32) / 32768
             z, _ = sc(x)
             zs.append(z)
             fh.write(f"{Path(p).name}\t{int(fake)}\t{g}\t{z:.4f}\n")

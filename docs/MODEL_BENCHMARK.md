@@ -58,6 +58,25 @@ generated Hindi clips, resampled 24 → 16 kHz; no real Hindi speech, so no EER.
 
 Both detectors miss most Hindi fakes.
 
+### TrustVoice SSL detector v1 on In-the-Wild (held out)
+
+Source: `experiments/ssl_cm/v1/itw/` (`scripts/eval_ssl_cm.py`, 2026-12-15). Model: XLS-R 300M +
+layer mix + attentive pooling, trained on Kaggle (`research/training/ssl_cm.py`, 20,000 steps)
+on FLEURS (32 languages), ASVspoof 5 train (part aa) and MLAAD v12 (703 non-Indian models).
+In-the-Wild was never used in training. Same seeded 10 % subset as the rows above (1,996 real,
+1,182 fake); 95 % bootstrap over speakers.
+
+| Detector | EER % [95 % CI] |
+|---|---|
+| aasist5 (app today) | 26.81 [20.14, 32.67] |
+| w2v2_aasist | 11.35 [7.48, 16.23] |
+| **TrustVoice SSL v1** | **3.12** [1.29, 5.58] |
+
+At the training threshold (logit 0) it calls 61 % of real clips fake (accuracy 61.4 %): the
+scores are shifted on real-world audio. Accuracy by threshold, *chosen on this same set, so
+in-sample*: logit 5 91.1 %, 6 95.2 %, 7 97.1 % (false alarms 2.3 %, misses 4.0 %), 8 96.7 %.
+The threshold for any other test must be fixed before seeing that test's results.
+
 ### MLAAD v12 Indian languages (spoof only, evaluation only)
 
 Source: `experiments/hindi/mlaad_indian_pilot/results.json` (`scripts/mlaad_indian_pilot.py`, run
