@@ -652,9 +652,34 @@ def train(work: Path, out: Path, a) -> None:
     log.write(json.dumps({"done": step, "best_val_eer": best}) + "\n")
 
 
+# Stage a Kaggle script kernel runs (it gets no arguments): "kaggle" does everything on one GPU
+# machine; "kaggle-prep" (CPU machine, no GPU hours) leaves /kaggle/working/mix.tar, and
+# "kaggle-train" (GPU) reads that tar from an attached kernel output and only trains.
+KAGGLE_STAGE = "kaggle"
+
+
+def hf_token_from_kaggle() -> str:
+    try:
+        from kaggle_secrets import UserSecretsClient
+
+        return UserSecretsClient().get_secret("HF_TOKEN")
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"Add the HF_TOKEN secret to this notebook (Add-ons > Secrets): {e}")
+
+
+def need_gpu() -> None:
+    import torch
+
+    print(f"device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU only'}",
+          flush=True)  # fmt: skip
+    if not torch.cuda.is_available():  # e.g. weekly GPU quota used up: don't burn 11 h on CPU
+        sys.exit("No GPU attached: turn on a GPU accelerator (or wait for the GPU quota reset).")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("stage", nargs="?", default="kaggle", choices=("prep", "train", "kaggle"))
+    ap.add_argument("stage", nargs="?", default=KAGGLE_STAGE,
+                    choices=("prep", "train", "kaggle", "kaggle-prep", "kaggle-train"))
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
     ap.add_argument("--out", type=Path, default=Path("/kaggle/working/ssl_cm"))
     ap.add_argument("--fleurs-per-lang", type=int, default=400)
@@ -674,21 +699,32 @@ def main() -> None:
     ap.add_argument("--hours", type=float, default=7.0, help="training time budget")
     ap.add_argument("--random-init", action="store_true", help="smoke tests only")
     a = ap.parse_args()
-    if a.stage == "kaggle":
+    if a.stage == "kaggle-prep":
+        a.hf_token = a.hf_token or hf_token_from_kaggle()
+        prep(a.work, a)
+        tar = Path("/kaggle/working/mix.tar")
+        with tarfile.open(tar, "w") as tf:  # one uncompressed file: int16 audio barely compresses
+            tf.add(a.work / "mix.tsv", "mix.tsv")
+            tf.add(a.work / "clips", "clips")
+        print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
+    elif a.stage == "kaggle-train":
+        need_gpu()
         t0 = time.time()
-        import torch
-
-        print(f"device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU only'}",
-              flush=True)  # fmt: skip
-        if not torch.cuda.is_available():  # e.g. weekly GPU quota used up: don't burn 11 h on CPU
-            sys.exit("No GPU attached: turn on a GPU accelerator (or wait for the GPU quota reset).")
-        if not a.hf_token:
-            try:
-                from kaggle_secrets import UserSecretsClient
-
-                a.hf_token = UserSecretsClient().get_secret("HF_TOKEN")
-            except Exception as e:  # noqa: BLE001
-                sys.exit(f"Add the HF_TOKEN secret to this notebook (Add-ons > Secrets): {e}")
+        if not (a.work / "mix.tsv").exists():
+            tars = sorted(Path("/kaggle/input").rglob("mix.tar"))
+            if not tars:
+                sys.exit("Attach the output of the prep kernel (it holds mix.tar) as an input.")
+            print(f"extracting {tars[0]}", flush=True)
+            a.work.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(tars[0]) as tf:
+                tf.extractall(a.work, filter="data")
+        a.hours = 11.0 - (time.time() - t0) / 3600  # --max-steps normally ends it first (~7 h)
+        print(f"training for up to {a.hours:.2f} h", flush=True)
+        train(a.work, a.out, a)
+    elif a.stage == "kaggle":
+        t0 = time.time()
+        need_gpu()
+        a.hf_token = a.hf_token or hf_token_from_kaggle()
         if not (a.work / "mix.tsv").exists():
             prep(a.work, a)
         a.hours = min(a.hours, 11.2 - (time.time() - t0) / 3600)
