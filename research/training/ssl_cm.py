@@ -577,6 +577,7 @@ def train(work: Path, out: Path, a) -> None:
     vdl = DataLoader(DS(val, False), a.batch * 2, num_workers=nw)
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
+    print(f"training on {dev}", flush=True)
     model = build_model(pretrained=not a.random_init).to(dev)
     model.ssl.gradient_checkpointing_enable()
     head = [p for n, p in model.named_parameters() if not n.startswith("ssl.")]
@@ -675,6 +676,12 @@ def main() -> None:
     a = ap.parse_args()
     if a.stage == "kaggle":
         t0 = time.time()
+        import torch
+
+        print(f"device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU only'}",
+              flush=True)  # fmt: skip
+        if not torch.cuda.is_available():  # e.g. weekly GPU quota used up: don't burn 11 h on CPU
+            sys.exit("No GPU attached: turn on a GPU accelerator (or wait for the GPU quota reset).")
         if not a.hf_token:
             try:
                 from kaggle_secrets import UserSecretsClient
