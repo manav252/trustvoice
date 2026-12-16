@@ -43,6 +43,37 @@ SOURCES = {  # name: (repo, shard prefixes)
 }
 
 
+# Approximations of the Podonos telephony tracks (DATASET.md: 8 kHz = 300-3400 Hz band-pass and
+# one of G.711 u-law/A-law, GSM-FR, AMR-NB, G.729; 16 kHz = 50-7000 Hz band-pass and EVS-WB or
+# AMR-WB at two bitrates). Only codecs this ffmpeg has: AMR and G.729 are missing for nb, and
+# EVS/AMR-WB for wb, where Opus at 12-24 kb/s stands in.
+CHANNELS = {
+    "nb": ("8000", "highpass=f=300,lowpass=f=3400",
+           [(["-c:a", "pcm_mulaw"], "mulaw", ["-f", "mulaw", "-ar", "8000", "-ac", "1"]),
+            (["-c:a", "pcm_alaw"], "alaw", ["-f", "alaw", "-ar", "8000", "-ac", "1"]),
+            (["-c:a", "libgsm"], "gsm", ["-f", "gsm"])]),
+    "wb": ("16000", "highpass=f=50,lowpass=f=7000",
+           [(["-c:a", "libopus", "-b:a", "12k"], "ogg", ["-f", "ogg"]),
+            (["-c:a", "libopus", "-b:a", "24k"], "ogg", ["-f", "ogg"]),
+            (["-c:a", "g722"], "g722", ["-f", "g722"])]),
+}
+
+
+def degrade(x: np.ndarray, channel: str, rnd: random.Random) -> np.ndarray:
+    import subprocess
+
+    sr, band, opts = CHANNELS[channel]
+    enc, fmt, demux = rnd.choice(opts)
+    raw = ["-f", "f32le", "-ac", "1"]
+    run = lambda args, data: subprocess.run(  # noqa: E731
+        ["ffmpeg", "-v", "error", "-nostdin"] + args, input=data, capture_output=True, check=True
+    ).stdout
+    coded = run(raw + ["-ar", str(S.SR), "-i", "pipe:0", "-af", band, "-ar", sr] + enc
+                + ["-f", fmt, "pipe:1"], x.astype("<f4").tobytes())  # fmt: skip
+    return np.frombuffer(run(demux + ["-i", "pipe:0"] + raw + ["-ar", str(S.SR), "pipe:1"], coded),
+                         "<f4").copy()  # fmt: skip
+
+
 def wilson(k: int, n: int) -> tuple[float, float]:
     if n == 0:
         return float("nan"), float("nan")
@@ -99,11 +130,13 @@ def main() -> None:
     ap.add_argument("--run", required=True)
     ap.add_argument("--per-source", type=int, default=300)
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--name", default="podonos_real_proxy", help="output folder name")
+    ap.add_argument("--name", default=None, help="output folder name")
+    ap.add_argument("--channel", choices=("none", "nb", "wb"), default="none",
+                    help="simulate the 8 kHz (nb) or 16 kHz (wb) Podonos track")
     a = ap.parse_args()
     run_dir = ROOT / "experiments/ssl_cm" / a.run
     thr = json.loads((run_dir / "threshold.json").read_text())["threshold_logit"]
-    out = run_dir / a.name
+    out = run_dir / (a.name or "podonos_real_proxy" + ("" if a.channel == "none" else "_" + a.channel))
     out.mkdir(parents=True, exist_ok=True)
     score = Scorer(a.ckpt, a.threads)
     tsv = out / "scores.tsv"
@@ -122,13 +155,16 @@ def main() -> None:
                 n += 1
                 if (name, key) in done:
                     continue
-                z, _ = score(decode(data))
+                x = decode(data)
+                if a.channel != "none":
+                    x = degrade(x, a.channel, random.Random(f"{name}{key}"))
+                z, _ = score(x)
                 done[(name, key)] = (spk, z)
                 fh.write(f"{name}\t{key}\t{spk}\t{z:.4f}\n")
                 fh.flush()
                 if n % 50 == 0:
                     print(f"{name}: {n}", flush=True)
-    res = {"threshold_logit": thr, "note": "share of real clips called real; measurement only",
+    res = {"channel": a.channel, "threshold_logit": thr, "note": "share of real clips called real; measurement only",
            "sources": {}}  # fmt: skip
     allz = []
     for name in SOURCES:
