@@ -442,7 +442,11 @@ def reverb(x: np.ndarray, rng: random.Random) -> np.ndarray:
     g = np.random.default_rng(rng.randrange(1 << 30))
     h = g.normal(0, 1, n) * np.exp(-6.9 * np.arange(n) / n)
     h[0] = rng.uniform(1, 4)  # direct path
-    y = np.convolve(x, h / np.sqrt(np.sum(h**2)))[: len(x)]
+    h = (h / np.sqrt(np.sum(h**2))).astype(np.float32)
+    # FFT convolution: np.convolve is direct (O(n*m)) and crawled inside DataLoader workers
+    # (v2 ran at ~55 s per step); this is the same result in a few milliseconds
+    n_fft = 1 << (len(x) + n - 1).bit_length()
+    y = np.fft.irfft(np.fft.rfft(x, n_fft) * np.fft.rfft(h, n_fft), n_fft)[: len(x)]
     return y * (np.sqrt(np.mean(x**2)) / (np.sqrt(np.mean(y**2)) + 1e-9))
 
 
