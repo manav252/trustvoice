@@ -49,17 +49,25 @@ PODONOS_RAW = "https://raw.githubusercontent.com/podonos/audio-dfd-benchmark/mai
 
 
 def decode(path_or_bytes) -> np.ndarray:
-    args = ["-ac", "1", "-ar", str(S.SR), "-f", "f32le", "pipe:1"]
+    """Decode to 16 kHz mono float32. Bytes go through a temporary file, not a pipe: an MP4/M4A
+    whose index ("moov") sits at the end cannot be read from a pipe and came out empty."""
+    import tempfile
+
     if isinstance(path_or_bytes, bytes):
-        cmd, inp = ["-i", "pipe:0"], path_or_bytes
-    else:
-        cmd, inp = ["-i", str(path_or_bytes)], None
+        with tempfile.NamedTemporaryFile(suffix=".bin") as tf:
+            tf.write(path_or_bytes)
+            tf.flush()
+            return decode(Path(tf.name))
+    args = ["-ac", "1", "-ar", str(S.SR), "-f", "f32le", "pipe:1"]
     p = subprocess.run(
-        ["ffmpeg", "-v", "error", "-nostdin"] + cmd + args, input=inp, capture_output=True
+        ["ffmpeg", "-v", "error", "-nostdin", "-i", str(path_or_bytes)] + args, capture_output=True
     )
     if p.returncode:
         raise RuntimeError(p.stderr.decode(errors="replace")[-200:])
-    return np.frombuffer(p.stdout, dtype="<f4").copy()
+    x = np.frombuffer(p.stdout, dtype="<f4").copy()
+    if len(x) == 0:  # never score silence in place of a clip
+        raise RuntimeError(f"decoded no audio from {path_or_bytes}")
+    return x
 
 
 def windows(x: np.ndarray) -> np.ndarray:
