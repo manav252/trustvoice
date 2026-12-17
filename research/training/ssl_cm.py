@@ -698,11 +698,10 @@ def main() -> None:
     ap.add_argument("--val-every", type=int, default=1000)
     ap.add_argument("--hours", type=float, default=7.0, help="training time budget")
     ap.add_argument("--random-init", action="store_true", help="smoke tests only")
-    argv = sys.argv[1:]
-    if "-f" in argv and argv[argv.index("-f") + 1 :][:1] and argv[argv.index("-f") + 1].endswith(".json"):
-        i = argv.index("-f")  # a Jupyter notebook cell passes "-f <kernel.json>": not ours
-        argv = argv[:i] + argv[i + 2 :]
-    a = ap.parse_args(argv)
+    # In a notebook cell (Jupyter, Kaggle, Colab) sys.argv holds the kernel launcher's own
+    # arguments ("-f kernel.json", "--HistoryManager...="), none of them ours: ignore them all.
+    in_notebook = "kernel_launcher" in Path(sys.argv[0]).name or "ipykernel" in sys.modules
+    a = ap.parse_args([] if in_notebook else sys.argv[1:])
     if a.stage == "kaggle-prep":
         a.hf_token = a.hf_token or hf_token_from_kaggle()
         prep(a.work, a)
