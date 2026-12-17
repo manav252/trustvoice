@@ -698,7 +698,11 @@ def main() -> None:
     ap.add_argument("--val-every", type=int, default=1000)
     ap.add_argument("--hours", type=float, default=7.0, help="training time budget")
     ap.add_argument("--random-init", action="store_true", help="smoke tests only")
-    a = ap.parse_args()
+    argv = sys.argv[1:]
+    if "-f" in argv and argv[argv.index("-f") + 1 :][:1] and argv[argv.index("-f") + 1].endswith(".json"):
+        i = argv.index("-f")  # a Jupyter notebook cell passes "-f <kernel.json>": not ours
+        argv = argv[:i] + argv[i + 2 :]
+    a = ap.parse_args(argv)
     if a.stage == "kaggle-prep":
         a.hf_token = a.hf_token or hf_token_from_kaggle()
         prep(a.work, a)
