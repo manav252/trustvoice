@@ -1,0 +1,22 @@
+{
+ "metrics": {
+  "v1": {
+   "threshold": 6.25,
+   "itw_be": 3.781844569002642,
+   "indian_be": 1.776315789473684,
+   "proxy_called_real": 94.51
+  },
+  "v2": {
+   "threshold": 3.75,
+   "itw_be": 3.730557561824156,
+   "indian_be": 0.3289473684210526,
+   "proxy_called_real": 83.97
+  }
+ },
+ "checks": {
+  "itw_lower": true,
+  "indian_within_0.5": true,
+  "proxy_at_least": false
+ },
+ "submit": "v1"
+}
