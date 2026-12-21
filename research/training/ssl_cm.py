@@ -385,6 +385,242 @@ def prep(work: Path, a) -> None:
     )
 
 
+# --- prep3 (v3 additions): more real languages, plus fakes made here with open TTS models --------
+# Real: MLS non-English (facebook/multilingual_librispeech, CC BY 4.0; read audiobooks) and
+#   GLOBE v2 (MushanW/GLOBE_V2, CC0; English read by speakers of many accents, from Common Voice).
+# Fake: Piper voices (rhasspy/piper-voices; the code is MIT, each voice's training data has its
+#   own licence, saved in prep3_voices.json) and Kokoro-82M (hexgrad/Kokoro-82M, Apache 2.0),
+#   reading FLEURS *train* transcripts (CC BY 4.0). Voices trained on LJ Speech, VCTK or
+#   LibriTTS (the Podonos real sources) are skipped, so their speakers never sound "fake".
+MLS_LANGS = ["dutch", "french", "german", "italian", "polish", "portuguese", "spanish"]
+PIPER_FAMILIES = {"hi", "bn", "gu", "kn", "ml", "mr", "ne", "ta", "te", "ur", "en", "es", "fr",
+                  "it", "pt"}  # fmt: skip
+PIPER_SKIP = ("ljspeech", "vctk", "libritts")
+PIPER_INDIC = {"hi", "bn", "gu", "kn", "ml", "mr", "ne", "ta", "te", "ur"}
+# Piper language family / Kokoro lang code -> FLEURS folder whose train transcripts it reads
+TEXT_LANG = {"hi": "hi_in", "bn": "bn_in", "gu": "gu_in", "kn": "kn_in", "ml": "ml_in",
+             "mr": "mr_in", "ne": "ne_np", "ta": "ta_in", "te": "te_in", "ur": "ur_pk",
+             "en": "en_us", "es": "es_419", "fr": "fr_fr", "it": "it_it", "pt": "pt_br",
+             "a": "en_us", "b": "en_us", "h": "hi_in", "e": "es_419", "f": "fr_fr", "i": "it_it",
+             "p": "pt_br"}  # fmt: skip
+KOKORO_LANGS = "abhefip"  # Japanese and Chinese need extra packages
+
+
+def fleurs_texts(code: str) -> list[str]:
+    url = f"{HF}/datasets/google/fleurs/resolve/main/data/{code}/train.tsv"
+    out = []
+    for ln in http(url).read().decode("utf-8", "replace").splitlines():
+        c = ln.split("\t")
+        if len(c) > 2 and 20 <= len(c[2]) <= 220:
+            out.append(c[2])
+    return sorted(set(out))
+
+
+def _norm(x: np.ndarray, sr: int) -> np.ndarray | None:
+    """float or int16 mono at sr -> int16 at 16 kHz through ffmpeg (same path as real clips)."""
+    if x.dtype != np.int16:
+        x = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    p = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-f", "s16le", "-ar", str(sr), "-ac",
+                        "1", "-i", "pipe:0", "-ar", str(SR), "-f", "s16le", "pipe:1"],
+                       input=x.tobytes(), capture_output=True)  # fmt: skip
+    y = np.frombuffer(p.stdout, dtype=np.int16)
+    if p.returncode or len(y) < int(1.5 * SR):
+        return None
+    return y[:KEEP].copy()
+
+
+def prep_mls(work: Path, per_lang: int, tars_per_lang: int) -> list:
+    rows, rnd = [], random.Random(7)
+    for lang in MLS_LANGS:
+        try:
+            files = [f for f in hf_files_any("facebook/multilingual_librispeech",
+                                             f"data/mls_{lang}/train/audio/", None)
+                     if f.endswith(".tar.gz")]  # fmt: skip
+        except Exception as e:  # noqa: BLE001
+            print(f"mls {lang}: no listing ({e})", flush=True)
+            continue
+        picks = rnd.sample(files, min(tars_per_lang, len(files)))
+        each, n = max(1, per_lang // max(1, len(picks))), 0
+
+        def one(f):
+            got = []
+            url = f"{HF}/datasets/facebook/multilingual_librispeech/resolve/main/{f}"
+            try:  # the start of each tar is enough: stop after `each` clips
+                with tarfile.open(fileobj=io.BufferedReader(Resuming(url), 1 << 20), mode="r|gz") as tf:
+                    for m in tf:
+                        if len(got) >= each:
+                            break
+                        if m.isfile() and m.name.endswith(".flac"):
+                            x = to16k(tf.extractfile(m).read())
+                            if x is not None and len(x) >= int(1.5 * SR):
+                                got.append((Path(m.name).stem, x))
+            except Exception as e:  # noqa: BLE001
+                print(f"  skip {f}: {e}", flush=True)
+            return got
+
+        with ThreadPoolExecutor(4) as ex:
+            for got in ex.map(one, picks):
+                for key, x in got:
+                    save(work, rows, "mls", f"{lang}/{key}", x, 0, f"mls/{lang}")
+                    n += 1
+        print(f"mls {lang}: {n}", flush=True)
+    return rows
+
+
+def hf_files_any(repo: str, d: str, token: str | None) -> list[str]:
+    out, url = [], f"{HF}/api/datasets/{repo}/tree/main/{d.rstrip('/')}"
+    while url:
+        r = http(url, token)
+        out += json.load(r)
+        link, url = r.headers.get("Link", ""), None
+        if 'rel="next"' in link:
+            url = link.split("<")[1].split(">")[0]
+    return sorted(x["path"] for x in out if x["type"] == "file")
+
+
+def prep_globe(work: Path, n_clips: int, shards: int) -> list:
+    import pyarrow.parquet as pq
+
+    rows, rnd = [], random.Random(11)
+    files = [f for f in hf_files_any("MushanW/GLOBE_V2", "data", None) if "/train-" in f]
+    picks = rnd.sample(files, min(shards, len(files)))
+    want = n_clips // len(picks) + 1
+
+    def one(f):
+        got, r = [], random.Random(f)
+        try:
+            pf = pq.ParquetFile(io.BufferedReader(RangeFile(f"{HF}/datasets/MushanW/GLOBE_V2/resolve/main/{f}"), 1 << 22))
+            rg = list(range(pf.metadata.num_row_groups))
+            r.shuffle(rg)
+            for g in rg[:4]:
+                t = pf.read_row_group(g, columns=["audio", "speaker_id", "accent"]).to_pylist()
+                r.shuffle(t)
+                for i, row in enumerate(t[: want // 4 + 1]):
+                    x = to16k(row["audio"]["bytes"])
+                    if x is not None and len(x) >= int(1.5 * SR):
+                        got.append((f"{Path(f).stem}_{g}_{i}", x, row["accent"] or "?"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  skip {f}: {e}", flush=True)
+        return got
+
+    with ThreadPoolExecutor(4) as ex:
+        for got in ex.map(one, picks):
+            for key, x, acc in got:
+                save(work, rows, "globe", key, x, 0, f"globe/{acc}")
+    print(f"globe: {len(rows)} clips, {len({r[3] for r in rows})} accents", flush=True)
+    return rows
+
+
+def prep_piper(work: Path, per_voice: int, deadline: float) -> list:
+    from piper import PiperVoice, SynthesisConfig
+
+    vj = json.load(http(f"{HF}/rhasspy/piper-voices/resolve/main/voices.json"))
+    voices = sorted(k for k, v in vj.items() if v["language"]["family"] in PIPER_FAMILIES
+                    and not any(s in k for s in PIPER_SKIP))  # fmt: skip
+    rnd, rows, texts, info = random.Random(21), [], {}, {}
+    vdir = Path("/tmp/piper_voices")
+    vdir.mkdir(exist_ok=True)
+    for k in voices:
+        if time.time() > deadline:
+            print("piper: time budget used, stopping", flush=True)
+            break
+        v = vj[k]
+        fam = v["language"]["family"]
+        n = per_voice * (2 if fam in PIPER_INDIC else 1)
+        onnx = next(f for f in v["files"] if f.endswith(".onnx"))
+        base = f"{HF}/rhasspy/piper-voices/resolve/main/"
+        try:
+            for f in (onnx, onnx + ".json"):
+                dst = vdir / Path(f).name
+                if not dst.exists():
+                    dst.write_bytes(http(base + urllib.parse.quote(f)).read())
+            card = http(base + urllib.parse.quote(str(Path(onnx).parent / "MODEL_CARD"))).read().decode("utf-8", "replace")
+            info[k] = [ln.strip("* ").strip() for ln in card.splitlines() if "icense" in ln or "URL" in ln]
+            voice = PiperVoice.load(str(vdir / Path(onnx).name))
+            code = TEXT_LANG[fam]
+            texts.setdefault(code, fleurs_texts(code))
+        except Exception as e:  # noqa: BLE001
+            print(f"  skip voice {k}: {e}", flush=True)
+            continue
+        got = 0
+        for _ in range(n * 2):
+            if got >= n:
+                break
+            cfg = SynthesisConfig(speaker_id=rnd.randrange(v["num_speakers"]) if v["num_speakers"] > 1 else None,
+                                  length_scale=rnd.uniform(0.85, 1.2), noise_scale=rnd.uniform(0.5, 0.8),
+                                  noise_w_scale=rnd.uniform(0.6, 1.0))  # fmt: skip
+            try:
+                ch = list(voice.synthesize(rnd.choice(texts[code]), syn_config=cfg))
+                x = _norm(np.concatenate([c.audio_int16_array for c in ch]), ch[0].sample_rate)
+            except Exception as e:  # noqa: BLE001
+                print(f"  {k}: {e}", flush=True)
+                continue
+            if x is not None:
+                save(work, rows, "piper", f"{k}/{got}", x, 1, f"piper/{k}")
+                got += 1
+        print(f"piper {k}: {got}", flush=True)
+        (vdir / Path(onnx).name).unlink(missing_ok=True)
+    (work / "prep3_voices.json").write_text(json.dumps(info, indent=1, ensure_ascii=False))
+    return rows
+
+
+def prep_kokoro(work: Path, per_voice: int, deadline: float) -> list:
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    import torch
+    from kokoro import KPipeline
+
+    torch.set_num_threads(os.cpu_count() or 4)
+    names = [p.split("/")[-1][:-3] for p in
+             (x["path"] for x in json.load(http(f"{HF}/api/models/hexgrad/Kokoro-82M/tree/main/voices")))]  # fmt: skip
+    rnd, rows, model = random.Random(31), [], None
+    for lc in KOKORO_LANGS:
+        vs = sorted(n for n in names if n[0] == lc)
+        if not vs or time.time() > deadline:
+            continue
+        try:
+            pipe = KPipeline(lang_code=lc, repo_id="hexgrad/Kokoro-82M", model=model or True)
+            model = pipe.model
+            texts = fleurs_texts(TEXT_LANG[lc])
+        except Exception as e:  # noqa: BLE001
+            print(f"kokoro {lc}: skipped ({e})", flush=True)
+            continue
+        for vname in vs:
+            got = 0
+            for _ in range(per_voice * 2):
+                if got >= per_voice or time.time() > deadline:
+                    break
+                try:
+                    aud = [a for _, _, a in pipe(rnd.choice(texts), voice=vname, speed=rnd.uniform(0.85, 1.15))]
+                    x = _norm(np.concatenate([a.numpy() for a in aud if a is not None]), 24000)
+                except Exception as e:  # noqa: BLE001
+                    print(f"  {vname}: {e}", flush=True)
+                    continue
+                if x is not None:
+                    save(work, rows, "kokoro", f"{vname}/{got}", x, 1, f"kokoro/{vname}")
+                    got += 1
+            print(f"kokoro {vname}: {got}", flush=True)
+    return rows
+
+
+def prep3(work: Path, a) -> None:
+    """The v3 additions only; train on mix.tsv + mix3.tsv together (paths don't overlap)."""
+    work.mkdir(parents=True, exist_ok=True)
+    random.seed(4321)
+    t0, rows = time.time(), []
+    rows += prep_mls(work, a.mls_per_lang, a.mls_tars)
+    rows += prep_globe(work, a.globe_clips, a.globe_shards)
+    left = a.prep_hours * 3600 - (time.time() - t0)
+    rows += prep_piper(work, a.piper_per_voice, time.time() + left * 0.45)
+    rows += prep_kokoro(work, a.kokoro_per_voice, t0 + a.prep_hours * 3600)
+    with (work / "mix3.tsv").open("w") as fh:
+        fh.write("path\tlabel\tsource\tgroup\n")
+        fh.writelines(f"{p}\t{y}\t{s}\t{g}\n" for p, y, s, g in rows)
+    tot = {}
+    for _, y, s, _ in rows:
+        tot[f"{s}/{'fake' if y else 'real'}"] = tot.get(f"{s}/{'fake' if y else 'real'}", 0) + 1
+    print(f"mix3: {tot} in {(time.time() - t0) / 3600:.2f} h", flush=True)
+
+
 # --- augmentation ---------------------------------------------------------------------------
 def _ff(args: list[str], data: bytes) -> bytes:
     p = subprocess.run(
@@ -683,7 +919,8 @@ def need_gpu() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("stage", nargs="?", default=KAGGLE_STAGE,
-                    choices=("prep", "train", "kaggle", "kaggle-prep", "kaggle-train"))
+                    choices=("prep", "train", "kaggle", "kaggle-prep", "kaggle-train",
+                             "prep3", "kaggle-prep3"))
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
     ap.add_argument("--out", type=Path, default=Path("/kaggle/working/ssl_cm"))
     ap.add_argument("--fleurs-per-lang", type=int, default=400)
@@ -702,6 +939,14 @@ def main() -> None:
     ap.add_argument("--val-every", type=int, default=1000)
     ap.add_argument("--hours", type=float, default=7.0, help="training time budget")
     ap.add_argument("--random-init", action="store_true", help="smoke tests only")
+    # prep3 (v3 additions)
+    ap.add_argument("--mls-per-lang", type=int, default=400)
+    ap.add_argument("--mls-tars", type=int, default=40, help="tars sampled per MLS language")
+    ap.add_argument("--globe-clips", type=int, default=3000)
+    ap.add_argument("--globe-shards", type=int, default=16)
+    ap.add_argument("--piper-per-voice", type=int, default=80, help="doubled for Indian voices")
+    ap.add_argument("--kokoro-per-voice", type=int, default=80)
+    ap.add_argument("--prep-hours", type=float, default=10.5, help="prep3 time budget")
     # In a notebook cell (Jupyter, Kaggle, Colab) sys.argv holds the kernel launcher's own
     # arguments ("-f kernel.json", "--HistoryManager...="), none of them ours: ignore them all.
     in_notebook = "kernel_launcher" in Path(sys.argv[0]).name or "ipykernel" in sys.modules
@@ -714,6 +959,21 @@ def main() -> None:
             tf.add(a.work / "mix.tsv", "mix.tsv")
             tf.add(a.work / "clips", "clips")
         print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
+    elif a.stage == "kaggle-prep3":  # CPU kernel; needs no token (all sources are public)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "piper-tts==1.9.2",
+                        "kokoro==0.9.4", "misaki[en]==0.9.4", "pyarrow"], check=True)  # fmt: skip
+        prep3(a.work, a)
+        tar = Path("/kaggle/working/mix3.tar")
+        with tarfile.open(tar, "w") as tf:
+            for f in ("mix3.tsv", "prep3_voices.json"):
+                if (a.work / f).exists():
+                    tf.add(a.work / f, f)
+            for src in ("mls", "globe", "piper", "kokoro"):
+                if (a.work / "clips" / src).exists():
+                    tf.add(a.work / "clips" / src, f"clips/{src}")
+        print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
+    elif a.stage == "prep3":
+        prep3(a.work, a)
     elif a.stage == "kaggle-train":
         need_gpu()
         t0 = time.time()
