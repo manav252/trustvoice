@@ -567,7 +567,12 @@ def prep_piper(work: Path, per_voice: int, deadline: float) -> list:
 def prep_kokoro(work: Path, per_voice: int, deadline: float) -> list:
     os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
     import torch
-    from kokoro import KPipeline
+
+    try:
+        from kokoro import KPipeline
+    except Exception as e:  # noqa: BLE001  keep the rest of the mix if Kokoro won't load
+        print(f"kokoro: not available ({e}); skipped", flush=True)
+        return []
 
     torch.set_num_threads(os.cpu_count() or 4)
     names = [p.split("/")[-1][:-3] for p in
@@ -960,8 +965,16 @@ def main() -> None:
             tf.add(a.work / "clips", "clips")
         print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
     elif a.stage == "kaggle-prep3":  # CPU kernel; needs no token (all sources are public)
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "piper-tts==1.9.2",
-                        "kokoro==0.9.4", "misaki[en]==0.9.4", "pyarrow"], check=True)  # fmt: skip
+        # kokoro/misaki 0.9.4 declare Python < 3.13 but run on 3.13; misaki[en] would also pull
+        # spacy-curated-transformers, which breaks on new torch and isn't needed: list deps instead
+        pip = [sys.executable, "-m", "pip", "install", "-q", "--ignore-requires-python",
+               "--only-binary", "spacy,thinc,blis"]  # fmt: skip
+        subprocess.run(pip + ["piper-tts==1.9.2", "pyarrow", "loguru", "addict", "regex",
+                              "num2words", "spacy>=3.8", "phonemizer-fork", "espeakng-loader",
+                              "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/"
+                              "download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"],
+                       check=True)  # fmt: skip
+        subprocess.run(pip + ["--no-deps", "kokoro==0.9.4", "misaki==0.9.4"], check=True)
         prep3(a.work, a)
         tar = Path("/kaggle/working/mix3.tar")
         with tarfile.open(tar, "w") as tf:
