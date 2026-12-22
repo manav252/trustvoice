@@ -20,6 +20,12 @@ Self-contained (no repo imports) so it runs as a Kaggle script kernel as is. Sta
   - VCTK, LJ Speech and LibriTTS, the real sources of the Podonos benchmark, and corpora built
     on them (ASVspoof 2019 LA is VCTK, WaveFake is LJ Speech), so the benchmark stays unseen;
   - In-the-Wild (the existing real-world test).
+``prep4`` (v4; ``kaggle-train`` runs it before training, about 10 min) adds clean studio English,
+  real only, because v3 called such speech fake: EARS (facebookresearch/ears_dataset, 107 speakers,
+  anechoic; CC BY-NC 4.0), Expresso read speech (ylacombe/expresso; CC BY-NC 4.0) and Jenny
+  (reach-vb/jenny_tts_dataset; free with attribution). None is a Podonos source or one of our tests.
+``train`` (v4) also cuts half of the clips, real and fake alike, to 0.8-4 s and repeats them to
+  4 s, exactly as short clips are scored, and gives some clips digitally silent pauses.
 ``train`` fine-tunes on ``mix.tsv`` with random 4 s crops and channel augmentation (lossy
   formats and phone codecs via ffmpeg, band limits, noise, gain); a seeded 3 % of clips
   plus 5 % of the MLAAD models is the validation set; best.pt has the lowest validation EER.
@@ -627,6 +633,112 @@ def prep3(work: Path, a) -> None:
     print(f"mix3: {tot} in {(time.time() - t0) / 3600:.2f} h", flush=True)
 
 
+# EARS files that are not plain speech, and whispering, are left out
+EARS_SKIP = ("nonverbal", "vegetative", "interjection", "melodic", "whisper")
+EARS_URL = "https://github.com/facebookresearch/ears_dataset/releases/download/dataset/"
+
+
+def studio16k(data: bytes, rng: random.Random) -> np.ndarray | None:
+    """to16k, then a usual speech level (RMS -28 to -16 dBFS): EARS sits near -36 dBFS, far below
+    every other source, and "quiet" must not come to mean "real". None if short or near silent."""
+    x = to16k(data)
+    if x is None or len(x) < int(1.5 * SR):
+        return None
+    y = x.astype(np.float32) / 32768
+    rms = float(np.sqrt(np.mean(y**2)))
+    if rms < 10 ** (-55 / 20):
+        return None
+    k = min(10 ** (rng.uniform(-28, -16) / 20) / rms, 0.97 / float(np.abs(y).max()))
+    return (y * k * 32767).astype(np.int16)
+
+
+def prep_ears(work: Path, per_speaker: int, speakers: int = 107) -> list:
+    """A few files of each speaker's zip, read with range requests (each zip is ~600 MB)."""
+    import zipfile
+
+    def one(k):
+        spk, got = f"p{k:03d}", []
+        r = random.Random(spk)
+        try:
+            z = zipfile.ZipFile(io.BufferedReader(RangeFile(EARS_URL + spk + ".zip"), 1 << 20))
+            names = sorted(n for n in z.namelist() if n.endswith(".wav")
+                           and not any(w in n for w in EARS_SKIP))  # fmt: skip
+            r.shuffle(names)
+            for n in names:
+                if len(got) >= per_speaker:
+                    break
+                x = studio16k(z.read(n), r)
+                if x is not None:
+                    got.append((f"{spk}/{Path(n).stem}", x))
+        except Exception as e:  # noqa: BLE001
+            print(f"  ears {spk}: stopped at {len(got)} ({e})", flush=True)
+        return spk, got
+
+    rows = []
+    with ThreadPoolExecutor(8) as ex:
+        for spk, got in ex.map(one, range(1, speakers + 1)):
+            for key, x in got:
+                save(work, rows, "ears", key, x, 0, f"ears/{spk}")
+    print(f"ears: {len(rows)} clips, {len({r[3] for r in rows})} speakers", flush=True)
+    return rows
+
+
+def prep_studio(work: Path, name: str, repo: str, prefix: str, n_clips: int, shards: int) -> list:
+    import pyarrow.parquet as pq
+
+    files = hf_files(repo, prefix, None)
+    picks = random.Random(17).sample(files, min(shards, len(files)))
+    want = n_clips // len(picks) + 1
+
+    def one(f):
+        got, r = [], random.Random(f)
+        try:
+            pf = pq.ParquetFile(io.BufferedReader(RangeFile(f"{HF}/datasets/{repo}/resolve/main/{f}"), 1 << 22))
+            cols = ["audio"] + [c for c in ("speaker_id",) if c in pf.schema_arrow.names]
+            rg = list(range(pf.metadata.num_row_groups))
+            r.shuffle(rg)
+            for g in rg[:2]:
+                t = pf.read_row_group(g, columns=cols).to_pylist()
+                idx = list(range(len(t)))
+                r.shuffle(idx)
+                for i in idx[: want // min(2, len(rg)) + 1]:
+                    x = studio16k(t[i]["audio"]["bytes"], r)
+                    if x is not None:
+                        got.append((f"{Path(f).stem}_{g}_{i}", x, t[i].get("speaker_id") or "one"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  skip {repo}/{f}: {e}", flush=True)
+        return got
+
+    rows = []
+    with ThreadPoolExecutor(4) as ex:
+        for got in ex.map(one, picks):
+            for key, x, spk in got:
+                save(work, rows, name, key, x, 0, f"{name}/{spk}")
+    print(f"{name}: {len(rows)} clips, {len({r[3] for r in rows})} speakers", flush=True)
+    return rows
+
+
+def prep4(work: Path, a) -> None:
+    """The v4 additions only: clean studio English, real. Stops if a source came out too small."""
+    work.mkdir(parents=True, exist_ok=True)
+    random.seed(99)
+    t0 = time.time()
+    rows = prep_ears(work, a.ears_per_speaker, a.ears_speakers)
+    n_ears = len(rows)
+    rows += prep_studio(work, "expresso", "ylacombe/expresso", "read/train", a.expresso_clips, 6)
+    n_exp = len(rows) - n_ears
+    rows += prep_studio(work, "jenny", "reach-vb/jenny_tts_dataset", "data/train", a.jenny_clips, 4)
+    n_jen = len(rows) - n_ears - n_exp
+    for name, n, want in (("ears", n_ears, a.ears_per_speaker * a.ears_speakers),
+                          ("expresso", n_exp, a.expresso_clips), ("jenny", n_jen, a.jenny_clips)):  # fmt: skip
+        if n < want // 2:  # fail now, not after 7 GPU hours without the data this run is about
+            sys.exit(f"{name}: only {n} of {want} clips; run again later")
+    with (work / "mix4.tsv").open("w") as fh:
+        fh.write("path\tlabel\tsource\tgroup\n")
+        fh.writelines(f"{p}\t{y}\t{s}\t{g}\n" for p, y, s, g in rows)
+    print(f"mix4: {len(rows)} real clips in {(time.time() - t0) / 60:.1f} min", flush=True)
+
+
 # --- augmentation ---------------------------------------------------------------------------
 def _ff(args: list[str], data: bytes) -> bytes:
     p = subprocess.run(
@@ -787,6 +899,31 @@ def crop(x: np.ndarray, rng: random.Random | None) -> np.ndarray:
     return x[o : o + CROP]
 
 
+SHORT_MIN = int(0.8 * SR)
+
+
+def short_cut(x: np.ndarray, rng: random.Random) -> np.ndarray:
+    """A random 0.8-4 s piece of a clip; not repeated yet, so codecs see it as a short file."""
+    n = min(len(x), rng.randrange(SHORT_MIN, CROP))
+    level = float(np.sqrt(np.mean(x**2)))
+    for _ in range(5):  # avoid landing on a pause
+        o = rng.randrange(len(x) - n + 1)
+        y = x[o : o + n]
+        if float(np.sqrt(np.mean(y**2))) > 0.3 * level:
+            break
+    return y
+
+
+def gate(x: np.ndarray, rng: random.Random) -> np.ndarray:
+    """Digital silence in the pauses, as noise-gated recordings and many TTS files have."""
+    n = len(x) // 160
+    e = np.sqrt((x[: n * 160].reshape(n, 160) ** 2).mean(1))
+    quiet = e < np.percentile(e, 95) * 10 ** (-rng.uniform(30, 45) / 20)
+    y = x.copy()
+    y[: n * 160][np.repeat(quiet, 160)] = 0
+    return y
+
+
 # --- model ----------------------------------------------------------------------------------
 def build_model(pretrained: bool = True):
     import torch
@@ -837,11 +974,11 @@ def train(work: Path, out: Path, a) -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     # mix.tsv (v1, v2), then mix3.tsv if present (v3 additions); the v2 split stays the same
-    rows = [ln.split("\t") for f in ("mix.tsv", "mix3.tsv") if (work / f).exists()
+    rows = [ln.split("\t") for f in ("mix.tsv", "mix3.tsv", "mix4.tsv") if (work / f).exists()
             for ln in (work / f).read_text().splitlines()[1:]]  # fmt: skip
-    # validation: 5 % of the MLAAD models and of the Piper/Kokoro voices (all unseen in training)
-    # and a seeded 3 % of other clips
-    by_group = ("mlaad", "piper", "kokoro")
+    # validation: 5 % of the MLAAD models, of the Piper/Kokoro voices and of the EARS speakers (all
+    # unseen in training) and a seeded 3 % of other clips
+    by_group = ("mlaad", "piper", "kokoro", "ears")
     models = sorted({r[3] for r in rows if r[2] == "mlaad"})
     vg = set(random.Random(1234).sample(models, max(1, len(models) // 20)))
     for src in by_group[1:]:
@@ -873,9 +1010,15 @@ def train(work: Path, out: Path, a) -> None:
             r = self.rs[i]
             x = np.load(work / r[0]).astype(np.float32) / 32768
             rng = random.Random() if self.aug else None
-            x = crop(x, rng)
             if self.aug:
-                x = augment(x, enc, rng)
+                if rng.random() < a.gate:
+                    x = gate(x, rng)
+                short = rng.random() < a.short
+                x = augment(short_cut(x, rng) if short else crop(x, rng), enc, rng)
+            elif (fixed := random.Random(i)).random() < a.short:  # validation: same pieces always
+                x = short_cut(x, fixed)
+            if len(x) != CROP:
+                x = crop(x, None)  # repeat to 4 s, as in scoring
             return torch.from_numpy(np.ascontiguousarray(x)), float(r[1])
 
     # balance real and fake per batch through sample weights
@@ -1008,7 +1151,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("stage", nargs="?", default=KAGGLE_STAGE,
                     choices=("prep", "train", "kaggle", "kaggle-prep", "kaggle-train",
-                             "prep3", "kaggle-prep3"))
+                             "prep3", "kaggle-prep3", "prep4"))
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
     ap.add_argument("--out", type=Path, default=Path("/kaggle/working/ssl_cm"))
     ap.add_argument("--fleurs-per-lang", type=int, default=400)
@@ -1037,6 +1180,17 @@ def main() -> None:
     ap.add_argument("--piper-per-voice", type=int, default=80, help="doubled for Indian voices")
     ap.add_argument("--kokoro-per-voice", type=int, default=80)
     ap.add_argument("--prep-hours", type=float, default=10.5, help="prep3 time budget")
+    # v4
+    ap.add_argument("--short", type=float, default=0.5,
+                    help="share of clips cut to 0.8-4 s and repeated (v1 to v3: 0)")
+    ap.add_argument("--gate", type=float, default=0.1,
+                    help="share of clips given digitally silent pauses (v1 to v3: 0)")
+    ap.add_argument("--clean-en", type=int, choices=(0, 1), default=1,
+                    help="kaggle-train: add clean studio English with prep4 (v1 to v3: 0)")
+    ap.add_argument("--ears-per-speaker", type=int, default=24)
+    ap.add_argument("--ears-speakers", type=int, default=107)
+    ap.add_argument("--expresso-clips", type=int, default=1200)
+    ap.add_argument("--jenny-clips", type=int, default=600)
     # In a notebook cell (Jupyter, Kaggle, Colab) sys.argv holds the kernel launcher's own
     # arguments ("-f kernel.json", "--HistoryManager...="), none of them ours: ignore them all.
     in_notebook = "kernel_launcher" in Path(sys.argv[0]).name or "ipykernel" in sys.modules
@@ -1072,6 +1226,8 @@ def main() -> None:
         print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
     elif a.stage == "prep3":
         prep3(a.work, a)
+    elif a.stage == "prep4":
+        prep4(a.work, a)
     elif a.stage == "kaggle-train":
         need_gpu()
         t0 = time.time()
@@ -1091,6 +1247,8 @@ def main() -> None:
             a.work.mkdir(parents=True, exist_ok=True)
             with tarfile.open(tars[0]) as tf:
                 tf.extractall(a.work, filter="data")
+        if a.clean_en and not (a.work / "mix4.tsv").exists():
+            prep4(a.work, a)
         a.hours = 11.0 - (time.time() - t0) / 3600  # --max-steps normally ends it first (~7 h)
         print(f"training for up to {a.hours:.2f} h", flush=True)
         train(a.work, a.out, a)

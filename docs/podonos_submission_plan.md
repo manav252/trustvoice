@@ -85,3 +85,32 @@ G.729, but not EVS, for which there is no packaged encoder.
 v3 is better on the Indian test but calls clean real English fake: at its threshold only 47.5 %
 of the Hi-Fi TTS clips are called real (v1: 84.2 %). In-the-Wild EER: v1 3.12 %, v3 6.67 %.
 The cause is not established. Files: `experiments/ssl_cm/decision_v1_vs_v3_jan.json`.
+
+### v4 (fixed on 22-23 December 2026, before v4 is trained)
+
+**What the v3 errors showed** (`experiments/ssl_cm/short_clip_test/`): short real clips are called
+fake far more often than long ones, by v1 too. Cutting the same recordings from 4 s to 1.2 s and
+repeating them to 4 s, as we score short clips, raised false alarms from 0 to 40 % (v1) and from 20
+to 90 % (v3). Training clips were all at least 1.5 s. Half of the Podonos clips are 4 s or shorter.
+v3 also calls some long clean clips fake; silent pauses may add to it (24 clips: 12 to 33 %).
+
+**Changes in v4** (`research/training/ssl_cm.py`; everything else as v3):
+
+1. half of the training clips, real and fake alike, are cut to 0.8-4 s and repeated to 4 s;
+2. a tenth of them, real and fake alike, get digitally silent pauses;
+3. clean studio English is added, real only: EARS (107 speakers, CC BY-NC 4.0), Expresso (CC BY-NC
+   4.0) and Jenny (free with attribution). None is a Podonos source or in one of our tests.
+
+**v4 or v1.** The January threshold rule and its three conditions, unchanged, plus a fourth:
+
+4. on clips of at most 2 s (`experiments/ssl_cm/short_clips.tsv`: 134 real clean-English and 181
+   fake In-the-Wild clips), v4's balanced error is lower than v1's (27.15 % at its January
+   threshold; v3: 50.20 %).
+
+v4 is submitted only if all four hold; otherwise v1 stays.
+
+    python scripts/ssl_cm_decide.py threshold --rule jan --run v4
+    python scripts/ssl_cm_decide.py compare --rule jan --short --old v1 --new v4
+
+**Known limit.** These test sets have now guided the design of v4, so its numbers on them will be
+somewhat optimistic. The Podonos labels stay hidden and unused.

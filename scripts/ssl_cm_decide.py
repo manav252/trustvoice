@@ -11,6 +11,8 @@
   (1) In-the-Wild balanced error is lower, (2) Indian balanced error is at most 0.5 points
   higher, (3) the real-half proxy (studio, 8 kHz and 16 kHz versions pooled) calls at least as
   many real clips real. Writes experiments/ssl_cm/decision_<old>_vs_<new>.json.
+  ``--short`` (v4 on, fixed before v4 was trained) adds (4): lower balanced error on clips of at
+  most 2 s, real clean English against fake In-the-Wild (experiments/ssl_cm/short_clips.tsv).
 """
 
 from __future__ import annotations
@@ -73,6 +75,19 @@ def proxy_called_real(run: str, t: float) -> float:
     return round(100 * float((np.array(z) <= t).mean()), 2)
 
 
+def short_error(run: str, t: float) -> float:
+    """Clips are matched by set, reader/speaker and file name; every listed clip must be scored."""
+    z = {}
+    for s in ("clean_en", "itw"):
+        for ln in (RUNS / run / s / "scores.tsv").read_text().splitlines()[1:]:
+            i, fake, g, logit = ln.split("\t")
+            z[(s, g, i)] = (float(logit), fake == "1")
+    keys = [tuple(ln.split("\t")[:3]) for ln in
+            (RUNS / "short_clips.tsv").read_text().splitlines()[1:]]  # fmt: skip
+    zs, fs = zip(*(z[k] for k in keys), strict=True)
+    return balanced_error(np.array(zs), np.array(fs), t)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("threshold", "compare"))
@@ -80,6 +95,7 @@ def main() -> None:
     ap.add_argument("--old", default="v1")
     ap.add_argument("--new", default="v2")
     ap.add_argument("--rule", choices=("dec", "jan"), default="dec")
+    ap.add_argument("--short", action="store_true", help="compare: add the short-clip condition")
     ap.add_argument("--check", action="store_true", help="recompute only; write nothing")
     a = ap.parse_args()
     tname = "threshold_jan.json" if a.rule == "jan" else "threshold.json"
@@ -103,6 +119,10 @@ def main() -> None:
     checks = {"itw_lower": n["itw_be"] < o["itw_be"],
               "indian_within_0.5": n["indian_be"] <= o["indian_be"] + 0.5,
               "proxy_at_least": n["proxy_called_real"] >= o["proxy_called_real"]}  # fmt: skip
+    if a.short:
+        for run in (a.old, a.new):
+            m[run]["short_be"] = short_error(run, m[run]["threshold"])
+        checks["short_lower"] = n["short_be"] < o["short_be"]
     res = {"metrics": m, "checks": checks, "submit": a.new if all(checks.values()) else a.old}
     print(json.dumps(res, indent=1))
     if not a.check:

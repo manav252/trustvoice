@@ -1,0 +1,316 @@
+set	group	id	seconds
+clean_en	11614	barontrump_20_lockwood_0179.npy	1.28
+clean_en	11614	petersimple_14_marryat_0245.npy	1.14
+clean_en	11614	prideofjennico_01_castle_0028.npy	1.03
+clean_en	11614	prideofjennico_02_castle_0473.npy	1.88
+clean_en	11614	prideofjennico_03_castle_0044.npy	1.06
+clean_en	11614	prideofjennico_03_castle_0351.npy	1.42
+clean_en	11614	prideofjennico_04_castle_0266.npy	1.58
+clean_en	11614	prideofjennico_06_castle_0082.npy	1.57
+clean_en	11614	prideofjennico_06_castle_0214.npy	1.22
+clean_en	11614	prideofjennico_07_castle_0019.npy	1.16
+clean_en	11614	prideofjennico_07_castle_0038.npy	1.06
+clean_en	11614	prideofjennico_07_castle_0110.npy	1.32
+clean_en	11614	prideofjennico_07_castle_0153.npy	1.14
+clean_en	11614	prideofjennico_20_castle_0227.npy	1.02
+clean_en	11697	aliceofoldvincennes_10_thompson_0112.npy	1.16
+clean_en	11697	aliceofoldvincennes_16_thompson_0130.npy	1.60
+clean_en	11697	aliceofoldvincennes_17_thompson_0039.npy	1.48
+clean_en	11697	bessiesfortune_06_holmes_0213.npy	1.20
+clean_en	11697	bessiesfortune_08_holmes_0071.npy	1.98
+clean_en	11697	bessiesfortune_08_holmes_0230.npy	1.02
+clean_en	11697	bessiesfortune_29_holmes_0105.npy	1.82
+clean_en	11697	thirdvolume_07_hume_0230.npy	1.18
+clean_en	11697	thirdvolume_10_hume_0116.npy	0.76
+clean_en	11697	thirdvolume_13_hume_0141.npy	0.90
+clean_en	11697	thirdvolume_14_hume_0251.npy	1.20
+clean_en	11697	thirdvolume_17_hume_0120.npy	1.12
+clean_en	11697	thirdvolume_18_hume_0270.npy	0.82
+clean_en	11697	thirdvolume_21_hume_0181.npy	1.06
+clean_en	11697	thirdvolume_22_hume_0036.npy	1.70
+clean_en	11697	widowbarnaby_09_trollope_0260.npy	1.14
+clean_en	11697	widowbarnaby_12_trollope_0023.npy	1.24
+clean_en	11697	widowbarnaby_16_trollope_0064.npy	0.72
+clean_en	11697	widowbarnaby_20_trollope_0276.npy	0.94
+clean_en	11697	widowbarnaby_22_trollope_0210.npy	0.88
+clean_en	12787	bigbluesoldier_03_hill_0201.npy	1.98
+clean_en	12787	bigbluesoldier_04_hill_0005.npy	1.65
+clean_en	12787	bigbluesoldier_05_hill_0078.npy	1.39
+clean_en	12787	dayoffate_01_roe_0120.npy	1.74
+clean_en	12787	dayoffate_17_roe_0115.npy	1.35
+clean_en	12787	manofthedesert_07_hill_0158.npy	1.26
+clean_en	12787	openingachestnutburr_09_roe_0028.npy	1.26
+clean_en	12787	search_10_hill_0302.npy	1.03
+clean_en	6097	bambatse_01_haggard_0184.npy	0.97
+clean_en	6097	bambatse_01_haggard_0341.npy	1.12
+clean_en	6097	bambatse_01_haggard_0405.npy	1.62
+clean_en	6097	bambatse_03_haggard_0030.npy	1.90
+clean_en	6097	bambatse_03_haggard_0071.npy	1.56
+clean_en	6097	bambatse_05_haggard_0254.npy	1.64
+clean_en	6097	bambatse_18_haggard_0304.npy	1.56
+clean_en	6097	hartmann_06_fawcett_0085.npy	1.58
+clean_en	6097	jaufry_07_lafon_0007.npy	1.32
+clean_en	6097	nada_lily_00_haggard_0077.npy	0.73
+clean_en	6097	nada_lily_00_haggard_0279.npy	0.90
+clean_en	6097	nada_lily_01_haggard_0273.npy	1.30
+clean_en	6097	nada_lily_16_haggard_0104.npy	1.30
+clean_en	6097	nada_lily_24_haggard_0042.npy	0.72
+clean_en	6097	nada_lily_33_haggard_0572.npy	1.14
+clean_en	6097	swag_04_tompkins_0331.npy	1.22
+clean_en	6097	swag_04_tompkins_0528.npy	0.86
+clean_en	6670	astounding_stories06_10_cummings_0391.npy	1.26
+clean_en	6670	astounding_stories06_13_cummings_0529.npy	1.40
+clean_en	6670	astoundingstories07_11_0090.npy	0.96
+clean_en	6670	atlanticnarratives2_04_thomas_0137.npy	1.34
+clean_en	6670	atlanticnarratives2_04_thomas_0210.npy	0.90
+clean_en	6670	atlanticnarratives2_06_thomas_0106.npy	1.92
+clean_en	6670	buffcollie_08_terhune_0099.npy	1.38
+clean_en	6670	captainhatteras2_22_verne_0032.npy	1.14
+clean_en	6670	florencenightingaleangelcrimea_03_richards_0160.npy	1.14
+clean_en	6670	florencenightingaleangelcrimea_11_richards_0229.npy	1.44
+clean_en	6670	fourweirdtales_07_blackwood_0103.npy	1.40
+clean_en	6670	goldengemsoflife_066_allen_0203.npy	1.32
+clean_en	6670	internationalshortstories1_02_patten_0525.npy	1.02
+clean_en	6670	internationalshortstories1_04_patten_0356.npy	0.90
+clean_en	6670	portent_20_macdonald_0024.npy	1.93
+clean_en	6670	portent_20_macdonald_0105.npy	1.48
+clean_en	6670	shadesofwilderness_11_altsheler_0234.npy	1.10
+clean_en	6671	monsieurlecoq_2_13_gaboriau_0223.npy	1.43
+clean_en	6671	monsieurlecoq_2_17_gaboriau_0034.npy	1.11
+clean_en	6671	monsieurlecoq_2_22_gaboriau_0026.npy	1.61
+clean_en	6671	monsieurlecoq_2_52_gaboriau_0221.npy	1.06
+clean_en	6671	silentbattle_04_gibbs_0080.npy	1.06
+clean_en	6671	silentbattle_04_gibbs_0168.npy	0.80
+clean_en	6671	silentbattle_07_gibbs_0345.npy	1.99
+clean_en	6671	silentbattle_10_gibbs_0315.npy	1.64
+clean_en	6671	silentbattle_11_gibbs_0472.npy	1.52
+clean_en	6671	silentbattle_15_gibbs_0213.npy	1.12
+clean_en	6671	silentbattle_19_gibbs_0389.npy	1.31
+clean_en	6671	silentbattle_26_gibbs_0038.npy	0.68
+clean_en	6671	silentbattle_28_gibbs_0382.npy	0.84
+clean_en	6671	yellowdove_03_gibbs_0402.npy	1.44
+clean_en	6671	yellowdove_17_gibbs_0213.npy	1.24
+clean_en	6671	yellowdove_22_gibbs_0264.npy	0.72
+clean_en	8051	annualreportseducation_06_mann_0468.npy	0.53
+clean_en	8051	annualreportseducation_08_mann_0369.npy	0.65
+clean_en	8051	annualreportseducation_10_mann_0834.npy	0.60
+clean_en	8051	annualreportseducation_11_mann_0169.npy	1.04
+clean_en	8051	annualreportseducation_11_mann_0203.npy	0.88
+clean_en	8051	annualreportseducation_18_mann_0375.npy	0.62
+clean_en	8051	annualreportseducation_33_mann_0066.npy	1.70
+clean_en	8051	trialofsusanbanthony_12_anonymous_0261.npy	1.52
+clean_en	8051	whomweshallwelcome_11_commission_0266.npy	1.03
+clean_en	9017	dartagnan01_25_dumas_0538.npy	0.86
+clean_en	9017	dartagnan01_27_dumas_0482.npy	1.32
+clean_en	9017	dartagnan01_38_dumas_0035.npy	1.56
+clean_en	9017	dartagnan03part1_005_dumas_0071.npy	1.98
+clean_en	9017	dartagnan03part1_015_dumas_0036.npy	0.62
+clean_en	9017	dartagnan03part1_036_dumas_0071.npy	0.58
+clean_en	9017	dartagnan03part1_053_dumas_0237.npy	0.84
+clean_en	9017	dartagnan03part1_054_dumas_0269.npy	1.14
+clean_en	9017	dartagnan03part1_073_dumas_0314.npy	0.60
+clean_en	9017	dartagnan03part3_12_dumas_0018.npy	1.56
+clean_en	9017	dartagnan03part3_28_dumas_0153.npy	1.06
+clean_en	9017	dartagnan03part3_29_dumas_0385.npy	0.54
+clean_en	9017	dartagnan03part3_30_dumas_0061.npy	0.88
+clean_en	9017	dartagnan03part3_52_dumas_0251.npy	0.98
+clean_en	9017	dartagnan03part3_52_dumas_0271.npy	0.60
+clean_en	9017	dartagnan03part3_56_dumas_0260.npy	0.98
+clean_en	9017	dartagnan03part3_62_dumas_0242.npy	0.70
+clean_en	9017	dartagnan03part3_67_dumas_0129.npy	1.16
+clean_en	9017	dartagnan03part3_77_dumas_0036.npy	0.60
+clean_en	9017	dartagnan03part3_77_dumas_0238.npy	0.84
+clean_en	9017	dartagnan03part3_86_dumas_0030.npy	0.60
+clean_en	9136	secondsight_08_leverson_0021.npy	1.44
+clean_en	9136	secondsight_24_leverson_0109.npy	1.20
+clean_en	9136	secondsight_28_leverson_0249.npy	1.42
+clean_en	9136	secondsight_29_leverson_0170.npy	1.52
+clean_en	9136	vanityfair_29_thackeray_0289.npy	1.44
+clean_en	9136	vanityfair_33_thackeray_0235.npy	1.72
+clean_en	9136	vanityfair_33_thackeray_0369.npy	1.36
+clean_en	9136	vanityfair_44_thackeray_0166.npy	1.24
+clean_en	9136	vanityfair_48_thackeray_0372.npy	1.08
+clean_en	9136	vanityfair_51_thackeray_0340.npy	1.32
+clean_en	9136	vanityfair_62_thackeray_0003.npy	1.57
+clean_en	9136	vanityfair_62_thackeray_0340.npy	1.24
+itw	Kanye West	10191.wav	0.91
+itw	Nelson Mandela	10212.wav	1.42
+itw	Nelson Mandela	10290.wav	1.72
+itw	Alec Guinness	10310.wav	1.67
+itw	Nelson Mandela	10606.wav	1.45
+itw	JFK	11163.wav	1.84
+itw	Christopher Hitchens	11386.wav	1.15
+itw	Alec Guinness	11559.wav	1.26
+itw	Malcolm X	1171.wav	1.87
+itw	Ronald Reagan	11820.wav	1.83
+itw	Mark Zuckerberg	11859.wav	1.80
+itw	Alec Guinness	11904.wav	1.87
+itw	Barack Obama	1212.wav	1.17
+itw	George Carlin	12266.wav	1.97
+itw	Nelson Mandela	12499.wav	1.54
+itw	Barack Obama	12924.wav	1.97
+itw	Alec Guinness	13.wav	1.91
+itw	Bernie Sanders	135.wav	1.43
+itw	Ayn Rand	13592.wav	0.83
+itw	Alec Guinness	13761.wav	1.35
+itw	Milton Friedman	13766.wav	1.35
+itw	Bill Clinton	14058.wav	1.97
+itw	Bernie Sanders	14138.wav	1.84
+itw	Bernie Sanders	14521.wav	1.84
+itw	Queen Elizabeth II	14648.wav	1.99
+itw	Nelson Mandela	14700.wav	1.89
+itw	FDR	1512.wav	1.84
+itw	Ronald Reagan	1522.wav	1.38
+itw	Alan Watts	1528.wav	1.71
+itw	Winston Churchill	15376.wav	1.17
+itw	Bernie Sanders	15377.wav	1.85
+itw	Ronald Reagan	15749.wav	1.57
+itw	Nelson Mandela	15870.wav	1.66
+itw	Ronald Reagan	15890.wav	1.79
+itw	Barack Obama	15982.wav	1.60
+itw	Christopher Hitchens	16118.wav	1.75
+itw	Milton Friedman	16199.wav	1.47
+itw	Norm MacDonald	16497.wav	1.51
+itw	Milton Friedman	16804.wav	2.00
+itw	Richard Nixon	17003.wav	1.32
+itw	JFK	17097.wav	1.40
+itw	2Pac	17219.wav	2.00
+itw	Malcolm X	1735.wav	1.30
+itw	Alan Watts	17398.wav	1.85
+itw	Nelson Mandela	175.wav	1.04
+itw	William F. Buckley	17801.wav	1.25
+itw	Nelson Mandela	18054.wav	1.55
+itw	Ronald Reagan	18281.wav	1.75
+itw	Nelson Mandela	18514.wav	1.58
+itw	JFK	18629.wav	1.50
+itw	Alan Watts	19264.wav	1.56
+itw	Malcolm X	19336.wav	1.43
+itw	Bill Clinton	19501.wav	1.60
+itw	The Notorious B.I.G.	1951.wav	1.04
+itw	Adam Driver	19716.wav	0.62
+itw	Louis Farrakhan	2010.wav	1.59
+itw	Alan Watts	20161.wav	1.53
+itw	Alec Guinness	20378.wav	0.90
+itw	Milton Friedman	20585.wav	1.26
+itw	Ronald Reagan	20779.wav	1.86
+itw	Boris Johnson	21206.wav	1.91
+itw	Alec Guinness	21263.wav	1.83
+itw	Bernie Sanders	21361.wav	1.44
+itw	Ayn Rand	21472.wav	1.95
+itw	Nelson Mandela	21796.wav	1.37
+itw	Arnold Schwarzenegger	21859.wav	1.33
+itw	Orson Welles	22252.wav	1.81
+itw	Queen Elizabeth II	22310.wav	1.55
+itw	Richard Nixon	22370.wav	1.45
+itw	Bernie Sanders	22438.wav	1.81
+itw	Alec Guinness	22474.wav	1.71
+itw	Christopher Hitchens	22629.wav	1.23
+itw	Barack Obama	22661.wav	1.73
+itw	Alan Watts	23270.wav	1.78
+itw	Alec Guinness	23420.wav	1.75
+itw	Arnold Schwarzenegger	23591.wav	1.93
+itw	Alan Watts	23667.wav	0.56
+itw	Ayn Rand	23753.wav	1.56
+itw	Bill Clinton	24102.wav	1.56
+itw	Billie Eilish	24105.wav	1.00
+itw	Milton Friedman	24379.wav	1.29
+itw	Winston Churchill	24660.wav	1.86
+itw	The Notorious B.I.G.	24661.wav	0.64
+itw	Alec Guinness	25010.wav	1.96
+itw	The Notorious B.I.G.	25022.wav	0.74
+itw	Boris Johnson	25431.wav	1.87
+itw	Bill Clinton	2547.wav	1.85
+itw	Louis Farrakhan	25765.wav	1.59
+itw	Nelson Mandela	2577.wav	1.76
+itw	Ayn Rand	25784.wav	1.65
+itw	Ayn Rand	2591.wav	1.68
+itw	Adam Driver	26043.wav	1.14
+itw	Donald Trump	26176.wav	1.16
+itw	Adam Driver	26187.wav	0.96
+itw	Bernie Sanders	26238.wav	1.75
+itw	Barack Obama	2627.wav	0.70
+itw	Alec Guinness	26416.wav	1.75
+itw	Orson Welles	26481.wav	1.93
+itw	The Notorious B.I.G.	26502.wav	1.66
+itw	Ronald Reagan	2686.wav	1.56
+itw	Alan Watts	26882.wav	1.95
+itw	George Carlin	26964.wav	1.32
+itw	Bill Clinton	27143.wav	1.43
+itw	Christopher Hitchens	27341.wav	1.11
+itw	Gilbert Gottfried	27429.wav	1.59
+itw	JFK	27566.wav	1.60
+itw	Ayn Rand	27752.wav	1.32
+itw	The Notorious B.I.G.	28427.wav	0.79
+itw	JFK	28486.wav	1.47
+itw	Barack Obama	28696.wav	1.34
+itw	Milton Friedman	28725.wav	1.40
+itw	Alec Guinness	28822.wav	1.79
+itw	The Notorious B.I.G.	29055.wav	1.48
+itw	Boris Johnson	29059.wav	1.22
+itw	Bill Clinton	29300.wav	1.60
+itw	The Notorious B.I.G.	29431.wav	0.96
+itw	Arnold Schwarzenegger	29527.wav	1.44
+itw	Alec Guinness	30132.wav	1.69
+itw	Queen Elizabeth II	30411.wav	1.40
+itw	Alec Guinness	30455.wav	1.80
+itw	Bill Clinton	30629.wav	1.35
+itw	JFK	31082.wav	1.84
+itw	George W. Bush	31129.wav	1.80
+itw	The Notorious B.I.G.	31560.wav	1.89
+itw	Bernie Sanders	31576.wav	1.85
+itw	Bill Clinton	3214.wav	1.29
+itw	Alan Watts	3215.wav	1.85
+itw	Malcolm X	3331.wav	1.23
+itw	Bill Clinton	3374.wav	1.00
+itw	The Notorious B.I.G.	3426.wav	1.00
+itw	Milton Friedman	3648.wav	1.65
+itw	Alec Guinness	3768.wav	1.25
+itw	Christopher Hitchens	3845.wav	1.38
+itw	Alan Watts	3989.wav	1.37
+itw	Bernie Sanders	4094.wav	1.97
+itw	Bob Ross	4184.wav	1.52
+itw	Bernie Sanders	421.wav	1.38
+itw	The Notorious B.I.G.	4247.wav	1.06
+itw	Winston Churchill	4369.wav	1.80
+itw	Bill Clinton	4534.wav	1.80
+itw	2Pac	4690.wav	0.88
+itw	The Notorious B.I.G.	4878.wav	1.41
+itw	Barack Obama	4909.wav	1.22
+itw	Nelson Mandela	4969.wav	1.54
+itw	Donald Trump	5057.wav	1.64
+itw	Bernie Sanders	5770.wav	1.52
+itw	Ronald Reagan	5804.wav	2.00
+itw	Alan Watts	5955.wav	1.59
+itw	Alan Watts	5977.wav	1.78
+itw	Queen Elizabeth II	6128.wav	1.90
+itw	Arnold Schwarzenegger	6411.wav	1.18
+itw	Arnold Schwarzenegger	6532.wav	1.48
+itw	Kanye West	6572.wav	0.83
+itw	Barack Obama	6578.wav	1.24
+itw	Alec Guinness	6621.wav	1.56
+itw	Barack Obama	6669.wav	1.84
+itw	JFK	7011.wav	0.97
+itw	Bernie Sanders	7015.wav	1.42
+itw	Ayn Rand	7179.wav	1.52
+itw	Alec Guinness	7287.wav	1.30
+itw	Alan Watts	7425.wav	1.46
+itw	Kanye West	7566.wav	1.68
+itw	2Pac	7624.wav	0.73
+itw	Ronald Reagan	768.wav	1.96
+itw	Queen Elizabeth II	769.wav	1.86
+itw	Richard Nixon	7736.wav	1.61
+itw	Kanye West	7806.wav	1.85
+itw	The Notorious B.I.G.	7883.wav	1.18
+itw	Christopher Hitchens	8008.wav	0.99
+itw	Nelson Mandela	827.wav	1.56
+itw	Ayn Rand	8353.wav	1.25
+itw	Alan Watts	8359.wav	1.89
+itw	Nelson Mandela	8537.wav	1.74
+itw	Alec Guinness	8758.wav	1.71
+itw	Kamala Harris	9363.wav	1.12
+itw	Bernie Sanders	9420.wav	1.80
+itw	Bernie Sanders	9469.wav	1.76
+itw	Ronald Reagan	9743.wav	1.41
+itw	The Notorious B.I.G.	9760.wav	0.67
+itw	The Notorious B.I.G.	9861.wav	1.33
+itw	Alan Watts	9940.wav	1.30
