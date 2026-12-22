@@ -8,6 +8,10 @@ Sets (``--set``):
   clips of the 11 Indian languages from ``experiments/hindi/mlaad_indian_pilot/clips.tsv``.
   Both sides are held out: training used FLEURS *train* only and no MLAAD folder of these
   languages. Same metrics, bootstrap over languages.
+- ``clean_en``: real only, clean studio-like English (Hi-Fi TTS dev and test, CC BY 4.0), used by
+  the January threshold rule in docs/podonos_submission_plan.md. Up to 40 seeded clips of each
+  of 9 readers; reader 92 is left out (a Piper voice made from them is a training fake). None of
+  the readers is in the LibriTTS parts Podonos or our proxy use.
 - ``podonos:<track>``: predictions in the Podonos submission format (labels are hidden), for
   ``dataset``, ``dataset_8k_nb`` or ``dataset_16k_wb``; each clip is downloaded, scored and
   deleted. latency_ms is model time on this machine.
@@ -137,6 +141,32 @@ def fleurs_test(lang: str, n: int, cache: Path) -> list[Path]:
     return sorted(d.glob("*.npy"))[:n]
 
 
+def clean_en(per_speaker: int, cache: Path) -> list[tuple[Path, str]]:
+    """(clip, reader) pairs of the clean_en set, downloaded once."""
+    import pyarrow.parquet as pq
+
+    if not (cache / "done").exists():
+        repo, by = "MikhailT/hifi-tts", {}
+        for f in S.hf_files_any(repo, "data", None):
+            if "/dev." not in f and "/test." not in f:
+                continue
+            t = pq.read_table(io.BytesIO(S.http(f"{S.HF}/datasets/{repo}/resolve/main/{f}").read()),
+                              columns=["speaker", "file", "audio"])  # fmt: skip
+            for row in t.to_pylist():
+                if str(row["speaker"]) != "92":
+                    by.setdefault(str(row["speaker"]), []).append(row)
+        for spk, rows in by.items():
+            rows.sort(key=lambda r: r["file"])
+            pick = random.Random(f"clean_en-{spk}").sample(rows, min(per_speaker, len(rows)))
+            (cache / spk).mkdir(parents=True, exist_ok=True)
+            for r in pick:
+                x = decode(r["audio"]["bytes"])
+                np.save(cache / spk / (Path(r["file"]).stem + ".npy"),
+                        (np.clip(x, -1, 1) * 32767).astype(np.int16))  # fmt: skip
+        (cache / "done").touch()
+    return [(p, p.parent.name) for p in sorted(cache.glob("*/*.npy"))]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ckpt", type=Path, required=True)
@@ -204,6 +234,8 @@ def main() -> None:
         for code, fl in INDIAN_FLEURS.items():
             for p in fleurs_test(fl, 50, data / "FLEURS_test"):
                 items.append((p, False, code))
+    elif a.set == "clean_en":
+        items = [(p, False, spk) for p, spk in clean_en(40, data / "HiFiTTS_clean_en")]
     else:
         raise SystemExit(f"unknown set {a.set}")
     if a.limit:
@@ -224,6 +256,12 @@ def main() -> None:
     z = np.array(zs)
     fake = np.array([f for _, f, _ in items])
     grp = np.array([g for _, _, g in items])
+    if not fake.any():  # real only: no EER; the threshold rule reads scores.tsv
+        res = {"ckpt": a.ckpt.name, "set": a.set, "n_real": len(z),
+               "median_logit": round(float(np.median(z)), 2)}  # fmt: skip
+        (out / "results.json").write_text(json.dumps(res, indent=2) + "\n")
+        print(json.dumps(res))
+        return
     res = {"ckpt": str(a.ckpt.name), "set": a.set, **metrics(z, fake, grp)}
     if a.set == "indian":
         res["by_language"] = {}

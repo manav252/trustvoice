@@ -40,3 +40,36 @@ three hold; otherwise v1 is submitted:
   columns `filename,label,latency_ms,audio_duration_sec`, labels `real`/`fake` from
   logit > threshold, every file of the track present once.
 - Email to dfd-submission@podonos.com by 20 December 2026, sent by Manav Doshi.
+
+## January 2027 round: v3
+
+Added on 22 December 2026, **before** v3 is trained and before any model is scored on the new
+clean-English set. The December rules above and their results stay as they are.
+
+Why it changes: v2 missed condition 3. It called real 84.0 % of the real-half proxy, pooled (v1:
+94.5 %). The December threshold rule only saw In-the-Wild and the Indian test, neither of which
+is clean studio-like English, so nothing in it penalised false alarms there.
+
+**Threshold.** The logit, on the same 0.25 grid, that minimises the mean of three terms:
+
+1. balanced error on In-the-Wild;
+2. balanced error on the Indian test;
+3. balanced error on clean English: false alarms on real Hi-Fi TTS clips (dev and test, up to 40
+   per reader, 9 readers) averaged with the misses on the In-the-Wild fakes.
+
+Hi-Fi TTS is audiobook speech from LibriVox, like LibriTTS, but none of its 10 readers is in
+LibriTTS train-clean-360 (the Podonos source), test-clean or test-other (our proxy); checked by
+reader id. Reader 92 is left out because a Piper voice made from them is a v3 training fake.
+Hi-Fi TTS is not used for training. Rule 1 holds: no VCTK, LJ Speech or LibriTTS clip and no
+Podonos clip is used to train or to choose a threshold.
+
+**v3 or v1.** Both models get a threshold from this January rule. v3 is submitted only if the
+same three conditions hold (In-the-Wild balanced error lower than v1's; Indian at most 0.5
+points above v1's; real-half proxy, pooled over the three versions, at least v1's). Otherwise v1
+stays the submitted model.
+
+    python scripts/ssl_cm_decide.py threshold --rule jan --run v3
+    python scripts/ssl_cm_decide.py compare --rule jan --old v1 --new v3
+
+**Known limits.** The proxy still lacks AMR, G.729 and EVS. v3 trains with AMR-NB, AMR-WB and
+G.729, but not EVS, for which there is no packaged encoder.
