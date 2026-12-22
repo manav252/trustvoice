@@ -35,6 +35,7 @@ fake. Output: ``<out>/best.pt`` (fp16 state dict + config), ``metrics.jsonl``.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import io
 import json
 import math
@@ -657,8 +658,75 @@ CHANNELS = [  # (name, sample rate, ffmpeg encode args, container); kept if the 
 ]
 
 
+# Phone codecs that distribution ffmpeg cannot encode, called through their Ubuntu libraries
+# (libopencore-amrnb0, libvo-amrwbenc0: Apache 2.0; libbcg729-0: GPL 3): the codecs of real mobile
+# and VoIP calls. EVS has no packaged encoder and is not simulated.
+NATIVE = {"amrnb": "libopencore-amrnb.so.0", "amrwb": "libvo-amrwbenc.so.0", "g729": "libbcg729.so.0"}
+_LIBS: dict = {}
+
+
+def native_codecs() -> list[str]:
+    """Names of the NATIVE codecs whose library is installed (loaded once per process)."""
+    if not _LIBS:
+        for name, so in NATIVE.items():
+            try:
+                lib = ctypes.CDLL(so)
+            except OSError:
+                _LIBS[name] = None
+                continue
+            for f in ("Encoder_Interface_init", "E_IF_init", "initBcg729EncoderChannel",
+                      "initBcg729DecoderChannel"):  # fmt: skip
+                if hasattr(lib, f):
+                    getattr(lib, f).restype = ctypes.c_void_p
+            _LIBS[name] = lib
+    return [n for n, lib in _LIBS.items() if lib is not None]
+
+
+def phone_codec(x: np.ndarray, name: str, rng: random.Random) -> np.ndarray:
+    """Band-limit, encode and decode 16 kHz float speech with AMR-NB, AMR-WB or G.729."""
+    native_codecs()
+    lib = _LIBS[name]
+    csr, n = (16000, 320) if name == "amrwb" else (8000, 80 if name == "g729" else 160)
+    band = "highpass=f=50,lowpass=f=7000" if csr == 16000 else "highpass=f=300,lowpass=f=3400"
+    raw = ["-f", "f32le", "-ac", "1"]
+    pcm = _ff(raw + ["-ar", str(SR), "-i", "pipe:0", "-af", band, "-ar", str(csr), "-f", "s16le",
+                     "pipe:1"], np.clip(x, -1, 1).astype("<f4").tobytes())  # fmt: skip
+    s = np.frombuffer(pcm, "<i2")
+    s = np.pad(s, (0, -len(s) % n)).astype(np.int16)  # own, writable, whole frames
+    ptr = ctypes.c_void_p
+    buf = (ctypes.c_uint8 * 64)()
+    if name == "g729":
+        size = ctypes.c_uint8()
+        e, d = ptr(lib.initBcg729EncoderChannel(0)), ptr(lib.initBcg729DecoderChannel())
+        y = np.zeros_like(s)
+        for i in range(0, len(s), n):
+            lib.bcg729Encoder(e, ptr(s[i:].ctypes.data), buf, ctypes.byref(size))
+            lib.bcg729Decoder(d, buf, size, 0, 0, 0, ptr(y[i:].ctypes.data))
+        lib.closeBcg729EncoderChannel(e)
+        lib.closeBcg729DecoderChannel(d)
+        demux, coded = ["-f", "s16le", "-ar", "8000", "-ac", "1"], y.tobytes()
+    else:
+        nb = name == "amrnb"
+        mode = rng.choice([4, 5, 7] if nb else [1, 2, 4, 8])  # 7.4/7.95/12.2; 8.85 to 23.85 kb/s
+        e = ptr(lib.Encoder_Interface_init(0) if nb else lib.E_IF_init())
+        out = [b"#!AMR\n" if nb else b"#!AMR-WB\n"]
+        for i in range(0, len(s), n):
+            fr = ptr(s[i:].ctypes.data)
+            k = (lib.Encoder_Interface_Encode(e, mode, fr, buf, 0) if nb
+                 else lib.E_IF_encode(e, mode, fr, buf, 0))  # fmt: skip
+            out.append(bytes(buf[:k]))
+        lib.Encoder_Interface_exit(e) if nb else lib.E_IF_exit(e)
+        demux, coded = ["-f", "amr"], b"".join(out)
+    y = np.frombuffer(_ff(demux + ["-i", "pipe:0"] + raw + ["-ar", str(SR), "pipe:1"], coded), "<f4")
+    return y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
+
+
 def channel(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
     ok = [c for c in CHANNELS if c[2][1] in enc]
+    phone = native_codecs() if PHONE_CODECS else []
+    # each phone codec counts double: they are what real calls (and telephone tests) go through
+    if phone and rng.random() < 2 * len(phone) / (2 * len(phone) + len(ok)):
+        return phone_codec(x, rng.choice(phone), rng)
     name, csr, args, fmt, rates = rng.choice(ok)
     b = rng.choice(rates)
     args = [a.replace("{b}", str(b)) for a in args]
@@ -692,6 +760,7 @@ def reverb(x: np.ndarray, rng: random.Random) -> np.ndarray:
 
 
 REVERB_P = 0.0  # set from --reverb (v1: 0)
+PHONE_CODECS = True  # set from --phone-codecs (v1, v2: off)
 
 
 def augment(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
@@ -767,17 +836,31 @@ def train(work: Path, out: Path, a) -> None:
     from torch.utils.data import DataLoader, Dataset
 
     out.mkdir(parents=True, exist_ok=True)
-    rows = [ln.split("\t") for ln in (work / "mix.tsv").read_text().splitlines()[1:]]
-    # validation: 5 % of the MLAAD models (unseen generators) and a seeded 3 % of other clips
+    # mix.tsv (v1, v2), then mix3.tsv if present (v3 additions); the v2 split stays the same
+    rows = [ln.split("\t") for f in ("mix.tsv", "mix3.tsv") if (work / f).exists()
+            for ln in (work / f).read_text().splitlines()[1:]]  # fmt: skip
+    # validation: 5 % of the MLAAD models and of the Piper/Kokoro voices (all unseen in training)
+    # and a seeded 3 % of other clips
+    by_group = ("mlaad", "piper", "kokoro")
     models = sorted({r[3] for r in rows if r[2] == "mlaad"})
     vg = set(random.Random(1234).sample(models, max(1, len(models) // 20)))
+    for src in by_group[1:]:
+        voices = sorted({r[3] for r in rows if r[2] == src})
+        if voices:
+            vg |= set(random.Random(1234).sample(voices, max(1, len(voices) // 20)))
     vr = random.Random(4321)
-    isval = [(r[3] in vg) if r[2] == "mlaad" else vr.random() < 0.03 for r in rows]
+    isval = [(r[3] in vg) if r[2] in by_group else vr.random() < 0.03 for r in rows]
     val = [r for r, v in zip(rows, isval, strict=True) if v]
     tr = [r for r, v in zip(rows, isval, strict=True) if not v]
     enc = _encoders()
-    global REVERB_P
-    REVERB_P = a.reverb
+    global REVERB_P, PHONE_CODECS
+    REVERB_P, PHONE_CODECS = a.reverb, bool(a.phone_codecs)
+    counts = {}
+    for r in tr:
+        k = f"{r[2]}/{'fake' if r[1] == '1' else 'real'}"
+        counts[k] = counts.get(k, 0) + 1
+    print(f"train {counts}; validation {len(val)}", flush=True)
+    print(f"phone codecs: {native_codecs() if PHONE_CODECS else 'off'}", flush=True)
 
     class DS(Dataset):
         def __init__(self, rs, aug):
@@ -935,6 +1018,8 @@ def main() -> None:
     ap.add_argument("--asv5-parts", default="flac_T_aa.tar,flac_T_ad.tar")
     ap.add_argument("--asv5-max", type=int, default=4000, help="per class, per part")
     ap.add_argument("--reverb", type=float, default=0.25, help="reverb probability (v1: 0)")
+    ap.add_argument("--phone-codecs", type=int, choices=(0, 1), default=1,
+                    help="AMR-NB, AMR-WB and G.729 augmentation (v1, v2: 0)")
     ap.add_argument("--balance", choices=("class", "sqrt"), default="sqrt",
                     help="sampling weights (v1: class)")
     ap.add_argument("--hf-token", default=None)
@@ -990,10 +1075,18 @@ def main() -> None:
     elif a.stage == "kaggle-train":
         need_gpu()
         t0 = time.time()
-        if not (a.work / "mix.tsv").exists():
-            tars = sorted(Path("/kaggle/input").rglob("mix.tar"))
+        if a.phone_codecs:
+            debs = ["libopencore-amrnb0", "libvo-amrwbenc0", "libbcg729-0"]
+            subprocess.run(["apt-get", "update", "-qq"], check=False)
+            subprocess.run(["apt-get", "install", "-y", "-qq"] + debs, check=False)
+            if len(native_codecs()) < len(NATIVE):  # fail now, not after 7 GPU hours without them
+                sys.exit(f"phone codecs missing: only {native_codecs()} loaded")
+        for name in ("mix", "mix3"):
+            if (a.work / f"{name}.tsv").exists():
+                continue
+            tars = sorted(Path("/kaggle/input").rglob(f"{name}.tar"))
             if not tars:
-                sys.exit("Attach the output of the prep kernel (it holds mix.tar) as an input.")
+                sys.exit(f"Attach the output of the prep kernel that holds {name}.tar as an input.")
             print(f"extracting {tars[0]}", flush=True)
             a.work.mkdir(parents=True, exist_ok=True)
             with tarfile.open(tars[0]) as tf:
