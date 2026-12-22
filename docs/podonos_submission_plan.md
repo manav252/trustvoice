@@ -73,3 +73,15 @@ stays the submitted model.
 
 **Known limits.** The proxy still lacks AMR, G.729 and EVS. v3 trains with AMR-NB, AMR-WB and
 G.729, but not EVS, for which there is no packaged encoder.
+
+**Result (22 December 2026): v1 stays.** Both at their January thresholds:
+
+| | v1 (7.75) | v3 (2.0) | v3 passes |
+|---|---|---|---|
+| In-the-Wild balanced error | 3.51 % | 6.79 % | no |
+| Indian balanced error | 3.42 % | 0.16 % | yes |
+| Real-half proxy called real, pooled | 97.79 % | 77.01 % | no |
+
+v3 is better on the Indian test but calls clean real English fake: at its threshold only 47.5 %
+of the Hi-Fi TTS clips are called real (v1: 84.2 %). In-the-Wild EER: v1 3.12 %, v3 6.67 %.
+The cause is not established. Files: `experiments/ssl_cm/decision_v1_vs_v3_jan.json`.
