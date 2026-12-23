@@ -114,3 +114,27 @@ v4 is submitted only if all four hold; otherwise v1 stays.
 
 **Known limit.** These test sets have now guided the design of v4, so its numbers on them will be
 somewhat optimistic. The Podonos labels stay hidden and unused.
+
+**Result (23 December 2026): v1 stays.** v4 fails three of the four conditions. Both at their
+January thresholds:
+
+| | v1 (7.75) | v4 (1.0) | v4 passes |
+|---|---|---|---|
+| In-the-Wild balanced error | 3.51 % | 4.48 % | no |
+| Indian balanced error | 3.42 % | 0.13 % | yes |
+| Real-half proxy called real, pooled | 97.79 % | 97.16 % | no |
+| Short clips, balanced error | 27.15 % | 31.85 % | no |
+
+v4 repairs most of what went wrong in v3 (clean English called real 81.1 %, v3 47.5 %, v1 84.2 %)
+but does not beat v1. Without a threshold, In-the-Wild EER is 2.71 % (v1 3.12 %) and short-clip EER
+30.49 % (v1 23.82 %). The In-the-Wild gap is within noise: v4 minus v1 is -0.5 to +3.3 points (95 %
+bootstrap over speakers). On short clips v4 calls as many real clips fake as v1 (41.0 %) and misses
+more fakes (22.7 % against 13.3 %), so training on short pieces did not fix them.
+
+The Indian set no longer separates good models: v1 and v4 both have 0 % EER on it. Its real clips are
+all FLEURS and its fakes all MLAAD, and training used other parts of both, so recording differences
+may help the models there. It should not be quoted as accuracy on Indian calls.
+
+Exploratory, not part of the rule: averaging v1 and v4 (each logit divided by its standard deviation)
+gives In-the-Wild balanced error 2.96 %, but short clips 29.76 % and the proxy 97.3 %, both worse than
+v1, so it is not adopted. Files: `experiments/ssl_cm/decision_v1_vs_v4_jan.json`.

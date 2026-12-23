@@ -1,0 +1,6 @@
+{
+  "ckpt": "best.pt",
+  "set": "clean_en",
+  "n_real": 360,
+  "median_logit": -2.46
+}
