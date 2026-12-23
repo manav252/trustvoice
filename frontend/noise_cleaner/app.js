@@ -129,7 +129,9 @@
     try {
       const r = await fetch("windy_voice.wav"); if (!r.ok) throw 0;
       await open(await r.blob(), "Windy voice sample");
-    } catch { $("sample").hidden = true; $("credit").hidden = true; status("Upload a recording, or use the microphone."); }
+    } catch { $("sample").hidden = true; $("credit").hidden = true;
+      const mine = job; await ready; if (mine === job) status("Ready. Upload a noisy recording, or use the microphone.");
+    }
   }
 
   // --- Playing: both versions run together, only one is heard, so switching keeps the place ---

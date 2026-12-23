@@ -3,6 +3,7 @@
 
     python3 scripts/noise_cleaner_web.py              # then http://localhost:8765
     python3 scripts/noise_cleaner_web.py --prepare    # only download what the page needs
+    python3 scripts/noise_cleaner_web.py --site DIR   # copy the page, ready for a web host, to DIR
 
 Standard library only. The first run downloads the noise filter and its runtime (about 40 MB) into
 frontend/noise_cleaner/vendor/ and makes the windy voice sample; none of that goes into Git.
@@ -68,6 +69,25 @@ def prepare():
             shutil.copyfile(sample, PAGE / "windy_voice.wav")
 
 
+LICENCES = {
+    "DPDFNet-LICENSE.txt": "https://raw.githubusercontent.com/ceva-ip/DPDFNet/main/LICENSE",
+    "onnxruntime-LICENSE.txt": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE",
+}
+
+
+def site(folder):
+    """Everything the page needs, with the licences, but without the voice sample."""
+    (folder / "vendor").mkdir(parents=True, exist_ok=True)
+    for f in ["index.html", "app.js", "dpdfnet.js", "gtcrn.js", "weights.js", "gtcrn-LICENSE.txt"]:
+        shutil.copyfile(PAGE / f, folder / f)
+    for f in ["dpdfnet4.onnx", *RUNTIME_FILES]:
+        shutil.copyfile(PAGE / "vendor" / f, folder / "vendor" / f)
+    for name, url in LICENCES.items():
+        with urllib.request.urlopen(url, timeout=60) as r:
+            (folder / "vendor" / name).write_bytes(r.read())
+    (folder / ".nojekyll").touch()  # GitHub Pages: serve the files as they are
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -93,6 +113,9 @@ def open_page(url):
 def main():
     prepare()
     if "--prepare" in sys.argv:
+        return 0
+    if "--site" in sys.argv:
+        site(Path(sys.argv[sys.argv.index("--site") + 1]))
         return 0
     url = f"http://localhost:{PORT}"
     handler = functools.partial(Handler, directory=str(PAGE))

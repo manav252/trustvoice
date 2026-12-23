@@ -7,6 +7,9 @@ is uploaded.
     python3 scripts/noise_cleaner_web.py       # downloads what it needs once, opens the browser
     node frontend/noise_cleaner/test.mjs       # checks the light filter against the official model
 
+Online: <https://manav252.github.io/trustvoice/>, served from the `gh-pages` branch (without the voice
+sample). To update it, run `python3 scripts/noise_cleaner_web.py --site DIR` and commit DIR there.
+
 Two filters:
 
 - **DPDFNet** (`dpdfnet.js`; dpdfnet4, Ceva, Apache-2.0, 12 MB, run by ONNX Runtime Web, MIT):
