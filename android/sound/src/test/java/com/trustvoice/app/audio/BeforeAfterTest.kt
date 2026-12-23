@@ -31,32 +31,25 @@ class BeforeAfterTest {
         val b = make()
         val x = noise(6) // more than the history holds
         b.push(x, x.size)
-        val h = Array(3) { ByteArray(BeforeAfter.COLUMNS * bins) }
+        val h = Array(2) { ByteArray(BeforeAfter.COLUMNS * bins) }
         assertEquals((x.size / 256).toLong(), b.history(h))
-        val (before, after, removed) = h
+        val (before, after) = h
         fun mean(a: ByteArray) = a.map { it.toInt() and 255 }.average()
         println("mean level before ${mean(before)}, after ${mean(after)} (0-255)")
         assertTrue(mean(after) < mean(before) - 40)
-        assertEquals(mean(before), mean(removed), 3.0) // it was all noise
     }
 
     @Test fun aToneSitsAtItsFrequencyAndLevelWithTheNewestColumnLast() {
         val b = make()
         val x = ShortArray(16_000) { if (it < 8_000) 0 else (3276.8 * sin(2 * PI * 2000 * it / 16_000)).toInt().toShort() } // -20 dB
         b.push(x, x.size)
-        val h = Array(3) { ByteArray(BeforeAfter.COLUMNS * bins) }
+        val h = Array(2) { ByteArray(BeforeAfter.COLUMNS * bins) }
         b.history(h)
         val before = h[0]
         val newest = before.copyOfRange((BeforeAfter.COLUMNS - 1) * bins, BeforeAfter.COLUMNS * bins).map { it.toInt() and 255 }
         assertEquals(64, newest.indexOf(newest.max())) // 2000 Hz / 31.25 Hz
         assertEquals(255, newest.max()) // above the top of the scale
         assertTrue(before.copyOfRange(0, bins).all { it.toInt() == 0 })
-    }
-
-    @Test fun removedPlusAfterGivesBefore() {
-        val x = noise(1)
-        val (before, after, removed) = BeforeAfter.Version.entries.map { v -> make().apply { hear = v }.push(x, x.size) }
-        for (i in 512 until x.size - 256) assertTrue(abs(before[i] - after[i] - removed[i]) <= 2)
     }
 
     @Test fun levelsTellNoiseFromSilence() {
@@ -75,7 +68,7 @@ class BeforeAfterTest {
         val x = ShortArray(16_000) { (8000 * sin(2 * PI * 300 * it / 16_000)).toInt().toShort() }
         val out = ArrayList<Short>()
         for (i in 0 until x.size step 256) {
-            if (i % 2048 == 0) b.hear = BeforeAfter.Version.entries[i / 2048 % 3]
+            if (i % 2048 == 0) b.hear = BeforeAfter.Version.entries[i / 2048 % 2]
             val e = minOf(i + 256, x.size)
             out += b.push(x.copyOfRange(i, e), e - i).toList()
         }

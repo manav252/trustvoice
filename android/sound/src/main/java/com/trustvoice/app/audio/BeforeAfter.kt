@@ -10,11 +10,11 @@ import kotlin.math.sqrt
 
 /**
  * Runs live 16 kHz audio through the noise filter and keeps the last seconds of the spectrograms:
- * before, after, and the noise that was removed (before minus after), on the same time axis and the same fixed level scale. [push] is called by one
+ * before and after, on the same time axis and the same fixed level scale. [push] is called by one
  * audio thread; the screen reads [history] from another. Only spectrogram levels are kept, never audio.
  */
-class BeforeAfter(private val filter: NoiseFilter) {
-    enum class Version { BEFORE, AFTER, NOISE }
+class BeforeAfter(private val filter: LiveFilter) {
+    enum class Version { BEFORE, AFTER }
 
     /** Sound level in dB (0 = full scale) in the quietest and loudest tenth of the last seconds. */
     data class Levels(val quiet: Double, val loud: Double)
@@ -24,12 +24,13 @@ class BeforeAfter(private val filter: NoiseFilter) {
 
     private val pending = FloatArray(NoiseFilter.HOP)
     private var filled = 0
-    private var delayed = FloatArray(NoiseFilter.HOP)
+    private val delayed = FloatArray(NoiseFilter.HOP)
+    private val past = FloatArray(filter.delay + NoiseFilter.HOP)
     private var was = Version.AFTER
-    private val spectra = Array(3) { Spectrum() }
+    private val spectra = Array(2) { Spectrum() }
 
     private val volume = Array(2) { DoubleArray(COLUMNS) }
-    private val levels = Array(3) { ByteArray(COLUMNS * Spectrum.BINS) }
+    private val levels = Array(2) { ByteArray(COLUMNS * Spectrum.BINS) }
     private var next = 0
     var columns = 0L
         private set
@@ -41,8 +42,11 @@ class BeforeAfter(private val filter: NoiseFilter) {
             pending[filled++] = x[i] / 32768f
             if (filled < NoiseFilter.HOP) continue
             filled = 0
+            past.copyInto(past, 0, NoiseFilter.HOP)
+            pending.copyInto(past, filter.delay)
+            past.copyInto(delayed, 0, 0, NoiseFilter.HOP)
             val clean = filter.push(pending)
-            val versions = arrayOf(delayed, clean, FloatArray(clean.size) { delayed[it] - clean[it] })
+            val versions = arrayOf(delayed, clean)
             val now = hear
             for (k in clean.indices) {
                 val s = (k + 1f) / clean.size
@@ -50,14 +54,13 @@ class BeforeAfter(private val filter: NoiseFilter) {
                 out[o++] = (y * 32768f).roundToInt().coerceIn(-32768, 32767).toShort()
             }
             was = now
-            val new = Array(3) { spectra[it].column(versions[it]) }
+            val new = Array(2) { spectra[it].column(versions[it]) }
             synchronized(levels) {
-                for (v in 0 until 3) new[v].copyInto(levels[v], next * Spectrum.BINS)
+                for (v in 0 until 2) new[v].copyInto(levels[v], next * Spectrum.BINS)
                 for (v in 0 until 2) volume[v][next] = decibels(versions[v])
                 next = (next + 1) % COLUMNS
                 columns++
             }
-            pending.copyInto(delayed)
         }
         return out
     }

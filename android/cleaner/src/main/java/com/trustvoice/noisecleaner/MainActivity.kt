@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -26,8 +27,8 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /**
- * Cleans a recording or the microphone in real time and shows the sound before, after, and the
- * noise that was removed. Files repeat until stopped, so the versions can be compared by ear.
+ * Cleans a recording or the microphone in real time and shows the sound before and after. Files
+ * repeat until stopped, so the versions can be compared by ear.
  * Nothing leaves the phone; the microphone's last seconds are kept in memory only, to be played back.
  */
 class MainActivity : AppCompatActivity() {
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var hear: MaterialButtonToggleGroup
     @Volatile private var addNoise = false
     private var job: Job? = null
+    private var filter: StrongFilter? = null
     private val main = Handler(Looper.getMainLooper())
 
     /** One running source. [recorded]: the microphone without headphones, to be played on stop. */
@@ -64,7 +66,6 @@ class MainActivity : AppCompatActivity() {
         view.panels = listOf(
             Version.BEFORE to getString(R.string.before_title),
             Version.AFTER to getString(R.string.after_title),
-            Version.NOISE to getString(R.string.noise_title),
         )
         hear.addOnButtonCheckedListener { _, _, checked -> if (checked) view.source?.hear = chosen() }
         findViewById<MaterialSwitch>(R.id.addNoise).setOnCheckedChangeListener { _, on -> addNoise = on }
@@ -73,6 +74,25 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.file).setOnClickListener { pickFile.launch(arrayOf("audio/*")) }
         findViewById<Button>(R.id.mic).setOnClickListener { askMic.launch(Manifest.permission.RECORD_AUDIO) }
         stop.setOnClickListener { stopPressed() }
+        loadFilter()
+    }
+
+    /** The sources can be used once the filter is in memory. */
+    private fun loadFilter() {
+        val sources = listOf(R.id.sample, R.id.file, R.id.mic).map { findViewById<View>(it) }
+        sources.forEach { it.isEnabled = false }
+        status.setText(R.string.loading)
+        val assets = applicationContext.assets
+        Thread({
+            val problem = try {
+                StrongFilter.load { assets.open(StrongFilter.MODEL).use { it.readBytes() } }
+                null
+            } catch (e: Throwable) { e.message ?: e.javaClass.simpleName } // a missing library is an Error
+            runOnUiThread {
+                sources.forEach { it.isEnabled = problem == null }
+                status.text = if (problem == null) getString(R.string.idle) else getString(R.string.no_filter, problem)
+            }
+        }, "load filter").start()
     }
 
     override fun onResume() { super.onResume(); main.post(showLevels) }
@@ -81,7 +101,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun chosen() = when (hear.checkedButtonId) {
         R.id.hearBefore -> Version.BEFORE
-        R.id.hearNoise -> Version.NOISE
         else -> Version.AFTER
     }
 
@@ -138,7 +157,9 @@ class MainActivity : AppCompatActivity() {
     private fun start(message: Int, recording: Recording?, cleanUp: () -> Unit = {}, make: (BeforeAfter) -> Pair<AudioFeed, (ShortArray, Int) -> Unit>) {
         val previous = job?.thread
         halt()
-        val ba = BeforeAfter.create(applicationContext).apply { hear = chosen() }
+        val strong = StrongFilter(StrongFilter.load { error("not loaded") })
+        val ba = BeforeAfter(strong).apply { hear = chosen() }
+        filter = strong
         val (feed, consumer) = make(ba)
         val j = Job(feed, recording)
         job = j
@@ -147,11 +168,12 @@ class MainActivity : AppCompatActivity() {
         stop.setText(R.string.stop)
         stop.visibility = View.VISIBLE
         j.thread = Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) // so other apps don't delay the sound
             previous?.join(2_000)
             val problem = try {
                 while (j.running) feed.run(consumer)
                 null
-            } catch (e: Exception) { e.message ?: e.javaClass.simpleName } finally { cleanUp() }
+            } catch (e: Exception) { e.message ?: e.javaClass.simpleName } finally { cleanUp(); strong.close() }
             if (problem != null) runOnUiThread {
                 if (job === j) { halt(); status.text = getString(R.string.failed, problem) }
             }
@@ -164,7 +186,8 @@ class MainActivity : AppCompatActivity() {
             view.source?.volumes()?.let { (before, after) ->
                 val noNoise = before.quiet < SILENT_DB || before.loud - before.quiet > NO_NOISE_GAP_DB
                 level.text = if (noNoise) getString(if (addNoise) R.string.adding_noise else R.string.no_noise)
-                else getString(R.string.levels, before.quiet.roundToInt(), after.quiet.roundToInt(), (before.quiet - after.quiet).roundToInt())
+                else getString(R.string.levels, before.quiet.roundToInt(), after.quiet.roundToInt(), (before.quiet - after.quiet).roundToInt()) +
+                    "\n" + (filter?.speed ?: 0.0).let { getString(if (it < 1.2) R.string.too_slow else R.string.speed, it) }
             }
             main.postDelayed(this, 500)
         }

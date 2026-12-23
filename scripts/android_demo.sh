@@ -149,13 +149,13 @@ case "${1:-setup}" in
     need_device
     JAVA_HOME="$(pick_java)" || die "No Java 17 to 24 found. Install Android Studio, which includes one."
     export JAVA_HOME ANDROID_HOME="$SDK" TRUSTVOICE_DATA_ROOT="$DATA_ROOT"
-    if [ ! -f "$DATA_ROOT/wind_sample/windy_voice.wav" ]; then
-      say_step "Windy voice sample (once)"
-      python3 "$REPO/scripts/fetch_noise_sample.py" ||
-        warn "Could not make the windy sample. The app works without it: use Audio file with 'Add test noise'."
-    fi
+    say_step "Noise filter and windy voice sample (downloaded once)"
+    python3 "$REPO/scripts/noise_cleaner_web.py" --prepare || die "Could not download the noise filter. Check the internet connection and run this again."
+    [ -f "$DATA_ROOT/wind_sample/windy_voice.wav" ] ||
+      warn "Could not make the windy sample. The app works without it: use Audio file with 'Add test noise'."
+    abi="$("$ADB" shell getprop ro.product.cpu.abi | tr -d '\r')"
     say_step "Building Noise Cleaner"
-    (cd "$REPO/android" && ./gradlew -q :cleaner:assembleRelease) || die "Build failed. Send the lines above to get it fixed."
+    (cd "$REPO/android" && ./gradlew -q :cleaner:assembleRelease "-Pabi=${abi:-arm64-v8a}") || die "Build failed. Send the lines above to get it fixed."
     say_step "Installing and opening it"
     if [ -f "$DATA_ROOT/wind_sample/windy_voice.wav" ]; then # also for the Audio file button
       "$ADB" push "$DATA_ROOT/wind_sample/windy_voice.wav" /sdcard/Download/ >/dev/null 2>&1

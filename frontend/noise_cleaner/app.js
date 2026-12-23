@@ -7,7 +7,7 @@
   let sound = null;   // {before, after, name}: Float32Arrays at 16 kHz, on the same time axis
   let levels = null;  // two arrays of spectrogram columns, one column per 16 ms
   let job = 0;        // a newer job stops an older one
-  let strong = false; // the strong filter is loaded; otherwise the light one from the phone app is used
+  let strong = false; // the strong filter is loaded; otherwise the light one is used
   let ctx = null, play = null, mic = null;
 
   const status = t => { $("status").textContent = t; };

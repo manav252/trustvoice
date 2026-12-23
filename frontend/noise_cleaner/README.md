@@ -10,8 +10,9 @@ is uploaded.
 Two filters:
 
 - **DPDFNet** (`dpdfnet.js`; dpdfnet4, Ceva, Apache-2.0, 12 MB, run by ONNX Runtime Web, MIT):
-  the one the page uses. Live delay 60 ms plus the browser's audio buffers.
-- **GTCRN** (`gtcrn.js`; MIT, 0.14 MB): the phone app's filter, used only if the other cannot load.
+  the one this page and the Noise Cleaner phone app (`android/cleaner`) use. Live delay 60 ms plus the
+  device's audio buffers.
+- **GTCRN** (`gtcrn.js`; MIT, 0.14 MB): the light filter of the TrustVoice phone app, used here only if the other cannot load.
 
 Mean scores against the clean original (higher is better; 24 short mixes at 0 or 5 dB with wind,
 rain, animals, engines and similar, made for this comparison; a small check, not a benchmark):

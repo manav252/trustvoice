@@ -9,14 +9,18 @@ Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 
 ## Noise Cleaner (separate app)
 
-`cleaner/` is a small app (2 MB) with the noise filter alone. Play the built-in sample (people speaking in strong wind), any
-audio file, or the microphone: it cleans the sound in real time, draws live spectrograms of the
-sound before, after, and of the removed noise, and lets you hear each of the three. **Add test
-noise** puts artificial noise on a clean recording. The filter, the spectrogram and the audio input
-are in `sound/`, shared with the TrustVoice app.
+`cleaner/` is an app (about 20 MB) with the noise filter alone: noisy voice in, clean voice out. Play the
+built-in sample (people speaking in strong wind), any audio file, or the microphone: it cleans the sound
+in real time, draws live spectrograms before and after, lets you hear either one, and shows how fast the
+phone cleans. **Add test noise** puts artificial noise on a clean recording.
 
-    python scripts/fetch_noise_sample.py             # the windy sample, kept outside Git
-    cd android && gradle :cleaner:assembleRelease    # cleaner/build/outputs/apk/release/
+Its filter is the web page's (`frontend/noise_cleaner/README.md` has the scores): DPDFNet (dpdfnet4, Ceva,
+Apache-2.0), run on the phone by ONNX Runtime (MIT), 60 ms delay plus the phone's audio buffers. A unit test
+runs it on the windy sample. The TrustVoice app still uses the lighter GTCRN. The spectrogram and
+the audio input are in `sound/`, shared by both apps. The release build is for 64-bit ARM phones.
+
+    python3 scripts/noise_cleaner_web.py --prepare    # the filter and the windy sample, kept outside Git
+    cd android && ./gradlew :cleaner:assembleRelease  # cleaner/build/outputs/apk/release/
 
 Or, with an emulator running, build, install and open it: `bash scripts/android_demo.sh cleaner`.
 

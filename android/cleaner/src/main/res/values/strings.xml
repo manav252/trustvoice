@@ -5,18 +5,20 @@
     <string name="file">Audio file</string>
     <string name="mic">Microphone</string>
     <string name="add_noise">Add test noise</string>
-    <string name="before_title">Before: original sound</string>
-    <string name="after_title">After: cleaned sound</string>
-    <string name="noise_title">Removed noise</string>
+    <string name="before_title">Before: noisy voice</string>
+    <string name="after_title">After: clean voice</string>
     <string name="hear">Hear</string>
     <string name="hear_before">Before</string>
     <string name="hear_after">After</string>
-    <string name="hear_noise">Noise</string>
     <string name="stop">Stop</string>
     <string name="stop_and_listen">Stop and listen</string>
     <string name="idle">Start with the windy voice, or use your own audio file or the microphone. Sound stays on this phone.</string>
-    <string name="playing">Playing on repeat. Tap Before, After or Noise to compare.</string>
-    <string name="playing_back">Playing what the microphone heard. Tap Before, After or Noise to compare.</string>
+    <string name="loading">Loading the noise filter.</string>
+    <string name="no_filter">The noise filter could not be loaded: %1$s</string>
+    <string name="speed">Cleaning runs %1$.1f times faster than real time.</string>
+    <string name="too_slow">This phone is too slow for live cleaning (%1$.1f times real time), so the sound may break up.</string>
+    <string name="playing">Playing on repeat. Tap Before or After to compare.</string>
+    <string name="playing_back">Playing what the microphone heard. Tap Before or After to compare.</string>
     <string name="mic_headphones">Microphone on. You hear it live in your headphones.</string>
     <string name="mic_speaker">Microphone on. Speak, then tap Stop and listen to hear the last 20 seconds. With headphones you hear it live.</string>
     <string name="mic_denied">Allow the microphone to use it here.</string>
@@ -25,5 +27,5 @@
     <string name="levels">Sound level in the pauses: %1$d dB before, %2$d dB after (%3$d dB quieter)</string>
     <string name="no_noise">Almost no background noise here, so there is nothing to remove. Turn on Add test noise to try it.</string>
     <string name="adding_noise">Adding test noise.</string>
-    <string name="credits">Filter: GTCRN (MIT licence). Windy voice: real speech and real wind, mixed. Speech: Microsoft MS-SNSD, from PTDB-TUG (ODbL 1.0) and University of Edinburgh (CC BY 4.0). Wind: Freesound 380941 and 344887 (CC0).</string>
+    <string name="credits">Filter: DPDFNet by Ceva (Apache 2.0), run by ONNX Runtime (MIT). Windy voice: real speech and real wind, mixed. Speech: Microsoft MS-SNSD, from PTDB-TUG (ODbL 1.0) and University of Edinburgh (CC BY 4.0). Wind: Freesound 380941 and 344887 (CC0).</string>
 </resources>

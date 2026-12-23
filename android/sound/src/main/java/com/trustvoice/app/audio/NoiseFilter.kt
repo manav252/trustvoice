@@ -20,7 +20,9 @@ import kotlin.math.tanh
  * Audio goes in blocks of any length and comes out [DELAY] samples later (plus the wait until
  * [HOP] samples have arrived: 32 ms in all). Audio stays in memory. Not thread-safe.
  */
-class NoiseFilter(weights: InputStream) {
+class NoiseFilter(weights: InputStream) : LiveFilter {
+    override val delay = DELAY
+
     private val w = Reader(weights.use { it.readBytes() })
     private val erb = w.take(64 * 192)
     private val en0 = FreqConv(w, 9, 16, groups = 1)
@@ -42,7 +44,9 @@ class NoiseFilter(weights: InputStream) {
     private val re = FloatArray(N)
     private val im = FloatArray(N)
 
-    fun push(x: FloatArray, n: Int = x.size): FloatArray {
+    override fun push(x: FloatArray) = push(x, x.size)
+
+    fun push(x: FloatArray, n: Int): FloatArray {
         val out = FloatArray((filled + n) / HOP * HOP)
         var o = 0
         for (i in 0 until n) {

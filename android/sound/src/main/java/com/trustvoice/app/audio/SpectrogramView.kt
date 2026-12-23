@@ -23,9 +23,9 @@ class SpectrogramView @JvmOverloads constructor(context: Context, attrs: Attribu
 
     private val rows = BeforeAfter.Spectrum.BINS
     private val cols = BeforeAfter.COLUMNS
-    private val data = Array(3) { ByteArray(cols * rows) }
+    private val data = Array(2) { ByteArray(cols * rows) }
     private val pixels = IntArray(cols * rows)
-    private val images = Array(3) { Bitmap.createBitmap(cols, rows, Bitmap.Config.ARGB_8888).apply { eraseColor(COLORS[0]) } }
+    private val images = Array(2) { Bitmap.createBitmap(cols, rows, Bitmap.Config.ARGB_8888).apply { eraseColor(COLORS[0]) } }
     private var drawn = -1L
     private val dp = resources.displayMetrics.density
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
