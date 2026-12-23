@@ -24,6 +24,14 @@ spectral_gate:               # noisereduce; runs at the recording's own sample r
   freq_mask_smooth_hz: 500
   time_mask_smooth_ms: 50
 
+gtcrn:                       # real-time model at 16 kHz: nothing above 8 kHz survives
+  atten_lim_db: null         # as for deepfilternet
+
+bandpass:                    # telephone band; removes only noise outside it
+  low_hz: 300
+  high_hz: 3400
+  order: 4
+
 plots:
   window_s: 0.032
   hop_s: 0.008

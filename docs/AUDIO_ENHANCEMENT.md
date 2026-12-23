@@ -33,7 +33,7 @@ MIT or Apache-2.0) go to `$TRUSTVOICE_DATA_ROOT/models` and are checked against 
 ## Use
 
 ```bash
-python scripts/enhance_audio.py noisy.wav --out /path/outside/git/noisy --method both
+python scripts/enhance_audio.py noisy.wav --out /path/outside/git/noisy --method all
 streamlit run frontend/enhancement/app.py --server.address localhost --server.fileWatcherType none
 ```
 
@@ -64,6 +64,34 @@ Set `diarizer: "package.module:function"`; `null` switches the step off. The fun
 `(samples, sample_rate)`, mono float32 at the recording's own rate, and returns
 `[(start_s, end_s, speaker), ...]`. Both versions have the same length and no time shift, so times
 refer equally to either.
+
+## Real time
+
+`research/enhancement/live.py` cleans audio block by block as it arrives. It needs numpy, scipy
+and onnxruntime, not torch:
+
+```bash
+pip install -r requirements-live.txt
+python scripts/fetch_gtcrn.py                      # 0.5 MB, only for gtcrn
+python scripts/live_denoise.py                     # microphone -> headphones, GTCRN
+python scripts/live_denoise.py --method bandpass
+python scripts/live_denoise.py --wav noisy.wav     # timing test on a file
+```
+
+| method | what it removes | model | delay added | CPU, one server core | process memory |
+|---|---|---|---|---|---|
+| band-pass 300-3400 Hz (Butterworth, SciPy) | only noise outside the band | none | one block | 0.2% | 111 MB |
+| GTCRN (MIT, trained on DNS3) | noise inside the speech band too | 0.5 MB | 32 ms | 5% | 146 MB |
+
+Measured with 16 ms blocks on 18.7 s of audio; the slowest GTCRN block took 2.6 ms. Memory is
+mostly Python and its libraries. The delay excludes the sound card's. The microphone loop has been
+tested with a stand-in device only, not with real hardware, and not on a phone.
+
+OpenCV is an image library: it can draw a spectrogram but has no audio filters. SciPy does the
+filtering here.
+
+Both methods are also available for files (`--method gtcrn`, `bandpass`) and in the dashboard.
+Quality and verification results on the same 240 clips are produced by `enhancement_eval.py mix --live`.
 
 ## Design decisions
 

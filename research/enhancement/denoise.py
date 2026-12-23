@@ -1,8 +1,9 @@
-"""Noise reduction: DeepFilterNet3 (deep model) and spectral gating (classical baseline).
+"""Noise reduction: DeepFilterNet3 (deep model), spectral gating (classical baseline), and the two
+real-time methods of live.py (GTCRN, band-pass) applied to whole recordings.
 
-Both take and return mono float32 at the caller's sample rate, with the same number of samples
+All take and return mono float32 at the caller's sample rate, with the same number of samples
 and no time shift, so segment times found on the enhanced audio are valid for the original.
-Neither re-normalises the output level: a changed level would look like a changed recording.
+None re-normalises the output level: a changed level would look like a changed recording.
 
 DeepFilterNet (Schroeter et al.; code and weights MIT or Apache-2.0) is a 48 kHz full-band model.
 Other rates are resampled to 48 kHz and back; the steps are returned in ``Denoised.steps``. For
@@ -23,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+from research.enhancement import live
 from research.enhancement.config import resolve_device
 from research.paths import data_root
 from research.preprocessing.transforms import resample
@@ -225,7 +227,57 @@ class SpectralGateDenoiser:
         )
 
 
-METHODS = {"deepfilternet": DeepFilterNetDenoiser, "spectral_gate": SpectralGateDenoiser}
+# ------------------------------------------------------------------------- real-time methods
+
+
+class BandpassDenoiser:
+    name = "bandpass"
+
+    def __init__(self, cfg: dict):
+        self.cfg = dict(cfg["bandpass"])
+
+    def __call__(self, x: np.ndarray, sr: int) -> Denoised:
+        x = _check(x)
+        t0 = time.perf_counter()
+        y = live.run_all(live.BandpassStream(sr, **self.cfg), x)
+        step = f"bandpass:{self.cfg['low_hz']:g}-{self.cfg['high_hz']:g} Hz"
+        return Denoised(_fit(y, len(x)), self.name, time.perf_counter() - t0, (step,), self.cfg)
+
+
+class GtcrnDenoiser:
+    name = "gtcrn"
+
+    def __init__(self, cfg: dict):
+        self.cfg = dict(cfg["gtcrn"])
+        self._stream = live.GtcrnStream(self.cfg["atten_lim_db"])
+        self._lock = threading.Lock()
+
+    def __call__(self, x: np.ndarray, sr: int) -> Denoised:
+        x = _check(x)
+        msr = live.GtcrnStream.sr
+        t0 = time.perf_counter()
+        with self._lock:
+            y = live.run_all(self._stream, resample(x[None], sr, msr)[0])
+        lim = self.cfg["atten_lim_db"]
+        steps = [f"gtcrn:limit {'none' if not lim else f'{lim:g} dB'}"]
+        if sr != msr:
+            y = resample(y[None], msr, sr)[0]
+            steps = [f"resample:{sr}->{msr}", *steps, f"resample:{msr}->{sr}"]
+        return Denoised(
+            _fit(y, len(x)),
+            self.name,
+            time.perf_counter() - t0,
+            tuple(steps),
+            {**self.cfg, "weights_sha256": live.GTCRN_SHA256},
+        )
+
+
+METHODS = {
+    "deepfilternet": DeepFilterNetDenoiser,
+    "spectral_gate": SpectralGateDenoiser,
+    "gtcrn": GtcrnDenoiser,
+    "bandpass": BandpassDenoiser,
+}
 
 
 def make_denoiser(method: str, cfg: dict):

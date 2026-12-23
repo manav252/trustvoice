@@ -65,8 +65,20 @@ METHODS = {
     "deepfilternet": ("deepfilternet", {}),
     "deepfilternet_12dB": ("deepfilternet", {"deepfilternet": {"atten_lim_db": 12}}),
 }
+LIVE = {
+    "none": None,
+    "bandpass": ("bandpass", {}),
+    "gtcrn": ("gtcrn", {}),
+    "gtcrn_12dB": ("gtcrn", {"gtcrn": {"atten_lim_db": 12}}),
+}
 QUALITY = ("si_sdr_db", "pesq", "stoi", "estoi")
 _W: dict = {}
+
+
+def use(methods: dict) -> None:
+    """Set the methods to compare, in this process."""
+    METHODS.clear()
+    METHODS.update(methods)
 
 
 def noise_dir() -> Path:
@@ -139,8 +151,10 @@ def mix(x: np.ndarray, spec, utt: str, others: list[str]) -> tuple[np.ndarray, n
     return (noisy * s).astype(np.float32), (x * s).astype(np.float32)
 
 
-def _init() -> None:
+def _init(methods: dict) -> None:
     import torch
+
+    use(methods)
 
     torch.set_num_threads(1)
     _W["enc"] = ecapa.ECAPASpeakerEncoder()
@@ -310,7 +324,9 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--fetch-noise", action="store_true")
+    ap.add_argument("--live", action="store_true", help="compare the real-time methods instead")
     a = ap.parse_args()
+    use(LIVE if a.live else dict(METHODS))
     if a.fetch_noise:
         fetch_noise()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -322,7 +338,7 @@ def main() -> int:
         "seed": a.seed,
     }
     if a.part == "vbdemand":
-        with ctx.Pool(a.workers, _init) as pool:
+        with ctx.Pool(a.workers, _init, (dict(METHODS),)) as pool:
             rows = [r for rs in pool.imap(_pair, vbdemand_pairs(a.pairs)) for r in rs]
         res["quality"] = summary(rows, ["vbdemand"])
     else:
@@ -335,7 +351,7 @@ def main() -> int:
             z = np.load(f)
             e_test[f.stem[5:]] = z["emb"]
             rows += json.loads(str(z["rows"]))
-        with ctx.Pool(a.workers, _init) as pool:
+        with ctx.Pool(a.workers, _init, (dict(METHODS),)) as pool:
             e_enr = dict(pool.imap_unordered(_enrol, [u for us in enr.values() for u in us]))
             print(f"enrolment done ({time.time() - t0:.0f} s)", flush=True)
             todo = [j for j in jobs if j[0] not in e_test]

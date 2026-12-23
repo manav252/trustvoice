@@ -23,7 +23,7 @@ from research.enhancement import plots  # noqa: E402
 from research.enhancement.config import load_config  # noqa: E402
 from research.enhancement.pipeline import Enhancer, InvalidAudio, Result  # noqa: E402
 
-NAMES = {"none": "Original", "deepfilternet": "DeepFilterNet3", "spectral_gate": "Spectral gating"}
+NAMES = {"none": "Original"} | plots.NAMES
 
 st.set_page_config(page_title="TrustVoice noise reduction", layout="wide")
 
@@ -123,8 +123,8 @@ with st.sidebar:
     st.header("Method")
     methods = st.multiselect(
         "Noise reduction",
-        ["deepfilternet", "spectral_gate"],
-        default=["deepfilternet", "spectral_gate"],
+        list(plots.NAMES),
+        default=["gtcrn", "bandpass"],
         format_func=NAMES.get,
     )
     limit = st.slider(

@@ -15,6 +15,12 @@ import librosa.display
 import numpy as np
 from matplotlib.figure import Figure
 
+NAMES = {
+    "deepfilternet": "DeepFilterNet3",
+    "spectral_gate": "Spectral gating",
+    "gtcrn": "GTCRN (real time)",
+    "bandpass": "Band-pass (real time)",
+}
 WAVE_COLORS = ("#52606d", "#2a6f97")  # original, enhanced
 
 
@@ -126,9 +132,7 @@ def figures(
     """The six figures by file stem."""
     s = compute(original, enhanced, sr, cfg)
     limit = 1.05 * max(float(np.abs(original).max()), float(np.abs(enhanced).max()), 1e-4)
-    name = {"deepfilternet": "DeepFilterNet3", "spectral_gate": "Spectral gating"}.get(
-        method, method
-    )
+    name = NAMES.get(method, method)
     o, e = ("Original", original, WAVE_COLORS[0]), (name, enhanced, WAVE_COLORS[1])
     return {
         "original_waveform": waveforms([o], sr, limit),

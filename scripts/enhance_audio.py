@@ -2,7 +2,7 @@
 """Reduce noise in a WAV file and save the before/after comparison (docs/AUDIO_ENHANCEMENT.md).
 
     python scripts/enhance_audio.py noisy.wav --out out/noisy
-    python scripts/enhance_audio.py noisy.wav --out out/noisy --method both \
+    python scripts/enhance_audio.py noisy.wav --out out/noisy --method all \
         --clean clean.wav --speaker-ref enrolment.wav
 
 Writes one folder per method (nine files each) and downstream.json with the speaker modules'
@@ -29,7 +29,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("audio", type=Path)
     ap.add_argument("--out", type=Path, required=True, help="output folder (keep it outside Git)")
-    ap.add_argument("--method", choices=(*METHODS, "both"), default="deepfilternet")
+    ap.add_argument("--method", choices=(*METHODS, "all"), default="deepfilternet")
     ap.add_argument("--clean", type=Path, help="aligned noise-free recording, for PESQ/STOI/SI-SDR")
     ap.add_argument(
         "--speaker-ref",
@@ -46,7 +46,7 @@ def main() -> int:
     try:
         enhancer = Enhancer(load_config(a.config, {"device": a.device} if a.device else None))
         down = {}
-        for m in METHODS if a.method == "both" else (a.method,):
+        for m in METHODS if a.method == "all" else (a.method,):
             r = enhancer.process(a.audio, m, a.clean)
             r.save(a.out / m, a.overwrite)
             if not down:

@@ -1,0 +1,1081 @@
+{
+ "threshold": 0.75,
+ "results": {
+  "vox_test/as_recorded": {
+   "none": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 18.91,
+     "miss_pct": 5.99,
+     "false_alarm_pct": 3.36,
+     "confusion_pct": 9.56,
+     "speaker_count_exact": 2,
+     "speaker_count_mean_error": 7.25
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 15.33,
+     "miss_pct": 5.27,
+     "false_alarm_pct": 1.77,
+     "confusion_pct": 8.29,
+     "speaker_count_exact": 2,
+     "speaker_count_mean_error": 7.25
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 25.62,
+     "miss_pct": 5.82,
+     "false_alarm_pct": 3.4,
+     "confusion_pct": 16.4,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.1053
+   },
+   "spectral_gate": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 43.14,
+     "miss_pct": 15.69,
+     "false_alarm_pct": 3.52,
+     "confusion_pct": 23.93,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 0.62
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 40.08,
+     "miss_pct": 14.43,
+     "false_alarm_pct": 2.3,
+     "confusion_pct": 23.35,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 0.62
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 51.09,
+     "miss_pct": 15.56,
+     "false_alarm_pct": 3.53,
+     "confusion_pct": 32.0,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0888
+   },
+   "deepfilternet": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 17.31,
+     "miss_pct": 6.35,
+     "false_alarm_pct": 2.83,
+     "confusion_pct": 8.13,
+     "speaker_count_exact": 1,
+     "speaker_count_mean_error": 6.12
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 14.0,
+     "miss_pct": 5.59,
+     "false_alarm_pct": 1.44,
+     "confusion_pct": 6.98,
+     "speaker_count_exact": 1,
+     "speaker_count_mean_error": 6.12
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 25.05,
+     "miss_pct": 6.23,
+     "false_alarm_pct": 2.87,
+     "confusion_pct": 15.95,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.1008
+   },
+   "deepfilternet_12dB": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 18.95,
+     "miss_pct": 6.43,
+     "false_alarm_pct": 2.83,
+     "confusion_pct": 9.69,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 6.38
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 15.52,
+     "miss_pct": 5.69,
+     "false_alarm_pct": 1.44,
+     "confusion_pct": 8.39,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 6.38
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 23.4,
+     "miss_pct": 6.19,
+     "false_alarm_pct": 2.88,
+     "confusion_pct": 14.33,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.093
+   }
+  },
+  "vox_test/environment_5dB": {
+   "none": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 32.92,
+     "miss_pct": 10.57,
+     "false_alarm_pct": 3.31,
+     "confusion_pct": 19.04,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 17.25
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 29.19,
+     "miss_pct": 9.65,
+     "false_alarm_pct": 1.94,
+     "confusion_pct": 17.59,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 17.25
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 28.77,
+     "miss_pct": 10.11,
+     "false_alarm_pct": 3.36,
+     "confusion_pct": 15.3,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0895
+   },
+   "spectral_gate": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 55.18,
+     "miss_pct": 27.0,
+     "false_alarm_pct": 2.81,
+     "confusion_pct": 25.37,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": -0.62
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 52.71,
+     "miss_pct": 25.63,
+     "false_alarm_pct": 1.82,
+     "confusion_pct": 25.26,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": -0.62
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 59.31,
+     "miss_pct": 26.78,
+     "false_alarm_pct": 2.86,
+     "confusion_pct": 29.68,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0716
+   },
+   "deepfilternet": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 30.97,
+     "miss_pct": 10.08,
+     "false_alarm_pct": 2.89,
+     "confusion_pct": 18.0,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 7.25
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 28.29,
+     "miss_pct": 9.24,
+     "false_alarm_pct": 1.7,
+     "confusion_pct": 17.35,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 7.25
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 37.54,
+     "miss_pct": 9.66,
+     "false_alarm_pct": 2.94,
+     "confusion_pct": 24.93,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0892
+   },
+   "deepfilternet_12dB": {
+    "no_collar": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 30.2,
+     "miss_pct": 10.55,
+     "false_alarm_pct": 2.71,
+     "confusion_pct": 16.94,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 15.75
+    },
+    "collar_0.25": {
+     "recordings": 8,
+     "reference_s": 5904.5,
+     "der_pct": 26.86,
+     "miss_pct": 9.67,
+     "false_alarm_pct": 1.6,
+     "confusion_pct": 15.59,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 15.75
+    },
+    "known_count": {
+     "recordings": 8,
+     "reference_s": 6343.2,
+     "der_pct": 29.95,
+     "miss_pct": 9.96,
+     "false_alarm_pct": 2.76,
+     "confusion_pct": 17.23,
+     "speaker_count_exact": 8,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0883
+   }
+  },
+  "ami_test/as_recorded": {
+   "none": {
+    "no_collar": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 53.95,
+     "miss_pct": 27.59,
+     "false_alarm_pct": 2.06,
+     "confusion_pct": 24.31,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 66.5
+    },
+    "collar_0.25": {
+     "recordings": 2,
+     "reference_s": 2727.0,
+     "der_pct": 45.69,
+     "miss_pct": 23.11,
+     "false_alarm_pct": 1.15,
+     "confusion_pct": 21.43,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 66.5
+    },
+    "known_count": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 44.12,
+     "miss_pct": 26.96,
+     "false_alarm_pct": 2.1,
+     "confusion_pct": 15.06,
+     "speaker_count_exact": 2,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0884
+   },
+   "spectral_gate": {
+    "no_collar": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 72.37,
+     "miss_pct": 57.81,
+     "false_alarm_pct": 0.81,
+     "confusion_pct": 13.74,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 16.5
+    },
+    "collar_0.25": {
+     "recordings": 2,
+     "reference_s": 2727.0,
+     "der_pct": 68.06,
+     "miss_pct": 53.91,
+     "false_alarm_pct": 0.41,
+     "confusion_pct": 13.75,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 16.5
+    },
+    "known_count": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 80.35,
+     "miss_pct": 57.38,
+     "false_alarm_pct": 0.86,
+     "confusion_pct": 22.11,
+     "speaker_count_exact": 2,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0484
+   },
+   "deepfilternet": {
+    "no_collar": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 56.43,
+     "miss_pct": 42.0,
+     "false_alarm_pct": 1.12,
+     "confusion_pct": 13.32,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 28.5
+    },
+    "collar_0.25": {
+     "recordings": 2,
+     "reference_s": 2727.0,
+     "der_pct": 49.78,
+     "miss_pct": 37.69,
+     "false_alarm_pct": 0.45,
+     "confusion_pct": 11.64,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 28.5
+    },
+    "known_count": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 69.06,
+     "miss_pct": 41.58,
+     "false_alarm_pct": 1.2,
+     "confusion_pct": 26.29,
+     "speaker_count_exact": 2,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0669
+   },
+   "deepfilternet_12dB": {
+    "no_collar": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 55.05,
+     "miss_pct": 29.52,
+     "false_alarm_pct": 1.62,
+     "confusion_pct": 23.91,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 64.5
+    },
+    "collar_0.25": {
+     "recordings": 2,
+     "reference_s": 2727.0,
+     "der_pct": 46.91,
+     "miss_pct": 24.97,
+     "false_alarm_pct": 0.86,
+     "confusion_pct": 21.08,
+     "speaker_count_exact": 0,
+     "speaker_count_mean_error": 64.5
+    },
+    "known_count": {
+     "recordings": 2,
+     "reference_s": 3682.0,
+     "der_pct": 40.09,
+     "miss_pct": 28.95,
+     "false_alarm_pct": 1.65,
+     "confusion_pct": 9.5,
+     "speaker_count_exact": 2,
+     "speaker_count_mean_error": 0.0
+    },
+    "analysis_real_time_factor": 0.0782
+   }
+  }
+ },
+ "per_recording": {
+  "vox_test/as_recorded/none": {
+   "test-00000_00": {
+    "der_pct": 11.23,
+    "miss_s": 39.33,
+    "false_alarm_s": 23.45,
+    "confusion_s": 62.67,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 13
+   },
+   "test-00001_00": {
+    "der_pct": 46.0,
+    "miss_s": 170.51,
+    "false_alarm_s": 41.89,
+    "confusion_s": 171.93,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 22
+   },
+   "test-00002_00": {
+    "der_pct": 24.43,
+    "miss_s": 28.63,
+    "false_alarm_s": 1.47,
+    "confusion_s": 5.11,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 4
+   },
+   "test-00003_00": {
+    "der_pct": 26.66,
+    "miss_s": 47.86,
+    "false_alarm_s": 50.1,
+    "confusion_s": 108.79,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 28
+   },
+   "test-00004_00": {
+    "der_pct": 10.28,
+    "miss_s": 13.75,
+    "false_alarm_s": 43.06,
+    "confusion_s": 58.17,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 19
+   },
+   "test-00005_00": {
+    "der_pct": 16.47,
+    "miss_s": 12.14,
+    "false_alarm_s": 11.23,
+    "confusion_s": 161.79,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 18
+   },
+   "test-00006_00": {
+    "der_pct": 3.61,
+    "miss_s": 3.86,
+    "false_alarm_s": 0.89,
+    "confusion_s": 3.39,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 9
+   },
+   "test-00007_00": {
+    "der_pct": 13.94,
+    "miss_s": 64.0,
+    "false_alarm_s": 41.22,
+    "confusion_s": 34.45,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 16
+   }
+  },
+  "vox_test/as_recorded/spectral_gate": {
+   "test-00000_00": {
+    "der_pct": 32.31,
+    "miss_s": 110.72,
+    "false_alarm_s": 41.42,
+    "confusion_s": 208.88,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 15
+   },
+   "test-00001_00": {
+    "der_pct": 69.29,
+    "miss_s": 450.41,
+    "false_alarm_s": 10.22,
+    "confusion_s": 118.31,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 15
+   },
+   "test-00002_00": {
+    "der_pct": 33.17,
+    "miss_s": 28.45,
+    "false_alarm_s": 1.64,
+    "confusion_s": 17.72,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 3
+   },
+   "test-00003_00": {
+    "der_pct": 29.89,
+    "miss_s": 57.87,
+    "false_alarm_s": 66.06,
+    "confusion_s": 107.91,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 14
+   },
+   "test-00004_00": {
+    "der_pct": 34.62,
+    "miss_s": 17.72,
+    "false_alarm_s": 55.76,
+    "confusion_s": 313.68,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 6
+   },
+   "test-00005_00": {
+    "der_pct": 46.89,
+    "miss_s": 16.43,
+    "false_alarm_s": 20.91,
+    "confusion_s": 489.92,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 6
+   },
+   "test-00006_00": {
+    "der_pct": 53.97,
+    "miss_s": 4.82,
+    "false_alarm_s": 0.89,
+    "confusion_s": 116.02,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 3
+   },
+   "test-00007_00": {
+    "der_pct": 47.96,
+    "miss_s": 308.53,
+    "false_alarm_s": 26.51,
+    "confusion_s": 145.64,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 14
+   }
+  },
+  "vox_test/as_recorded/deepfilternet": {
+   "test-00000_00": {
+    "der_pct": 10.96,
+    "miss_s": 59.64,
+    "false_alarm_s": 11.21,
+    "confusion_s": 51.62,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 15
+   },
+   "test-00001_00": {
+    "der_pct": 32.7,
+    "miss_s": 154.05,
+    "false_alarm_s": 50.11,
+    "confusion_s": 69.03,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 17
+   },
+   "test-00002_00": {
+    "der_pct": 27.36,
+    "miss_s": 28.29,
+    "false_alarm_s": 1.67,
+    "confusion_s": 9.48,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 3
+   },
+   "test-00003_00": {
+    "der_pct": 26.78,
+    "miss_s": 60.01,
+    "false_alarm_s": 41.17,
+    "confusion_s": 106.53,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 27
+   },
+   "test-00004_00": {
+    "der_pct": 9.72,
+    "miss_s": 23.53,
+    "false_alarm_s": 28.0,
+    "confusion_s": 57.13,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 18
+   },
+   "test-00005_00": {
+    "der_pct": 16.11,
+    "miss_s": 10.27,
+    "false_alarm_s": 9.84,
+    "confusion_s": 161.02,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 18
+   },
+   "test-00006_00": {
+    "der_pct": 11.25,
+    "miss_s": 3.92,
+    "false_alarm_s": 0.89,
+    "confusion_s": 20.57,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 8
+   },
+   "test-00007_00": {
+    "der_pct": 14.0,
+    "miss_s": 63.05,
+    "false_alarm_s": 36.83,
+    "confusion_s": 40.41,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 14
+   }
+  },
+  "vox_test/as_recorded/deepfilternet_12dB": {
+   "test-00000_00": {
+    "der_pct": 12.65,
+    "miss_s": 55.96,
+    "false_alarm_s": 14.28,
+    "confusion_s": 71.14,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 17
+   },
+   "test-00001_00": {
+    "der_pct": 45.5,
+    "miss_s": 165.3,
+    "false_alarm_s": 43.38,
+    "confusion_s": 171.43,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 13
+   },
+   "test-00002_00": {
+    "der_pct": 26.03,
+    "miss_s": 28.55,
+    "false_alarm_s": 1.73,
+    "confusion_s": 7.24,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 5
+   },
+   "test-00003_00": {
+    "der_pct": 26.01,
+    "miss_s": 51.37,
+    "false_alarm_s": 45.11,
+    "confusion_s": 105.29,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 28
+   },
+   "test-00004_00": {
+    "der_pct": 8.44,
+    "miss_s": 21.81,
+    "false_alarm_s": 28.82,
+    "confusion_s": 43.73,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 16
+   },
+   "test-00005_00": {
+    "der_pct": 16.39,
+    "miss_s": 12.28,
+    "false_alarm_s": 9.15,
+    "confusion_s": 162.85,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 19
+   },
+   "test-00006_00": {
+    "der_pct": 11.23,
+    "miss_s": 4.05,
+    "false_alarm_s": 0.93,
+    "confusion_s": 20.35,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 8
+   },
+   "test-00007_00": {
+    "der_pct": 13.68,
+    "miss_s": 68.28,
+    "false_alarm_s": 35.98,
+    "confusion_s": 32.85,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 16
+   }
+  },
+  "vox_test/environment_5dB/none": {
+   "test-00000_00": {
+    "der_pct": 24.67,
+    "miss_s": 71.42,
+    "false_alarm_s": 22.18,
+    "confusion_s": 182.1,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 26
+   },
+   "test-00001_00": {
+    "der_pct": 71.83,
+    "miss_s": 256.23,
+    "false_alarm_s": 31.17,
+    "confusion_s": 312.7,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 35
+   },
+   "test-00002_00": {
+    "der_pct": 27.32,
+    "miss_s": 28.94,
+    "false_alarm_s": 2.01,
+    "confusion_s": 8.43,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 6
+   },
+   "test-00003_00": {
+    "der_pct": 53.37,
+    "miss_s": 47.22,
+    "false_alarm_s": 72.55,
+    "confusion_s": 294.21,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 55
+   },
+   "test-00004_00": {
+    "der_pct": 12.2,
+    "miss_s": 23.77,
+    "false_alarm_s": 42.1,
+    "confusion_s": 70.56,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 25
+   },
+   "test-00005_00": {
+    "der_pct": 16.89,
+    "miss_s": 13.24,
+    "false_alarm_s": 10.8,
+    "confusion_s": 165.9,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 19
+   },
+   "test-00006_00": {
+    "der_pct": 4.7,
+    "miss_s": 4.62,
+    "false_alarm_s": 0.8,
+    "confusion_s": 5.19,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 10
+   },
+   "test-00007_00": {
+    "der_pct": 42.12,
+    "miss_s": 225.02,
+    "false_alarm_s": 28.38,
+    "confusion_s": 168.72,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 33
+   }
+  },
+  "vox_test/environment_5dB/spectral_gate": {
+   "test-00000_00": {
+    "der_pct": 38.17,
+    "miss_s": 240.22,
+    "false_alarm_s": 38.42,
+    "confusion_s": 147.83,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 8
+   },
+   "test-00001_00": {
+    "der_pct": 83.39,
+    "miss_s": 591.15,
+    "false_alarm_s": 7.95,
+    "confusion_s": 97.6,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 15
+   },
+   "test-00002_00": {
+    "der_pct": 35.97,
+    "miss_s": 28.17,
+    "false_alarm_s": 3.85,
+    "confusion_s": 19.82,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 3
+   },
+   "test-00003_00": {
+    "der_pct": 49.49,
+    "miss_s": 81.06,
+    "false_alarm_s": 56.56,
+    "confusion_s": 246.25,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 16
+   },
+   "test-00004_00": {
+    "der_pct": 34.68,
+    "miss_s": 55.7,
+    "false_alarm_s": 45.31,
+    "confusion_s": 286.77,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 10
+   },
+   "test-00005_00": {
+    "der_pct": 57.96,
+    "miss_s": 18.19,
+    "false_alarm_s": 21.15,
+    "confusion_s": 612.49,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 4
+   },
+   "test-00006_00": {
+    "der_pct": 82.69,
+    "miss_s": 39.8,
+    "false_alarm_s": 0.53,
+    "confusion_s": 146.18,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 2
+   },
+   "test-00007_00": {
+    "der_pct": 71.38,
+    "miss_s": 658.53,
+    "false_alarm_s": 4.42,
+    "confusion_s": 52.37,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 8
+   }
+  },
+  "vox_test/environment_5dB/deepfilternet": {
+   "test-00000_00": {
+    "der_pct": 38.0,
+    "miss_s": 111.18,
+    "false_alarm_s": 8.88,
+    "confusion_s": 304.52,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 16
+   },
+   "test-00001_00": {
+    "der_pct": 40.66,
+    "miss_s": 194.8,
+    "false_alarm_s": 44.92,
+    "confusion_s": 99.98,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 11
+   },
+   "test-00002_00": {
+    "der_pct": 34.09,
+    "miss_s": 29.67,
+    "false_alarm_s": 1.89,
+    "confusion_s": 17.57,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 3
+   },
+   "test-00003_00": {
+    "der_pct": 32.75,
+    "miss_s": 67.89,
+    "false_alarm_s": 63.07,
+    "confusion_s": 123.04,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 22
+   },
+   "test-00004_00": {
+    "der_pct": 21.04,
+    "miss_s": 35.03,
+    "false_alarm_s": 25.98,
+    "confusion_s": 174.27,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 23
+   },
+   "test-00005_00": {
+    "der_pct": 17.08,
+    "miss_s": 12.38,
+    "false_alarm_s": 10.16,
+    "confusion_s": 169.57,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 17
+   },
+   "test-00006_00": {
+    "der_pct": 27.66,
+    "miss_s": 5.86,
+    "false_alarm_s": 0.84,
+    "confusion_s": 55.69,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 6
+   },
+   "test-00007_00": {
+    "der_pct": 40.65,
+    "miss_s": 182.69,
+    "false_alarm_s": 27.64,
+    "confusion_s": 197.05,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 31
+   }
+  },
+  "vox_test/environment_5dB/deepfilternet_12dB": {
+   "test-00000_00": {
+    "der_pct": 25.82,
+    "miss_s": 103.71,
+    "false_alarm_s": 8.94,
+    "confusion_s": 175.88,
+    "reference_s": 1117.39,
+    "speakers_reference": 7,
+    "speakers_found": 24
+   },
+   "test-00001_00": {
+    "der_pct": 64.47,
+    "miss_s": 213.11,
+    "false_alarm_s": 37.61,
+    "confusion_s": 287.93,
+    "reference_s": 835.49,
+    "speakers_reference": 2,
+    "speakers_found": 30
+   },
+   "test-00002_00": {
+    "der_pct": 25.75,
+    "miss_s": 30.02,
+    "false_alarm_s": 1.65,
+    "confusion_s": 5.45,
+    "reference_s": 144.13,
+    "speakers_reference": 10,
+    "speakers_found": 5
+   },
+   "test-00003_00": {
+    "der_pct": 42.49,
+    "miss_s": 66.41,
+    "false_alarm_s": 65.04,
+    "confusion_s": 198.15,
+    "reference_s": 775.64,
+    "speakers_reference": 7,
+    "speakers_found": 45
+   },
+   "test-00004_00": {
+    "der_pct": 9.46,
+    "miss_s": 38.0,
+    "false_alarm_s": 23.79,
+    "confusion_s": 44.03,
+    "reference_s": 1118.27,
+    "speakers_reference": 12,
+    "speakers_found": 19
+   },
+   "test-00005_00": {
+    "der_pct": 16.84,
+    "miss_s": 13.47,
+    "false_alarm_s": 8.77,
+    "confusion_s": 167.08,
+    "reference_s": 1124.55,
+    "speakers_reference": 18,
+    "speakers_found": 21
+   },
+   "test-00006_00": {
+    "der_pct": 7.35,
+    "miss_s": 5.68,
+    "false_alarm_s": 0.8,
+    "confusion_s": 10.09,
+    "reference_s": 225.56,
+    "speakers_reference": 9,
+    "speakers_found": 11
+   },
+   "test-00007_00": {
+    "der_pct": 40.91,
+    "miss_s": 198.88,
+    "false_alarm_s": 25.44,
+    "confusion_s": 185.65,
+    "reference_s": 1002.15,
+    "speakers_reference": 6,
+    "speakers_found": 42
+   }
+  },
+  "ami_test/as_recorded/none": {
+   "test-00000_00": {
+    "der_pct": 61.01,
+    "miss_s": 707.87,
+    "false_alarm_s": 31.29,
+    "confusion_s": 446.46,
+    "reference_s": 1943.44,
+    "speakers_reference": 4,
+    "speakers_found": 74
+   },
+   "test-00001_00": {
+    "der_pct": 46.07,
+    "miss_s": 307.9,
+    "false_alarm_s": 44.62,
+    "confusion_s": 448.47,
+    "reference_s": 1738.6,
+    "speakers_reference": 4,
+    "speakers_found": 67
+   }
+  },
+  "ami_test/as_recorded/spectral_gate": {
+   "test-00000_00": {
+    "der_pct": 85.86,
+    "miss_s": 1495.16,
+    "false_alarm_s": 8.01,
+    "confusion_s": 165.54,
+    "reference_s": 1943.44,
+    "speakers_reference": 4,
+    "speakers_found": 22
+   },
+   "test-00001_00": {
+    "der_pct": 57.28,
+    "miss_s": 633.59,
+    "false_alarm_s": 21.79,
+    "confusion_s": 340.47,
+    "reference_s": 1738.6,
+    "speakers_reference": 4,
+    "speakers_found": 19
+   }
+  },
+  "ami_test/as_recorded/deepfilternet": {
+   "test-00000_00": {
+    "der_pct": 71.76,
+    "miss_s": 1193.48,
+    "false_alarm_s": 5.5,
+    "confusion_s": 195.69,
+    "reference_s": 1943.44,
+    "speakers_reference": 4,
+    "speakers_found": 29
+   },
+   "test-00001_00": {
+    "der_pct": 39.29,
+    "miss_s": 352.84,
+    "false_alarm_s": 35.63,
+    "confusion_s": 294.67,
+    "reference_s": 1738.6,
+    "speakers_reference": 4,
+    "speakers_found": 36
+   }
+  },
+  "ami_test/as_recorded/deepfilternet_12dB": {
+   "test-00000_00": {
+    "der_pct": 62.06,
+    "miss_s": 743.53,
+    "false_alarm_s": 25.61,
+    "confusion_s": 436.89,
+    "reference_s": 1943.44,
+    "speakers_reference": 4,
+    "speakers_found": 70
+   },
+   "test-00001_00": {
+    "der_pct": 47.21,
+    "miss_s": 343.46,
+    "false_alarm_s": 33.96,
+    "confusion_s": 443.41,
+    "reference_s": 1738.6,
+    "speakers_reference": 4,
+    "speakers_found": 67
+   }
+  }
+ }
+}

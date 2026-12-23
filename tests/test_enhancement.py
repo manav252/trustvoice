@@ -1,6 +1,7 @@
 """Tests for research.enhancement. Model tests skip when the packages or weights are missing."""
 
 import json
+import sys
 
 import numpy as np
 import pytest
@@ -360,3 +361,98 @@ def test_attenuation_limit(dfn):
         dfn.cfg["atten_lim_db"] = None
     drop = 20 * np.log10(np.std(y[48000:]) / np.std(x[48000:]))
     assert -13 < drop < -10
+
+
+# ----------------------------------------------------------------------------------- real time
+
+
+def _streams():
+    from research.enhancement import live
+
+    out = [live.BandpassStream(SR)]
+    if live.gtcrn_path().exists():
+        out.append(live.GtcrnStream())
+    return out
+
+
+def test_live_blocks_of_any_size_give_the_same_audio():
+    from research.enhancement.live import run_all
+
+    x = noise(SR, 0.1)
+    for s in _streams():
+        whole = run_all(s, x)
+        s.reset()
+        cuts = np.cumsum([1, 100, 255, 256, 257, 700, 3000])
+        parts = [s.push(p) for p in np.split(np.concatenate([x, np.zeros(1024, np.float32)]), cuts)]
+        y = np.concatenate(parts)[s.delay :][: len(x)]
+        np.testing.assert_allclose(y, whole[: len(y)], atol=1e-6)
+        assert len(whole) == len(x)
+
+
+def test_live_output_never_depends_on_the_future():
+    x = noise(SR, 0.1)
+    changed = x.copy()
+    changed[SR // 2 :] = 0
+    for s in _streams():
+        a = s.push(x)
+        s.reset()
+        b = s.push(changed)
+        k = SR // 2 - 256
+        np.testing.assert_array_equal(a[:k], b[:k])
+
+
+def test_bandpass_removes_only_what_is_outside_the_band():
+    from research.enhancement.live import BandpassStream
+
+    t = np.arange(SR) / SR
+    for hz, passes in ((60, False), (1000, True), (7000, False)):
+        y = BandpassStream(SR).push(np.sin(2 * np.pi * hz * t).astype(np.float32))
+        level = 20 * np.log10(np.sqrt(2) * np.std(y[SR // 2 :]))
+        assert (abs(level) < 0.1) if passes else (level < -40), (hz, level)
+    with pytest.raises(ValueError):
+        BandpassStream(6000)
+
+
+@pytest.mark.parametrize("sr", [8000, 16000, 44100])
+def test_gtcrn_keeps_length_timing_and_speech(sr):
+    from research.enhancement.denoise import make_denoiser
+    from research.enhancement.live import gtcrn_path
+
+    if not gtcrn_path().exists():
+        pytest.skip("run scripts/fetch_gtcrn.py")
+    clean = real_speech(sr)
+    x = clean + noise(len(clean), 0.02)
+    y = make_denoiser("gtcrn", load_config())(x, sr).waveform
+    assert len(y) == len(x)
+    assert abs(metrics.lag_samples(clean, y, sr)) <= 1
+    assert metrics.si_sdr(clean, y) > metrics.si_sdr(clean, x) + 3
+
+
+def test_microphone_loop_fills_every_block(monkeypatch):
+    """Stand-in for the audio device: every callback must fill its block, and errors must show."""
+    import types
+
+    from scripts import live_denoise as L
+
+    blocks = []
+
+    class Stream:
+        def __init__(self, samplerate, blocksize, channels, dtype, callback):
+            assert (samplerate, channels, dtype) == (16000, 1, "float32")
+            for _ in range(20):
+                out = np.full((blocksize, 1), np.nan, np.float32)
+                callback(noise(blocksize, 0.1)[:, None], out, blocksize, None, None)
+                blocks.append(out)
+
+        def __enter__(self):
+            raise KeyboardInterrupt
+
+        def __exit__(self, *_):
+            return False
+
+    monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(Stream=Stream))
+    for s in _streams():
+        blocks.clear()
+        with pytest.raises(KeyboardInterrupt):
+            L.microphone(s)
+        assert len(blocks) == 20 and np.isfinite(np.concatenate(blocks)).all()
