@@ -1,0 +1,110 @@
+{
+ "part": "vbdemand",
+ "methods": {
+  "none": null,
+  "bandpass": [
+   "bandpass",
+   {}
+  ],
+  "gtcrn": [
+   "gtcrn",
+   {}
+  ],
+  "gtcrn_12dB": [
+   "gtcrn",
+   {
+    "gtcrn": {
+     "atten_lim_db": 12
+    }
+   }
+  ]
+ },
+ "default_settings": {
+  "allowed_formats": [
+   "WAV",
+   "WAVEX"
+  ],
+  "min_duration_s": 0.5,
+  "max_duration_s": 7200,
+  "mono_method": "mean",
+  "output_subtype": "PCM_16",
+  "device": "auto",
+  "threads": null,
+  "deepfilternet": {
+   "model_sr": 48000,
+   "atten_lim_db": null,
+   "post_filter": false,
+   "chunk_s": 60,
+   "cpu_threads": 1,
+   "context_s": 5
+  },
+  "spectral_gate": {
+   "stationary": false,
+   "prop_decrease": 1.0,
+   "time_constant_s": 2.0,
+   "window_s": 0.064,
+   "freq_mask_smooth_hz": 500,
+   "time_mask_smooth_ms": 50
+  },
+  "gtcrn": {
+   "atten_lim_db": null
+  },
+  "bandpass": {
+   "low_hz": 300,
+   "high_hz": 3400,
+   "order": 4
+  },
+  "plots": {
+   "window_s": 0.032,
+   "hop_s": 0.008,
+   "dynamic_range_db": 80,
+   "max_frames": 6000,
+   "dpi": 200
+  },
+  "metrics": {
+   "eval_sr": 16000
+  },
+  "diarizer": "research.diarization.diarizer:diarize"
+ },
+ "seed": 1234,
+ "quality": {
+  "vbdemand": {
+   "none": {
+    "si_sdr_db": 7.669,
+    "pesq": 1.951,
+    "stoi": 0.92,
+    "estoi": 0.787,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0
+   },
+   "bandpass": {
+    "si_sdr_db": -19.725,
+    "pesq": 2.418,
+    "stoi": 0.896,
+    "estoi": 0.736,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0005
+   },
+   "gtcrn": {
+    "si_sdr_db": 14.025,
+    "pesq": 2.48,
+    "stoi": 0.917,
+    "estoi": 0.822,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0516
+   },
+   "gtcrn_12dB": {
+    "si_sdr_db": 12.386,
+    "pesq": 2.372,
+    "stoi": 0.926,
+    "estoi": 0.817,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0511
+   }
+  }
+ }
+}

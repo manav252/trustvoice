@@ -91,7 +91,41 @@ OpenCV is an image library: it can draw a spectrogram but has no audio filters. 
 filtering here.
 
 Both methods are also available for files (`--method gtcrn`, `bandpass`) and in the dashboard.
-Quality and verification results on the same 240 clips are produced by `enhancement_eval.py mix --live`.
+The Android app runs the same GTCRN model in Kotlin (`android/README.md`, "Noise reduction").
+
+Results on the 240 clips and noises described under Experiments (`enhancement_eval.py mix --live`).
+PESQ / STOI (higher is better):
+
+| noise | none | band-pass | GTCRN | GTCRN, 12 dB limit |
+|---|---|---|---|---|
+| clean | 4.64 / 1.00 | 3.87 / 0.97 | 4.05 / 0.99 | 4.52 / 1.00 |
+| white, 5 dB | 1.05 / 0.81 | 1.20 / 0.78 | 1.77 / 0.86 | 1.21 / 0.85 |
+| events, 5 dB | 1.59 / 0.86 | 1.66 / 0.83 | 2.17 / 0.92 | 1.90 / 0.90 |
+| environment, 5 dB | 1.15 / 0.81 | 1.36 / 0.79 | 1.71 / 0.87 | 1.39 / 0.86 |
+| environment, 0 dB | 1.07 / 0.72 | 1.21 / 0.71 | 1.43 / 0.80 | 1.17 / 0.78 |
+| babble, 5 dB | 1.16 / 0.77 | 1.32 / 0.75 | 1.21 / 0.75 | 1.21 / 0.78 |
+
+Speaker verification equal error rate in % (lower is better), marked as in Experiments:
+
+| noise | none | band-pass | GTCRN | GTCRN, 12 dB limit |
+|---|---|---|---|---|
+| clean | 2.18 | 2.50 (-0.4 to +1.2) | 2.08 (-1.2 to +0.0) | 2.12 (-0.8 to +0.4) |
+| white, 5 dB | 2.93 | 3.71 (+0.0 to +1.9) | **7.08** (+2.1 to +5.0) | 2.92 (-0.9 to +1.2) |
+| events, 5 dB | 2.08 | 2.50 (-0.1 to +1.5) | 2.08 (-0.4 to +0.4) | 2.08 (-0.5 to +0.4) |
+| environment, 5 dB | 2.91 | 3.74 (+0.0 to +1.6) | **5.42** (+1.2 to +4.2) | 2.50 (-0.8 to +0.8) |
+| environment, 0 dB | 3.33 | **4.23** (+0.4 to +2.1) | **7.91** (+2.7 to +5.8) | 3.75 (-0.8 to +0.9) |
+| babble, 5 dB | 4.98 | **7.08** (+0.4 to +3.4) | **7.50** (+0.9 to +4.2) | 5.42 (-0.8 to +0.8) |
+
+- GTCRN improves both quality measures in every noise except babble, where it does not help:
+  it cannot separate one voice from other voices.
+- The band-pass raises PESQ a little but lowers STOI in every condition: it also cuts speech.
+- As with DeepFilterNet3, full-strength GTCRN makes speaker verification worse in white,
+  environmental and babble noise. Give verification the original audio. With the 12 dB limit no
+  difference was measurable.
+- On 54 VoiceBank + DEMAND pairs PESQ went from 1.95 to 2.48 with GTCRN and 2.42 with the band-pass; STOI
+  from 0.92 to 0.92 and 0.90.
+- `results.json` also holds SI-SDR. It is meaningless for the band-pass, whose phase shift counts
+  as error.
 
 ## Design decisions
 
