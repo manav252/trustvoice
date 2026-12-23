@@ -18,6 +18,8 @@ are in `sound/`, shared with the TrustVoice app.
     python scripts/fetch_noise_sample.py             # the noisy sample, kept outside Git
     cd android && gradle :cleaner:assembleRelease    # cleaner/build/outputs/apk/release/
 
+Or, with an emulator running, build, install and open it: `bash scripts/android_demo.sh cleaner`.
+
 It does not clean phone calls: see "Call audio".
 
 ## What works in this version

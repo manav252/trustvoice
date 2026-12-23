@@ -8,6 +8,7 @@
 #   bash scripts/android_demo.sh audio    make a scam-call recording (macOS voices) and put it in
 #                                         the emulator's Downloads, for "Check an audio file (demo)",
 #                                         and a noisy copy for Settings > Noise reduction
+#   bash scripts/android_demo.sh cleaner  build, install and open the Noise Cleaner app
 #
 # Setup does, where the emulator allows it: make TrustVoice the default phone and SMS app, grant
 # its permissions, and add "Papa" (5556) as a starred contact so family alerts have someone to go
@@ -144,8 +145,25 @@ case "${1:-setup}" in
     echo "Scam check: start with the _en file. For Hindi without the Lekha voice: System Settings > Accessibility >"
     echo "Spoken Content > System voice > Manage Voices > Hindi > Lekha, then run this again."
     exit 0 ;;
+  cleaner)
+    need_device
+    JAVA_HOME="$(pick_java)" || die "No Java 17 to 24 found. Install Android Studio, which includes one."
+    export JAVA_HOME ANDROID_HOME="$SDK" TRUSTVOICE_DATA_ROOT="$DATA_ROOT"
+    if [ ! -f "$DATA_ROOT/noise_sample/noisy_sample.wav" ]; then
+      say_step "Noisy sample (once)"
+      python "$REPO/scripts/fetch_noise_sample.py" 2>/dev/null ||
+        warn "Could not make the noisy sample. The app works without it: use Audio file with 'Add test noise'."
+    fi
+    say_step "Building Noise Cleaner"
+    (cd "$REPO/android" && ./gradlew -q :cleaner:assembleRelease) || die "Build failed. Send the lines above to get it fixed."
+    say_step "Installing and opening it"
+    apk="$REPO/android/cleaner/build/outputs/apk/release/cleaner-release.apk"
+    # A copy built on another computer has another signature and must go first; the app stores nothing.
+    "$ADB" install -r "$apk" >/dev/null 2>&1 || { "$ADB" uninstall com.trustvoice.noisecleaner >/dev/null 2>&1; "$ADB" install "$apk" || die "Install failed."; }
+    "$ADB" shell am start -n com.trustvoice.noisecleaner/.MainActivity >/dev/null && echo "Noise Cleaner is open on the emulator."
+    exit 0 ;;
   setup) ;;
-  *) die "Unknown command '$1'. Use: setup (default), open, sms, papa, call, hangup, audio" ;;
+  *) die "Unknown command '$1'. Use: setup (default), open, sms, papa, call, hangup, audio, cleaner" ;;
 esac
 
 # --- Setup ------------------------------------------------------------------------------------
