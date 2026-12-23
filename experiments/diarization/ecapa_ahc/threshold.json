@@ -1,0 +1,146 @@
+{
+ "threshold": 0.75,
+ "rule": "lowest pooled DER without collar on 12 VoxConverse dev recordings, 0.05 grid",
+ "settings": {
+  "window_s": 1.5,
+  "hop_s": 0.75,
+  "min_window_s": 0.4,
+  "threshold": 0.75,
+  "min_speaker_s": 2.0,
+  "vad_threshold": 0.5,
+  "max_gap_s": 0.3,
+  "batch_size": 8
+ },
+ "grid": {
+  "0.4": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 71.04,
+   "miss_pct": 5.22,
+   "false_alarm_pct": 1.28,
+   "confusion_pct": 64.54,
+   "speaker_count_exact": 0,
+   "speaker_count_mean_error": 24.0
+  },
+  "0.45": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 68.32,
+   "miss_pct": 5.2,
+   "false_alarm_pct": 1.28,
+   "confusion_pct": 61.84,
+   "speaker_count_exact": 0,
+   "speaker_count_mean_error": 27.0
+  },
+  "0.5": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 50.81,
+   "miss_pct": 4.82,
+   "false_alarm_pct": 1.27,
+   "confusion_pct": 44.72,
+   "speaker_count_exact": 0,
+   "speaker_count_mean_error": 21.42
+  },
+  "0.55": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 37.1,
+   "miss_pct": 4.58,
+   "false_alarm_pct": 1.3,
+   "confusion_pct": 31.23,
+   "speaker_count_exact": 0,
+   "speaker_count_mean_error": 14.58
+  },
+  "0.6": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 24.21,
+   "miss_pct": 4.28,
+   "false_alarm_pct": 1.31,
+   "confusion_pct": 18.61,
+   "speaker_count_exact": 1,
+   "speaker_count_mean_error": 7.58
+  },
+  "0.65": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 14.93,
+   "miss_pct": 4.11,
+   "false_alarm_pct": 1.32,
+   "confusion_pct": 9.5,
+   "speaker_count_exact": 3,
+   "speaker_count_mean_error": 3.75
+  },
+  "0.7": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 9.76,
+   "miss_pct": 4.01,
+   "false_alarm_pct": 1.32,
+   "confusion_pct": 4.43,
+   "speaker_count_exact": 3,
+   "speaker_count_mean_error": 1.42
+  },
+  "0.75": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 7.53,
+   "miss_pct": 3.96,
+   "false_alarm_pct": 1.32,
+   "confusion_pct": 2.25,
+   "speaker_count_exact": 6,
+   "speaker_count_mean_error": 0.5
+  },
+  "0.8": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 7.53,
+   "miss_pct": 3.95,
+   "false_alarm_pct": 1.32,
+   "confusion_pct": 2.25,
+   "speaker_count_exact": 7,
+   "speaker_count_mean_error": -0.17
+  },
+  "0.85": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 7.59,
+   "miss_pct": 3.95,
+   "false_alarm_pct": 1.33,
+   "confusion_pct": 2.31,
+   "speaker_count_exact": 8,
+   "speaker_count_mean_error": -0.5
+  },
+  "0.9": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 10.92,
+   "miss_pct": 3.94,
+   "false_alarm_pct": 1.33,
+   "confusion_pct": 5.65,
+   "speaker_count_exact": 6,
+   "speaker_count_mean_error": -1.25
+  },
+  "0.95": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 30.0,
+   "miss_pct": 3.91,
+   "false_alarm_pct": 1.36,
+   "confusion_pct": 24.74,
+   "speaker_count_exact": 2,
+   "speaker_count_mean_error": -2.67
+  },
+  "1.0": {
+   "recordings": 12,
+   "reference_s": 2881.7,
+   "der_pct": 54.16,
+   "miss_pct": 3.79,
+   "false_alarm_pct": 1.42,
+   "confusion_pct": 48.95,
+   "speaker_count_exact": 1,
+   "speaker_count_mean_error": -3.75
+  }
+ }
+}

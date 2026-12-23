@@ -1,0 +1,102 @@
+{
+ "part": "vbdemand",
+ "methods": {
+  "none": null,
+  "spectral_gate": [
+   "spectral_gate",
+   {}
+  ],
+  "deepfilternet": [
+   "deepfilternet",
+   {}
+  ],
+  "deepfilternet_12dB": [
+   "deepfilternet",
+   {
+    "deepfilternet": {
+     "atten_lim_db": 12
+    }
+   }
+  ]
+ },
+ "default_settings": {
+  "allowed_formats": [
+   "WAV",
+   "WAVEX"
+  ],
+  "min_duration_s": 0.5,
+  "max_duration_s": 7200,
+  "mono_method": "mean",
+  "output_subtype": "PCM_16",
+  "device": "auto",
+  "threads": null,
+  "deepfilternet": {
+   "model_sr": 48000,
+   "atten_lim_db": null,
+   "post_filter": false,
+   "chunk_s": 60,
+   "cpu_threads": 1,
+   "context_s": 5
+  },
+  "spectral_gate": {
+   "stationary": false,
+   "prop_decrease": 1.0,
+   "time_constant_s": 2.0,
+   "window_s": 0.064,
+   "freq_mask_smooth_hz": 500,
+   "time_mask_smooth_ms": 50
+  },
+  "plots": {
+   "window_s": 0.032,
+   "hop_s": 0.008,
+   "dynamic_range_db": 80,
+   "max_frames": 6000,
+   "dpi": 200
+  },
+  "metrics": {
+   "eval_sr": 16000
+  },
+  "diarizer": "research.diarization.diarizer:diarize"
+ },
+ "seed": 1234,
+ "quality": {
+  "vbdemand": {
+   "none": {
+    "si_sdr_db": 7.669,
+    "pesq": 1.951,
+    "stoi": 0.92,
+    "estoi": 0.787,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0
+   },
+   "spectral_gate": {
+    "si_sdr_db": 7.387,
+    "pesq": 1.688,
+    "stoi": 0.885,
+    "estoi": 0.754,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0085
+   },
+   "deepfilternet": {
+    "si_sdr_db": 17.839,
+    "pesq": 2.829,
+    "stoi": 0.932,
+    "estoi": 0.855,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0334
+   },
+   "deepfilternet_12dB": {
+    "si_sdr_db": 15.303,
+    "pesq": 2.539,
+    "stoi": 0.934,
+    "estoi": 0.836,
+    "n": 54,
+    "n_pesq": 54,
+    "rtf_mean": 0.0325
+   }
+  }
+ }
+}

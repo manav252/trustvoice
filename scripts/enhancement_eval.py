@@ -7,7 +7,7 @@ per speaker; test clips are mixed with noise at a known SNR, then left as is or 
   verification  every test clip against every speaker model with the existing ECAPA encoder: EER,
                 and errors at the threshold the application uses. ``enhanced_enrolment``: the
                 enrolment clips went through the same method.
-``vbdemand``: 60 noisy/clean pairs of the VoiceBank + DEMAND test set (quality only; two
+``vbdemand``: up to 60 noisy/clean pairs of the VoiceBank + DEMAND test set (quality only; two
 speakers). Its speech is VCTK: measurement only, never used to choose any setting.
 
 Noise: white (stationary, synthetic); ESC-10 recordings, CC BY (``--fetch-noise``, 14 MB):

@@ -19,6 +19,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from research.enhancement import plots  # noqa: E402
 from research.enhancement.config import load_config  # noqa: E402
 from research.enhancement.pipeline import Enhancer, InvalidAudio, Result  # noqa: E402
 
@@ -106,7 +107,8 @@ def metric_table(results: dict[str, Result]) -> pd.DataFrame:
 st.title("Noise reduction before speaker analysis")
 st.caption(
     "Compare the recording before and after noise reduction, then send either version to the "
-    "speaker modules. Cleaner sound does not guarantee better speaker recognition."
+    "speaker modules. In our tests full noise reduction made speaker verification worse in "
+    "steady noise, so trust the result on the original (docs/AUDIO_ENHANCEMENT.md)."
 )
 
 with st.sidebar:
@@ -257,6 +259,11 @@ for name, d in (st.session_state.get("downstream") or {}).items():
             a.write("Verification skipped: add a recording of the claimed speaker.")
         if dia["status"] == "ok":
             b.metric("Speakers found", dia["n_speakers"])
-            b.dataframe(pd.DataFrame(dia["segments"]), width="stretch")
+            if dia["segments"]:
+                st.pyplot(plots.timeline(dia["segments"], info["duration_s"]))
+                with st.expander("Speaker segments"):
+                    st.dataframe(pd.DataFrame(dia["segments"]), width="stretch", hide_index=True)
+            else:
+                b.write("No speech was found.")
         else:
-            b.write("Diarization is not connected. Set `diarizer` in `enhancement.yaml`.")
+            b.write("Diarization is switched off (`diarizer: null` in the settings).")

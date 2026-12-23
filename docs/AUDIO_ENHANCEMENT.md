@@ -6,13 +6,15 @@ what changed, and passes either version of the recording on.
 ```
 WAV -> load and check -> noise reduction -> measurements and plots -> denoised WAV
                                                     |
-                         original or enhanced  -----+--> diarization (to be connected)
+                         original or enhanced  -----+--> diarization (research/diarization)
                                                     +--> speaker verification (existing ECAPA)
 ```
 
-**Status.** Verification is connected and tested through the application's own code path.
-**Diarization is not integrated: this repository has no diarization module.** The connection point
-exists and is tested with a stand-in, which says nothing about a real diarizer.
+**Status.** Verification (existing ECAPA code path) and diarization (`research/diarization`, see
+[`DIARIZATION.md`](DIARIZATION.md)) are connected and run on either version of a recording.
+
+**Recommendation from the measurements below: enhance for listening, but run speaker verification
+on the original audio.** Full-strength noise reduction made verification worse in steady noise.
 
 ## Setup
 
@@ -56,11 +58,12 @@ package version, processing step and measurement. A non-empty folder is refused 
 `--overwrite` is given. The dashboard keeps uploads in a temporary folder for the browser session;
 if the server is killed, a `trustvoice-enh-*` folder can remain in the system's temporary folder.
 
-### Connecting a diarizer
+### Using another diarizer
 
-Set `diarizer: "package.module:function"`. The function receives `(samples, sample_rate)`, mono
-float32 at the recording's own rate, and returns `[(start_s, end_s, speaker), ...]`. Both versions
-have the same length and no time shift, so times refer equally to either.
+Set `diarizer: "package.module:function"`; `null` switches the step off. The function receives
+`(samples, sample_rate)`, mono float32 at the recording's own rate, and returns
+`[(start_s, end_s, speaker), ...]`. Both versions have the same length and no time shift, so times
+refer equally to either.
 
 ## Design decisions
 
@@ -94,4 +97,48 @@ python scripts/enhancement_eval.py mix --speakers 60 --tests 4 --fetch-noise \
 python scripts/enhancement_eval.py vbdemand --out experiments/enhancement/vbdemand_test
 ```
 
-Diarization performance is not measured, because there is no module to measure.
+60 speakers and 240 test clips of ASVspoof 5 dev (real speech), noise added at a known level.
+
+Speech quality against the clean clip, PESQ / STOI (higher is better):
+
+| noise | none | spectral gating | DeepFilterNet3 | DeepFilterNet3, 12 dB limit |
+|---|---|---|---|---|
+| clean | 4.64 / 1.00 | 1.79 / 0.93 | 4.28 / 0.99 | 4.58 / 1.00 |
+| white, 5 dB | 1.05 / 0.81 | 1.18 / 0.81 | 1.91 / 0.88 | 1.24 / 0.86 |
+| events (dog, baby, clock), 5 dB | 1.59 / 0.86 | 1.14 / 0.79 | 2.44 / 0.93 | 1.96 / 0.91 |
+| environment (rain, sea, engines, fire), 5 dB | 1.15 / 0.81 | 1.13 / 0.79 | 1.90 / 0.89 | 1.47 / 0.87 |
+| environment, 0 dB | 1.07 / 0.72 | 1.08 / 0.70 | 1.59 / 0.83 | 1.23 / 0.80 |
+| babble (4 talkers), 5 dB | 1.16 / 0.77 | 1.08 / 0.72 | 1.28 / 0.77 | 1.26 / 0.80 |
+
+Speaker verification equal error rate in % (lower is better), enrolment on unprocessed clean clips.
+In brackets: 95% interval of the difference from "none", resampling speakers. Bold: worse than
+"none" with the whole interval above zero.
+
+| noise | none | spectral gating | DeepFilterNet3 | DeepFilterNet3, 12 dB limit |
+|---|---|---|---|---|
+| clean | 2.18 | 2.92 (-0.1 to +1.7) | 2.50 (+0.0 to +0.5) | 2.19 (-0.0 to +0.0) |
+| white, 5 dB | 2.93 | **6.67** (+1.7 to +4.7) | **7.46** (+2.5 to +5.6) | 3.33 (-0.8 to +2.1) |
+| events (dog, baby, clock), 5 dB | 2.08 | **3.74** (+0.2 to +2.5) | 2.08 (-0.8 to +0.8) | 2.08 (-0.5 to +0.3) |
+| environment (rain, sea, engines, fire), 5 dB | 2.91 | **5.06** (+1.3 to +4.2) | **5.42** (+1.2 to +4.2) | 2.82 (-0.8 to +0.8) |
+| environment, 0 dB | 3.33 | **12.50** (+6.7 to +11.2) | **7.50** (+2.1 to +5.8) | 3.75 (-0.4 to +1.2) |
+| babble (4 talkers), 5 dB | 4.98 | **8.33** (+1.7 to +5.6) | 5.42 (-1.2 to +1.9) | 4.60 (-1.3 to +0.9) |
+
+- DeepFilterNet3 improves quality in every noise type, but hardly for babble, and costs a little
+  on clean speech.
+- At full strength it makes verification clearly worse in white and environmental noise. With the
+  12 dB limit no difference from unprocessed audio was measurable, in either direction.
+- Spectral gating with these settings makes verification worse in every noise type and rarely
+  improves quality. Its loud frames lose level too: it removes speech, not only noise.
+- Enhancing the enrolment clips as well did not repair this. With spectral gating it is unsafe:
+  25 to 48% of wrong speakers were then accepted at the application's threshold.
+- On 54 noisy/clean pairs of VoiceBank + DEMAND (two speakers) PESQ went from 1.95 to 2.83 with
+  DeepFilterNet3 and to 1.69 with spectral gating. DeepFilterNet3's own training speech may overlap
+  this corpus, which we could not check.
+
+Noise was mixed in digitally, at one or two levels, and no telephone codec was applied; results on
+real noisy calls can differ. Settings were not tuned on these data.
+
+Diarization with and without noise reduction: [`DIARIZATION.md`](DIARIZATION.md).
+
+Sources: ASVspoof 5 (ODC-By 1.0); ESC-10 noise clips (K. J. Piczak, ESC dataset, CC BY);
+VoiceBank + DEMAND (Valentini-Botinhao, CC BY 4.0, `JacobLinCool/VoiceBank-DEMAND-16k`).

@@ -140,6 +140,21 @@ def figures(
     }
 
 
+def timeline(segments: list[dict], duration_s: float) -> Figure:
+    """Who spoke when: one labelled row per speaker, in order of first appearance."""
+    names = list(dict.fromkeys(s["speaker"] for s in segments))
+    fig = Figure(figsize=(10, 0.9 + 0.4 * len(names)), layout="constrained")
+    ax = fig.subplots()
+    for row, name in enumerate(names):
+        bars = [(s["start_s"], s["end_s"] - s["start_s"]) for s in segments if s["speaker"] == name]
+        ax.broken_barh(bars, (row - 0.3, 0.6), facecolor=WAVE_COLORS[1])
+    ax.set(xlim=(0, duration_s), ylim=(len(names) - 0.5, -0.5), xlabel="Time (s)")
+    ax.set_yticks(range(len(names)), names)
+    ax.grid(axis="x", alpha=0.25, lw=0.5)
+    ax.set_axisbelow(True)
+    return fig
+
+
 def save(figs: dict[str, Figure], folder: Path, dpi: int) -> list[Path]:
     out = []
     for stem, fig in figs.items():

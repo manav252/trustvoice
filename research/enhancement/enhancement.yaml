@@ -35,5 +35,5 @@ metrics:
   eval_sr: 16000             # PESQ (wideband), STOI and SI-SDR are computed at this rate
 
 # "package.module:callable" taking (mono float32 samples, sample_rate) and returning
-# [(start_s, end_s, speaker_label), ...]. null: no diarization module is connected.
-diarizer: null
+# [(start_s, end_s, speaker_label), ...]. null switches diarization off. See docs/DIARIZATION.md.
+diarizer: research.diarization.diarizer:diarize

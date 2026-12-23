@@ -5,8 +5,8 @@ cosine against the mean of the reference embeddings, threshold from our ASVspoof
 It is created without the deepfake detectors: enhanced audio must not be fed to those, since they
 were calibrated on unprocessed audio and denoising changes the traces they look for.
 
-Diarization: this repository has no diarization module. ``load_diarizer`` connects one by name
-(setting ``diarizer``); until then the stage reports "not_connected" and nothing is made up.
+Diarization: ``load_diarizer`` connects a function by name (setting ``diarizer``, by default
+``research.diarization``). With null the stage reports "not_connected".
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def diarize(fn: Diarizer | None, x: np.ndarray, sr: int) -> dict:
     if fn is None:
         return {
             "status": "not_connected",
-            "reason": "no diarization module in this repository; set 'diarizer'",
+            "reason": "the setting 'diarizer' is null",
         }
     dur, segs = len(x) / sr, []
     for start, end, speaker in fn(x, sr):

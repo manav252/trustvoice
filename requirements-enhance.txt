@@ -10,3 +10,4 @@ pystoi==0.4.1
 streamlit==1.69.0
 loguru==0.8.0      # deepfilternet
 appdirs==1.4.4     # deepfilternet
+silero-vad==6.3    # speech detection for research/diarization (uses onnxruntime)
