@@ -13,6 +13,7 @@
     <string name="stop">Stop</string>
     <string name="stop_and_listen">Stop and listen</string>
     <string name="idle">Start with the windy voice, or use your own audio file or the microphone. Sound stays on this phone.</string>
+    <string name="idle_no_sample">Use your own noisy audio file or the microphone. Add test noise makes a clean recording noisy. Sound stays on this phone.</string>
     <string name="loading">Loading the noise filter.</string>
     <string name="no_filter">The noise filter could not be loaded: %1$s</string>
     <string name="speed">Cleaning runs %1$.1f times faster than real time.</string>

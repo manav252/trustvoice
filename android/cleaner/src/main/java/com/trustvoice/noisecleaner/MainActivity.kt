@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Throwable) { e.message ?: e.javaClass.simpleName } // a missing library is an Error
             runOnUiThread {
                 sources.forEach { it.isEnabled = problem == null }
-                status.text = if (problem == null) getString(R.string.idle) else getString(R.string.no_filter, problem)
+                status.text = if (problem == null) getString(if (findViewById<View>(R.id.sample).visibility == View.VISIBLE) R.string.idle else R.string.idle_no_sample) else getString(R.string.no_filter, problem)
             }
         }, "load filter").start()
     }

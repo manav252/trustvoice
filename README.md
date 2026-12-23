@@ -12,13 +12,23 @@ TrustVoice is a research project with a production track. It aims to detect AI-g
 ## Noise Cleaner: try it
 
 Noisy voice in, clean voice out, in real time, with spectrograms before and after. The sound is
-processed on your own device and is not uploaded.
+processed on your own device and is not uploaded. For the private repository you need to be a
+collaborator and signed in to GitHub.
 
-| | How to open it |
-|---|---|
-| **Web app** | Open **<https://manav252.github.io/trustvoice/>** in Chrome on a computer or phone, then upload a noisy recording or use the microphone. The first visit loads 23 MB. |
-| **Android app** | On a 64-bit Android phone (Android 8 or later), download [NoiseCleaner.apk](https://github.com/manav252/trustvoice/releases/download/noise-cleaner-v2.0/NoiseCleaner.apk) (20 MB), open it and allow the install. Test build. |
-| **On your own computer** | `git clone -b android-app https://github.com/manav252/trustvoice`, then `cd trustvoice` and `python3 scripts/noise_cleaner_web.py`. It opens <http://localhost:8765> and includes a windy voice sample. |
+**Web app** (Mac or Linux with Git and Python 3):
+
+```bash
+git clone -b android-app https://github.com/manav252/trustvoice
+cd trustvoice
+python3 scripts/noise_cleaner_web.py
+```
+
+It opens <http://localhost:8765> in the browser. The first run downloads the filter and makes a windy
+voice sample. Upload a noisy recording, use the microphone, or play the sample. Ctrl+C stops it.
+
+**Android app** (64-bit phone, Android 8 or later): download
+[NoiseCleaner.apk](https://github.com/manav252/trustvoice/raw/gh-pages/NoiseCleaner.apk) (19 MB), open it
+on the phone and allow the install. Test build, not yet tried on a real phone.
 
 Filter: DPDFNet by Ceva (Apache-2.0), run by ONNX Runtime (MIT). It does not clean live phone
 calls, and a voice buried in very loud noise can still sound rough. Code and scores:
