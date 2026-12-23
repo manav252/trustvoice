@@ -30,7 +30,7 @@ interface AudioFeed {
  * call is active (only system apps with CAPTURE_AUDIO_OUTPUT, or accessibility services, may
  * capture), so [silentSeconds] lets the caller tell the user when no audio is arriving.
  */
-class MicFeed : AudioFeed {
+class MicFeed(private val blockSize: Int = 1_600) : AudioFeed { // 0.1 s
     @Volatile private var running = true
     @Volatile var silentSeconds = 0.0
         private set
@@ -43,7 +43,7 @@ class MicFeed : AudioFeed {
             AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 3_200 * 2),
         )
         if (rec.state != AudioRecord.STATE_INITIALIZED) { rec.release(); throw IllegalStateException("microphone unavailable") }
-        val buf = ShortArray(1_600) // 0.1 s
+        val buf = ShortArray(blockSize)
         try {
             rec.startRecording()
             while (running) {
@@ -66,8 +66,15 @@ class MicFeed : AudioFeed {
 /**
  * Decodes an audio file (WAV, MP3, M4A, OGG, AMR…) to 16 kHz mono. With [play], it also plays
  * the audio aloud at real speed, so a demo shows the check working as the words are heard.
+ * [process] changes what is played (noise reduction); the consumer always gets the original.
  */
-class FileFeed(private val context: Context, private val uri: Uri, private val play: Boolean) : AudioFeed {
+class FileFeed(
+    private val context: Context,
+    private val uri: Uri,
+    private val play: Boolean,
+    private val bufferSeconds: Double = 0.5,
+    private val process: ((ShortArray, Int) -> ShortArray)? = null,
+) : AudioFeed {
     @Volatile private var running = true
 
     override fun run(consumer: (ShortArray, Int) -> Unit) {
@@ -87,7 +94,8 @@ class FileFeed(private val context: Context, private val uri: Uri, private val p
             .setAudioFormat(AudioFormat.Builder().setSampleRate(16_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
             .setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(16_000) // 0.5 s
+            .setBufferSizeInBytes(maxOf((bufferSeconds * 32_000).toInt(),
+                AudioTrack.getMinBufferSize(16_000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)))
             .build().also { it.play() } else null
 
         var rate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
@@ -134,7 +142,8 @@ class FileFeed(private val context: Context, private val uri: Uri, private val p
                     val y = resampler.push(mono)
                     if (y.isNotEmpty()) {
                         val s = ShortArray(y.size) { (y[it].coerceIn(-1f, 1f) * 32767f).roundToInt().toShort() }
-                        out?.write(s, 0, s.size) // blocks: paces the check at real speed while playing
+                        val heard = process?.invoke(s, s.size) ?: s
+                        out?.write(heard, 0, heard.size) // blocks: paces the check at real speed while playing
                         consumer(s, s.size)
                     }
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break

@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.trustvoice.app.alert.FamilyAlert
 import com.trustvoice.app.alert.FamilyPolicy
+import com.trustvoice.app.audio.BeforeAfter
 import com.trustvoice.app.scam.ScamPhraseMatcher.CallContext
 import com.trustvoice.app.scam.ScamPhraseMatcher.Level
 import com.trustvoice.app.spam.CallerCheck
@@ -61,6 +62,10 @@ object ScamCallSession {
     var state = State()
         private set
 
+    /** Noise reduction of the audio now being heard, for the call screen. Null when there is none. */
+    @Volatile var noise: BeforeAfter? = null
+        private set
+
     private var callKey: String? = null
     private var number: String? = null
     private var callerIsContact = false
@@ -103,26 +108,29 @@ object ScamCallSession {
         }
         alerted = false
         val micOk = ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (micOk) startFeed(MicFeed()) else set(State(Status.NO_PERMISSION))
+        if (micOk) startFeed(MicFeed(), BeforeAfter.create(appContext)) else set(State(Status.NO_PERMISSION))
     }
 
     /** Runs the check on an audio file instead of the microphone, playing it aloud. */
     fun useFile(uri: Uri) {
         if (callKey == null) return
-        startFeed(FileFeed(appContext, uri, play = true))
+        // The checks hear the original; the user hears the version chosen on the call screen.
+        val n = BeforeAfter.create(appContext)
+        startFeed(FileFeed(appContext, uri, play = true, process = n::push), n)
     }
 
     fun stop() {
         feed?.stop()
         worker?.interrupt()
-        feed = null; worker = null; callKey = null
+        feed = null; worker = null; callKey = null; noise = null
         listener?.clear(); listener = null
         main.removeCallbacksAndMessages(null)
         main.post { state = State(); listeners.toList().forEach { it.onScamState(state) } }
     }
 
-    private fun startFeed(f: AudioFeed) {
+    private fun startFeed(f: AudioFeed, n: BeforeAfter) {
         feed?.stop()
+        noise = n
         val previous = worker
         feed = f
         val langs = SpeechModel.bundled(appContext)
@@ -135,10 +143,11 @@ object ScamCallSession {
                 try {
                     update { it.copy(status = if (f is FileFeed) Status.PLAYING_FILE else Status.LISTENING, languages = langs.map { l -> l.label }) }
                     var lastNoAudio = false
-                    f.run { buf, n ->
+                    f.run { buf, count ->
                         val l = listener ?: return@run
-                        SpeechModel.feed(recs, buf, n, l)
+                        SpeechModel.feed(recs, buf, count, l)
                         if (f is MicFeed) {
+                            if (f.silentSeconds == 0.0) n.push(buf, count) // shown, not played
                             val silent = f.silentSeconds >= 6
                             if (silent != lastNoAudio) {
                                 lastNoAudio = silent

@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.trustvoice.app.R
+import com.trustvoice.app.audio.NoisePanel
 import com.trustvoice.app.scam.ScamPhraseMatcher
 import com.trustvoice.app.spam.CallerCheck
 import com.trustvoice.app.spam.SpamDecider
@@ -34,6 +35,7 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
     private lateinit var scamWarning: TextView
     private lateinit var scamFile: Button
     private lateinit var addContact: Button
+    private lateinit var noise: NoisePanel
     private val pickAudio = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) ScamCallSession.useFile(uri)
     }
@@ -56,6 +58,7 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
         scamWarning = findViewById(R.id.scamWarning)
         scamFile = findViewById(R.id.scamFile)
         scamFile.setOnClickListener { pickAudio.launch(arrayOf("audio/*")) }
+        noise = findViewById(R.id.noise)
         addContact = findViewById(R.id.addContact)
         addContact.setOnClickListener {
             CallManager.number(CallManager.current)?.let { startActivity(ContactLookup.addContactIntent(it)) }
@@ -82,6 +85,10 @@ class InCallActivity : AppCompatActivity(), CallManager.Listener, ScamCallSessio
         val active = CallManager.state(CallManager.current) == Call.STATE_ACTIVE
         val on = Prefs.scamCallCheckOn(this)
         scamFile.visibility = if (active && on) View.VISIBLE else View.GONE
+        val playing = state.status == ScamCallSession.Status.PLAYING_FILE || state.status == ScamCallSession.Status.FILE_DONE
+        noise.show(ScamCallSession.noise)
+        noise.setHearing(playing)
+        noise.visibility = if (active && (playing || state.status == ScamCallSession.Status.LISTENING)) View.VISIBLE else View.GONE
         val best = state.best
         val level = best?.level
         scamBadge.text = getString(

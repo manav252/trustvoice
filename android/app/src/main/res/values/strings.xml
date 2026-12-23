@@ -28,6 +28,21 @@
     <string name="speaker">Speaker</string>
     <string name="block_report">Block and report</string>
 
+    <string name="noise_title">Noise reduction</string>
+    <string name="noise_before">Before</string>
+    <string name="noise_after">After</string>
+    <string name="noise_hear">Hear</string>
+    <string name="noise_file">Open audio file</string>
+    <string name="noise_mic">Use microphone</string>
+    <string name="noise_stop">Stop</string>
+    <string name="noise_idle">Open a noisy recording, or use the microphone. Audio stays on this phone and is not recorded.</string>
+    <string name="noise_playing">Playing. Switch between Before and After to compare.</string>
+    <string name="noise_done">Finished.</string>
+    <string name="noise_mic_headphones">Microphone on. You hear it in your headphones.</string>
+    <string name="noise_mic_silent">Microphone on. Connect headphones and start again to hear it.</string>
+    <string name="noise_error">Could not process this audio: %1$s</string>
+    <string name="noise_no_mic">Allow the microphone to use it here.</string>
+
     <string name="scam_check_title">Scam phrase check</string>
     <string name="scam_use_file">Check an audio file (demo)</string>
     <string name="scam_off">Off in settings.</string>

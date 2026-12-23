@@ -6,7 +6,8 @@
 #   bash scripts/android_demo.sh call     ring the emulator from a scam number (answer in the app)
 #   bash scripts/android_demo.sh hangup   end that call
 #   bash scripts/android_demo.sh audio    make a scam-call recording (macOS voices) and put it in
-#                                         the emulator's Downloads, for "Check an audio file (demo)"
+#                                         the emulator's Downloads, for "Check an audio file (demo)",
+#                                         and a noisy copy for Settings > Noise reduction
 #
 # Setup does, where the emulator allows it: make TrustVoice the default phone and SMS app, grant
 # its permissions, and add "Papa" (5556) as a starred contact so family alerts have someone to go
@@ -117,6 +118,11 @@ case "${1:-setup}" in
     if has_voice Rishi; then say -v Rishi -o "$tmp/en.aiff" "$en"; else say -o "$tmp/en.aiff" "$en"; fi
     afconvert -f m4af -d aac "$tmp/en.aiff" "$tmp/trustvoice_scam_call_en.m4a"
     made="trustvoice_scam_call_en.m4a"
+    # The same with street-like noise, for the noise reduction screen.
+    if command -v python3 >/dev/null && afconvert -f WAVE -d LEI16@16000 -c 1 "$tmp/en.aiff" "$tmp/en.wav" &&
+       python3 "$REPO/scripts/add_demo_noise.py" "$tmp/en.wav" "$tmp/trustvoice_noisy_call.wav"; then
+      made="$made trustvoice_noisy_call.wav"
+    fi
     # Hindi: only with the Hindi voice Lekha, reading Devanagari (romanised Hindi comes out garbled).
     if has_voice Lekha; then
       hi="नमस्ते, मैं स्टेट बैंक से बोल रहा हूँ। आपका बैंक अकाउंट ब्लॉक हो गया है। अकाउंट चालू करने के लिए अपना ओटीपी बताइए, वरना अकाउंट बंद हो जाएगा।"
@@ -132,9 +138,10 @@ case "${1:-setup}" in
     "$ADB" shell content call --uri content://media/ --method scan_volume --arg external_primary >/dev/null 2>&1 || true
     rm -rf "$tmp"
     echo "Saved to the emulator's Download folder:"
-    "$ADB" shell ls -l /sdcard/Download/ | grep trustvoice_scam_call || die "The files are not on the emulator. Send these lines to get it fixed."
+    "$ADB" shell ls -l /sdcard/Download/ | grep trustvoice_ || die "The files are not on the emulator. Send these lines to get it fixed."
     echo "In the file picker: tap the menu (three lines, top left), then 'Pixel 8 API 35' (or 'Downloads'), then Download."
-    echo "Start with the _en file. For Hindi without the Lekha voice: System Settings > Accessibility >"
+    echo "Noise reduction: in TrustVoice open Settings > Noise reduction > Open audio file > trustvoice_noisy_call.wav."
+    echo "Scam check: start with the _en file. For Hindi without the Lekha voice: System Settings > Accessibility >"
     echo "Spoken Content > System voice > Manage Voices > Hindi > Lekha, then run this again."
     exit 0 ;;
   setup) ;;

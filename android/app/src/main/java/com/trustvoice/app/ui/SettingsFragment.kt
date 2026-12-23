@@ -31,6 +31,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("blocked_list")?.setOnPreferenceClickListener {
             startActivity(Intent(requireContext(), BlockedActivity::class.java)); true
         }
+        findPreference<Preference>("noise_reduction")?.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), NoiseActivity::class.java)); true
+        }
         findPreference<Preference>("check_recording")?.setOnPreferenceClickListener {
             pickAudio.launch(arrayOf("audio/*")); true
         }
