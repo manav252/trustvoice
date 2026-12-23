@@ -47,6 +47,9 @@ python scripts/smoke_test.py                                              # lint
 Phone access, HTTPS and the container are covered in [`docs/deployment.md`](docs/deployment.md).
 GPU fine-tuning (Kaggle or Colab, resumable): `research/notebooks/finetune_cm_kaggle_colab.ipynb`.
 
+Optional noise reduction before speaker analysis, with a dashboard:
+[`docs/AUDIO_ENHANCEMENT.md`](docs/AUDIO_ENHANCEMENT.md).
+
 ## Research questions (hypotheses, not claims)
 
 1. **Adaptive multi-branch fusion:** can a learned gating network beat fixed-weight fusion and single-model baselines? It would weight four branches: synthetic-speech detection, speaker identity, audio integrity and audio quality.

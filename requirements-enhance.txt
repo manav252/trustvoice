@@ -1,0 +1,12 @@
+# Optional noise-reduction stage (docs/AUDIO_ENHANCEMENT.md). Install AFTER requirements.txt:
+#   pip install -r requirements-enhance.txt
+#   pip install --no-deps deepfilternet==0.5.6 deepfilterlib==0.5.6
+# --no-deps: deepfilternet 0.5.6 declares numpy<2 and packaging<24, but runs with the versions
+# pinned here (tested; research/enhancement/denoise.py supplies the one removed torchaudio import).
+# deepfilterlib has wheels for Python 3.8-3.11 only.
+noisereduce==3.0.3
+pesq==0.0.4        # builds from source: needs a C compiler
+pystoi==0.4.1
+streamlit==1.69.0
+loguru==0.8.0      # deepfilternet
+appdirs==1.4.4     # deepfilternet

@@ -1,0 +1,39 @@
+# Default settings of research/enhancement (every value is recorded in evaluation_metrics.json).
+# Not in research/configs/: that folder holds experiment configs for scripts/run_experiment.py.
+allowed_formats: [WAV, WAVEX]
+min_duration_s: 0.5
+max_duration_s: 7200
+mono_method: mean            # stereo -> mono for the models; the original file is kept as is
+output_subtype: PCM_16
+device: auto                 # auto | cpu | cuda
+threads: null                # CPU threads for the ECAPA speaker model; null = as set by the caller
+
+deepfilternet:
+  model_sr: 48000            # fixed by the released model; audio is resampled to it and back
+  atten_lim_db: null         # e.g. 12: at most 12 dB of suppression (keeps some noise, distorts less)
+  post_filter: false         # stronger suppression of very noisy parts; more risk for speech
+  chunk_s: 60                # longer recordings are processed in chunks to bound memory
+  cpu_threads: 1             # more is not faster and stalls on a busy machine (see denoise.py)
+  context_s: 5               # audio before each chunk used to warm up the model, then dropped
+
+spectral_gate:               # noisereduce; runs at the recording's own sample rate
+  stationary: false          # true: one noise threshold for the whole recording
+  prop_decrease: 1.0
+  time_constant_s: 2.0
+  window_s: 0.064            # STFT window
+  freq_mask_smooth_hz: 500
+  time_mask_smooth_ms: 50
+
+plots:
+  window_s: 0.032
+  hop_s: 0.008
+  dynamic_range_db: 80       # colour scale: 0 dB = loudest bin of the ORIGINAL, for both panels
+  max_frames: 6000           # the hop grows on long recordings to stay below this
+  dpi: 200
+
+metrics:
+  eval_sr: 16000             # PESQ (wideband), STOI and SI-SDR are computed at this rate
+
+# "package.module:callable" taking (mono float32 samples, sample_rate) and returning
+# [(start_s, end_s, speaker_label), ...]. null: no diarization module is connected.
+diarizer: null
