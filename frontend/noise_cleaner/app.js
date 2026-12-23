@@ -1,12 +1,13 @@
 "use strict";
 {
-  const { NoiseFilter, Fft, HOP, DELAY, decodeWeights } = Gtcrn, RATE = 16000, BINS = 257, MAX_S = 600, VIEW_S = 8;
+  const { NoiseFilter, Fft, HOP, decodeWeights } = Gtcrn, RATE = 16000, BINS = 257, MAX_S = 600, VIEW_S = 8;
   const $ = id => document.getElementById(id);
   const weights = decodeWeights(GTCRN_WEIGHTS);
   const panels = [0, 1].map(i => ({ box: $("s" + i), canvas: $("c" + i), line: $("s" + i).querySelector("i"), time: $("s" + i).querySelectorAll(".time span"), button: $("p" + i) }));
   let sound = null;   // {before, after, name}: Float32Arrays at 16 kHz, on the same time axis
   let levels = null;  // two arrays of spectrogram columns, one column per 16 ms
   let job = 0;        // a newer job stops an older one
+  let strong = false; // the strong filter is loaded; otherwise the light one from the phone app is used
   let ctx = null, play = null, mic = null;
 
   const status = t => { $("status").textContent = t; };
@@ -56,13 +57,24 @@
 
   // --- The filter: audio goes in piece by piece, as it would in a call ---
   class Cleaner {
-    constructor() { this.filter = new NoiseFilter(weights); this.spectra = [new Spectrum(), new Spectrum()]; this.held = new Float32Array(HOP); this.columns = [[], []]; }
-    hop(x) { // 256 new samples in; {before, after} out, both 256 samples late
-      const after = this.filter.push(x), before = this.held;
-      this.held = x.slice();
-      this.columns[0].push(this.spectra[0].column(before)); this.columns[1].push(this.spectra[1].column(after));
-      return { before, after };
+    constructor() {
+      this.filter = strong ? new Strong.StrongFilter() : new NoiseFilter(weights); this.delay = strong ? Strong.DELAY : Gtcrn.DELAY;
+      this.kept = [[], []]; this.count = [0, 0]; this.columns = [[], []]; this.rest = [0, 1].map(() => new Float32Array(0)); this.spectra = [new Spectrum(), new Spectrum()];
+      this.skip = this.delay;
     }
+    // Returns the new clean samples. The sound before and after is kept on one time axis.
+    async push(x) {
+      this.keep(0, x.slice());
+      const out = await this.filter.push(x), cut = Math.min(this.skip, out.length); this.skip -= cut;
+      this.keep(1, out.subarray(cut)); return out;
+    }
+    keep(v, x) {
+      this.kept[v].push(x); this.count[v] += x.length;
+      const all = new Float32Array(this.rest[v].length + x.length); all.set(this.rest[v]); all.set(x, this.rest[v].length); let i = 0;
+      for (; i + HOP <= all.length; i += HOP) this.columns[v].push(this.spectra[v].column(all.subarray(i, i + HOP)));
+      this.rest[v] = all.slice(i);
+    }
+    sound(v, n) { const y = new Float32Array(n); let o = 0; for (const p of this.kept[v]) { if (o >= n) break; y.set(p.subarray(0, n - o), o); o += p.length; } return y; }
   }
   const pauseLevel = x => { // dB of the quietest tenth
     const e = []; for (let i = 0; i + HOP <= x.length; i += HOP) { let s = 0; for (let k = i; k < i + HOP; k++) s += x[k] * x[k]; e.push(10 * Math.log10(s / HOP + 1e-9)); }
@@ -84,19 +96,17 @@
     stopPlaying(); const mine = ++job;
     sound = null; for (const p of panels) p.button.disabled = true;
     $("save").hidden = true; $("result").textContent = "";
-    const n = Math.ceil(before.length / HOP) * HOP, x = new Float32Array(n + HOP), out = new Float32Array(n + HOP), c = new Cleaner();
-    x.set(before); levels = c.columns;
+    const c = new Cleaner(), n = before.length, x = new Float32Array(n + c.delay + 640); x.set(before); levels = c.columns;
     let took = 0;
     for (let i = 0; i < x.length;) {
       const t = performance.now();
-      while (i < x.length && performance.now() - t < 60) { out.set(c.hop(x.subarray(i, i + HOP)).after, i); i += HOP; }
+      while (i < x.length && performance.now() - t < 100) { await c.push(x.subarray(i, i + 640)); i += 640; }
       took += performance.now() - t;
-      draw(1, n / HOP); status(`Cleaning ${name}: ${Math.round(100 * i / x.length)}%`);
+      draw(0, n / HOP); status(`Cleaning ${name}: ${Math.min(100, Math.round(100 * i / x.length))}%`);
       await new Promise(r => setTimeout(r));
       if (mine !== job) return;
     }
-    for (const l of levels) l.shift(); // the first column is the filter's delay
-    finish(x.slice(0, before.length), out.slice(DELAY, DELAY + before.length), name, took / 1000);
+    finish(before, c.sound(1, n), name, took / 1000);
   }
 
   async function open(blob, name) {
@@ -104,6 +114,7 @@
     try {
       const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const data = await new Offline(1, 1, 44100).decodeAudioData(await blob.arrayBuffer());
+      await ready;
       if (mine !== job) return;
       if (data.duration > MAX_S) throw new Error("it is longer than 10 minutes");
       const off = new Offline(1, Math.max(1, Math.ceil(data.duration * RATE)), RATE), s = off.createBufferSource();
@@ -154,26 +165,34 @@
 
   // --- Microphone: cleaned while you speak ---
   async function startMic() {
-    stopPlaying(); const mine = ++job; status("Asking for the microphone.");
+    stopPlaying(); const mine = ++job; await ready; if (mine !== job) return; status("Asking for the microphone.");
     let stream, c;
     try {
       // the browser's own clean-up is off, so the noise really reaches the filter
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (mine !== job) { stream.getTracks().forEach(t => t.stop()); return; }
       c = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: RATE });
-      const source = c.createMediaStreamSource(stream), node = c.createScriptProcessor(512, 1, 1), cleaner = new Cleaner(), got = [[], []];
+      const source = c.createMediaStreamSource(stream), node = c.createScriptProcessor(512, 1, 1), cleaner = new Cleaner();
+      // The filter works beside the sound card: blocks wait in `todo`, clean sound in `heard`.
+      const todo = []; let busy = false, heard = [], waiting = 0, playing = false;
+      const work = async () => {
+        if (busy) return; busy = true;
+        while (todo.length) { const y = await cleaner.push(todo.shift()); heard.push(y); waiting += y.length; }
+        busy = false;
+      };
       node.onaudioprocess = e => {
-        const x = e.inputBuffer.getChannelData(0), y = e.outputBuffer.getChannelData(0), hear = $("hear").checked;
-        for (let i = 0; i < x.length; i += HOP) {
-          const { before, after } = cleaner.hop(x.subarray(i, i + HOP));
-          got[0].push(before); got[1].push(after); if (hear) y.set(after, i);
-        }
-        if (got[0].length * HOP > MAX_S * RATE) endMic();
+        todo.push(e.inputBuffer.getChannelData(0).slice()); work();
+        const y = e.outputBuffer.getChannelData(0), need = y.length, all = heard.flatMap(h => [...h]);
+        if (waiting > 8000) { all.splice(0, waiting - 2 * need); waiting = all.length; } // never fall behind by half a second
+        if (waiting >= 2 * need) playing = true;
+        if (playing && waiting >= need) { const part = all.splice(0, need); if ($("hear").checked) y.set(part); } else playing = false;
+        heard = [Float32Array.from(all)]; waiting = all.length;
+        if (cleaner.count[0] > MAX_S * RATE) endMic(true);
       };
       source.connect(node); node.connect(c.destination); await c.resume();
       sound = null; levels = cleaner.columns; for (const p of panels) p.button.disabled = true;
       $("save").hidden = true; $("result").textContent = "";
-      mic = { stream, c, node, got }; $("mic").textContent = "Stop microphone"; $("mic").classList.add("main");
+      mic = { stream, c, node, cleaner, settled: async () => { while (busy || todo.length) await new Promise(r => setTimeout(r, 10)); } }; $("mic").textContent = "Stop microphone"; $("mic").classList.add("main");
       status("Microphone on. Speak with some noise around you, then stop to hear the noisy and the clean voice.");
       requestAnimationFrame(follow);
     } catch (e) {
@@ -184,13 +203,14 @@
       drawAll();
     }
   }
-  function follow() { if (!mic) return; const n = levels[0].length, span = VIEW_S * RATE / HOP; draw(Math.max(0, n - span), span); requestAnimationFrame(follow); }
-  function endMic(show = false) {
+  function follow() { if (!mic) return; const n = levels[1].length, span = VIEW_S * RATE / HOP; draw(Math.max(0, n - span), span); requestAnimationFrame(follow); }
+  async function endMic(show = false) {
     if (!mic) return;
-    const { stream, c, node, got } = mic; mic = null; node.onaudioprocess = null;
+    const { stream, c, node, cleaner, settled } = mic; mic = null; node.onaudioprocess = null;
     stream.getTracks().forEach(t => t.stop()); c.close(); $("mic").textContent = "Use microphone"; $("mic").classList.remove("main");
-    if (!show || got[0].length < 20) { status("Nothing was recorded."); return; }
-    const [a, b] = got.map(h => { const x = new Float32Array(h.length * HOP); h.forEach((v, i) => x.set(v, i * HOP)); return x; });
+    if (!show || cleaner.count[1] < 5000) { status("Nothing was recorded."); return; }
+    const mine = job; await settled(); if (mine !== job) return;
+    const n = Math.min(...cleaner.count), a = cleaner.sound(0, n), b = cleaner.sound(1, n);
     finish(a, b, "Microphone");
   }
 
@@ -216,5 +236,9 @@
   });
   for (const t of ["dragover", "dragleave", "drop"]) addEventListener(t, e => { e.preventDefault(); $("in").classList.toggle("over", t === "dragover"); if (t === "drop" && e.dataTransfer.files[0]) open(e.dataTransfer.files[0], e.dataTransfer.files[0].name); });
   let resize; addEventListener("resize", () => { clearTimeout(resize); resize = setTimeout(drawAll, 150); });
-  draw(0, 500); sample();
+  draw(0, 500);
+  let shown = -1;
+  const ready = Strong.load(f => { const p = Math.floor(f * 100); if (p !== shown) { shown = p; status(`Loading the noise filter: ${p}% of 23 MB. Only needed once per visit.`); } })
+    .then(() => { strong = true; }, e => { console.warn(e); $("light").hidden = false; });
+  sample();
 }

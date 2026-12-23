@@ -73,3 +73,6 @@ experiments/**/embeddings/
 
 # Web phone: downloaded by scripts/fetch_web_vendor.sh
 backend/app/static/phone/vendor/
+
+# Noise Cleaner web page: filter and runtime, downloaded by scripts/noise_cleaner_web.py
+frontend/noise_cleaner/vendor/
