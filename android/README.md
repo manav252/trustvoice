@@ -6,6 +6,20 @@ on-device scam detection. The AI-voice check from the TrustVoice research code p
 
 Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 
+
+## Noise Cleaner (separate app)
+
+`cleaner/` is a small app (2 MB) with the noise filter alone. Play the built-in noisy sample, any
+audio file, or the microphone: it cleans the sound in real time, draws live spectrograms of the
+sound before, after, and of the removed noise, and lets you hear each of the three. **Add test
+noise** puts artificial noise on a clean recording. The filter, the spectrogram and the audio input
+are in `sound/`, shared with the TrustVoice app.
+
+    python scripts/fetch_noise_sample.py             # the noisy sample, kept outside Git
+    cd android && gradle :cleaner:assembleRelease    # cleaner/build/outputs/apk/release/
+
+It does not clean phone calls: see "Call audio".
+
 ## What works in this version
 
 | Area | What it does |
@@ -17,7 +31,7 @@ Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 | Messages | Asks to become the default SMS app. Shows the conversation list and threads, and sends and receives SMS. Long-press a message to delete it; the thread menu deletes the whole conversation or adds the sender to contacts. |
 | Add to contacts | On the dialpad (10+ digits), the call screen, the call log menu and a message thread, for numbers not in your contacts. Opens the Contacts app's new-contact screen with the number filled in. |
 | Scam phrase check during calls | On by default. Two speech recognisers (Vosk: `vosk-model-small-hi-0.22` for Hindi and Hinglish, `vosk-model-small-en-in-0.4` for Indian English; Apache-2.0, bundled in the APK) turn the call audio into text on the phone. The text is checked against the scam phrase lists and dropped. Strong claims flag on their own ("aap lottery jeet gaye ho", "aapka bank account hack ho gaya hai", "main cyber police se baat kar raha hoon", "digital arrest"). Weak ones need a second sign. A police or government claim from a number that is neither a contact nor a TRAI 1600 number is high risk. The call screen shows the result and a warning, and the phone vibrates. |
-| Noise reduction | **Settings → Noise reduction** cleans an audio file or the microphone in real time, with live spectrograms before and after and a switch to hear either version. The call screen shows the same for the audio the app plays. The scam check always hears the original. Model: GTCRN (MIT), written in Kotlin (`audio/NoiseFilter.kt`), 0.14 MB, 32 ms delay plus the phone's playback buffer; a unit test holds it to the official model. SIM calls: see "Call audio"; the filter needs the caller's audio, and must be the one playing it. |
+| Noise reduction | **Settings → Noise reduction** cleans an audio file or the microphone in real time, with live spectrograms before and after and a switch to hear either version. The call screen shows the same for the audio the app plays. The scam check always hears the original. Model: GTCRN (MIT), written in Kotlin (`sound/`), 0.14 MB, 32 ms delay plus the phone's playback buffer; a unit test holds it to the official model. SIM calls: see "Call audio"; the filter needs the caller's audio, and must be the one playing it. |
 | Audio file check | On the call screen, **Check an audio file (demo)** plays a recording aloud and checks it as if it were the caller (see "Call audio" below). **Settings → Check a recording** checks a voice note or call recording without a call. |
 | Family alerts | On a high-risk match in a call, every starred contact in the Contacts app gets one SMS: "TrustVoice family alert: Manav (98…) may be on a scam call right now. Caller: 98…. Detected: …. Time …. They were warned and stayed on the call. Please call Manav (98…) to check. If money or an OTP was shared, call 1930 (cyber crime helpline) …". By default only if you are still on the call 20 s after the warning; at most one alert per scam number per day and 3 a day; never for messages (same rules as the web phone). Your name and number for the message are set in Settings. **When to alert them**: 20 s (default), 10 s or right away. **Alert history** shows how many of the 3 daily alerts were used; tap to clear it. |
 | Auto-end | Optional, off by default. Ends the call 4 s after a high-risk match, only if the caller is not a contact. |

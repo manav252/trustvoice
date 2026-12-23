@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from research.enhancement.live import GtcrnStream  # noqa: E402
 
-APP = ROOT / "android/app/src"
+APP = ROOT / "android/sound/src"
 
 
 def pack(m: dict[str, np.ndarray]) -> np.ndarray:

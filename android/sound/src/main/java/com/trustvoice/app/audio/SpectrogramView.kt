@@ -8,40 +8,44 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
-import com.trustvoice.app.R
 
 /**
- * Live spectrograms, before above after: 0-8 kHz upwards, the newest audio at the right, one
- * colour scale for both, so a darker lower picture means less sound there.
+ * Live spectrograms, one below the other: 0-8 kHz upwards, the newest audio at the right, one
+ * colour scale for all, so darker means less sound.
  */
 class SpectrogramView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     var source: BeforeAfter? = null
         set(value) { field = value; drawn = -1; invalidate() }
 
+    /** The pictures to show, in order: [BeforeAfter.Version.BEFORE] and so on, each with its title. */
+    var panels: List<Pair<BeforeAfter.Version, String>> = emptyList()
+        set(value) { field = value; contentDescription = "Spectrograms: " + value.joinToString { it.second }; requestLayout() }
+
     private val rows = BeforeAfter.Spectrum.BINS
     private val cols = BeforeAfter.COLUMNS
-    private val data = Array(2) { ByteArray(cols * rows) }
+    private val data = Array(3) { ByteArray(cols * rows) }
     private val pixels = IntArray(cols * rows)
-    private val images = Array(2) { Bitmap.createBitmap(cols, rows, Bitmap.Config.ARGB_8888).apply { eraseColor(COLORS[0]) } }
+    private val images = Array(3) { Bitmap.createBitmap(cols, rows, Bitmap.Config.ARGB_8888).apply { eraseColor(COLORS[0]) } }
     private var drawn = -1L
     private val dp = resources.displayMetrics.density
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 12 * resources.displayMetrics.scaledDensity
-        color = context.getColor(R.color.text_secondary)
+        val a = context.obtainStyledAttributes(intArrayOf(android.R.attr.textColorSecondary))
+        color = a.getColor(0, Color.GRAY)
+        a.recycle()
     }
     private val area = Rect()
 
-    init { contentDescription = "Spectrograms of the sound before and after noise reduction" }
-
     override fun onMeasure(w: Int, h: Int) =
-        setMeasuredDimension(getDefaultSize(suggestedMinimumWidth, w), resolveSize((300 * dp).toInt(), h))
+        setMeasuredDimension(getDefaultSize(suggestedMinimumWidth, w), resolveSize(((135 * panels.size + 20) * dp).toInt(), h))
 
     override fun onDraw(canvas: Canvas) {
         source?.let { s ->
             if (s.columns != drawn) {
-                drawn = s.history(data[0], data[1])
-                for (p in 0 until 2) {
+                drawn = s.history(data)
+                for ((version, _) in panels) {
+                    val p = version.ordinal
                     for (c in 0 until cols) for (r in 0 until rows)
                         pixels[(rows - 1 - r) * cols + c] = COLORS[data[p][c * rows + r].toInt() and 255]
                     images[p].setPixels(pixels, 0, cols, 0, 0, cols, rows)
@@ -50,12 +54,12 @@ class SpectrogramView @JvmOverloads constructor(context: Context, attrs: Attribu
         }
         val line = text.fontSpacing
         val left = (text.measureText("8 kHz") + 6 * dp).toInt()
-        val each = (height - line) / 2
-        for (p in 0 until 2) {
-            val top = p * each
-            canvas.drawText(context.getString(if (p == 0) R.string.noise_before else R.string.noise_after), left.toFloat(), top + line * 0.8f, text)
+        val each = (height - line) / maxOf(1, panels.size)
+        for ((i, panel) in panels.withIndex()) {
+            val top = i * each
+            canvas.drawText(panel.second, left.toFloat(), top + line * 0.8f, text)
             area.set(left, (top + line).toInt(), width, (top + each - 4 * dp).toInt())
-            canvas.drawBitmap(images[p], null, area, smooth)
+            canvas.drawBitmap(images[panel.first.ordinal], null, area, smooth)
             canvas.drawText("8 kHz", 0f, area.top + line * 0.8f, text)
             canvas.drawText("4", 0f, area.exactCenterY() + line * 0.3f, text)
             canvas.drawText("0", 0f, area.bottom.toFloat(), text)

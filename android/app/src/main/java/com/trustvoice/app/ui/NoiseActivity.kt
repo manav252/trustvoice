@@ -1,10 +1,6 @@
 package com.trustvoice.app.ui
 
 import android.Manifest
-import android.media.AudioAttributes
-import android.media.AudioDeviceInfo
-import android.media.AudioFormat
-import android.media.AudioManager
 import android.media.AudioTrack
 import android.net.Uri
 import android.os.Bundle
@@ -19,6 +15,8 @@ import com.trustvoice.app.audio.NoisePanel
 import com.trustvoice.app.speech.AudioFeed
 import com.trustvoice.app.speech.FileFeed
 import com.trustvoice.app.speech.MicFeed
+import com.trustvoice.app.speech.hasHeadphones
+import com.trustvoice.app.speech.speechPlayer
 
 /** Real-time noise reduction on an audio file or the microphone, with before and after. */
 class NoiseActivity : AppCompatActivity() {
@@ -60,8 +58,8 @@ class NoiseActivity : AppCompatActivity() {
     }
 
     private fun useMic() {
-        val hear = headphones()
-        val out = if (hear) player() else null
+        val hear = hasHeadphones(this)
+        val out = if (hear) speechPlayer(0.0) else null
         start(if (hear) R.string.noise_mic_headphones else R.string.noise_mic_silent, hear, { out?.release() }) { ba ->
             MicFeed(blockSize = 256) to { x, n ->
                 val y = ba.push(x, n)
@@ -90,21 +88,4 @@ class NoiseActivity : AppCompatActivity() {
             }
         }, "noise").also { it.start() }
     }
-
-    /** Playing the microphone through the loudspeaker would howl. */
-    private fun headphones() = getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
-        it.type in setOf(
-            AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-        )
-    }
-
-    private fun player() = AudioTrack.Builder()
-        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-        .setAudioFormat(AudioFormat.Builder().setSampleRate(16_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-        .setTransferMode(AudioTrack.MODE_STREAM)
-        .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-        .build().also { it.play() }
 }

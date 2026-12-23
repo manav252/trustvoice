@@ -23,14 +23,21 @@ class NoisePanel @JvmOverloads constructor(context: Context, attrs: AttributeSet
         view = findViewById(R.id.noiseSpectrogram)
         hear = findViewById(R.id.noiseHear)
         choice = findViewById(R.id.noiseChoice)
-        choice.addOnButtonCheckedListener { _, id, checked -> if (checked) view.source?.playAfter = id == R.id.noiseAfter }
+        choice.addOnButtonCheckedListener { _, id, checked -> if (checked) view.source?.hear = version() }
+        view.panels = listOf(
+            BeforeAfter.Version.BEFORE to context.getString(R.string.noise_before),
+            BeforeAfter.Version.AFTER to context.getString(R.string.noise_after),
+        )
     }
 
     fun show(source: BeforeAfter?) {
         if (source === view.source) return
-        source?.playAfter = choice.checkedButtonId == R.id.noiseAfter
+        source?.hear = version()
         view.source = source
     }
+
+    private fun version() =
+        if (choice.checkedButtonId == R.id.noiseAfter) BeforeAfter.Version.AFTER else BeforeAfter.Version.BEFORE
 
     /** Hides the switch when nothing is played back. */
     fun setHearing(on: Boolean) { hear.visibility = if (on) View.VISIBLE else View.GONE }

@@ -3,7 +3,9 @@ package com.trustvoice.app.speech
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaCodec
@@ -24,6 +26,26 @@ interface AudioFeed {
     fun run(consumer: (ShortArray, Int) -> Unit)
     fun stop()
 }
+
+/** A started 16 kHz mono player. Writing blocks once [bufferSeconds] of audio are waiting. */
+fun speechPlayer(bufferSeconds: Double): AudioTrack = AudioTrack.Builder()
+    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+    .setAudioFormat(AudioFormat.Builder().setSampleRate(16_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+        .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+    .setTransferMode(AudioTrack.MODE_STREAM)
+    .setBufferSizeInBytes(maxOf((bufferSeconds * 32_000).toInt(),
+        AudioTrack.getMinBufferSize(16_000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)))
+    .build().also { it.play() }
+
+/** Playing the microphone through the loudspeaker would howl; with headphones it is safe. */
+fun hasHeadphones(context: Context): Boolean =
+    context.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+        it.type in setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        )
+    }
 
 /**
  * The phone's microphone. On a SIM call Android normally gives ordinary apps silence while the
@@ -88,15 +110,7 @@ class FileFeed(
         val codec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!)
         codec.configure(fmt, null, null, 0)
         codec.start()
-        val out = if (play) AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(16_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(maxOf((bufferSeconds * 32_000).toInt(),
-                AudioTrack.getMinBufferSize(16_000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)))
-            .build().also { it.play() } else null
+        val out = if (play) speechPlayer(bufferSeconds) else null
 
         var rate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         var channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
