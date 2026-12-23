@@ -9,13 +9,13 @@ Version 0.2. Native Kotlin, Android 10 (API 29) and later.
 
 ## Noise Cleaner (separate app)
 
-`cleaner/` is a small app (2 MB) with the noise filter alone. Play the built-in noisy sample, any
+`cleaner/` is a small app (2 MB) with the noise filter alone. Play the built-in sample (people speaking in strong wind), any
 audio file, or the microphone: it cleans the sound in real time, draws live spectrograms of the
 sound before, after, and of the removed noise, and lets you hear each of the three. **Add test
 noise** puts artificial noise on a clean recording. The filter, the spectrogram and the audio input
 are in `sound/`, shared with the TrustVoice app.
 
-    python scripts/fetch_noise_sample.py             # the noisy sample, kept outside Git
+    python scripts/fetch_noise_sample.py             # the windy sample, kept outside Git
     cd android && gradle :cleaner:assembleRelease    # cleaner/build/outputs/apk/release/
 
 Or, with an emulator running, build, install and open it: `bash scripts/android_demo.sh cleaner`.

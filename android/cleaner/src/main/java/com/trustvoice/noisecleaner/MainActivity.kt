@@ -171,7 +171,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val SAMPLE = "noisy_sample.wav"
+        const val SAMPLE = "windy_voice.wav"
         const val BUFFER_S = 0.12
         const val KEEP_S = 20
         // Speech recorded in a quiet room has pauses this quiet, or this far below the voice.

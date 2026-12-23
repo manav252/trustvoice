@@ -3,11 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// The "noisy sample" button plays a real noisy recording that is not in Git:
+// The "noisy sample" button plays people speaking in strong wind, which is not in Git:
 // scripts/fetch_noise_sample.py puts it into the data folder. Without it the button is hidden.
 val sampleDir = providers.environmentVariable("TRUSTVOICE_DATA_ROOT")
     .orElse(System.getProperty("user.home") + "/trustvoice-data")
-    .map { file("$it/noise_sample") }
+    .map { file("$it/wind_sample") }
 
 android {
     namespace = "com.trustvoice.noisecleaner"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Noise Cleaner</string>
-    <string name="sample">Noisy sample</string>
+    <string name="sample">Windy voice</string>
     <string name="file">Audio file</string>
     <string name="mic">Microphone</string>
     <string name="add_noise">Add test noise</string>
@@ -14,7 +14,7 @@
     <string name="hear_noise">Noise</string>
     <string name="stop">Stop</string>
     <string name="stop_and_listen">Stop and listen</string>
-    <string name="idle">Start with the noisy sample, or use your own audio file or the microphone. Sound stays on this phone.</string>
+    <string name="idle">Start with the windy voice, or use your own audio file or the microphone. Sound stays on this phone.</string>
     <string name="playing">Playing on repeat. Tap Before, After or Noise to compare.</string>
     <string name="playing_back">Playing what the microphone heard. Tap Before, After or Noise to compare.</string>
     <string name="mic_headphones">Microphone on. You hear it live in your headphones.</string>
@@ -25,5 +25,5 @@
     <string name="levels">Sound level in the pauses: %1$d dB before, %2$d dB after (%3$d dB quieter)</string>
     <string name="no_noise">Almost no background noise here, so there is nothing to remove. Turn on Add test noise to try it.</string>
     <string name="adding_noise">Adding test noise.</string>
-    <string name="credits">Filter: GTCRN (MIT licence). Sample: VoiceBank + DEMAND test set, University of Edinburgh (CC BY 4.0), recordings joined.</string>
+    <string name="credits">Filter: GTCRN (MIT licence). Windy voice: real speech and real wind, mixed. Speech: Microsoft MS-SNSD, from PTDB-TUG (ODbL 1.0) and University of Edinburgh (CC BY 4.0). Wind: Freesound 380941 and 344887 (CC0).</string>
 </resources>

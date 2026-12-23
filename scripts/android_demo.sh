@@ -149,14 +149,17 @@ case "${1:-setup}" in
     need_device
     JAVA_HOME="$(pick_java)" || die "No Java 17 to 24 found. Install Android Studio, which includes one."
     export JAVA_HOME ANDROID_HOME="$SDK" TRUSTVOICE_DATA_ROOT="$DATA_ROOT"
-    if [ ! -f "$DATA_ROOT/noise_sample/noisy_sample.wav" ]; then
-      say_step "Noisy sample (once)"
-      python "$REPO/scripts/fetch_noise_sample.py" 2>/dev/null ||
-        warn "Could not make the noisy sample. The app works without it: use Audio file with 'Add test noise'."
+    if [ ! -f "$DATA_ROOT/wind_sample/windy_voice.wav" ]; then
+      say_step "Windy voice sample (once)"
+      python3 "$REPO/scripts/fetch_noise_sample.py" ||
+        warn "Could not make the windy sample. The app works without it: use Audio file with 'Add test noise'."
     fi
     say_step "Building Noise Cleaner"
     (cd "$REPO/android" && ./gradlew -q :cleaner:assembleRelease) || die "Build failed. Send the lines above to get it fixed."
     say_step "Installing and opening it"
+    if [ -f "$DATA_ROOT/wind_sample/windy_voice.wav" ]; then # also for the Audio file button
+      "$ADB" push "$DATA_ROOT/wind_sample/windy_voice.wav" /sdcard/Download/ >/dev/null 2>&1
+    fi
     apk="$REPO/android/cleaner/build/outputs/apk/release/cleaner-release.apk"
     # A copy built on another computer has another signature and must go first; the app stores nothing.
     "$ADB" install -r "$apk" >/dev/null 2>&1 || { "$ADB" uninstall com.trustvoice.noisecleaner >/dev/null 2>&1; "$ADB" install "$apk" || die "Install failed."; }
