@@ -49,6 +49,7 @@ GPU fine-tuning (Kaggle or Colab, resumable): `research/notebooks/finetune_cm_ka
 
 Optional noise reduction before speaker analysis, with a dashboard:
 [`docs/AUDIO_ENHANCEMENT.md`](docs/AUDIO_ENHANCEMENT.md).
+To try the live filter in a browser: [`frontend/noise_cleaner`](frontend/noise_cleaner/README.md).
 
 ## Research questions (hypotheses, not claims)
 

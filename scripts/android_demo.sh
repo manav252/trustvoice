@@ -159,6 +159,9 @@ case "${1:-setup}" in
     say_step "Installing and opening it"
     if [ -f "$DATA_ROOT/wind_sample/windy_voice.wav" ]; then # also for the Audio file button
       "$ADB" push "$DATA_ROOT/wind_sample/windy_voice.wav" /sdcard/Download/ >/dev/null 2>&1
+      # Index it, so the file picker lists it (either command may be unsupported).
+      "$ADB" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/windy_voice.wav" >/dev/null 2>&1
+      "$ADB" shell content call --uri content://media/ --method scan_volume --arg external_primary >/dev/null 2>&1
     fi
     apk="$REPO/android/cleaner/build/outputs/apk/release/cleaner-release.apk"
     # A copy built on another computer has another signature and must go first; the app stores nothing.

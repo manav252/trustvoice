@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noise Cleaner</title>
+<meta name="description" content="Noise Cleaner removes background noise from speech. A person uploads a recording or uses the microphone, sees one spectrogram of the noisy voice and one of the cleaned voice, plays both, and downloads the clean voice as a WAV file. White page with two wide purple-to-orange spectrograms. Also called: denoiser, speech enhancement demo, before and after audio filter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d1e);--ink:light-dark(#1d1147,#f6eefa);--soft:light-dark(#5b5273,#b9adc9);--line:light-dark(#d9d3e6,#40324f);--act:light-dark(#b2284f,#ff8b6b);--on:light-dark(#ffffff,#2a0a14);--field:light-dark(#f6f1f8,#22172f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 40px}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px}
+h2{font-size:20px;line-height:1.2;margin:0}
+p{margin:0;max-width:70ch}
+.soft{color:var(--soft)}
+#in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 10px;padding:14px;border-radius:14px;background:var(--field);outline:2px dashed transparent;outline-offset:-6px}
+#in.over{outline-color:var(--act)}
+button,.file{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:46px;padding:0 18px;border-radius:23px;border:1.5px solid var(--act);background:transparent;color:var(--act);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.file,.main{background:var(--act);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,.file:focus-within,canvas:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#live{display:flex;gap:8px;align-items:center;min-height:44px}
+#live input{width:20px;height:20px;accent-color:var(--act)}
+#status{min-height:1.5em}
+section{margin-top:20px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.head div{display:flex;flex-wrap:wrap;gap:8px}
+.plot{display:grid;grid-template-columns:44px minmax(0,1fr)}
+.axis{display:flex;flex-direction:column;justify-content:space-between;font-size:13px;color:var(--soft);line-height:1}
+.pic{position:relative;height:clamp(150px,24vh,250px);background:#000004;border-radius:4px;overflow:hidden;cursor:pointer}
+.pic canvas{width:100%;height:100%;display:block}
+.pic i{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0;display:none}
+.time{grid-column:2;display:flex;justify-content:space-between;font-size:13px;color:var(--soft);padding-top:4px}
+.playing .pic{box-shadow:0 0 0 3px var(--act)}
+#result{margin-top:22px;font-size:20px;font-weight:600;line-height:1.35;min-height:2.7em}
+footer{margin-top:22px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Noise Cleaner</h1>
+  <p>Give it a noisy voice. It filters out the noise and gives you the clean voice.</p>
+
+  <div id="in">
+    <label class="file" for="file">Upload audio<input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.amr"></label>
+    <button id="mic">Use microphone</button>
+    <button id="sample">Windy voice sample</button>
+    <label id="live" for="hear"><input type="checkbox" id="hear">Hear the clean voice live (headphones only)</label>
+  </div>
+  <p id="status" class="soft" role="status">Loading the windy voice sample.</p>
+
+  <section id="s0">
+    <div class="head"><h2>Before: noisy voice</h2><div><button id="p0" disabled>Play noisy voice</button></div></div>
+    <div class="plot"><div class="axis"><span>8 kHz</span><span>4</span><span>0</span></div>
+      <div class="pic"><canvas id="c0" role="img" aria-label="Spectrogram of the noisy voice"></canvas><i></i></div>
+      <div class="time"><span>0:00</span><span></span></div></div>
+  </section>
+  <section id="s1">
+    <div class="head"><h2>After: clean voice</h2><div><button id="p1" class="main" disabled>Play clean voice</button><button id="save" hidden>Download clean voice</button></div></div>
+    <div class="plot"><div class="axis"><span>8 kHz</span><span>4</span><span>0</span></div>
+      <div class="pic"><canvas id="c1" role="img" aria-label="Spectrogram of the clean voice"></canvas><i></i></div>
+      <div class="time"><span>0:00</span><span></span></div></div>
+  </section>
+
+  <p id="result" aria-live="polite"></p>
+  <p class="soft">Bright means loud. Haze across the whole picture is noise; the stacked lines are the voice. Click a picture to jump to that moment.</p>
+  <footer class="soft">Your audio is processed in this browser and is not uploaded anywhere. Filter: GTCRN (MIT licence), the same one as in the phone app. <span id="credit">Windy sample: real speech and real wind, mixed. Speech: Microsoft MS-SNSD, from PTDB-TUG (ODbL 1.0) and University of Edinburgh (CC BY 4.0). Wind: Freesound 380941 and 344887 (CC0).</span></footer>
+</main>
+<script src="weights.js"></script>
+<script src="gtcrn.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
