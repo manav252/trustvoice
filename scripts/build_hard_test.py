@@ -102,6 +102,7 @@ def finish(src: str, key: str, fake: bool, group: str, kind: str, data: bytes, o
         x = file_codec(x, codec, r)
     x = x[:n] if len(x) >= n else np.pad(x, (0, n - len(x)))
     np.save(out / name, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+    group = hashlib.sha256(f"{src}|{group}".encode()).hexdigest()[:10]  # no names in git
     return [name, src, key, int(fake), group, kind, "short" if short else "long", track, codec,
             f"{n / S.SR:.2f}"]  # fmt: skip
 
