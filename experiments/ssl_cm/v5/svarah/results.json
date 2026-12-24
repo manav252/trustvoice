@@ -1,0 +1,6 @@
+{
+  "ckpt": "best.pt",
+  "set": "svarah",
+  "n_real": 312,
+  "median_logit": -8.41
+}
