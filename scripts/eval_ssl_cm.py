@@ -247,10 +247,25 @@ def main() -> None:
     if a.limit:
         items = random.Random(1234).sample(items, min(a.limit, len(items)))
 
+    # A stopped run goes on where it was: clips are scored in a fixed order, so the complete lines
+    # already in the file must be the first clips of this set.
+    path, head = out / "scores.tsv", "id\tfake\tgroup\tlogit\n"
+    old = path.read_text() if path.exists() else ""
+    lines = old[: old.rfind("\n") + 1].splitlines()[1:]  # a cut-off last line is scored again
     zs = []
-    with (out / "scores.tsv").open("w") as fh:
-        fh.write("id\tfake\tgroup\tlogit\n")
+    for ln, (p, fake, g) in zip(lines, items, strict=False):
+        if ln.split("\t")[:3] != [Path(p).name, str(int(fake)), g]:
+            raise SystemExit(f"{path} is from another list of clips; move it away first")
+        zs.append(float(ln.split("\t")[3]))
+    if len(lines) > len(items):
+        raise SystemExit(f"{path} has more clips than this set; move it away first")
+    if zs:
+        print(f"resuming after {len(zs)} of {len(items)} clips", flush=True)
+    path.write_text(head + "".join(ln + "\n" for ln in lines))
+    with path.open("a") as fh:
         for k, (p, fake, g) in enumerate(items):
+            if k < len(lines):
+                continue
             x = np.load(p) if str(p).endswith(".npy") else decode(p)
             if x.dtype == np.int16:
                 x = x.astype(np.float32) / 32768
@@ -258,6 +273,7 @@ def main() -> None:
             zs.append(z)
             fh.write(f"{Path(p).name}\t{int(fake)}\t{g}\t{z:.4f}\n")
             if (k + 1) % 200 == 0:
+                fh.flush()
                 print(f"{k + 1}/{len(items)} ({time.time() - t0:.0f} s)", flush=True)
     z = np.array(zs)
     fake = np.array([f for _, f, _ in items])
