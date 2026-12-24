@@ -247,3 +247,8 @@ Note on the real-voice estimate (v1 re-scored with the bug fixed, cutoff 8.0, 68
 it calls 5.1 % of real clips fake on file, 4.7 % wideband and 5.0 % narrowband. Podonos measured
 15.1, 21.6 and 21.4 %. So this estimate is far too optimistic to forecast the official false-alarm
 rate; it only compares our models with each other.
+
+Svarah, v1 with the bug fixed (312 real clips of Indian-accented English, file quality, cutoff 8.0):
+9.3 % called fake, all of them shorter than 2 s (29 of 76; 0 of 236 longer clips). At cutoff 9.75:
+4.2 %. So with Indian English v1's problem is clip length, not the accent; the high false alarms on
+Indian languages in hard1 are not explained by this set, which has no phone codecs and only English.
