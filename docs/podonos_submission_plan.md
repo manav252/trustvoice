@@ -195,6 +195,22 @@ January threshold, as the mean over real and fake clips.
 scores near its official results (studio 86.2, wideband 84.6, narrowband 79.4 %). The result is
 recorded whatever it is; hard1 is not re-tuned to match.
 
+**Result (24 December 2026, v1 without the scoring bug, at its December-rule threshold 8.0).** File
+codecs 79.1 %, wideband 73.2 %, narrowband 73.4 %; Podonos measured 86.2, 84.6 and 79.4 %. So hard1 is
+6 to 11 points harder than Podonos: closer than the old estimates for narrowband,
+about the same for studio and further off for wideband, and pessimistic instead of optimistic. It is a stress test, not a forecast.
+What it shows about v1 (real called fake / fakes missed):
+
+| Part | Real called fake | Fakes missed |
+|---|---|---|
+| IndicTTS, 16 languages | 49.7 % | 12.8 % |
+| EchoFake, not replayed | 7.0 % | 24.7 % |
+| EchoFake, replayed | 5.3 % | 71.3 % |
+| ML-ITW Hindi | 20.6 % | 18.7 % |
+| All clips of 2 s or less | 46.1 % | 14.5 % |
+
+The Indian test used so far (0 % EER) hid the first row completely.
+
 ## v6 (planned on 24 December 2026)
 
 **A correction.** Training already holds 60 clips from each MLAAD model, which include recent ones
