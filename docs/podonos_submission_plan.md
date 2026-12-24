@@ -224,3 +224,21 @@ which is in training too. One engine is kept for validation.
 
 **Order.** One change at a time in short runs on the same steps and seed; the best goes to one long
 run. The rules for sending a model to Podonos stay those written for v5.
+
+### Short runs for v6 (fixed on 24 December 2026, before any of them is run)
+
+Each run: XLS-R 300M, short clips at their own length, 5,000 steps, the last step kept. Each differs
+from `base` in one thing (`ABLATE` in `research/training/ssl_cm.py`):
+
+| Run | Change |
+|---|---|
+| base | v5's training data |
+| indian | plus real Indian speech (IndicVoices, 22 languages, about 5,800 clips), an AI copy for nearly every one, and about 2,400 Indian text-to-speech clips made for phone channels |
+| copies | plus AI copies of our other real clips (`prep6`) |
+| replay | a quarter of the clips, real and fake, played through a simulated loudspeaker |
+
+Runs are compared on hard1 by equal error rate, which needs no threshold, as the mean over its four
+sources. A change is kept if it lowers that mean by at least 1 point and raises the In-the-Wild error
+rate by no more than 1 point. The kept changes go together into one long run. Choosing among four runs
+on hard1 makes the winner's hard1 score slightly optimistic, so Svarah (real Indian English, never
+used to choose) and the next official Podonos result are the independent checks.

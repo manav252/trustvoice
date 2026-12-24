@@ -942,7 +942,7 @@ def copy_worker(job) -> list:
     import scipy.signal as ss
     import torch
 
-    name, work, reals, stop = job
+    name, work, reals, stop, folder = job
     torch.set_num_threads(1)
     sr, rows, bad, make = ENGINES[name][0], [], 0, engine(name)
     up, down = (3, 2) if sr == 24000 else (1, 1)
@@ -966,7 +966,7 @@ def copy_worker(job) -> list:
         if n < 0.95 * len(x) or not 0.4 < rms < 2.5:  # not a faithful copy
             bad += 1
             continue
-        f = f"clips/vcopy/{name}_{k:05d}.npy"
+        f = f"clips/{folder}/{name}_{k:05d}.npy"
         np.save(work / f, (np.clip(y[:n], -1, 1) * 32767).astype(np.int16))
         rows.append([f, "1", "vcopy", f"vcopy/{name}"])
         if (k + 1) % 250 == 0:
@@ -975,11 +975,12 @@ def copy_worker(job) -> list:
     return rows
 
 
-def prep6(work: Path, a) -> None:
+def prep6(work: Path, a, sources=("mix.tsv", "mix3.tsv"), out="mix6.tsv", folder="vcopy") -> None:
+    """AI copies of the real clips listed in ``sources``; no clip is copied twice by one engine."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
 
-    real = [r for f in ("mix.tsv", "mix3.tsv") if (work / f).exists()
+    real = [r for f in sources if (work / f).exists()
             for r in (ln.split("\t") for ln in (work / f).read_text().splitlines()[1:])
             if r[1] == "0"]  # fmt: skip
     rnd, by = random.Random(61), {}
@@ -987,22 +988,96 @@ def prep6(work: Path, a) -> None:
         by.setdefault(r[2], []).append(r)
     z = sum(math.sqrt(len(v)) for v in by.values())
     stop, jobs = time.time() + a.prep_hours * 3600, []
-    (work / "clips/vcopy").mkdir(parents=True, exist_ok=True)
+    (work / "clips" / folder).mkdir(parents=True, exist_ok=True)
     for name, (_, share) in ENGINES.items():
         pick = []
         for v in by.values():  # as in training: sources weigh by the square root of their size
             k = round(a.copies_per_engine * share * math.sqrt(len(v)) / z)
             pick += rnd.sample(v, min(k, len(v)))
         rnd.shuffle(pick)
-        jobs.append((name, work, pick, stop))
+        jobs.append((name, work, pick, stop, folder))
     with ProcessPoolExecutor(os.cpu_count() or 2, mp_context=get_context("spawn")) as ex:
         rows = [r for part in ex.map(copy_worker, jobs) for r in part]
     missing = set(ENGINES) - {r[3].split("/")[1] for r in rows}
     if missing or len(rows) < 0.5 * sum(len(j[2]) for j in jobs):
         sys.exit(f"only {len(rows)} copies; engines without any: {sorted(missing)}")
     head = ["path", "label", "source", "group"]
-    (work / "mix6.tsv").write_text("\n".join("\t".join(r) for r in [head, *rows]) + "\n")
+    (work / out).write_text("\n".join("\t".join(r) for r in [head, *rows]) + "\n")
     print(f"prep6: {len(rows)} AI copies", flush=True)
+
+
+# --- prep7: Indian speech, real and fake --------------------------------------------------------
+# hard1 showed v1 calling half of the real Indian-language clips fake. Real: IndicVoices (CC BY
+# 4.0, gated: needs an account that accepted the terms), 22 languages, many speakers, phone-app
+# recordings, conversations included. Fake: indic-synthetic-tele-speech (CC BY 4.0), 11 languages.
+# prep6 then adds AI copies of the real ones, so that "Indian" never means "real".
+INDICVOICES = ("assamese bengali bodo dogri gujarati hindi kannada kashmiri konkani maithili "
+               "malayalam manipuri marathi nepali odia punjabi sanskrit santali sindhi tamil "
+               "telugu urdu").split()  # fmt: skip
+TELE = "sulabhkatiyar/indic-synthetic-tele-speech"
+
+
+def prep7(work: Path, a) -> None:
+    import pyarrow.parquet as pq
+
+    tok = a.hf_token
+
+    def tree(repo: str, d: str) -> list[str]:
+        r = http(f"{HF}/api/datasets/{repo}/tree/main/{d}?limit=1000", tok)
+        return sorted(x["path"] for x in json.load(r) if x["type"] == "file")
+
+    def real(lang: str) -> list:
+        rnd, rows, per_spk = random.Random(f"iv-{lang}"), [], {}
+        shards = [f for f in tree("ai4bharat/IndicVoices", lang) if "/train-" in f]
+        for f in rnd.sample(shards, min(4, len(shards))):
+            pf = pq.ParquetFile(io.BufferedReader(
+                RangeFile(f"{HF}/datasets/ai4bharat/IndicVoices/resolve/main/{f}", tok), 1 << 22))  # fmt: skip
+            t = pf.read_row_group(rnd.randrange(pf.metadata.num_row_groups),
+                                  columns=["speaker_id", "scenario", "audio_filepath"])  # fmt: skip
+            got = 0
+            for i in rnd.sample(range(t.num_rows), t.num_rows):
+                if got >= a.indic_per_lang // 4 + 1:
+                    break
+                spk = str(t.column("speaker_id")[i].as_py())
+                if per_spk.get(spk, 0) >= 3:
+                    continue
+                x = to16k(t.column("audio_filepath")[i].as_py()["bytes"])
+                if x is None or float(np.sqrt(np.mean((x / 32768.0) ** 2))) < 1e-3:
+                    continue
+                per_spk[spk] = per_spk.get(spk, 0) + 1
+                got += 1
+                save(work, rows, "indicvoices", f"{lang}/{Path(f).stem}_{i}", x, 0, f"iv/{lang}")
+        print(f"indicvoices {lang}: {len(rows)} clips, {len(per_spk)} speakers", flush=True)
+        return rows
+
+    def fake(f: str) -> list:
+        rows, meta, audio = [], {}, {}
+        with tarfile.open(
+            fileobj=io.BytesIO(http(f"{HF}/datasets/{TELE}/resolve/main/{f}").read())
+        ) as tf:
+            for m in tf:
+                if m.name.endswith(".json"):
+                    meta[Path(m.name).stem] = json.load(tf.extractfile(m))
+                elif m.name.endswith(".flac"):
+                    audio[Path(m.name).stem] = tf.extractfile(m).read()
+        rnd, keys = random.Random(f), sorted(meta.keys() & audio.keys())
+        for k in rnd.sample(keys, min(a.tele_clips // 12 + 1, len(keys))):
+            x, m = to16k(audio[k]), meta[k]
+            if x is not None:
+                save(work, rows, "indictele", f"{m['lang']}/{k}", x, 1,
+                     f"tele/{m['engine']}/{m['voice']}".replace("\t", " "))  # fmt: skip
+        return rows
+
+    with ThreadPoolExecutor(4) as ex:
+        rows = [r for part in ex.map(real, INDICVOICES) for r in part]
+        chunks = random.Random(7).sample(tree(TELE, "audio"), 12)
+        rows += [r for part in ex.map(fake, chunks) for r in part]
+    n = [sum(int(r[1]) == y for r in rows) for y in (0, 1)]
+    if n[0] < 0.7 * len(INDICVOICES) * a.indic_per_lang or n[1] < 0.7 * a.tele_clips:
+        sys.exit(f"prep7: only {n[0]} real and {n[1]} fake clips; run again later")
+    lines = ["path\tlabel\tsource\tgroup"] + ["\t".join(map(str, r)) for r in rows]
+    (work / "mix7.tsv").write_text("\n".join(lines) + "\n")
+    print(f"prep7: {n[0]} real, {n[1]} fake", flush=True)
 
 
 def channel(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
@@ -1043,11 +1118,31 @@ def reverb(x: np.ndarray, rng: random.Random) -> np.ndarray:
     return y * (np.sqrt(np.mean(x**2)) / (np.sqrt(np.mean(y**2)) + 1e-9))
 
 
+REPLAY_P = 0.0  # set from --replay (v1 to v5: 0)
 REVERB_P = 0.0  # set from --reverb (v1: 0)
 PHONE_CODECS = True  # set from --phone-codecs (v1, v2: off)
 
 
+def replay(x: np.ndarray, rng: random.Random) -> np.ndarray:
+    """Played by a small loudspeaker in a room and recorded again (a simulation, not a recording)."""
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    lo, hi = rng.uniform(120, 450), rng.uniform(4500, 7800)
+    curve = 1 / np.sqrt(1 + (lo / np.maximum(f, 1)) ** 4) / np.sqrt(1 + (f / hi) ** 8)
+    for _ in range(3):  # peaks and dips of the speaker and the microphone
+        c, w, g = rng.uniform(300, 6000), rng.uniform(0.15, 0.5), rng.uniform(-8, 8)
+        curve *= 10 ** (g / 20 * np.exp(-0.5 * (np.log(np.maximum(f, 1) / c) / w) ** 2))
+    y = np.fft.irfft(np.fft.rfft(x) * curve, len(x))
+    peak, drive = float(np.max(np.abs(y))) + 1e-9, rng.uniform(0.3, 2.5)
+    y = reverb(np.tanh(drive * y / peak).astype(np.float32), rng)
+    p = float(np.mean(y**2)) + 1e-12
+    noise = np.random.default_rng(rng.randrange(1 << 30)).normal(0, 1, len(y))
+    y = y + noise * math.sqrt(p / 10 ** (rng.uniform(15, 35) / 10))
+    return (y * (np.sqrt(np.mean(x**2)) / (np.sqrt(np.mean(y**2)) + 1e-9))).astype(np.float32)
+
+
 def augment(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
+    if rng.random() < REPLAY_P:
+        x = replay(x, rng)
     if rng.random() < REVERB_P:
         x = reverb(x, rng)
     x = x * 10 ** (rng.uniform(-12, 6) / 20)
@@ -1192,7 +1287,14 @@ def train(work: Path, out: Path, a) -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     # mix.tsv (v1, v2), then mix3.tsv if present (v3 additions); the v2 split stays the same
-    rows = [ln.split("\t") for f in ("mix.tsv", "mix3.tsv", "mix4.tsv", "mix6.tsv") if (work / f).exists()
+    names = ("mix.tsv", "mix3.tsv", "mix4.tsv", "mix6.tsv", "mix7.tsv", "mix7c.tsv")
+    if a.mixes:
+        names = tuple(a.mixes.split(","))
+        if missing := [f for f in names if not (work / f).exists()]:
+            sys.exit(f"--mixes: not in {work}: {missing}")
+    if a.seed and world == 1:
+        torch.manual_seed(a.seed)
+    rows = [ln.split("\t") for f in names if (work / f).exists()
             for ln in (work / f).read_text().splitlines()[1:]]  # fmt: skip
     # validation: 5 % of the MLAAD models, of the Piper/Kokoro voices and of the EARS speakers (all
     # unseen in training) and a seeded 3 % of other clips
@@ -1208,8 +1310,8 @@ def train(work: Path, out: Path, a) -> None:
     val = [r for r, v in zip(rows, isval, strict=True) if v]
     tr = [r for r, v in zip(rows, isval, strict=True) if not v]
     enc = _encoders()
-    global REVERB_P, PHONE_CODECS
-    REVERB_P, PHONE_CODECS = a.reverb, bool(a.phone_codecs)
+    global REVERB_P, PHONE_CODECS, REPLAY_P
+    REVERB_P, PHONE_CODECS, REPLAY_P = a.reverb, bool(a.phone_codecs), a.replay
     counts = {}
     for r in tr:
         k = f"{r[2]}/{'fake' if r[1] == '1' else 'real'}"
@@ -1436,6 +1538,59 @@ def hf_token_from_kaggle() -> str:
         sys.exit(f"Add the HF_TOKEN secret to this notebook (Add-ons > Secrets): {e}")
 
 
+def copy_packages() -> None:
+    pip = [sys.executable, "-m", "pip", "install", "-q", "--no-deps"]
+    subprocess.run(pip + ["vocos==0.1.0", "snac==1.2.1", "einops"], check=True)
+
+
+def unpack(work: Path, names) -> None:
+    """Extract <name>.tar of the attached kernel outputs or datasets into ``work``."""
+    work.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        if (work / f"{name}.tsv").exists():
+            continue
+        tar = next(iter(sorted(Path("/kaggle/input").rglob(f"{name}.tar"))), None)
+        if tar is None:  # Kaggle unpacks tars of datasets by itself
+            tsv = next(iter(sorted(Path("/kaggle/input").rglob(f"{name}.tsv"))), None)
+            if tsv is None:
+                sys.exit(f"attach the kernel output or dataset that holds {name}.tar")
+            print(f"copying {tsv.parent}", flush=True)
+            subprocess.run(["cp", "-r", f"{tsv.parent}/.", str(work)], check=True)
+            continue
+        print(f"extracting {tar}", flush=True)
+        with tarfile.open(tar) as tf:
+            tf.extractall(work, filter="data")
+
+
+# Short runs, one per GPU, each differing from "base" in one thing. Same steps and seed; the model of
+# the last step is kept, so no run picks a lucky checkpoint. Data files a run does not use are left out through --mixes.
+OLD_MIX = "mix.tsv,mix3.tsv,mix4.tsv"
+ABLATE = {
+    "base": ["--mixes", OLD_MIX],
+    "indian": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv"],
+    "copies": ["--mixes", OLD_MIX + ",mix6.tsv"],
+    "replay": ["--mixes", OLD_MIX, "--replay", "0.25"],
+}
+ABLATE_RUNS = ("base", "indian")  # set per kernel
+
+
+def ablate(a) -> None:
+    import torch
+
+    n = torch.cuda.device_count()
+    if n < len(ABLATE_RUNS):
+        sys.exit(f"{len(ABLATE_RUNS)} runs need as many GPUs, found {n}")
+    procs = []
+    for g, name in enumerate(ABLATE_RUNS):
+        env = os.environ | {"CUDA_VISIBLE_DEVICES": str(g)}
+        cmd = [sys.executable, __file__, "train", "--work", str(a.work), "--native-short", "1",
+               "--seed", "11", "--out", f"/kaggle/working/{name}", "--max-steps", "5000",
+               "--val-every", "5000", "--hours", "3", *ABLATE[name]]  # fmt: skip
+        procs.append(subprocess.Popen(cmd, env=env))
+    if any([p.wait() for p in procs]):
+        sys.exit("a run failed")
+
+
 def need_gpu() -> None:
     import torch
 
@@ -1461,6 +1616,9 @@ def main() -> None:
             "kaggle-prep3",
             "prep4",
             "prep6",
+            "prep7",
+            "kaggle-prep7c",
+            "kaggle-ablate",
             "kaggle-prep6",
             "probe",
             "kaggle-train5",
@@ -1528,6 +1686,18 @@ def main() -> None:
     ap.add_argument("--ears-speakers", type=int, default=107)
     ap.add_argument("--expresso-clips", type=int, default=1200)
     ap.add_argument("--jenny-clips", type=int, default=600)
+    ap.add_argument("--indic-per-lang", type=int, default=260, help="prep7, real clips")
+    ap.add_argument("--tele-clips", type=int, default=2400, help="prep7, fake clips")
+    ap.add_argument("--mixes", default="", help="train: only these mix files (default: all)")
+    ap.add_argument(
+        "--seed", type=int, default=0, help="train: seeds weights and sampling (0: none)"
+    )
+    ap.add_argument(
+        "--replay",
+        type=float,
+        default=0.0,
+        help="share of clips, real and fake, played through a simulated loudspeaker",
+    )
     ap.add_argument("--copies-per-engine", type=int, default=2500, help="prep6")
     # v5
     ap.add_argument("--backbone", default=BACKBONE)
@@ -1580,24 +1750,38 @@ def main() -> None:
         print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
     elif a.stage == "prep3":
         prep3(a.work, a)
+    elif a.stage == "prep7":
+        prep7(a.work, a)
     elif a.stage == "prep6":
         prep6(a.work, a)
+    elif a.stage == "kaggle-prep7c":  # CPU kernel: AI copies of the Indian clips of prep7
+        copy_packages()
+        unpack(a.work, ("mix7",))
+        prep6(a.work, a, ("mix7.tsv",), "mix7c.tsv", "vcopy7")
+        with tarfile.open("/kaggle/working/mix7.tar", "w") as tf:
+            for f in ("mix7.tsv", "mix7c.tsv", "clips"):
+                tf.add(a.work / f, f)
     elif a.stage == "kaggle-prep6":  # CPU kernel; needs no token
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "vocos==0.1.0",
-                        "snac==1.2.1", "einops"], check=True)  # fmt: skip
-        for name in ("mix", "mix3"):
-            tar = next(iter(Path("/kaggle/input").rglob(f"{name}.tar")), None)
-            if tar is None:
-                sys.exit(f"Attach the output of the prep kernel that holds {name}.tar as an input.")
-            a.work.mkdir(parents=True, exist_ok=True)
-            with tarfile.open(tar) as tf:
-                tf.extractall(a.work, filter="data")
+        copy_packages()
+        unpack(a.work, ("mix", "mix3"))
         prep6(a.work, a)
         with tarfile.open("/kaggle/working/mix6.tar", "w") as tf:
             tf.add(a.work / "mix6.tsv", "mix6.tsv")
             tf.add(a.work / "clips/vcopy", "clips/vcopy")
     elif a.stage == "prep4":
         prep4(a.work, a)
+    elif a.stage == "kaggle-ablate":
+        need_gpu()
+        if a.phone_codecs:
+            debs = ["libopencore-amrnb0", "libvo-amrwbenc0", "libbcg729-0"]
+            subprocess.run(["apt-get", "update", "-qq"], check=False)
+            subprocess.run(["apt-get", "install", "-y", "-qq"] + debs, check=False)
+            if len(native_codecs()) < len(NATIVE):
+                sys.exit(f"phone codecs missing: only {native_codecs()} loaded")
+        used = {f[:-4] for n in ABLATE_RUNS for f in ABLATE[n][1].split(",")} - {"mix4", "mix7c"}
+        unpack(a.work, sorted(used))
+        prep4(a.work, a)
+        ablate(a)
     elif a.stage == "probe":
         probe(a)
     elif a.stage in ("kaggle-train", "kaggle-train5"):

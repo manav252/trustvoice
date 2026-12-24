@@ -12,6 +12,8 @@ Sets (``--set``):
   the January threshold rule in docs/podonos_submission_plan.md. Up to 40 seeded clips of each
   of 9 readers; reader 92 is left out (a Piper voice made from them is a training fake). None of
   the readers is in the LibriTTS parts Podonos or our proxy use.
+- ``svarah``: real only, about 300 clips of Indian-accented English (AI4Bharat Svarah, CC BY 4.0,
+  gated), read and conversational; measurement only, never for training or a threshold.
 - ``hard1``: the harder labelled test of ``scripts/build_hard_test.py`` (measurement only).
 - ``podonos:<track>``: predictions in the Podonos submission format (labels are hidden), for
   ``dataset``, ``dataset_8k_nb`` or ``dataset_16k_wb``; each clip is downloaded, scored and
@@ -169,6 +171,31 @@ def clean_en(per_speaker: int, cache: Path) -> list[tuple[Path, str]]:
     return [(p, p.parent.name) for p in sorted(cache.glob("*/*.npy"))]
 
 
+def svarah(n: int, cache: Path) -> list[tuple[Path, str]]:
+    """(clip, native language) pairs: ``n`` seeded real clips of Svarah, downloaded once."""
+    import pyarrow.parquet as pq
+
+    if not (cache / "done").exists():
+        rnd = random.Random("svarah-1234")
+        for k in range(3):
+            url = (
+                f"{S.HF}/datasets/ai4bharat/Svarah/resolve/main/data/test-0000{k}-of-00003.parquet"
+            )
+            pf = pq.ParquetFile(io.BufferedReader(S.RangeFile(url), 1 << 22))
+            groups = list(range(pf.metadata.num_row_groups))
+            groups = rnd.sample(groups, min(8, len(groups)))
+            for g in groups:
+                t = pf.read_row_group(g, columns=["primary_language", "audio_filepath"])
+                for i in rnd.sample(range(t.num_rows), min(n // 24 + 1, t.num_rows)):
+                    lang = str(t.column("primary_language")[i].as_py())
+                    x = decode(t.column("audio_filepath")[i].as_py()["bytes"])
+                    (cache / lang).mkdir(parents=True, exist_ok=True)
+                    np.save(cache / lang / f"{k}_{g}_{i}.npy",
+                            (np.clip(x, -1, 1) * 32767).astype(np.int16))  # fmt: skip
+        (cache / "done").touch()
+    return [(p, p.parent.name) for p in sorted(cache.glob("*/*.npy"))]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ckpt", type=Path, required=True)
@@ -238,6 +265,8 @@ def main() -> None:
                 items.append((p, False, code))
     elif a.set == "clean_en":
         items = [(p, False, spk) for p, spk in clean_en(40, data / "HiFiTTS_clean_en")]
+    elif a.set == "svarah":
+        items = [(p, False, lang) for p, lang in svarah(300, data / "Svarah_test")]
     elif a.set == "hard1":
         tsv = ROOT / "experiments/hard_test/hard1.tsv"
         for r in (ln.split("\t") for ln in tsv.read_text().splitlines()[1:]):
