@@ -12,6 +12,7 @@ Sets (``--set``):
   the January threshold rule in docs/podonos_submission_plan.md. Up to 40 seeded clips of each
   of 9 readers; reader 92 is left out (a Piper voice made from them is a training fake). None of
   the readers is in the LibriTTS parts Podonos or our proxy use.
+- ``hard1``: the harder labelled test of ``scripts/build_hard_test.py`` (measurement only).
 - ``podonos:<track>``: predictions in the Podonos submission format (labels are hidden), for
   ``dataset``, ``dataset_8k_nb`` or ``dataset_16k_wb``; each clip is downloaded, scored and
   deleted. latency_ms is model time on this machine.
@@ -237,6 +238,10 @@ def main() -> None:
                 items.append((p, False, code))
     elif a.set == "clean_en":
         items = [(p, False, spk) for p, spk in clean_en(40, data / "HiFiTTS_clean_en")]
+    elif a.set == "hard1":
+        tsv = ROOT / "experiments/hard_test/hard1.tsv"
+        for r in (ln.split("\t") for ln in tsv.read_text().splitlines()[1:]):
+            items.append((data / "hard1" / r[0], r[3] == "1", f"{r[1]}:{r[4]}"))
     else:
         raise SystemExit(f"unknown set {a.set}")
     if a.limit:

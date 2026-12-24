@@ -880,6 +880,131 @@ def phone_codec(x: np.ndarray, name: str, rng: random.Random) -> np.ndarray:
     return y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
 
 
+# --- prep6: AI copies of our own real training clips --------------------------------------------
+# Each engine turns a real clip into features and back into sound, so the copy keeps the words,
+# speaker and room, and only the machine's traces differ. All weights allow commercial use: MIT
+# (Vocos, BigVGAN, HiFi-GAN from SpeechT5, SNAC), BSD-3 (UnivNet), CC BY 4.0 (Mimi).
+ENGINES = {  # name: (sample rate, share of the clips); BigVGAN is ~8x slower on a CPU
+    "vocos": (24000, 1.0), "bigvgan": (24000, 0.4), "hifigan": (16000, 1.0),
+    "univnet": (24000, 1.0), "snac": (24000, 1.0), "mimi": (24000, 1.0),
+}  # fmt: skip
+
+
+def engine(name: str):
+    """A function from a mono float tensor at the engine's rate to its re-made waveform."""
+    import torch
+    import transformers as tf
+
+    if name == "vocos":
+        import types
+
+        # vocos imports encodec only for a front end not used here, and it may not install
+        sys.modules.setdefault("encodec", types.SimpleNamespace(EncodecModel=None))
+        from vocos import Vocos
+
+        m = Vocos.from_pretrained("charactr/vocos-mel-24khz").eval()
+        return lambda w: m(w[None])
+    if name == "snac":
+        from snac import SNAC
+
+        m = SNAC.from_pretrained("hubertsiuzdak/snac_24khz").eval()
+        return lambda w: m(w[None, None])[0]
+    if name == "mimi":
+        m = tf.MimiModel.from_pretrained("kyutai/mimi").eval()
+        return lambda w: m(w[None, None]).audio_values
+    if name == "hifigan":
+        m = tf.SpeechT5HifiGan.from_pretrained("microsoft/speecht5_hifigan").eval()
+        f = tf.SpeechT5FeatureExtractor.from_pretrained("microsoft/speecht5_tts")
+        return lambda w: m(torch.as_tensor(np.asarray(
+            f(audio_target=w.numpy(), sampling_rate=16000, return_tensors="np")["input_values"])))  # fmt: skip
+    if name == "univnet":
+        m = tf.UnivNetModel.from_pretrained("dg845/univnet-dev").eval()
+        f = tf.UnivNetFeatureExtractor.from_pretrained("dg845/univnet-dev")
+        return lambda w: m(input_features=f(
+            w.numpy(), sampling_rate=24000, return_tensors="pt")["input_features"]).waveforms  # fmt: skip
+    from huggingface_hub import snapshot_download
+
+    d = snapshot_download("nvidia/bigvgan_base_24khz_100band", ignore_patterns=["*optimizer*"])
+    sys.path.insert(0, d)
+    import bigvgan
+    from meldataset import get_mel_spectrogram
+
+    m = bigvgan.BigVGAN(bigvgan.load_hparams_from_json(d + "/config.json"), use_cuda_kernel=False)
+    m.load_state_dict(torch.load(d + "/bigvgan_generator.pt", map_location="cpu",
+                                 weights_only=True)["generator"])  # fmt: skip
+    m.remove_weight_norm()
+    m.eval()
+    return lambda w: m(get_mel_spectrogram(w[None], m.h))
+
+
+def copy_worker(job) -> list:
+    """Copies one engine's share of the clips; returns mix rows."""
+    import scipy.signal as ss
+    import torch
+
+    name, work, reals, stop = job
+    torch.set_num_threads(1)
+    sr, rows, bad, make = ENGINES[name][0], [], 0, engine(name)
+    up, down = (3, 2) if sr == 24000 else (1, 1)
+    for k, r in enumerate(reals):
+        if time.time() > stop:
+            print(f"copies {name}: out of time at {k}/{len(reals)}", flush=True)
+            break
+        x = np.load(work / r[0]).astype(np.float32) / 32768
+        try:
+            w = ss.resample_poly(x, up, down).astype(np.float32) if sr != SR else x
+            with torch.no_grad():
+                y = make(torch.from_numpy(w)).float().numpy().reshape(-1)
+            y = ss.resample_poly(y, down, up).astype(np.float32) if sr != SR else y
+        except Exception as e:  # noqa: BLE001
+            bad += 1
+            if bad <= 3:
+                print(f"copies {name}: {e!r}"[:300], flush=True)
+            continue
+        n = min(len(x), len(y))
+        rms = float(np.sqrt(np.mean(y[:n] ** 2)) / (np.sqrt(np.mean(x[:n] ** 2)) + 1e-9))
+        if n < 0.95 * len(x) or not 0.4 < rms < 2.5:  # not a faithful copy
+            bad += 1
+            continue
+        f = f"clips/vcopy/{name}_{k:05d}.npy"
+        np.save(work / f, (np.clip(y[:n], -1, 1) * 32767).astype(np.int16))
+        rows.append([f, "1", "vcopy", f"vcopy/{name}"])
+        if (k + 1) % 250 == 0:
+            print(f"copies {name}: {k + 1}/{len(reals)}, {bad} rejected", flush=True)
+    print(f"copies {name}: {len(rows)} done, {bad} rejected", flush=True)
+    return rows
+
+
+def prep6(work: Path, a) -> None:
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+
+    real = [r for f in ("mix.tsv", "mix3.tsv") if (work / f).exists()
+            for r in (ln.split("\t") for ln in (work / f).read_text().splitlines()[1:])
+            if r[1] == "0"]  # fmt: skip
+    rnd, by = random.Random(61), {}
+    for r in real:
+        by.setdefault(r[2], []).append(r)
+    z = sum(math.sqrt(len(v)) for v in by.values())
+    stop, jobs = time.time() + a.prep_hours * 3600, []
+    (work / "clips/vcopy").mkdir(parents=True, exist_ok=True)
+    for name, (_, share) in ENGINES.items():
+        pick = []
+        for v in by.values():  # as in training: sources weigh by the square root of their size
+            k = round(a.copies_per_engine * share * math.sqrt(len(v)) / z)
+            pick += rnd.sample(v, min(k, len(v)))
+        rnd.shuffle(pick)
+        jobs.append((name, work, pick, stop))
+    with ProcessPoolExecutor(os.cpu_count() or 2, mp_context=get_context("spawn")) as ex:
+        rows = [r for part in ex.map(copy_worker, jobs) for r in part]
+    missing = set(ENGINES) - {r[3].split("/")[1] for r in rows}
+    if missing or len(rows) < 0.5 * sum(len(j[2]) for j in jobs):
+        sys.exit(f"only {len(rows)} copies; engines without any: {sorted(missing)}")
+    head = ["path", "label", "source", "group"]
+    (work / "mix6.tsv").write_text("\n".join("\t".join(r) for r in [head, *rows]) + "\n")
+    print(f"prep6: {len(rows)} AI copies", flush=True)
+
+
 def channel(x: np.ndarray, enc: set[str], rng: random.Random) -> np.ndarray:
     ok = [c for c in CHANNELS if c[2][1] in enc]
     phone = native_codecs() if PHONE_CODECS else []
@@ -1067,11 +1192,11 @@ def train(work: Path, out: Path, a) -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     # mix.tsv (v1, v2), then mix3.tsv if present (v3 additions); the v2 split stays the same
-    rows = [ln.split("\t") for f in ("mix.tsv", "mix3.tsv", "mix4.tsv") if (work / f).exists()
+    rows = [ln.split("\t") for f in ("mix.tsv", "mix3.tsv", "mix4.tsv", "mix6.tsv") if (work / f).exists()
             for ln in (work / f).read_text().splitlines()[1:]]  # fmt: skip
     # validation: 5 % of the MLAAD models, of the Piper/Kokoro voices and of the EARS speakers (all
     # unseen in training) and a seeded 3 % of other clips
-    by_group = ("mlaad", "piper", "kokoro", "ears")
+    by_group = ("mlaad", "piper", "kokoro", "ears", "vcopy")
     models = sorted({r[3] for r in rows if r[2] == "mlaad"})
     vg = set(random.Random(1234).sample(models, max(1, len(models) // 20)))
     for src in by_group[1:]:
@@ -1335,6 +1460,8 @@ def main() -> None:
             "prep3",
             "kaggle-prep3",
             "prep4",
+            "prep6",
+            "kaggle-prep6",
             "probe",
             "kaggle-train5",
         ),
@@ -1401,6 +1528,7 @@ def main() -> None:
     ap.add_argument("--ears-speakers", type=int, default=107)
     ap.add_argument("--expresso-clips", type=int, default=1200)
     ap.add_argument("--jenny-clips", type=int, default=600)
+    ap.add_argument("--copies-per-engine", type=int, default=2500, help="prep6")
     # v5
     ap.add_argument("--backbone", default=BACKBONE)
     ap.add_argument("--layers", type=int, default=0, help="keep the first layers only (0 = all)")
@@ -1452,6 +1580,22 @@ def main() -> None:
         print(f"wrote {tar} ({tar.stat().st_size / 1e9:.1f} GB)", flush=True)
     elif a.stage == "prep3":
         prep3(a.work, a)
+    elif a.stage == "prep6":
+        prep6(a.work, a)
+    elif a.stage == "kaggle-prep6":  # CPU kernel; needs no token
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "vocos==0.1.0",
+                        "snac==1.2.1", "einops"], check=True)  # fmt: skip
+        for name in ("mix", "mix3"):
+            tar = next(iter(Path("/kaggle/input").rglob(f"{name}.tar")), None)
+            if tar is None:
+                sys.exit(f"Attach the output of the prep kernel that holds {name}.tar as an input.")
+            a.work.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(tar) as tf:
+                tf.extractall(a.work, filter="data")
+        prep6(a.work, a)
+        with tarfile.open("/kaggle/working/mix6.tar", "w") as tf:
+            tf.add(a.work / "mix6.tsv", "mix6.tsv")
+            tf.add(a.work / "clips/vcopy", "clips/vcopy")
     elif a.stage == "prep4":
         prep4(a.work, a)
     elif a.stage == "probe":

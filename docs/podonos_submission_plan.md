@@ -177,3 +177,34 @@ is submitted only if all four hold; otherwise v1 without the bug.
 
 The three official rows above are used only as a diagnosis: no Podonos clip or per-clip score is
 used for training, for the threshold or for the choice.
+
+## The harder test, hard1 (fixed on 24 December 2026, before any model is scored on it)
+
+Our own tests forecast about 94 % on the Podonos studio track and Podonos measured 86.23 %. A test
+that cannot forecast cannot tell us which change helps. `scripts/build_hard_test.py` builds `hard1`
+from four labelled public sources: EchoFake (new zero-shot clones and replayed audio), ML-ITW (social
+media, Hindi first), IndicTTS (16 languages) and a set of commercial voices. Half of the clips are
+cut to 0.8-4 s; a third each go through file, narrowband and wideband phone codecs. The same recipe
+applies to real and fake clips. Known gaps: no EVS codec, no real phone calls, and a few speakers may
+overlap with training (both use Common Voice). Contents without audio: `experiments/hard_test/hard1.tsv`.
+
+**Use.** Measurement only: never for training or a threshold. Accuracy is reported at each model's own
+January threshold, as the mean over real and fake clips.
+
+**Is it a good test?** It is only useful as a forecast if v1, at the threshold of its submission,
+scores near its official results (studio 86.2, wideband 84.6, narrowband 79.4 %). The result is
+recorded whatever it is; hard1 is not re-tuned to match.
+
+## v6 (planned on 24 December 2026)
+
+**A correction.** Training already holds 60 clips from each MLAAD model, which include recent ones
+(ElevenLabs v3, Chatterbox, F5-TTS, Qwen3-TTS), so missing new voices is not the main gap. In our mix
+the real and the fake clips come from different recordings, so a model can learn the recording
+instead of the machine. This is a hypothesis; short runs will test it.
+
+**Data.** `prep6`: about 13,000 AI copies of our own real training clips by six engines (Vocos,
+BigVGAN, HiFi-GAN, UnivNet, SNAC, Mimi). A copy keeps the words, speaker and room of the real clip,
+which is in training too. One engine is kept for validation.
+
+**Order.** One change at a time in short runs on the same steps and seed; the best goes to one long
+run. The rules for sending a model to Podonos stay those written for v5.
