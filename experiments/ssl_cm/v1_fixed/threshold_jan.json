@@ -1,0 +1,7 @@
+{
+ "threshold_logit": 9.75,
+ "rule": "jan: minimise the mean of balanced error on In-the-Wild, the Indian test and clean English (Hi-Fi TTS real, In-the-Wild fakes), 0.25 grid",
+ "itw_balanced_error_pct": 3.77,
+ "indian_balanced_error_pct": 3.55,
+ "clean_en_called_real_pct": 86.11
+}
