@@ -242,3 +242,8 @@ sources. A change is kept if it lowers that mean by at least 1 point and raises 
 rate by no more than 1 point. The kept changes go together into one long run. Choosing among four runs
 on hard1 makes the winner's hard1 score slightly optimistic, so Svarah (real Indian English, never
 used to choose) and the next official Podonos result are the independent checks.
+
+Note on the real-voice estimate (v1 re-scored with the bug fixed, cutoff 8.0, 680 clips per channel):
+it calls 5.1 % of real clips fake on file, 4.7 % wideband and 5.0 % narrowband. Podonos measured
+15.1, 21.6 and 21.4 %. So this estimate is far too optimistic to forecast the official false-alarm
+rate; it only compares our models with each other.
