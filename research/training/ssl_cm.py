@@ -975,8 +975,11 @@ def copy_worker(job) -> list:
     return rows
 
 
-def prep6(work: Path, a, sources=("mix.tsv", "mix3.tsv"), out="mix6.tsv", folder="vcopy") -> None:
-    """AI copies of the real clips listed in ``sources``; no clip is copied twice by one engine."""
+def prep6(
+    work: Path, a, sources=("mix.tsv", "mix3.tsv"), out="mix6.tsv", folder="vcopy", twins=False
+) -> None:
+    """AI copies of the real clips listed in ``sources``; no clip is copied twice by one
+    engine. ``twins``: the engines share out all clips, so each gets exactly one copy."""
     from concurrent.futures import ProcessPoolExecutor
     from multiprocessing import get_context
 
@@ -989,7 +992,13 @@ def prep6(work: Path, a, sources=("mix.tsv", "mix3.tsv"), out="mix6.tsv", folder
     z = sum(math.sqrt(len(v)) for v in by.values())
     stop, jobs = time.time() + a.prep_hours * 3600, []
     (work / "clips" / folder).mkdir(parents=True, exist_ok=True)
+    pool, total = rnd.sample(real, len(real)), sum(s for _, s in ENGINES.values())
     for name, (_, share) in ENGINES.items():
+        if twins:
+            k = math.ceil(len(real) * share / total)
+            jobs.append((name, work, pool[:k], stop, folder))
+            pool = pool[k:]
+            continue
         pick = []
         for v in by.values():  # as in training: sources weigh by the square root of their size
             k = round(a.copies_per_engine * share * math.sqrt(len(v)) / z)
@@ -1757,7 +1766,7 @@ def main() -> None:
     elif a.stage == "kaggle-prep7c":  # CPU kernel: AI copies of the Indian clips of prep7
         copy_packages()
         unpack(a.work, ("mix7",))
-        prep6(a.work, a, ("mix7.tsv",), "mix7c.tsv", "vcopy7")
+        prep6(a.work, a, ("mix7.tsv",), "mix7c.tsv", "vcopy7", twins=True)
         with tarfile.open("/kaggle/working/mix7.tar", "w") as tf:
             for f in ("mix7.tsv", "mix7c.tsv", "clips"):
                 tf.add(a.work / f, f)
