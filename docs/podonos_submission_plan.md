@@ -138,3 +138,42 @@ may help the models there. It should not be quoted as accuracy on Indian calls.
 Exploratory, not part of the rule: averaging v1 and v4 (each logit divided by its standard deviation)
 gives In-the-Wild balanced error 2.96 %, but short clips 29.76 % and the proxy 97.3 %, both worse than
 v1, so it is not adopted. Files: `experiments/ssl_cm/decision_v1_vs_v4_jan.json`.
+
+## Official result of the December round (v1), received 24 December 2026
+
+| Track | Accuracy | F1 | Real called fake (FPR) | Fake called real (FNR) |
+|---|---|---|---|---|
+| Studio | 86.23 % | 0.864 | 15.12 % | 12.42 % |
+| Wideband 16 kHz | 84.55 % | 0.854 | 21.62 % | 9.28 % |
+| Narrowband 8 kHz | 79.40 % | 0.796 | 21.35 % | 19.85 % |
+
+Our estimates (about 94 %, 89 % and 95 %) were too high. The real-half proxy called about 5 % of
+real clips fake; Podonos measured 15 to 22 %. The proxy is therefore too easy and is not a forecast.
+
+**A scoring bug, found the same day.** transformers 5 (training, on Kaggle) reports the last hidden
+state before the encoder's final layer norm; transformers 4.57 (all our scoring, and the
+submission) after it. So every run was scored with one of its 25 layers scaled differently from
+training. The final norm's weights are identical in v1 to v4, which confirms training never used
+it. `build_model` now removes that norm, so both versions agree. How much accuracy the bug cost is
+measured on our own sets; on Podonos it cannot be known without a new submission. Earlier scores
+under `experiments/ssl_cm/v1` to `v4` are kept as they were and all contain the bug.
+
+### v5 (fixed on 24 December 2026, before v5 is trained)
+
+**Changes** (`research/training/ssl_cm.py`, stage `kaggle-train5`; data and everything else as v4):
+
+1. backbone: the first 30 of the 48 layers of XLS-R 1B (about 590M weights; v1 to v4: 315M). All 48
+   do not fit a free 16 GB GPU while training. That 30 is a good place to cut is not tested;
+2. short clips are heard at their own length (padded and masked) in training and scoring, instead
+   of repeated to 4 s, and pieces go down to 0.5 s (v4: 0.8 s);
+3. two GPUs, 8 clips each, so the batch stays 16; up to 20,000 steps, fewer if time runs out.
+
+**v5 or v1.** v1 is first scored again without the bug, as run `v1_fixed`. Then the January
+threshold rule and the four conditions used for v4, unchanged, with `v1_fixed` as the old model. v5
+is submitted only if all four hold; otherwise v1 without the bug.
+
+    python scripts/ssl_cm_decide.py threshold --rule jan --run v5
+    python scripts/ssl_cm_decide.py compare --rule jan --short --old v1_fixed --new v5
+
+The three official rows above are used only as a diagnosis: no Podonos clip or per-clip score is
+used for training, for the threshold or for the choice.

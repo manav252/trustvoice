@@ -26,6 +26,9 @@ Self-contained (no repo imports) so it runs as a Kaggle script kernel as is. Sta
   (reach-vb/jenny_tts_dataset; free with attribution). None is a Podonos source or one of our tests.
 ``train`` (v4) also cuts half of the clips, real and fake alike, to 0.8-4 s and repeats them to
   4 s, exactly as short clips are scored, and gives some clips digitally silent pauses.
+v5 (stage ``kaggle-train5``, two GPUs): the first 30 of the 48 layers of XLS-R 1B (Apache-2.0; about
+  twice v1's size; all 48 do not fit a 16 GB GPU with their optimiser), and short clips are padded
+  and masked, so the model hears them at their own length instead of repeated.
 ``train`` fine-tunes on ``mix.tsv`` with random 4 s crops and channel augmentation (lossy
   formats and phone codecs via ffmpeg, band limits, noise, gain); a seeded 3 % of clips
   plus 5 % of the MLAAD models is the validation set; best.pt has the lowest validation EER.
@@ -72,6 +75,7 @@ SR = 16000
 CROP = 4 * SR
 KEEP = 6 * SR
 BACKBONE = "facebook/wav2vec2-xls-r-300m"
+BACKBONE5, LAYERS5 = "facebook/wav2vec2-xls-r-1b", 30  # v5
 HELD_OUT_LANGS = {"hi", "bn", "ta", "mr", "gu", "kn", "ml", "pa", "or", "ur", "ne"}
 # FLEURS training languages: English, the Indian test languages (their *real* speech is safe to
 # train on: only their MLAAD fakes are held out) and widely spoken others that MLAAD also has.
@@ -145,7 +149,9 @@ class RangeFile(io.RawIOBase):
     def __init__(self, url: str, token: str | None = None):
         self.url, self.token, self.pos = url, token, 0
         h = {"Authorization": f"Bearer {token}"} if token else {}
-        r = urllib.request.urlopen(urllib.request.Request(url, headers=h, method="HEAD"), timeout=120)
+        r = urllib.request.urlopen(
+            urllib.request.Request(url, headers=h, method="HEAD"), timeout=120
+        )
         self.size = int(r.headers["Content-Length"])
 
     def readable(self):
@@ -170,7 +176,9 @@ class RangeFile(io.RawIOBase):
             h["Authorization"] = f"Bearer {self.token}"
         for wait in [5, 30, 120, None]:
             try:
-                d = urllib.request.urlopen(urllib.request.Request(self.url, headers=h), timeout=300).read()
+                d = urllib.request.urlopen(
+                    urllib.request.Request(self.url, headers=h), timeout=300
+                ).read()
                 break
             except Exception as e:  # noqa: BLE001
                 if wait is None:
@@ -300,7 +308,11 @@ def prep_parquet(work: Path, per_source: int, token: str | None) -> list:
         name, repo, f, want, seed = job
         got, out = 0, []
         try:
-            pf = pq.ParquetFile(io.BufferedReader(RangeFile(f"{HF}/datasets/{repo}/resolve/main/{f}", token), 1 << 22))
+            pf = pq.ParquetFile(
+                io.BufferedReader(
+                    RangeFile(f"{HF}/datasets/{repo}/resolve/main/{f}", token), 1 << 22
+                )
+            )
             rg = list(range(pf.metadata.num_row_groups))
             r = random.Random(seed)
             r.shuffle(rg)
@@ -355,12 +367,22 @@ def prep_asv5(work: Path, parts: list[str], max_each: int) -> list:
                     y = 0 if lab == "bonafide" else 1
                     if cnt[0] >= max_each * (pi + 1) and cnt[1] >= max_each * (pi + 1):
                         break
-                    if lab is None or cnt[y] >= max_each * (pi + 1) or (y == 1 and random.random() > 0.15):
+                    if (
+                        lab is None
+                        or cnt[y] >= max_each * (pi + 1)
+                        or (y == 1 and random.random() > 0.15)
+                    ):
                         continue
                     x = to16k(tf.extractfile(m).read())
                     if x is not None:
                         save(
-                            work, rows, "asv5", Path(m.name).stem, x, y, f"{'bona' if y == 0 else att}"
+                            work,
+                            rows,
+                            "asv5",
+                            Path(m.name).stem,
+                            x,
+                            y,
+                            f"{'bona' if y == 0 else att}",
                         )
                         cnt[y] += 1
         except (tarfile.ReadError, RuntimeError) as e:  # keep the clips read so far
@@ -453,7 +475,9 @@ def prep_mls(work: Path, per_lang: int, tars_per_lang: int) -> list:
             got = []
             url = f"{HF}/datasets/facebook/multilingual_librispeech/resolve/main/{f}"
             try:  # the start of each tar is enough: stop after `each` clips
-                with tarfile.open(fileobj=io.BufferedReader(Resuming(url), 1 << 20), mode="r|gz") as tf:
+                with tarfile.open(
+                    fileobj=io.BufferedReader(Resuming(url), 1 << 20), mode="r|gz"
+                ) as tf:
                     for m in tf:
                         if len(got) >= each:
                             break
@@ -496,7 +520,11 @@ def prep_globe(work: Path, n_clips: int, shards: int) -> list:
     def one(f):
         got, r = [], random.Random(f)
         try:
-            pf = pq.ParquetFile(io.BufferedReader(RangeFile(f"{HF}/datasets/MushanW/GLOBE_V2/resolve/main/{f}"), 1 << 22))
+            pf = pq.ParquetFile(
+                io.BufferedReader(
+                    RangeFile(f"{HF}/datasets/MushanW/GLOBE_V2/resolve/main/{f}"), 1 << 22
+                )
+            )
             rg = list(range(pf.metadata.num_row_groups))
             r.shuffle(rg)
             for g in rg[:4]:
@@ -541,8 +569,14 @@ def prep_piper(work: Path, per_voice: int, deadline: float) -> list:
                 dst = vdir / Path(f).name
                 if not dst.exists():
                     dst.write_bytes(http(base + urllib.parse.quote(f)).read())
-            card = http(base + urllib.parse.quote(str(Path(onnx).parent / "MODEL_CARD"))).read().decode("utf-8", "replace")
-            info[k] = [ln.strip("* ").strip() for ln in card.splitlines() if "icense" in ln or "URL" in ln]
+            card = (
+                http(base + urllib.parse.quote(str(Path(onnx).parent / "MODEL_CARD")))
+                .read()
+                .decode("utf-8", "replace")
+            )
+            info[k] = [
+                ln.strip("* ").strip() for ln in card.splitlines() if "icense" in ln or "URL" in ln
+            ]
             voice = PiperVoice.load(str(vdir / Path(onnx).name))
             code = TEXT_LANG[fam]
             texts.setdefault(code, fleurs_texts(code))
@@ -602,7 +636,12 @@ def prep_kokoro(work: Path, per_voice: int, deadline: float) -> list:
                 if got >= per_voice or time.time() > deadline:
                     break
                 try:
-                    aud = [a for _, _, a in pipe(rnd.choice(texts), voice=vname, speed=rnd.uniform(0.85, 1.15))]
+                    aud = [
+                        a
+                        for _, _, a in pipe(
+                            rnd.choice(texts), voice=vname, speed=rnd.uniform(0.85, 1.15)
+                        )
+                    ]
                     x = _norm(np.concatenate([a.numpy() for a in aud if a is not None]), 24000)
                 except Exception as e:  # noqa: BLE001
                     print(f"  {vname}: {e}", flush=True)
@@ -693,7 +732,9 @@ def prep_studio(work: Path, name: str, repo: str, prefix: str, n_clips: int, sha
     def one(f):
         got, r = [], random.Random(f)
         try:
-            pf = pq.ParquetFile(io.BufferedReader(RangeFile(f"{HF}/datasets/{repo}/resolve/main/{f}"), 1 << 22))
+            pf = pq.ParquetFile(
+                io.BufferedReader(RangeFile(f"{HF}/datasets/{repo}/resolve/main/{f}"), 1 << 22)
+            )
             cols = ["audio"] + [c for c in ("speaker_id",) if c in pf.schema_arrow.names]
             rg = list(range(pf.metadata.num_row_groups))
             r.shuffle(rg)
@@ -773,7 +814,11 @@ CHANNELS = [  # (name, sample rate, ffmpeg encode args, container); kept if the 
 # Phone codecs that distribution ffmpeg cannot encode, called through their Ubuntu libraries
 # (libopencore-amrnb0, libvo-amrwbenc0: Apache 2.0; libbcg729-0: GPL 3): the codecs of real mobile
 # and VoIP calls. EVS has no packaged encoder and is not simulated.
-NATIVE = {"amrnb": "libopencore-amrnb.so.0", "amrwb": "libvo-amrwbenc.so.0", "g729": "libbcg729.so.0"}
+NATIVE = {
+    "amrnb": "libopencore-amrnb.so.0",
+    "amrwb": "libvo-amrwbenc.so.0",
+    "g729": "libbcg729.so.0",
+}
 _LIBS: dict = {}
 
 
@@ -829,7 +874,9 @@ def phone_codec(x: np.ndarray, name: str, rng: random.Random) -> np.ndarray:
             out.append(bytes(buf[:k]))
         lib.Encoder_Interface_exit(e) if nb else lib.E_IF_exit(e)
         demux, coded = ["-f", "amr"], b"".join(out)
-    y = np.frombuffer(_ff(demux + ["-i", "pipe:0"] + raw + ["-ar", str(SR), "pipe:1"], coded), "<f4")
+    y = np.frombuffer(
+        _ff(demux + ["-i", "pipe:0"] + raw + ["-ar", str(SR), "pipe:1"], coded), "<f4"
+    )
     return y[: len(x)] if len(y) >= len(x) else np.pad(y, (0, len(x) - len(y)))
 
 
@@ -899,12 +946,12 @@ def crop(x: np.ndarray, rng: random.Random | None) -> np.ndarray:
     return x[o : o + CROP]
 
 
-SHORT_MIN = int(0.8 * SR)
+SHORT_MIN, SHORT_MIN5 = int(0.8 * SR), int(0.5 * SR)  # v4, v5
 
 
-def short_cut(x: np.ndarray, rng: random.Random) -> np.ndarray:
-    """A random 0.8-4 s piece of a clip; not repeated yet, so codecs see it as a short file."""
-    n = min(len(x), rng.randrange(SHORT_MIN, CROP))
+def short_cut(x: np.ndarray, rng: random.Random, least: int = SHORT_MIN) -> np.ndarray:
+    """A random piece, ``least`` samples to 4 s; not repeated yet: codecs see a short file."""
+    n = min(len(x), rng.randrange(least, CROP))
     level = float(np.sqrt(np.mean(x**2)))
     for _ in range(5):  # avoid landing on a pause
         o = rng.randrange(len(x) - n + 1)
@@ -925,7 +972,8 @@ def gate(x: np.ndarray, rng: random.Random) -> np.ndarray:
 
 
 # --- model ----------------------------------------------------------------------------------
-def build_model(pretrained: bool = True):
+def build_model(pretrained: bool = True, backbone: str = BACKBONE, layers: int = 0):
+    """``layers``: keep only the first ones (0 = all)."""
     import torch
     from torch import nn
     from transformers import Wav2Vec2Config, Wav2Vec2Model
@@ -934,8 +982,9 @@ def build_model(pretrained: bool = True):
         def __init__(self):
             super().__init__()
             # layerdrop off: every layer must report its hidden state for the layer mix
-            cfg = Wav2Vec2Config.from_pretrained(BACKBONE, layerdrop=0.0)
-            self.ssl = (Wav2Vec2Model.from_pretrained(BACKBONE, config=cfg) if pretrained
+            cfg = Wav2Vec2Config.from_pretrained(backbone, layerdrop=0.0)
+            cfg.num_hidden_layers = layers or cfg.num_hidden_layers
+            self.ssl = (Wav2Vec2Model.from_pretrained(backbone, config=cfg) if pretrained
                         else Wav2Vec2Model(cfg))  # fmt: skip
             c = self.ssl.config
             self.layer_w = nn.Parameter(torch.zeros(c.num_hidden_layers + 1))
@@ -943,19 +992,49 @@ def build_model(pretrained: bool = True):
             self.att = nn.Sequential(nn.Linear(256, 128), nn.Tanh(), nn.Linear(128, 1))
             self.head = nn.Linear(512, 1)
 
-        def forward(self, wav):
-            wav = (wav - wav.mean(1, keepdim=True)) / (wav.std(1, keepdim=True) + 1e-7)
-            hs = self.ssl(wav, output_hidden_states=True).hidden_states
+        def forward(self, wav, n=None):
+            """``n``: the true length of each clip in samples; what follows is padding."""
+            mask = None
+            if n is None:
+                wav = (wav - wav.mean(1, keepdim=True)) / (wav.std(1, keepdim=True) + 1e-7)
+            else:
+                mask = torch.arange(wav.shape[1], device=wav.device)[None] < n[:, None]
+                k = n[:, None].float()
+                mean = (wav * mask).sum(1, keepdim=True) / k
+                var = (((wav - mean) * mask) ** 2).sum(1, keepdim=True) / (k - 1)
+                wav = (wav - mean) * mask / (var.sqrt() + 1e-7)
+            hs = self.ssl(wav, attention_mask=None if mask is None else mask.long(),
+                          output_hidden_states=True).hidden_states  # fmt: skip
             w = torch.softmax(self.layer_w, 0)
             z = self.proj(torch.stack(hs).mul(w[:, None, None, None]).sum(0).float())
-            a = torch.softmax(self.att(z).squeeze(-1), 1)[..., None]
+            e = self.att(z).squeeze(-1).float()
+            if n is not None:
+                frames = self.ssl._get_feat_extract_output_lengths(n)
+                t = torch.arange(e.shape[1], device=e.device)[None]
+                e = e.masked_fill(t >= frames[:, None], -1e9)
+            a = torch.softmax(e, 1)[..., None]
             mu = (a * z).sum(1)
             sd = torch.sqrt(((a * z * z).sum(1) - mu**2).clamp(min=1e-6))
             return self.head(torch.cat([mu, sd], 1)).squeeze(-1)
 
     m = Detector()
+    # transformers 5 reports the last hidden state before the encoder's final layer norm,
+    # transformers 4 after it. Every run trained on 5 (the norm's weights never moved), so take
+    # it out: then both versions give the model the input it was trained on.
+    m.ssl.encoder.layer_norm = nn.Identity()
     m.ssl.freeze_feature_encoder()
     return m
+
+
+def load_ckpt(path: Path):
+    """(model, native): ``native`` checkpoints (v5) hear short clips at their own length."""
+    import torch
+
+    c = torch.load(path, map_location="cpu", weights_only=True)
+    m = build_model(False, c["backbone"], c.get("layers", 0))
+    unused = ("ssl.encoder.layer_norm.weight", "ssl.encoder.layer_norm.bias")  # see build_model
+    m.load_state_dict({k: v.float() for k, v in c["model"].items() if k not in unused})
+    return m, c.get("native", False)
 
 
 def eer(scores: np.ndarray, y: np.ndarray) -> float:
@@ -971,6 +1050,20 @@ def eer(scores: np.ndarray, y: np.ndarray) -> float:
 def train(work: Path, out: Path, a) -> None:
     import torch
     from torch.utils.data import DataLoader, Dataset
+
+    # one process per GPU when started by torchrun (v5); a.batch is the total over all of them
+    rank, world = int(os.environ.get("RANK", 0)), int(os.environ.get("WORLD_SIZE", 1))
+    main = rank == 0
+    if world > 1:
+        import torch.distributed as dist
+
+        dist.init_process_group("nccl" if torch.cuda.is_available() else "gloo")
+        torch.manual_seed(1000 + rank)
+        if torch.cuda.is_available():
+            torch.cuda.set_device(rank)
+    batch = a.batch // world
+    native = bool(a.native_short)
+    least = SHORT_MIN5 if native else SHORT_MIN
 
     out.mkdir(parents=True, exist_ok=True)
     # mix.tsv (v1, v2), then mix3.tsv if present (v3 additions); the v2 split stays the same
@@ -996,7 +1089,7 @@ def train(work: Path, out: Path, a) -> None:
     for r in tr:
         k = f"{r[2]}/{'fake' if r[1] == '1' else 'real'}"
         counts[k] = counts.get(k, 0) + 1
-    print(f"train {counts}; validation {len(val)}", flush=True)
+    print(f"train {counts}; validation {len(val)}; GPU {rank + 1} of {world}", flush=True)
     print(f"phone codecs: {native_codecs() if PHONE_CODECS else 'off'}", flush=True)
 
     class DS(Dataset):
@@ -1014,12 +1107,20 @@ def train(work: Path, out: Path, a) -> None:
                 if rng.random() < a.gate:
                     x = gate(x, rng)
                 short = rng.random() < a.short
-                x = augment(short_cut(x, rng) if short else crop(x, rng), enc, rng)
+                cut = short or (native and len(x) <= CROP)
+                x = augment(
+                    short_cut(x, rng, least) if short else x if cut else crop(x, rng), enc, rng
+                )
             elif (fixed := random.Random(i)).random() < a.short:  # validation: same pieces always
-                x = short_cut(x, fixed)
-            if len(x) != CROP:
-                x = crop(x, None)  # repeat to 4 s, as in scoring
-            return torch.from_numpy(np.ascontiguousarray(x)), float(r[1])
+                x = short_cut(x, fixed, least)
+            if native and least <= len(x) < CROP:
+                n = len(x)
+                x = np.pad(x, (0, CROP - n))
+            else:
+                n = CROP
+                if len(x) != CROP:
+                    x = crop(x, None)  # repeat to 4 s, as in scoring
+            return torch.from_numpy(np.ascontiguousarray(x)), float(r[1]), n
 
     # balance real and fake per batch through sample weights
     y = np.array([int(r[1]) for r in tr])
@@ -1034,25 +1135,36 @@ def train(work: Path, out: Path, a) -> None:
     else:
         w = np.where(y == 1, 0.5 / max(y.sum(), 1), 0.5 / max((1 - y).sum(), 1))
     sampler = torch.utils.data.WeightedRandomSampler(
-        torch.tensor(w), num_samples=len(tr), replacement=True
+        torch.tensor(w), num_samples=len(tr) // world, replacement=True
     )
-    nw = os.cpu_count() or 2
+    nw = max(1, (os.cpu_count() or 2) // world)
     dl = DataLoader(
         DS(tr, True),
-        a.batch,
+        batch,
         sampler=sampler,
         num_workers=nw,
         drop_last=True,
         persistent_workers=True,
     )
-    vdl = DataLoader(DS(val, False), a.batch * 2, num_workers=nw)
+    vds = torch.utils.data.Subset(DS(val, False), range(rank, len(val), world))
+    vdl = DataLoader(vds, batch * 2, num_workers=nw)
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"training on {dev}", flush=True)
-    model = build_model(pretrained=not a.random_init).to(dev)
-    model.ssl.gradient_checkpointing_enable()
+    model = build_model(not a.random_init, a.backbone, a.layers)
+    if native:  # the default of at least 2 masks would hide most of a 0.5 s clip
+        model.ssl.config.mask_time_min_masks = 0
+    model.ssl.masked_spec_embed.requires_grad_(world == 1)  # unused in steps without SpecAugment
+    model = model.to(dev)
+    model.ssl.gradient_checkpointing_enable({"use_reentrant": False})
+    net = model
+    if world > 1:
+        net = torch.nn.parallel.DistributedDataParallel(
+            model, device_ids=[rank] if dev == "cuda" else None, gradient_as_bucket_view=True
+        )
     head = [p for n, p in model.named_parameters() if not n.startswith("ssl.")]
-    opt = torch.optim.AdamW([{"params": model.ssl.parameters(), "lr": a.lr},
+    body = [p for p in model.ssl.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW([{"params": body, "lr": a.lr},
                              {"params": head, "lr": a.lr * 20}], weight_decay=1e-4)  # fmt: skip
     total = a.max_steps
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -1065,29 +1177,44 @@ def train(work: Path, out: Path, a) -> None:
     scaler = torch.amp.GradScaler(enabled=dev == "cuda")
     lossf = torch.nn.BCEWithLogitsLoss()
     t0, step, best = time.time(), 0, 1e9
-    log = (out / "metrics.jsonl").open("a")
+    log = (out / "metrics.jsonl").open("a") if main else open(os.devnull, "w")  # noqa: SIM115
     args = {k: str(v) for k, v in vars(a).items() if k != "hf_token"}  # never log the token
-    info = {"backbone": BACKBONE, "n_train": len(tr), "n_val": len(val), "val_groups": sorted(vg),
+    info = {"backbone": a.backbone, "layers": a.layers, "gpus": world,
+            "n_train": len(tr), "n_val": len(val), "val_groups": sorted(vg),
             "args": args, "crop_s": CROP / SR}  # fmt: skip
-    (out / "run_info.json").write_text(json.dumps(info, indent=1))
+    if main:
+        (out / "run_info.json").write_text(json.dumps(info, indent=1))
+
+    def agree(v: float) -> float:
+        """The first process's value, so that all stop at the same step."""
+        if world == 1:
+            return v
+        t = torch.tensor([v], dtype=torch.float64, device=dev)
+        dist.broadcast(t, 0)
+        return float(t.item())
 
     def validate():
         model.eval()
         s, t = [], []
         with torch.no_grad(), torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
-            for xb, yb in vdl:
-                s.append(model(xb.to(dev)).float().cpu().numpy())
+            for xb, yb, nb in vdl:
+                s.append(model(xb.to(dev), nb.to(dev) if native else None).float().cpu().numpy())
                 t.append(yb.numpy())
         model.train()
         s, t = np.concatenate(s), np.concatenate(t)
+        if world > 1:
+            parts = [None] * world
+            dist.all_gather_object(parts, (s, t))
+            s, t = (np.concatenate(v) for v in zip(*parts, strict=True))
         return eer(s, t), float(((s > 0) == (t == 1)).mean() * 100)
 
     model.train()
-    done = False
+    done, warm = False, 0.0
     while not done:
-        for xb, yb in dl:
+        for xb, yb, nb in dl:
             with torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
-                loss = lossf(model(xb.to(dev)).float(), yb.float().to(dev))
+                z = net(xb.to(dev), nb.to(dev) if native else None)
+                loss = lossf(z.float(), yb.float().to(dev))
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -1096,31 +1223,77 @@ def train(work: Path, out: Path, a) -> None:
             scaler.update()
             sched.step()
             step += 1
-            hours = (time.time() - t0) / 3600
-            if step % 50 == 0:
-                print(f"step {step} loss {loss.item():.4f} {hours:.2f} h", flush=True)
+            hours = elapsed = (time.time() - t0) / 3600
+            if world > 1 and step % 20 == 0:
+                hours = agree(hours)
+            elif world > 1:
+                hours = 0.0  # only a shared clock may end the run
+            if step == a.time_after:
+                warm = time.time()
+            if a.time_after and step == 4 * a.time_after:
+                # Fewer steps if this machine is too slow, with the learning rate still going to
+                # its end; 12 % is kept for validation.
+                per = (time.time() - warm) / (3 * a.time_after)
+                total = min(total, int(agree(step + 0.88 * (a.hours - hours) * 3600 / per)))
+                peak = torch.cuda.max_memory_allocated() / 1e9 if dev == "cuda" else 0
+                if main:
+                    print(f"{per:.2f} s per step, {peak:.1f} GB; {total} steps", flush=True)
+            if step % 50 == 0 and main:
+                print(f"step {step} loss {loss.item():.4f} {elapsed:.2f} h", flush=True)
             if step % a.val_every == 0 or hours > a.hours or step >= total:
                 e, acc = validate()
                 rec = {
                     "step": step,
-                    "hours": round(hours, 3),
+                    "hours": round(elapsed, 3),
                     "val_eer": round(e, 3),
                     "val_acc": round(acc, 2),
                 }
-                print(rec, flush=True)
+                if main:
+                    print(rec, flush=True)
                 log.write(json.dumps(rec) + "\n")
                 log.flush()
                 if e < best:
                     best = e
-                    sd = {k: v.half() for k, v in model.state_dict().items()}
-                    torch.save(
-                        {"model": sd, "backbone": BACKBONE, "step": step, "val_eer": e},
-                        out / "best.pt",
-                    )
+                    if main:
+                        sd = {k: v.half().cpu() for k, v in model.state_dict().items()}
+                        torch.save(
+                            {"model": sd, "backbone": a.backbone, "layers": a.layers,
+                             "native": native, "step": step, "val_eer": e},
+                            out / "best.pt",
+                        )  # fmt: skip
                 if hours > a.hours or step >= total:
                     done = True
                     break
     log.write(json.dumps({"done": step, "best_val_eer": best}) + "\n")
+    log.close()
+    if world > 1:
+        dist.destroy_process_group()
+
+
+def probe(a) -> None:
+    """Real training steps on made-up sound: fails now, before the data is prepared, if the model
+    does not fit in memory with the share of the batch one GPU gets."""
+    import torch
+
+    m = build_model(not a.random_init, a.backbone, a.layers).cuda().train()
+    m.ssl.gradient_checkpointing_enable({"use_reentrant": False})
+    opt = torch.optim.AdamW([p for p in m.parameters() if p.requires_grad], lr=1e-9)
+    scaler = torch.amp.GradScaler(init_scale=256.0)
+    k = a.batch // max(1, torch.cuda.device_count())
+    for i in range(12):
+        if i == 4:
+            t = time.time()
+        with torch.autocast("cuda", dtype=torch.float16):
+            z = m(torch.randn(k, CROP).cuda(), torch.full((k,), CROP).cuda()).float()
+            loss = torch.nn.functional.binary_cross_entropy_with_logits(z, torch.ones_like(z))
+        opt.zero_grad(set_to_none=True)
+        scaler.scale(loss).backward()
+        scaler.step(opt)
+        scaler.update()
+        loss.item()
+    n = sum(p.numel() for p in m.parameters()) / 1e6
+    print(f"probe: {n:.0f}M parameters, {k} clips per GPU, {(time.time() - t) / 8:.2f} s per step, "
+          f"peak {torch.cuda.max_memory_allocated() / 1e9:.1f} GB", flush=True)  # fmt: skip
 
 
 # Stage a Kaggle script kernel runs (it gets no arguments): "kaggle" does everything on one GPU
@@ -1149,22 +1322,46 @@ def need_gpu() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("stage", nargs="?", default=KAGGLE_STAGE,
-                    choices=("prep", "train", "kaggle", "kaggle-prep", "kaggle-train",
-                             "prep3", "kaggle-prep3", "prep4"))
+    ap.add_argument(
+        "stage",
+        nargs="?",
+        default=KAGGLE_STAGE,
+        choices=(
+            "prep",
+            "train",
+            "kaggle",
+            "kaggle-prep",
+            "kaggle-train",
+            "prep3",
+            "kaggle-prep3",
+            "prep4",
+            "probe",
+            "kaggle-train5",
+        ),
+    )
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
     ap.add_argument("--out", type=Path, default=Path("/kaggle/working/ssl_cm"))
     ap.add_argument("--fleurs-per-lang", type=int, default=400)
-    ap.add_argument("--extra-real-per-source", type=int, default=2500,
-                    help="v2 parquet real speech per source (0 = v1 recipe)")
+    ap.add_argument(
+        "--extra-real-per-source",
+        type=int,
+        default=2500,
+        help="v2 parquet real speech per source (0 = v1 recipe)",
+    )
     ap.add_argument("--mlaad-per-model", type=int, default=60)
     ap.add_argument("--asv5-parts", default="flac_T_aa.tar,flac_T_ad.tar")
     ap.add_argument("--asv5-max", type=int, default=4000, help="per class, per part")
     ap.add_argument("--reverb", type=float, default=0.25, help="reverb probability (v1: 0)")
-    ap.add_argument("--phone-codecs", type=int, choices=(0, 1), default=1,
-                    help="AMR-NB, AMR-WB and G.729 augmentation (v1, v2: 0)")
-    ap.add_argument("--balance", choices=("class", "sqrt"), default="sqrt",
-                    help="sampling weights (v1: class)")
+    ap.add_argument(
+        "--phone-codecs",
+        type=int,
+        choices=(0, 1),
+        default=1,
+        help="AMR-NB, AMR-WB and G.729 augmentation (v1, v2: 0)",
+    )
+    ap.add_argument(
+        "--balance", choices=("class", "sqrt"), default="sqrt", help="sampling weights (v1: class)"
+    )
     ap.add_argument("--hf-token", default=None)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=5e-6)
@@ -1181,16 +1378,45 @@ def main() -> None:
     ap.add_argument("--kokoro-per-voice", type=int, default=80)
     ap.add_argument("--prep-hours", type=float, default=10.5, help="prep3 time budget")
     # v4
-    ap.add_argument("--short", type=float, default=0.5,
-                    help="share of clips cut to 0.8-4 s and repeated (v1 to v3: 0)")
-    ap.add_argument("--gate", type=float, default=0.1,
-                    help="share of clips given digitally silent pauses (v1 to v3: 0)")
-    ap.add_argument("--clean-en", type=int, choices=(0, 1), default=1,
-                    help="kaggle-train: add clean studio English with prep4 (v1 to v3: 0)")
+    ap.add_argument(
+        "--short",
+        type=float,
+        default=0.5,
+        help="share of clips cut to 0.8-4 s and repeated (v1 to v3: 0)",
+    )
+    ap.add_argument(
+        "--gate",
+        type=float,
+        default=0.1,
+        help="share of clips given digitally silent pauses (v1 to v3: 0)",
+    )
+    ap.add_argument(
+        "--clean-en",
+        type=int,
+        choices=(0, 1),
+        default=1,
+        help="kaggle-train: add clean studio English with prep4 (v1 to v3: 0)",
+    )
     ap.add_argument("--ears-per-speaker", type=int, default=24)
     ap.add_argument("--ears-speakers", type=int, default=107)
     ap.add_argument("--expresso-clips", type=int, default=1200)
     ap.add_argument("--jenny-clips", type=int, default=600)
+    # v5
+    ap.add_argument("--backbone", default=BACKBONE)
+    ap.add_argument("--layers", type=int, default=0, help="keep the first layers only (0 = all)")
+    ap.add_argument(
+        "--native-short",
+        type=int,
+        choices=(0, 1),
+        default=0,
+        help="hear short clips at their own length (v1 to v4: 0, repeated to 4 s)",
+    )
+    ap.add_argument(
+        "--time-after",
+        type=int,
+        default=0,
+        help="measure the speed after this many steps and fit the steps to --hours",
+    )
     # In a notebook cell (Jupyter, Kaggle, Colab) sys.argv holds the kernel launcher's own
     # arguments ("-f kernel.json", "--HistoryManager...="), none of them ours: ignore them all.
     in_notebook = "kernel_launcher" in Path(sys.argv[0]).name or "ipykernel" in sys.modules
@@ -1228,9 +1454,19 @@ def main() -> None:
         prep3(a.work, a)
     elif a.stage == "prep4":
         prep4(a.work, a)
-    elif a.stage == "kaggle-train":
+    elif a.stage == "probe":
+        probe(a)
+    elif a.stage in ("kaggle-train", "kaggle-train5"):
         need_gpu()
         t0 = time.time()
+        v5 = a.stage == "kaggle-train5"
+        if v5:
+            import torch
+
+            gpus = torch.cuda.device_count()
+            v5_args = ["--backbone", BACKBONE5, "--layers", str(LAYERS5), "--native-short", "1",
+                       "--time-after", "100"]  # fmt: skip
+            subprocess.run([sys.executable, __file__, "probe", *v5_args], check=True)
         if a.phone_codecs:
             debs = ["libopencore-amrnb0", "libvo-amrwbenc0", "libbcg729-0"]
             subprocess.run(["apt-get", "update", "-qq"], check=False)
@@ -1250,6 +1486,14 @@ def main() -> None:
         if a.clean_en and not (a.work / "mix4.tsv").exists():
             prep4(a.work, a)
         a.hours = 11.0 - (time.time() - t0) / 3600  # --max-steps normally ends it first (~7 h)
+        if v5:
+            a.hours -= 0.3  # loading the model and the last validation
+            print(f"training on {gpus} GPUs for up to {a.hours:.2f} h", flush=True)
+            subprocess.run([sys.executable, "-m", "torch.distributed.run", "--standalone",
+                            f"--nproc_per_node={gpus}", __file__, "train", *v5_args,
+                            "--work", str(a.work), "--out", str(a.out),
+                            "--hours", f"{a.hours:.3f}"], check=True)  # fmt: skip
+            return
         print(f"training for up to {a.hours:.2f} h", flush=True)
         train(a.work, a.out, a)
     elif a.stage == "kaggle":

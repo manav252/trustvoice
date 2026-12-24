@@ -16,8 +16,9 @@ Sets (``--set``):
   ``dataset``, ``dataset_8k_nb`` or ``dataset_16k_wb``; each clip is downloaded, scored and
   deleted. latency_ms is model time on this machine.
 
-A clip of 4 s or less is scored once (tiled to 4 s); longer clips in 4 s windows every 2 s,
-logits averaged. Logit > 0 = fake. Output: ``experiments/ssl_cm/<run>/<set>/``.
+A clip of 4 s or less is scored once (tiled to 4 s; v5: at its own length if 0.5 s or
+more); longer clips in 4 s windows every 2 s, logits averaged. Logit > 0 = fake.
+Output: ``experiments/ssl_cm/<run>/<set>/``.
 
     TRUSTVOICE_DATA_ROOT=/data python scripts/eval_ssl_cm.py --ckpt best.pt --run v1 --set itw
 """
@@ -74,9 +75,11 @@ def decode(path_or_bytes) -> np.ndarray:
     return x
 
 
-def windows(x: np.ndarray) -> np.ndarray:
+def windows(x: np.ndarray, native: bool = False) -> np.ndarray:
     if len(x) == 0:
         x = np.zeros(S.CROP, np.float32)
+    if native and S.SHORT_MIN5 <= len(x) < S.CROP:  # v5: at its own length
+        return x[None]
     if len(x) <= S.CROP:
         return S.crop(x, None)[None]
     starts = sorted(
@@ -92,13 +95,11 @@ class Scorer:
         torch.set_num_threads(threads)
         self.torch = torch
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
-        self.model = S.build_model(pretrained=False)
-        sd = torch.load(ckpt, map_location="cpu", weights_only=True)
-        self.model.load_state_dict({k: v.float() for k, v in sd["model"].items()})
+        self.model, self.native = S.load_ckpt(ckpt)
         self.model.to(self.dev).eval()
 
     def __call__(self, x: np.ndarray) -> tuple[float, float]:
-        w = self.torch.from_numpy(windows(x)).to(self.dev)
+        w = self.torch.from_numpy(windows(x, self.native)).to(self.dev)
         t = time.perf_counter()
         with self.torch.no_grad():
             z = self.model(w).float().mean().item()
