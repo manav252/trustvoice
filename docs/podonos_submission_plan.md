@@ -287,6 +287,12 @@ Comparison: `python scripts/v6_compare.py --runs v6_copies`.
 
 So the long run is v5's training data plus `indian`, and nothing else.
 
+**Long run (fixed on 25 December 2026, before it starts).** Stage `kaggle-train6`: the v5 recipe unchanged
+(XLS-R 1B, 30 layers, short clips at their own length, 20,000 steps, best validation checkpoint) with the
+`indian` data added. It goes to Podonos in January only if all four conditions written for v5 hold against
+`v1_fixed`; otherwise `v1_fixed` stays. Its hard1 scores are compared with v5's, source by source, because
+`indian` made EchoFake and vendors worse in the short runs. That comparison is reported, not a condition.
+
 Note on the real-voice estimate (v1 re-scored with the bug fixed, cutoff 8.0, 680 clips per channel):
 it calls 5.1 % of real clips fake on file, 4.7 % wideband and 5.0 % narrowband. Podonos measured
 15.1, 21.6 and 21.4 %. So this estimate is far too optimistic to forecast the official false-alarm

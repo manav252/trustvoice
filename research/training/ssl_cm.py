@@ -1631,6 +1631,7 @@ def main() -> None:
             "kaggle-prep6",
             "probe",
             "kaggle-train5",
+            "kaggle-train6",
         ),
     )
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
@@ -1793,10 +1794,11 @@ def main() -> None:
         ablate(a)
     elif a.stage == "probe":
         probe(a)
-    elif a.stage in ("kaggle-train", "kaggle-train5"):
+    elif a.stage in ("kaggle-train", "kaggle-train5", "kaggle-train6"):
         need_gpu()
         t0 = time.time()
-        v5 = a.stage == "kaggle-train5"
+        v6 = a.stage == "kaggle-train6"  # the v5 recipe plus the changes the short runs kept
+        v5 = v6 or a.stage == "kaggle-train5"
         if v5:
             import torch
 
@@ -1820,6 +1822,14 @@ def main() -> None:
             a.work.mkdir(parents=True, exist_ok=True)
             with tarfile.open(tars[0]) as tf:
                 tf.extractall(a.work, filter="data")
+        if v6:
+            unpack(a.work, ("mix7",))
+            v5_args += ABLATE["indian"]
+            missing = [
+                m for m in v5_args[-1].split(",") if m != "mix4.tsv" and not (a.work / m).exists()
+            ]
+            if missing:  # now, not after preparing the rest
+                sys.exit(f"not in the attached data: {missing}")
         if a.clean_en and not (a.work / "mix4.tsv").exists():
             prep4(a.work, a)
         a.hours = 11.0 - (time.time() - t0) / 3600  # --max-steps normally ends it first (~7 h)
