@@ -264,6 +264,21 @@ replayed EchoFake clips it is 31.3 % against 31.0 %: a simulated loudspeaker did
 replays. Its In-the-Wild test was not run, because it could no longer change the outcome.
 Comparison: `python scripts/v6_compare.py --runs v6_replay`.
 
+**Result for `indian` (25 December 2026): kept.** The mean over hard1's four sources fell from 21.31 % to
+19.99 %, 1.3 points where the rule asks for 1, and In-the-Wild stayed at 7.11 % (the scores differ clip by
+clip; the error rates happen to be equal). The gain is almost all on Indian voices:
+
+| hard1 source, equal error rate | base | indian |
+|---|---|---|
+| IndicTTS | 34.89 % | 26.12 % |
+| ML-ITW | 17.04 % | 16.62 % |
+| EchoFake | 26.50 % | 28.67 % |
+| vendors | 6.79 % | 8.56 % |
+
+EchoFake and vendors got worse by about 2 points each, and replayed EchoFake clips went from 31.0 % to
+35.7 %. The long run has to be checked for both. The margin is small and comes from one seed.
+Comparison: `python scripts/v6_compare.py --runs v6_indian`.
+
 Note on the real-voice estimate (v1 re-scored with the bug fixed, cutoff 8.0, 680 clips per channel):
 it calls 5.1 % of real clips fake on file, 4.7 % wideband and 5.0 % narrowband. Podonos measured
 15.1, 21.6 and 21.4 %. So this estimate is far too optimistic to forecast the official false-alarm
