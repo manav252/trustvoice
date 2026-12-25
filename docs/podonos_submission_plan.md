@@ -258,6 +258,12 @@ rate by no more than 1 point. The kept changes go together into one long run. Ch
 on hard1 makes the winner's hard1 score slightly optimistic, so Svarah (real Indian English, never
 used to choose) and the next official Podonos result are the independent checks.
 
+**Result for `replay` (25 December 2026): dropped.** The mean equal error rate over hard1's four sources is
+21.94 % against 21.31 % for `base`, so it rose by 0.6 points where the rule asks for a fall of 1. On the
+replayed EchoFake clips it is 31.3 % against 31.0 %: a simulated loudspeaker did not teach the model real
+replays. Its In-the-Wild test was not run, because it could no longer change the outcome.
+Comparison: `python scripts/v6_compare.py --runs v6_replay`.
+
 Note on the real-voice estimate (v1 re-scored with the bug fixed, cutoff 8.0, 680 clips per channel):
 it calls 5.1 % of real clips fake on file, 4.7 % wideband and 5.0 % narrowband. Podonos measured
 15.1, 21.6 and 21.4 %. So this estimate is far too optimistic to forecast the official false-alarm
