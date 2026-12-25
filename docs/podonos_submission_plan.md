@@ -279,6 +279,14 @@ EchoFake and vendors got worse by about 2 points each, and replayed EchoFake cli
 35.7 %. The long run has to be checked for both. The margin is small and comes from one seed.
 Comparison: `python scripts/v6_compare.py --runs v6_indian`.
 
+**Result for `copies` (25 December 2026): dropped.** The mean over hard1's four sources is 20.95 % against
+21.31 % for `base`, a fall of 0.4 points where the rule asks for 1. IndicTTS improved most of all runs
+(34.9 % to 23.8 %), but ML-ITW (17.0 % to 20.7 %) and vendors (6.8 % to 11.6 %) got worse. Its In-the-Wild
+test was not run, because it could no longer change the outcome.
+Comparison: `python scripts/v6_compare.py --runs v6_copies`.
+
+So the long run is v5's training data plus `indian`, and nothing else.
+
 Note on the real-voice estimate (v1 re-scored with the bug fixed, cutoff 8.0, 680 clips per channel):
 it calls 5.1 % of real clips fake on file, 4.7 % wideband and 5.0 % narrowband. Podonos measured
 15.1, 21.6 and 21.4 %. So this estimate is far too optimistic to forecast the official false-alarm
