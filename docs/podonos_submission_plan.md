@@ -175,6 +175,21 @@ is submitted only if all four hold; otherwise v1 without the bug.
     python scripts/ssl_cm_decide.py threshold --rule jan --run v5
     python scripts/ssl_cm_decide.py compare --rule jan --short --old v1_fixed --new v5
 
+**Result (25 December 2026): v5 is not adopted; v1 without the bug stays.** Two of the four conditions fail,
+both narrowly:
+
+| Condition | v1_fixed | v5 | Holds |
+|---|---|---|---|
+| In-the-Wild balanced error, lower | 3.77 % | 5.01 % | no |
+| Indian test balanced error, within 0.5 | 3.55 % | 0.00 % | yes |
+| Real-voice proxy called real, at least as high | 97.94 % | 98.92 % | yes |
+| Short clips balanced error, lower | 24.82 % | 25.09 % | no |
+
+v5 is not worse everywhere. On hard1 its EER is 21.7 % (v1_fixed 24.6 %) and its accuracy 77.4 % (75.0 %),
+and at equal error In-the-Wild is 2.5 % (3.1 %). But it calls 52 % of real IndicTTS clips fake (v1_fixed
+29 %), and both miss over 84 % of replayed fakes. hard1 was never part of this rule, so it does not change
+the decision. Files: `experiments/ssl_cm/decision_v1_fixed_vs_v5_jan.json`.
+
 The three official rows above are used only as a diagnosis: no Podonos clip or per-clip score is
 used for training, for the threshold or for the choice.
 
