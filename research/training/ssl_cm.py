@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import hashlib
 import io
 import json
 import math
@@ -1535,6 +1536,100 @@ def probe(a) -> None:
 # Stage a Kaggle script kernel runs (it gets no arguments): "kaggle" does everything on one GPU
 # machine; "kaggle-prep" (CPU machine, no GPU hours) leaves /kaggle/working/mix.tar, and
 # "kaggle-train" (GPU) reads that tar from an attached kernel output and only trains.
+ECHO = "EchoFake/EchoFake"  # MIT; clones and real speech, both also replayed and re-recorded
+INDICTTS = "SherryT997/IndicTTS-Deepfake-Challenge-Data"  # CC BY 4.0
+# languages of INDICTTS never trained on, so hard1 can still test them: a seeded 8 of its 16,
+# random.Random("v7-heldout").sample(sorted(languages), 8), fixed before any v7 result
+V7_HELD_OUT = {"Assamese", "Bengali", "Dogri", "English", "Malayalam", "Marathi", "Sanskrit",
+               "Tamil"}  # fmt: skip
+
+
+# hashes of the EchoFake speakers heard in hard1: experiments/hard_test/echofake_speakers.txt, pasted
+# in here for a Kaggle run, which has no copy of the repository
+V7_SKIP = ""
+
+
+def prep8(work: Path, a) -> None:
+    """v7: mix8.tsv (EchoFake, train split) and mix8i.tsv (IndicTTS, 8 of 16 languages)."""
+    import pyarrow.parquet as pq
+
+    def table(repo: str, f: str, buf: int = 1 << 22):
+        url = f"{HF}/datasets/{repo}/resolve/main/{f}"
+        if repo == ECHO:  # about 0.4 GB each: quicker whole than in many small reads
+            return pq.ParquetFile(io.BytesIO(http(url).read()))
+        return pq.ParquetFile(io.BufferedReader(RangeFile(url), buf))
+
+    def echo(k: int) -> list:
+        f, rows, got, left_out = f"data/train-{k:05d}-of-00004.parquet", [], {}, 0
+        pf, rnd = table(ECHO, f), random.Random(f"echo-{k}")
+        for g in rnd.sample(range(pf.metadata.num_row_groups), pf.metadata.num_row_groups):
+            t = pf.read_row_group(g).to_pylist()
+            for r in rnd.sample(t, len(t)):
+                kind, syn = r["label"], r["synthesis_details"] or {}
+                if got.get(kind, 0) >= a.echo_per_kind:  # a shard holds one kind, nearly
+                    continue
+                if in_test(r["source_speaker_id"], syn.get("reference_speaker_id")):
+                    left_out += 1
+                    continue
+                x = to16k(r["path"]["bytes"])
+                if x is None or float(np.sqrt(np.mean((x / 32768.0) ** 2))) < 1e-3:
+                    continue
+                got[kind] = got.get(kind, 0) + 1
+                src = "echoreplay" if kind.startswith("replay") else "echofake"
+                save(work, rows, src, r["utt_id"], x, int("fake" in kind),
+                     f"echo/{kind}/{syn.get('model') or 'real'}")  # fmt: skip
+        print(f"echofake {k}: {got}, {left_out} left out (speaker is in the test)", flush=True)
+        return rows
+
+    def indic(k: int) -> list:
+        f, rows, got = f"data/train-{k:05d}-of-00035.parquet", [], {}
+        pf, small = table(INDICTTS, f), table(INDICTTS, f, 1 << 16)  # small: language column only
+        rnd = random.Random(f"indictts-{k}")
+        used = 0
+        for g in rnd.sample(range(pf.metadata.num_row_groups), pf.metadata.num_row_groups):
+            langs = set(small.read_row_group(g, columns=["language"]).column(0).to_pylist())
+            if used >= a.indictts_groups or not langs - V7_HELD_OUT:
+                continue
+            used += 1
+            for r in pf.read_row_group(g).to_pylist():
+                if r["language"] in V7_HELD_OUT:
+                    continue
+                x = to16k(r["audio"]["bytes"])
+                if x is None or float(np.sqrt(np.mean((x / 32768.0) ** 2))) < 1e-3:
+                    continue
+                y = int(r["is_tts"])
+                key = (r["language"], y)
+                got[key] = got.get(key, 0) + 1
+                save(work, rows, "indictts", f"{r['id']}_{y}", x, y, f"itts/{r['language']}")
+        print(f"indictts {k}: {got}", flush=True)
+        return rows
+
+    def write(name: str, rows: list, least: int) -> None:
+        n = [sum(int(r[1]) == y for r in rows) for y in (0, 1)]
+        if len({r[0] for r in rows}) != len(rows):
+            sys.exit(f"{name}: two clips share a file name")
+        if min(n) < least:
+            sys.exit(f"{name}: only {n[0]} real and {n[1]} fake clips")
+        lines = ["path\tlabel\tsource\tgroup"] + ["\t".join(map(str, r)) for r in rows]
+        (work / name).write_text("\n".join(lines) + "\n")
+        print(f"{name}: {n[0]} real, {n[1]} fake", flush=True)
+
+    skip = set((V7_SKIP or a.skip_speakers.read_text()).split())
+    if len(skip) != 1163:
+        sys.exit(f"{len(skip)} test speakers to leave out instead of 1163")
+
+    def in_test(*speakers) -> bool:
+        return any(hashlib.sha256(s.encode()).hexdigest()[:10] in skip for s in speakers if s)
+
+    work.mkdir(parents=True, exist_ok=True)
+    ke, ki = (int(v) for v in a.v7_shards.split(","))
+    with ThreadPoolExecutor(4) as ex:
+        e = [r for part in ex.map(echo, range(ke)) for r in part]
+        i = [r for part in ex.map(indic, range(ki)) for r in part]
+    write("mix8.tsv", e, int(1.9 * a.echo_per_kind) if ke == 4 else 0)
+    write("mix8i.tsv", i, 1500 if ki == 35 else 1)
+
+
 KAGGLE_STAGE = "kaggle"
 
 
@@ -1579,8 +1674,11 @@ ABLATE = {
     "indian": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv"],
     "copies": ["--mixes", OLD_MIX + ",mix6.tsv"],
     "replay": ["--mixes", OLD_MIX, "--replay", "0.25"],
+    # v7: each is v6's data ("indian") plus one new set; "indian" itself is the base
+    "echo": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8.tsv"],
+    "indictts": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8i.tsv"],
 }
-ABLATE_RUNS = ("base", "indian")  # set per kernel
+ABLATE_RUNS = ("echo", "indictts")  # set per kernel
 
 
 def ablate(a) -> None:
@@ -1632,6 +1730,8 @@ def main() -> None:
             "probe",
             "kaggle-train5",
             "kaggle-train6",
+            "prep8",
+            "kaggle-prep8",
         ),
     )
     ap.add_argument("--work", type=Path, default=Path("/tmp/mix"))
@@ -1698,6 +1798,11 @@ def main() -> None:
     ap.add_argument("--jenny-clips", type=int, default=600)
     ap.add_argument("--indic-per-lang", type=int, default=260, help="prep7, real clips")
     ap.add_argument("--tele-clips", type=int, default=2400, help="prep7, fake clips")
+    ap.add_argument("--echo-per-kind", type=int, default=3000, help="prep8")
+    ap.add_argument("--indictts-groups", type=int, default=3, help="prep8, row groups per shard")
+    ap.add_argument("--skip-speakers", type=Path,
+                    default=Path("experiments/hard_test/echofake_speakers.txt"), help="prep8")  # fmt: skip
+    ap.add_argument("--v7-shards", default="4,35", help="prep8: shards of the two sets")
     ap.add_argument("--mixes", default="", help="train: only these mix files (default: all)")
     ap.add_argument(
         "--seed", type=int, default=0, help="train: seeds weights and sampling (0: none)"
@@ -1762,6 +1867,13 @@ def main() -> None:
         prep3(a.work, a)
     elif a.stage == "prep7":
         prep7(a.work, a)
+    elif a.stage == "prep8":
+        prep8(a.work, a)
+    elif a.stage == "kaggle-prep8":  # CPU kernel; needs no token
+        prep8(a.work, a)
+        with tarfile.open("/kaggle/working/mix8.tar", "w") as tf:
+            for f in ("mix8.tsv", "mix8i.tsv", "clips"):
+                tf.add(a.work / f, f)
     elif a.stage == "prep6":
         prep6(a.work, a)
     elif a.stage == "kaggle-prep7c":  # CPU kernel: AI copies of the Indian clips of prep7
@@ -1788,7 +1900,9 @@ def main() -> None:
             subprocess.run(["apt-get", "install", "-y", "-qq"] + debs, check=False)
             if len(native_codecs()) < len(NATIVE):
                 sys.exit(f"phone codecs missing: only {native_codecs()} loaded")
-        used = {f[:-4] for n in ABLATE_RUNS for f in ABLATE[n][1].split(",")} - {"mix4", "mix7c"}
+        used = {f[:-4] for n in ABLATE_RUNS for f in ABLATE[n][1].split(",")} - {"mix4", "mix7c", "mix8i"}
+        if any("mix8" in ABLATE[n][1] for n in ABLATE_RUNS):
+            used.add("mix8")  # one tar holds mix8.tsv and mix8i.tsv
         unpack(a.work, sorted(used))
         prep4(a.work, a)
         ablate(a)

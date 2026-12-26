@@ -1,0 +1,21 @@
+{"step": 1000, "hours": 0.357, "val_eer": 10.249, "val_acc": 85.81}
+{"step": 2000, "hours": 0.733, "val_eer": 6.808, "val_acc": 95.07}
+{"step": 3000, "hours": 1.105, "val_eer": 5.73, "val_acc": 95.76}
+{"step": 4000, "hours": 1.484, "val_eer": 4.371, "val_acc": 96.73}
+{"step": 5000, "hours": 1.861, "val_eer": 4.298, "val_acc": 96.21}
+{"step": 6000, "hours": 2.235, "val_eer": 3.159, "val_acc": 96.67}
+{"step": 7000, "hours": 2.611, "val_eer": 3.428, "val_acc": 96.73}
+{"step": 8000, "hours": 2.985, "val_eer": 2.865, "val_acc": 97.04}
+{"step": 9000, "hours": 3.36, "val_eer": 2.437, "val_acc": 97.84}
+{"step": 10000, "hours": 3.736, "val_eer": 2.865, "val_acc": 97.64}
+{"step": 11000, "hours": 4.11, "val_eer": 3.514, "val_acc": 97.12}
+{"step": 12000, "hours": 4.486, "val_eer": 2.351, "val_acc": 97.53}
+{"step": 13000, "hours": 4.861, "val_eer": 2.363, "val_acc": 97.6}
+{"step": 14000, "hours": 5.24, "val_eer": 2.008, "val_acc": 97.97}
+{"step": 15000, "hours": 5.618, "val_eer": 2.082, "val_acc": 97.99}
+{"step": 16000, "hours": 6.0, "val_eer": 2.008, "val_acc": 98.14}
+{"step": 17000, "hours": 6.378, "val_eer": 1.947, "val_acc": 97.95}
+{"step": 18000, "hours": 6.759, "val_eer": 2.082, "val_acc": 97.97}
+{"step": 19000, "hours": 7.136, "val_eer": 2.069, "val_acc": 97.95}
+{"step": 20000, "hours": 7.509, "val_eer": 2.008, "val_acc": 98.1}
+{"done": 20000, "best_val_eer": 1.9471492684823652}

@@ -4,17 +4,22 @@ A change is kept if the mean equal error rate over hard1's four sources falls by
 and the In-the-Wild equal error rate rises by at most 1 point, both against v6_base.
 
     python scripts/v6_compare.py --runs v6_replay v6_indian v6_copies
+    python scripts/v6_compare.py --v7 --runs v7_echo v7_indictts
+
+``--v7``: the base is v6_indian, and IndicTTS counts only the languages v7 never trains on.
 """
 
 import argparse
 import csv
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 from a12_analysis import eer_pct
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research/training"))
 RUNS = ROOT / "experiments/ssl_cm"
 
 
@@ -29,7 +34,14 @@ def eer(rows: list[dict]) -> float:
     return eer_pct(-z[~fake], -z[fake])  # eer_pct expects real clips to score higher
 
 
-def hard1(run: str) -> dict | None:
+def held_out(r: dict) -> bool:
+    """True for every clip but those of IndicTTS languages in v7's training data."""
+    from ssl_cm import V7_HELD_OUT
+
+    return r["source"] != "indictts" or r["kind"] in V7_HELD_OUT
+
+
+def hard1(run: str, v7: bool = False) -> dict | None:
     """Equal error rate per source, and their mean; None until every clip is scored."""
     info = {r["file"]: r for r in read(ROOT / "experiments/hard_test/hard1.tsv")}
     path = RUNS / run / "hard1/scores.tsv"
@@ -39,6 +51,8 @@ def hard1(run: str) -> dict | None:
     assert all(
         math.isfinite(float(r["logit"])) and r["fake"] == info[r["id"]]["fake"] for r in rows
     )
+    if v7:
+        rows = [r for r in rows if held_out(info[r["id"]])]
     out = {}
     for s in sorted({r["source"] for r in info.values()}):
         out[s] = eer([r for r in rows if info[r["id"]]["source"] == s])
@@ -57,12 +71,14 @@ def itw(run: str) -> float | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs", nargs="+", required=True)
+    ap.add_argument("--v7", action="store_true")
     a = ap.parse_args()
-    base_h, base_i = hard1("v6_base"), itw("v6_base")
-    for run in ["v6_base", *a.runs]:
-        h, i = hard1(run), itw(run)
+    base = "v6_indian" if a.v7 else "v6_base"
+    base_h, base_i = hard1(base, a.v7), itw(base)
+    for run in [base, *a.runs]:
+        h, i = hard1(run, a.v7), itw(run)
         print(run, "hard1", h, "| In-the-Wild", i)
-        if run != "v6_base" and None not in (h, i, base_h, base_i):
+        if run != base and None not in (h, i, base_h, base_i):
             kept = base_h["mean"] - h["mean"] >= 1 and i - base_i <= 1
             print(
                 "   change",

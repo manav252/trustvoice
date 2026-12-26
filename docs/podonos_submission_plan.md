@@ -302,3 +302,50 @@ Svarah, v1 with the bug fixed (312 real clips of Indian-accented English, file q
 9.3 % called fake, all of them shorter than 2 s (29 of 76; 0 of 236 longer clips). At cutoff 9.75:
 4.2 %. So with Indian English v1's problem is clip length, not the accent; the high false alarms on
 Indian languages in hard1 are not explained by this set, which has no phone codecs and only English.
+
+**Result of the long run (26 December 2026): v6 is adopted for January.** All four conditions hold:
+
+| Condition | v1_fixed | v6 | Holds |
+|---|---|---|---|
+| In-the-Wild balanced error, lower | 3.77 % | 3.55 % | yes |
+| Indian test balanced error, within 0.5 | 3.55 % | 0.00 % | yes |
+| Real-voice proxy called real, at least as high | 97.94 % | 98.43 % | yes |
+| Short clips balanced error, lower | 24.82 % | 18.35 % | yes |
+
+The In-the-Wild and real-voice margins are small (0.2 and 0.5 points). File:
+`experiments/ssl_cm/decision_v1_fixed_vs_v6_jan.json`. The hard1 comparison (reported, not a condition):
+
+| hard1 source, equal error rate | v1_fixed | v5 | v6 |
+|---|---|---|---|
+| EchoFake | 22.00 % | 18.33 % | 17.33 % |
+| IndicTTS | 28.22 % | 25.55 % | 23.45 % |
+| ML-ITW | 22.97 % | 15.17 % | 14.90 % |
+| vendors | 8.88 % | 4.04 % | 4.37 % |
+| mean | 20.52 % | 15.77 % | 15.01 % |
+| EchoFake, replayed only | 26.33 % | 23.67 % | 24.67 % |
+
+At its own cutoff v6 still misses 81 % of the replayed fakes and calls 62 % of the real IndicTTS clips fake
+(v5: 88 % and 52 %). Averaging the scores of v1, v5 and v6 was looked at on hard1: the mean stays at 15.1 to
+16.1 %, so combining old models does not fix this.
+
+## v7 (planned on 26 December 2026, before any v7 run)
+
+**Aim.** The two failures above. The simulated loudspeaker of `replay` did not help, so v7 uses real recordings.
+
+**Data.** `prep8` in `research/training/ssl_cm.py`, added to v6's data:
+
+- `echo`: EchoFake, train split (MIT), up to 3,000 clips of each kind (real, fake, and both replayed and
+  re-recorded). Its voice models and its players and recorders all differ from those of the open-set split that
+  hard1 uses. Every speaker heard in hard1 is left out.
+- `indictts`: IndicTTS challenge (CC BY 4.0), 8 of its 16 languages. The other 8 are never trained on: Assamese,
+  Bengali, Dogri, English, Malayalam, Marathi, Sanskrit, Tamil (a seeded draw).
+
+**Short runs.** As for v6 (XLS-R 300M, 5,000 steps, same seed), and the base is `v6_indian`. hard1 is compared by
+the mean equal error rate of its four sources, with IndicTTS counted only on the 8 languages left out. A change is
+kept if that mean falls by at least 1 point and In-the-Wild rises by at most 1. What is kept goes into one long run
+with v6's recipe.
+
+**v7 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
+
+**Limits.** EchoFake and IndicTTS now also give training data, so these two parts of hard1 become easier for v7 than
+wholly new data would be. ML-ITW, vendors, In-the-Wild, Svarah and the official Podonos result stay independent.
