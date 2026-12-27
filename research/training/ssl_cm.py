@@ -1678,6 +1678,7 @@ ABLATE = {
     "echo": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8.tsv"],
     "indictts": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8i.tsv"],
 }
+V7_KEPT = ("mix8.tsv",)  # the short runs kept EchoFake and dropped IndicTTS (mix8i.tsv)
 ABLATE_RUNS = ("echo", "indictts")  # set per kernel
 
 
@@ -1730,6 +1731,7 @@ def main() -> None:
             "probe",
             "kaggle-train5",
             "kaggle-train6",
+            "kaggle-train7",
             "prep8",
             "kaggle-prep8",
         ),
@@ -1908,10 +1910,11 @@ def main() -> None:
         ablate(a)
     elif a.stage == "probe":
         probe(a)
-    elif a.stage in ("kaggle-train", "kaggle-train5", "kaggle-train6"):
+    elif a.stage in ("kaggle-train", "kaggle-train5", "kaggle-train6", "kaggle-train7"):
         need_gpu()
         t0 = time.time()
-        v6 = a.stage == "kaggle-train6"  # the v5 recipe plus the changes the short runs kept
+        v7 = a.stage == "kaggle-train7"  # the v6 recipe plus the data the v7 short runs kept
+        v6 = v7 or a.stage == "kaggle-train6"  # v5 plus the changes its short runs kept
         v5 = v6 or a.stage == "kaggle-train5"
         if v5:
             import torch
@@ -1937,8 +1940,9 @@ def main() -> None:
             with tarfile.open(tars[0]) as tf:
                 tf.extractall(a.work, filter="data")
         if v6:
-            unpack(a.work, ("mix7",))
-            v5_args += ABLATE["indian"]
+            unpack(a.work, ("mix7", "mix8") if v7 else ("mix7",))
+            kept = V7_KEPT if v7 else ()
+            v5_args += ["--mixes", ",".join([OLD_MIX, "mix7.tsv", "mix7c.tsv", *kept])]
             missing = [
                 m for m in v5_args[-1].split(",") if m != "mix4.tsv" and not (a.work / m).exists()
             ]

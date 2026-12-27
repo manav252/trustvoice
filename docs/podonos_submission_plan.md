@@ -345,6 +345,17 @@ the mean equal error rate of its four sources, with IndicTTS counted only on the
 kept if that mean falls by at least 1 point and In-the-Wild rises by at most 1. What is kept goes into one long run
 with v6's recipe.
 
+**Short-run results (27 December 2026).** Equal error rate in percent; IndicTTS on the 8 languages left out.
+
+| Run | EchoFake | IndicTTS | ML-ITW | Vendors | Mean | EchoFake replayed | In-the-Wild | Rule |
+|---|---|---|---|---|---|---|---|---|
+| `v6_indian` (base) | 28.67 | 25.62 | 16.62 | 8.56 | 19.87 | 35.67 | 7.11 | |
+| `v7_echo` | 19.17 | 25.24 | 15.73 | 11.31 | 17.86 | 27.33 | 4.98 | kept (-2.01, -2.13) |
+| `v7_indictts` | 29.17 | 17.46 | 19.52 | 11.31 | 19.37 | 37.33 | 5.48 | dropped (-0.50, -1.63) |
+
+Most of the gain of `echo` is on EchoFake itself. Vendors got worse in both runs (8.56 to 11.31), so it is the
+part to watch in the long run. The long run is stage `kaggle-train7`: v6's recipe plus `mix8.tsv`.
+
 **v7 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
 
 **Limits.** EchoFake and IndicTTS now also give training data, so these two parts of hard1 become easier for v7 than
