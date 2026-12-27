@@ -358,5 +358,25 @@ part to watch in the long run. The long run is stage `kaggle-train7`: v6's recip
 
 **v7 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
 
+**Result (27 December 2026): v6 stays.** v7 fails two of the four conditions
+(`experiments/ssl_cm/decision_v6_vs_v7_jan.json`). Percent, each model at its own January cutoff:
+
+| | v6 (0.5) | v7 (1.75) | |
+|---|---|---|---|
+| In-the-Wild balanced error | 3.55 | 3.19 | holds |
+| Indian balanced error | 0.00 | 0.07 | holds |
+| Real-half proxy called real | 98.43 | 96.03 | fails |
+| Short-clip balanced error | 18.35 | 26.10 | fails |
+
+Not part of the rule. Equal error rates: In-the-Wild 2.29 to 2.80; hard1 mean 15.01 to 13.16 (EchoFake 17.33 to
+10.33, replayed part 24.67 to 16.00, IndicTTS 23.45 to 24.98, ML-ITW 14.90 to 12.83, vendors 4.37 to 4.52). At the
+cutoffs v7 misses 32.7 % of the replayed fakes instead of 80.7 %, but flags more real clips: clean English 21.1 %
+instead of 12.5 %, replayed real clips 5.7 % instead of 1.0 %, Svarah 3.2 % instead of 1.9 %.
+
+The plain average of the two logits, tried after these results, does not pass either (cutoff 2.75: In-the-Wild
+4.55, Indian 0.07, proxy 99.46, short clips 19.99), although its hard1 mean equal error rate, 12.86, is the lowest.
+
+The short runs measured neither clean English nor short clips, so they gave no warning. The next ones should.
+
 **Limits.** EchoFake and IndicTTS now also give training data, so these two parts of hard1 become easier for v7 than
 wholly new data would be. ML-ITW, vendors, In-the-Wild, Svarah and the official Podonos result stay independent.
