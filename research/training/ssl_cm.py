@@ -1367,8 +1367,15 @@ def train(work: Path, out: Path, a) -> None:
         n = {}
         for r in tr:
             n[(r[1], r[2])] = n.get((r[1], r[2]), 0) + 1
-        z = {c: sum(math.sqrt(v) for (c2, _), v in n.items() if c2 == c) for c in ("0", "1")}
-        w = np.array([0.5 * math.sqrt(n[(r[1], r[2])]) / z[r[1]] / n[(r[1], r[2])] for r in tr])
+        # --weights changes the share of some sources; real and fake stay at half each
+        times = {k: float(v) for k, v in (x.split("=") for x in a.weights.split(",") if x)}
+        if unknown := set(times) - {s for _, s in n}:
+            sys.exit(f"--weights: no such source: {sorted(unknown)}")
+        share = {k: math.sqrt(v) * times.get(k[1], 1) for k, v in n.items()}
+        z = {c: sum(v for (c2, _), v in share.items() if c2 == c) for c in ("0", "1")}
+        share = {k: v / z[k[0]] for k, v in share.items()}
+        print("shares", {f"{s}/{c}": round(v, 3) for (c, s), v in share.items()}, flush=True)
+        w = np.array([0.5 * share[(r[1], r[2])] / n[(r[1], r[2])] for r in tr])
     else:
         w = np.where(y == 1, 0.5 / max(y.sum(), 1), 0.5 / max((1 - y).sum(), 1))
     sampler = torch.utils.data.WeightedRandomSampler(
@@ -1677,9 +1684,14 @@ ABLATE = {
     # v7: each is v6's data ("indian") plus one new set; "indian" itself is the base
     "echo": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8.tsv"],
     "indictts": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8i.tsv"],
+    # v8: "echo" with less of EchoFake, or with more clean studio speech among the real clips
+    "echolow": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8.tsv",
+                "--weights", "echofake=0.33,echoreplay=0.33"],
+    "echoclean": ["--mixes", OLD_MIX + ",mix7.tsv,mix7c.tsv,mix8.tsv",
+                  "--weights", "ears=2,expresso=2,jenny=2"],
 }
 V7_KEPT = ("mix8.tsv",)  # the short runs kept EchoFake and dropped IndicTTS (mix8i.tsv)
-ABLATE_RUNS = ("echo", "indictts")  # set per kernel
+ABLATE_RUNS = ("echolow", "echoclean")  # set per kernel
 
 
 def ablate(a) -> None:
@@ -1758,6 +1770,9 @@ def main() -> None:
     )
     ap.add_argument(
         "--balance", choices=("class", "sqrt"), default="sqrt", help="sampling weights (v1: class)"
+    )
+    ap.add_argument(
+        "--weights", default="", help='sqrt balance: source=factor,... e.g. "echofake=0.33"'
     )
     ap.add_argument("--hf-token", default=None)
     ap.add_argument("--batch", type=int, default=16)

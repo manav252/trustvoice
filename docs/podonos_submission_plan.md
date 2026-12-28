@@ -380,3 +380,24 @@ The short runs measured neither clean English nor short clips, so they gave no w
 
 **Limits.** EchoFake and IndicTTS now also give training data, so these two parts of hard1 become easier for v7 than
 wholly new data would be. ML-ITW, vendors, In-the-Wild, Svarah and the official Podonos result stay independent.
+
+## v8 (planned on 28 December 2026, before any v8 run)
+
+**Aim.** Keep v7's gain on replayed fakes without its extra false alarms on real speech. In v7, EchoFake makes up
+16 % of the fake clips heard in training and 14 % of the real ones, which leaves less room for clean studio speech.
+
+**Short runs.** As for v7 (XLS-R 300M, 5,000 steps, same seed), each with v7's data (`echo`) and other shares:
+
+- `echolow`: a third of EchoFake's weight, for its real and its fake clips.
+- `echoclean`: EchoFake as in v7, and twice the weight for the clean studio readers (EARS, Expresso, Jenny).
+
+**Rule.** The base is `v6_indian`: hard1 mean 19.87 (IndicTTS on the 8 languages, as for v7), In-the-Wild 7.11, clean
+English 16.40, short clips 28.27, all equal error rates. Clean English is `clean_en` against the In-the-Wild fakes;
+short clips are those of `short_clips.tsv`. A run is kept if the hard1 mean falls by at least 1 point and none of
+the other three rises by more than 1. If both are kept, the lower mean of hard1, clean English and short clips wins.
+
+**Check of the method.** `v7_echo`, the small model of v7, is measured the same way. If it passes this rule although
+the long v7 run got worse on clean and short speech, small models do not show the problem, and no long run is
+started on their word alone.
+
+**v8 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
