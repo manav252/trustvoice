@@ -400,4 +400,10 @@ the other three rises by more than 1. If both are kept, the lower mean of hard1,
 the long v7 run got worse on clean and short speech, small models do not show the problem, and no long run is
 started on their word alone.
 
+Result of this check (28 December 2026, before any v8 result): `v7_echo` passes. Clean English went from 16.40 to
+8.84 and short clips from 28.27 to 20.02, so the small model improved where the long v7 run got worse (9.15 to 11.41
+and 18.72 to 25.39, v6 to v7, same measure). The v8 short runs alone therefore cannot decide on a long run. The cause
+is not known: it can be the size of the model, the longer training, or chance between runs (v5 had 26.04 on short
+clips).
+
 **v8 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
