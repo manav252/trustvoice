@@ -1260,7 +1260,7 @@ def load_ckpt(path: Path):
     """(model, native): ``native`` checkpoints (v5) hear short clips at their own length."""
     import torch
 
-    c = torch.load(path, map_location="cpu", weights_only=True)
+    c = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
     m = build_model(False, c["backbone"], c.get("layers", 0))
     unused = ("ssl.encoder.layer_norm.weight", "ssl.encoder.layer_norm.bias")  # see build_model
     m.load_state_dict({k: v.float() for k, v in c["model"].items() if k not in unused})
@@ -1395,7 +1395,13 @@ def train(work: Path, out: Path, a) -> None:
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"training on {dev}", flush=True)
-    model = build_model(not a.random_init, a.backbone, a.layers)
+    if a.init:  # go on from a trained checkpoint, with a new optimizer
+        model, heard = load_ckpt(a.init)
+        if len(model.layer_w) - 1 != (a.layers or len(model.layer_w) - 1) or heard != native:
+            sys.exit("--init: the checkpoint has other --layers or --native-short")
+        print(f"starting from {a.init}", flush=True)
+    else:
+        model = build_model(not a.random_init, a.backbone, a.layers)
     if native:  # the default of at least 2 masks would hide most of a 0.5 s clip
         model.ssl.config.mask_time_min_masks = 0
     model.ssl.masked_spec_embed.requires_grad_(world == 1)  # unused in steps without SpecAugment
@@ -1452,6 +1458,14 @@ def train(work: Path, out: Path, a) -> None:
             s, t = (np.concatenate(v) for v in zip(*parts, strict=True))
         return eer(s, t), float(((s > 0) == (t == 1)).mean() * 100)
 
+    if a.init:  # the starting model on this validation set; never saved as the best
+        e, acc = validate()
+        rec = {"step": 0, "val_eer": round(e, 3), "val_acc": round(acc, 2)}
+        if main:
+            print(rec, flush=True)
+        log.write(json.dumps(rec) + "\n")
+        if e > a.init_max_eer:  # wrongly loaded weights or data: stop before the GPU hours go
+            sys.exit(f"--init: the starting model has {e:.1f} % error, over {a.init_max_eer} %")
     model.train()
     done, warm = False, 0.0
     while not done:
@@ -1692,6 +1706,23 @@ ABLATE = {
 }
 V7_KEPT = ("mix8.tsv",)  # the short runs kept EchoFake and dropped IndicTTS (mix8i.tsv)
 ABLATE_RUNS = ("echolow", "echoclean")  # set per kernel
+# kaggle-tune: v6 itself, trained a little further on the data of "echolow", at a lower rate so that
+# it stays close to v6. The checkpoint is found by the name of its dataset and checked by its step.
+TUNE_FROM, TUNE_STEP = "trustvoice-v6-model", 17000
+TUNE = [*ABLATE["echolow"], "--max-steps", "4000", "--lr", "2e-6"]
+TUNE_HOURS = 2.5  # at most; about 1.6 expected
+
+
+def find_init(root: Path) -> Path:
+    import torch
+
+    found = [p for p in sorted(root.rglob("best.pt")) if TUNE_FROM in str(p)]
+    if len(found) != 1:
+        sys.exit(f"attach the dataset {TUNE_FROM}: found {found}")
+    c = torch.load(found[0], map_location="cpu", weights_only=True, mmap=True)
+    if (c["step"], c["backbone"], c["layers"]) != (TUNE_STEP, BACKBONE5, LAYERS5):
+        sys.exit(f"not the v6 checkpoint: {c['step']}, {c['backbone']}, {c['layers']}")
+    return found[0]
 
 
 def ablate(a) -> None:
@@ -1744,6 +1775,7 @@ def main() -> None:
             "kaggle-train5",
             "kaggle-train6",
             "kaggle-train7",
+            "kaggle-tune",
             "prep8",
             "kaggle-prep8",
         ),
@@ -1833,6 +1865,9 @@ def main() -> None:
     ap.add_argument("--copies-per-engine", type=int, default=2500, help="prep6")
     # v5
     ap.add_argument("--backbone", default=BACKBONE)
+    ap.add_argument("--init", type=Path, default=None, help="train: start from this checkpoint")
+    ap.add_argument("--init-max-eer", type=float, default=10.0,
+                    help="stop if the starting model has a higher validation error")  # fmt: skip
     ap.add_argument("--layers", type=int, default=0, help="keep the first layers only (0 = all)")
     ap.add_argument(
         "--native-short",
@@ -1925,10 +1960,13 @@ def main() -> None:
         ablate(a)
     elif a.stage == "probe":
         probe(a)
-    elif a.stage in ("kaggle-train", "kaggle-train5", "kaggle-train6", "kaggle-train7"):
+    elif a.stage in ("kaggle-train", "kaggle-train5", "kaggle-train6", "kaggle-train7",
+                     "kaggle-tune"):  # fmt: skip
         need_gpu()
         t0 = time.time()
-        v7 = a.stage == "kaggle-train7"  # the v6 recipe plus the data the v7 short runs kept
+        tune = a.stage == "kaggle-tune"
+        init = find_init(Path("/kaggle/input")) if tune else None  # stop now if it is missing
+        v7 = tune or a.stage == "kaggle-train7"  # the v6 recipe plus the data the v7 short runs kept
         v6 = v7 or a.stage == "kaggle-train6"  # v5 plus the changes its short runs kept
         v5 = v6 or a.stage == "kaggle-train5"
         if v5:
@@ -1966,6 +2004,9 @@ def main() -> None:
         if a.clean_en and not (a.work / "mix4.tsv").exists():
             prep4(a.work, a)
         a.hours = 11.0 - (time.time() - t0) / 3600  # --max-steps normally ends it first (~7 h)
+        if tune:
+            v5_args += ["--init", str(init), *TUNE]  # argparse keeps the last --mixes
+            a.hours = min(a.hours, TUNE_HOURS + 0.3)
         if v5:
             a.hours -= 0.3  # loading the model and the last validation
             print(f"training on {gpus} GPUs for up to {a.hours:.2f} h", flush=True)

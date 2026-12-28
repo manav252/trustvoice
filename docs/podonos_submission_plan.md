@@ -421,4 +421,12 @@ shares: in these small models, the new shares did not help clean speech. `echolo
 In-the-Wild. The three equal values on short clips were checked: the scores differ, but each run misses 36 of 181 fake
 clips and flags 27 of 134 real ones. As decided above, no long run is started on these results alone.
 
+**v8: v6 trained a little further (planned on 28 December 2026, before the run).** Instead of a new long run, v8
+starts from the v6 checkpoint (`kaggle-tune`) and hears the data and shares of `echolow` for at most 4,000 more steps,
+with a new optimizer and a lower rate (2e-6 instead of 5e-6, body; 20 times that for the head, as before). Everything
+else is as in v7. The aim is part of v7's gain on replayed fakes while staying close to v6 on real speech. The short
+runs do not show that this will work: they trained small models from the start. One run only; the checkpoint with the
+lowest validation error is kept, as for v6 and v7, and v6 itself (step 0) is measured but not saved. The run stops at
+once if v6 has more than 10 % validation error there, which would mean wrongly loaded weights or data.
+
 **v8 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
