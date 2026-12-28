@@ -406,4 +406,19 @@ and 18.72 to 25.39, v6 to v7, same measure). The v8 short runs alone therefore c
 is not known: it can be the size of the model, the longer training, or chance between runs (v5 had 26.04 on short
 clips).
 
+**Short-run results (28 December 2026, equal error rates in %).**
+
+| Run | hard1 mean | EchoFake | replayed | IndicTTS | MLITW | vendors | In-the-Wild | clean English | short clips |
+|---|---|---|---|---|---|---|---|---|---|
+| `v6_indian` (base) | 19.87 | 28.67 | 35.67 | 25.62 | 16.62 | 8.56 | 7.11 | 16.40 | 28.27 |
+| `v7_echo` | 17.86 | 19.17 | 27.33 | 25.24 | 15.73 | 11.31 | 4.98 | 8.84 | 20.02 |
+| `v8_echolow` | 18.74 | 22.17 | 30.00 | 25.62 | 15.86 | 11.31 | 4.47 | 9.99 | 20.02 |
+| `v8_echoclean` | 18.49 | 18.83 | 27.00 | 26.94 | 17.52 | 10.66 | 6.10 | 10.26 | 20.02 |
+
+Both runs are kept. The mean of hard1, clean English and short clips is 16.25 for `echolow` and 16.26 for `echoclean`,
+so `echolow` wins by the rule, but in practice this is a tie. Neither beats `v7_echo` (15.57), which has v7's own
+shares: in these small models, the new shares did not help clean speech. `echolow` is better than `v7_echo` only on
+In-the-Wild. The three equal values on short clips were checked: the scores differ, but each run misses 36 of 181 fake
+clips and flags 27 of 134 real ones. As decided above, no long run is started on these results alone.
+
 **v8 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
