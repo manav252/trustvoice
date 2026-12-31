@@ -449,3 +449,7 @@ below that of v6 (3.19 against 3.06).
 two logits of each clip. The weight is fixed at one half and is not tuned. It gets its own cutoff by the January rule
 and replaces v6 only if the same four conditions hold. The scores of both models were known when this was planned, so
 a pass is weaker evidence than for a new model. It also takes twice the computing time per clip.
+
+Result (31 December 2026): v6 stays. The average (cutoff 1.0) has In-the-Wild 3.25, Indian 0.00 and short clips 16.87,
+all within the conditions, but calls 97.75 % of the real-half proxy real, below the 98.43 of v6. No other weight is
+tried.
