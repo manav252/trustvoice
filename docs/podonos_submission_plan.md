@@ -485,3 +485,28 @@ the new data added. One run. The checkpoint with the lowest mean of the usual va
 watched readers is kept. If no checkpoint is below v6 (step 0) on that mean, v9 is dropped without the long tests.
 
 **v9 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
+
+**Check of the cause (1 January 2027, before any v9 run).** v6 and v8 scored 419 real clips of 178 of the new readers,
+a small sample of `prep9`, each at its January cutoff (real clips called fake):
+
+| Part | Clips | v6 | v8 |
+|---|---|---|---|
+| CMU Arctic | 54 | 1 | 5 |
+| British and Irish dialects | 96 | 1 | 1 |
+| CML-TTS audiobooks | 84 | 1 | 3 |
+| Tamil and Chilean Spanish (OpenSLR) | 72 | 12 | 11 |
+| WAXAL | 68 | 3 | 3 |
+| German, Hungarian, Maithili readers | 45 | 3 | 2 |
+| all | 419 | 21 | 25 |
+
+The cause named above holds only in part. Neither model distrusts clean studio speech in general: the median clip is
+well on the real side. The errors sit on some recordings, mostly the OpenSLR ones, for both models. v8 is worse than v6
+on English (6 against 2 of 150, on Arctic above all), the same direction as LJ Speech, but too few clips to be sure.
+
+**Changes to the plan.**
+
+- The Romanian reader is dropped. Both models are certain that all its clips are AI (logits near 13), and its card does
+  not say that a person read them. The first build still holds it; its real clips are filtered out before training. AI
+  copies of it may stay, because they are fake either way.
+- Podonos is English, so Arctic and the dialects get twice the weight of the other new real sources. The Indian test
+  stays a condition, not an aim.

@@ -1654,7 +1654,8 @@ def prep8(work: Path, a) -> None:
 # --- prep9: clean studio speech from many readers, its AI copies, and Gemini voices --------------
 # v8 called clean single-reader recordings fake (LJ Speech 95.0 to 78.75 % called real; six in ten real
 # IndicTTS clips, by v6 and v8 alike). All sources state a licence on their card and none holds LJ
-# Speech, VCTK, LibriTTS, Hi-Fi TTS or IndicTTS. Left out: CSS10 copies whose English part is LJ Speech.
+# Speech, VCTK, LibriTTS, Hi-Fi TTS or IndicTTS. Left out: CSS10 copies whose English part is LJ
+# Speech, and eduardem/romanian-tts-single-speaker, whose card does not say that a person read it.
 STUDIO9 = [  # source, dataset, prefixes of its shards, clips per prefix, column of the speaker
     ("googletts", "ylacombe/google-tamil", ["female/train", "male/train"], 180, "speaker_id"),
     ("googletts", "ylacombe/google-chilean-spanish", ["female/train", "male/train"], 180,
@@ -1672,11 +1673,10 @@ STUDIO9 = [  # source, dataset, prefixes of its shards, clips per prefix, column
      [f"{d}/train" for d in ("dutch", "french", "german", "italian", "polish", "portuguese",
                              "spanish")], 120, "speaker_id"),
     ("reader9", "KTH/hungarian-single-speaker-tts", ["data/train"], 150, ""),
-    ("reader9", "eduardem/romanian-tts-single-speaker", ["data/train"], 150, ""),
     ("reader9", "Firoj112/maithili_syspin_female_tts_22050", ["data/train"], 150, ""),
     ("reader9", "Thorsten-Voice/TV-44kHz-Full", ["TV-2021.02-Neutral/train"], 150, ""),
 ]  # fmt: skip
-# licences: googletts, dialects, Romanian CC BY-SA 4.0; waxal CC BY-SA 4.0 or CC BY 4.0 by provider;
+# licences: googletts, dialects CC BY-SA 4.0; waxal CC BY-SA 4.0 or CC BY 4.0 by provider;
 # arctic MIT (as its card says); cmltts, Maithili (SYSPIN) CC BY 4.0; Hungarian, Thorsten CC0
 GEMINI25 = "laion/gemini-2.5-pro-tts-voice-profiles"  # CC BY 4.0; one tar per voice, 21 voices
 GEMINI20 = "shb777/gemini-flash-2.0-speech"  # Apache-2.0; two voices
@@ -1777,7 +1777,7 @@ def prep9(work: Path, a) -> None:
     short = {s for s, *_ in STUDIO9} - {x[2] for x in r}
     if short or len(r) < 0.7 * want or len(f) < 60 * scale * len(voices):
         sys.exit(f"prep9: only {len(r)} of {want} real and {len(f)} fake clips; missing {short}")
-    # one reader in eight, and one of the four single readers, are only for watching
+    # one reader in eight, and one of the three single readers, are only for watching
     readers = sorted({x[3] for x in r if x[2] != "reader9"})
     kept_out = set(random.Random(909).sample(readers, max(1, len(readers) // 8)))
     kept_out |= {x[3] for x in r if "hungarian" in x[3]}
