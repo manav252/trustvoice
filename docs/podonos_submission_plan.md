@@ -458,3 +458,30 @@ tried.
 v6: equal error rate 18.30 against 21.51, and at the January cutoffs it catches 81.01 % of the fakes against 72.14 %,
 while calling 82.13 % of the real clips real against 83.25 %. On Svarah (312 real Indian clips) it calls 96.79 % real
 against 98.08 % for v6. As on the proxy, the gain on fakes comes with a small loss on real speech.
+
+## v9 (planned on 1 January 2027, before any v9 run)
+
+**Aim.** Stop calling clean studio recordings of real readers fake, and keep v8's gain on fakes. On hard1, v6 and v8
+both flag about six in ten real IndicTTS studio clips (61.5 and 62.1 %), and v8 failed the January rule on one studio
+reader, LJ Speech. The likely cause, not proven: "very clean, one steady reader" has come to mean "fake".
+
+**New data** (stage `kaggle-prep9`):
+
+- about 3,500 real studio clips from many readers: Tamil and Chilean Spanish (OpenSLR 65, 71), British and Irish
+  dialects, CMU Arctic, 17 African languages (WAXAL), audiobooks in 7 languages (CML-TTS) and 4 single readers
+  (German, Hungarian, Romanian, Maithili). Each reader gives at most a quarter of its part, except the single readers;
+- one AI copy of each of these clips, with the six engines of v6, so that clean speech is as often fake as real;
+- about 2,300 clips of Gemini voices (2.5 Pro, 21 voices; 2.0 Flash, 2 voices), because v8 still misses 28 % of the
+  ML-ITW fakes.
+
+Rule 1 holds: no VCTK, LJ Speech or LibriTTS, and no clip of Hi-Fi TTS or of any test set. IndicTTS is not added again.
+ElevenLabs stays unseen on purpose, so that `vendors` keeps testing it.
+
+**Watched readers.** One reader in eight, the Hungarian reader and one Gemini voice in eight, with their AI copies, are
+kept out of training (`mix9v`, `mix9vc`) and scored at each validation.
+
+**Run.** As v8: v6 trained a little further (`kaggle-tune`, at most 4,000 steps, same rates and EchoFake shares), with
+the new data added. One run. The checkpoint with the lowest mean of the usual validation error and the error on the
+watched readers is kept. If no checkpoint is below v6 (step 0) on that mean, v9 is dropped without the long tests.
+
+**v9 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.

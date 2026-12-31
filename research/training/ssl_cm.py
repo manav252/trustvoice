@@ -1651,6 +1651,148 @@ def prep8(work: Path, a) -> None:
     write("mix8i.tsv", i, 1500 if ki == 35 else 1)
 
 
+# --- prep9: clean studio speech from many readers, its AI copies, and Gemini voices --------------
+# v8 called clean single-reader recordings fake (LJ Speech 95.0 to 78.75 % called real; six in ten real
+# IndicTTS clips, by v6 and v8 alike). All sources state a licence on their card and none holds LJ
+# Speech, VCTK, LibriTTS, Hi-Fi TTS or IndicTTS. Left out: CSS10 copies whose English part is LJ Speech.
+STUDIO9 = [  # source, dataset, prefixes of its shards, clips per prefix, column of the speaker
+    ("googletts", "ylacombe/google-tamil", ["female/train", "male/train"], 180, "speaker_id"),
+    ("googletts", "ylacombe/google-chilean-spanish", ["female/train", "male/train"], 180,
+     "speaker_id"),
+    ("dialects", "ylacombe/english_dialects",
+     [f"{d}/train" for d in ("irish_male", "midlands_female", "midlands_male", "northern_female",
+                             "northern_male", "scottish_female", "scottish_male", "southern_female",
+                             "southern_male", "welsh_female", "welsh_male")], 90, "speaker_id"),
+    ("arctic", "MikhailT/cmu-arctic", ["data/"], 540, "speaker"),
+    ("waxal", "google/WaxalNLP",
+     [f"data/TTS/{d}/{d}-train" for d in ("ach", "bam", "bau", "ewe", "fat", "fuf", "ful", "hau",
+                                          "ibo", "kik", "lug", "luo", "nyn", "swa", "twi",
+                                          "wol", "yor")], 40, "speaker_id"),
+    ("cmltts", "ylacombe/cml-tts",
+     [f"{d}/train" for d in ("dutch", "french", "german", "italian", "polish", "portuguese",
+                             "spanish")], 120, "speaker_id"),
+    ("reader9", "KTH/hungarian-single-speaker-tts", ["data/train"], 150, ""),
+    ("reader9", "eduardem/romanian-tts-single-speaker", ["data/train"], 150, ""),
+    ("reader9", "Firoj112/maithili_syspin_female_tts_22050", ["data/train"], 150, ""),
+    ("reader9", "Thorsten-Voice/TV-44kHz-Full", ["TV-2021.02-Neutral/train"], 150, ""),
+]  # fmt: skip
+# licences: googletts, dialects, Romanian CC BY-SA 4.0; waxal CC BY-SA 4.0 or CC BY 4.0 by provider;
+# arctic MIT (as its card says); cmltts, Maithili (SYSPIN) CC BY 4.0; Hungarian, Thorsten CC0
+GEMINI25 = "laion/gemini-2.5-pro-tts-voice-profiles"  # CC BY 4.0; one tar per voice, 21 voices
+GEMINI20 = "shb777/gemini-flash-2.0-speech"  # Apache-2.0; two voices
+
+
+def prep9(work: Path, a) -> None:
+    """mix9.tsv (training) and mix9v.tsv (readers never trained on, to watch during training)."""
+    import pyarrow.parquet as pq
+
+    scale = a.v9_scale
+
+    def table(repo: str, f: str):
+        url = f"{HF}/datasets/{repo}/resolve/main/{f}"
+        return pq.ParquetFile(io.BufferedReader(RangeFile(url), 1 << 22))
+
+    def real(job) -> list:
+        src, repo, prefix, want, col = job
+        rnd, rows, per = random.Random(f"{repo}/{prefix}"), [], {}
+        want = max(2, round(want * scale))
+        name = repo.split("/")[1]
+        try:
+            files = hf_files(repo, prefix, None)
+            files = files if src == "arctic" else rnd.sample(files, min(3, len(files)))
+            left = len(files)
+            for f in files:
+                pf = table(repo, f)
+                n_rg = pf.metadata.num_row_groups
+                pick = rnd.sample(range(n_rg), min(2, n_rg))
+                goal = len(rows) + math.ceil((want - len(rows)) / left)
+                left -= 1
+                for j, g in enumerate(pick):
+                    cols = ["audio"] + ([col] if col else [])
+                    t = pf.read_row_group(g, columns=cols)
+                    stop = goal if j == len(pick) - 1 else (len(rows) + goal + 1) // 2
+                    for i in rnd.sample(range(t.num_rows), t.num_rows):
+                        if len(rows) >= stop:
+                            break
+                        spk = str(t.column(col)[i].as_py()) if col else "one"
+                        if col and per.get(spk, 0) >= max(3, want // 4):  # no reader takes it all
+                            continue
+                        x = studio16k(t.column("audio")[i].as_py()["bytes"], rnd)
+                        if x is None:
+                            continue
+                        per[spk] = per.get(spk, 0) + 1
+                        who = f"{name}/{prefix.split('/')[-2] if src == 'waxal' else ''}/{spk}"
+                        save(work, rows, src, f"{name}_{Path(f).stem}_{g}_{i}", x, 0, who)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {repo}/{prefix}: stopped at {len(rows)} ({e!r})"[:300], flush=True)
+        print(f"{src} {repo}/{prefix}: {len(rows)} of {want}, {len(per)} readers", flush=True)
+        return rows
+
+    def gemini25(f: str) -> list:
+        rnd, rows, voice = random.Random(f), [], Path(f).stem
+        want, seen = max(2, round(90 * scale)), 0
+        try:
+            r = http(f"{HF}/datasets/{GEMINI25}/resolve/main/{f}")
+            with tarfile.open(fileobj=io.BufferedReader(r, 1 << 20), mode="r|*") as tf:
+                for m in tf:
+                    if len(rows) >= want:
+                        break
+                    if not m.name.endswith(".wav"):
+                        continue
+                    seen += 1
+                    if seen % 3 and scale >= 1:  # every third clip: a wider spread of styles
+                        continue
+                    x = studio16k(tf.extractfile(m).read(), rnd)
+                    if x is not None:
+                        save(work, rows, "gemini", f"{voice}/{m.name}", x, 1, f"gemini25/{voice}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  {f}: stopped at {len(rows)} ({e!r})"[:300], flush=True)
+        print(f"gemini 2.5 {voice}: {len(rows)} of {want}", flush=True)
+        return rows
+
+    def gemini20(f: str) -> list:
+        rnd, rows, pf = random.Random(f), [], table(GEMINI20, f)
+        g = rnd.randrange(pf.metadata.num_row_groups)
+        t = pf.read_row_group(g, columns=["kore", "puck"])
+        for i in rnd.sample(range(t.num_rows), min(max(1, round(30 * scale)), t.num_rows)):
+            for v in ("kore", "puck"):
+                d = t.column(v)[i].as_py()
+                x = studio16k(d["bytes"], rnd) if d and d.get("bytes") else None
+                if x is not None:
+                    save(work, rows, "gemini", f"{Path(f).stem}_{g}_{i}_{v}", x, 1, f"gemini20/{v}")
+        return rows
+
+    work.mkdir(parents=True, exist_ok=True)
+    random.seed(99)
+    jobs = [(src, repo, p, n, col) for src, repo, ps, n, col in STUDIO9 for p in ps]
+    voices = [f for f in hf_files_any(GEMINI25, "", None) if f.endswith(".tar")]
+    flash = random.Random(9).sample(hf_files(GEMINI20, "data/en", None), 8)
+    if scale < 1:  # smoke test
+        voices, flash = voices[:2], flash[:1]
+    with ThreadPoolExecutor(4) as ex:
+        r = [x for part in ex.map(real, jobs) for x in part]
+        f = [x for part in ex.map(gemini25, voices) for x in part]
+        f += [x for part in ex.map(gemini20, flash) for x in part]
+    want = sum(max(2, round(j[3] * scale)) for j in jobs)
+    short = {s for s, *_ in STUDIO9} - {x[2] for x in r}
+    if short or len(r) < 0.7 * want or len(f) < 60 * scale * len(voices):
+        sys.exit(f"prep9: only {len(r)} of {want} real and {len(f)} fake clips; missing {short}")
+    # one reader in eight, and one of the four single readers, are only for watching
+    readers = sorted({x[3] for x in r if x[2] != "reader9"})
+    kept_out = set(random.Random(909).sample(readers, max(1, len(readers) // 8)))
+    kept_out |= {x[3] for x in r if "hungarian" in x[3]}
+    voice_groups = sorted({x[3] for x in f})
+    kept_out |= set(random.Random(909).sample(voice_groups, max(1, len(voice_groups) // 8)))
+    if len({x[0] for x in r + f}) != len(r + f):
+        sys.exit("prep9: two clips share a file name")
+    for name, rows in (("mix9", [x for x in r + f if x[3] not in kept_out]),
+                       ("mix9v", [x for x in r + f if x[3] in kept_out])):  # fmt: skip
+        lines = ["path\tlabel\tsource\tgroup"] + ["\t".join(map(str, x)) for x in rows]
+        (work / f"{name}.tsv").write_text("\n".join(lines) + "\n")
+        n = [sum(int(x[1]) == y for x in rows) for y in (0, 1)]
+        print(f"{name}: {n[0]} real, {n[1]} fake, {len({x[3] for x in rows})} voices", flush=True)
+
+
 KAGGLE_STAGE = "kaggle"
 
 
@@ -1777,6 +1919,8 @@ def main() -> None:
             "kaggle-train7",
             "kaggle-tune",
             "prep8",
+            "prep9",
+            "kaggle-prep9",
             "kaggle-prep8",
         ),
     )
@@ -1847,6 +1991,7 @@ def main() -> None:
     ap.add_argument("--jenny-clips", type=int, default=600)
     ap.add_argument("--indic-per-lang", type=int, default=260, help="prep7, real clips")
     ap.add_argument("--tele-clips", type=int, default=2400, help="prep7, fake clips")
+    ap.add_argument("--v9-scale", type=float, default=1.0, help="prep9; below 1: smoke test")
     ap.add_argument("--echo-per-kind", type=int, default=3000, help="prep8")
     ap.add_argument("--indictts-groups", type=int, default=3, help="prep8, row groups per shard")
     ap.add_argument("--skip-speakers", type=Path,
@@ -1925,6 +2070,16 @@ def main() -> None:
         prep8(a.work, a)
         with tarfile.open("/kaggle/working/mix8.tar", "w") as tf:
             for f in ("mix8.tsv", "mix8i.tsv", "clips"):
+                tf.add(a.work / f, f)
+    elif a.stage == "prep9":
+        prep9(a.work, a)
+    elif a.stage == "kaggle-prep9":  # CPU kernel; needs no token
+        copy_packages()
+        prep9(a.work, a)
+        for part in ("mix9", "mix9v"):  # one AI copy of every real clip, watched readers apart
+            prep6(a.work, a, (f"{part}.tsv",), f"{part}c.tsv", f"vcopy_{part}", twins=True)
+        with tarfile.open("/kaggle/working/mix9.tar", "w") as tf:
+            for f in ("mix9.tsv", "mix9c.tsv", "mix9v.tsv", "mix9vc.tsv", "clips"):
                 tf.add(a.work / f, f)
     elif a.stage == "prep6":
         prep6(a.work, a)
