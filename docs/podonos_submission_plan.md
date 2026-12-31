@@ -453,3 +453,8 @@ a pass is weaker evidence than for a new model. It also takes twice the computin
 Result (31 December 2026): v6 stays. The average (cutoff 1.0) has In-the-Wild 3.25, Indian 0.00 and short clips 16.87,
 all within the conditions, but calls 97.75 % of the real-half proxy real, below the 98.43 of v6. No other weight is
 tried.
+
+**v8 on the remaining sets (31 December 2026, for the record; not part of the rule).** On hard1, v8 is better than
+v6: equal error rate 18.30 against 21.51, and at the January cutoffs it catches 81.01 % of the fakes against 72.14 %,
+while calling 82.13 % of the real clips real against 83.25 %. On Svarah (312 real Indian clips) it calls 96.79 % real
+against 98.08 % for v6. As on the proxy, the gain on fakes comes with a small loss on real speech.
