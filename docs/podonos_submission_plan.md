@@ -430,3 +430,22 @@ lowest validation error is kept, as for v6 and v7, and v6 itself (step 0) is mea
 once if v6 has more than 10 % validation error there, which would mean wrongly loaded weights or data.
 
 **v8 or v6.** The January cutoff rule and the same four conditions, with v6 as the old model. If one fails, v6 stays.
+
+**Result (31 December 2026): v6 stays.** v8 fails the third condition.
+
+| Condition | v6 | v8 | Met |
+|---|---|---|---|
+| In-the-Wild balanced error, lower | 3.55 | 3.00 | yes |
+| Indian balanced error, at most 0.5 higher | 0.00 | 0.00 | yes |
+| real-half proxy called real, at least as high | 98.43 | 96.52 | **no** |
+| short-clip balanced error, lower | 18.35 | 15.03 | yes |
+
+The cutoffs are 0.5 for v6 and 1.5 for v8. The loss on the proxy comes from one reader: LJSpeech falls from 95.0 to
+78.75 (80 clips in three versions), while VCTK (99.89) and LibriTTS (97.89) are the same for both. Without a cutoff,
+v8 is not better on In-the-Wild (equal error rate 2.71 against 2.29). Its validation error during training never fell
+below that of v6 (3.19 against 3.06).
+
+**v6 and v8 averaged (planned on 31 December 2026, before computing it).** The run `v6_v8` is the plain mean of the
+two logits of each clip. The weight is fixed at one half and is not tuned. It gets its own cutoff by the January rule
+and replaces v6 only if the same four conditions hold. The scores of both models were known when this was planned, so
+a pass is weaker evidence than for a new model. It also takes twice the computing time per clip.
