@@ -1317,8 +1317,17 @@ def train(work: Path, out: Path, a) -> None:
             vg |= set(random.Random(1234).sample(voices, max(1, len(voices) // 20)))
     vr = random.Random(4321)
     isval = [(r[3] in vg) if r[2] in by_group else vr.random() < 0.03 for r in rows]
-    val = [r for r, v in zip(rows, isval, strict=True) if v]
-    tr = [r for r, v in zip(rows, isval, strict=True) if not v]
+    # v9: readers and voices never trained on, scored apart at each validation. The usual validation set
+    # stays as it was for v8: no clip of the watched sources joins it, and copies made by the engine it
+    # holds out are not trained on either.
+    watched = [ln.split("\t") for f in a.watch.split(",") if f
+               for ln in (work / f).read_text().splitlines()[1:]]  # fmt: skip
+    new = {r[2] for r in watched}
+    if heard := {r[3] for r in watched if r[2] != "vcopy9"} & {r[3] for r in rows}:
+        sys.exit(f"--watch: also in the training data: {sorted(heard)[:5]}")
+    val = [r for r, v in zip(rows, isval, strict=True) if v and r[2] not in new]
+    tr = [r for r, v in zip(rows, isval, strict=True) if not v or r[2] in new]
+    tr = [r for r in tr if r[2] != "vcopy9" or r[3] not in vg]
     enc = _encoders()
     global REVERB_P, PHONE_CODECS, REPLAY_P
     REVERB_P, PHONE_CODECS, REPLAY_P = a.reverb, bool(a.phone_codecs), a.replay
@@ -1392,6 +1401,8 @@ def train(work: Path, out: Path, a) -> None:
     )
     vds = torch.utils.data.Subset(DS(val, False), range(rank, len(val), world))
     vdl = DataLoader(vds, batch * 2, num_workers=nw)
+    wdl = DataLoader(torch.utils.data.Subset(DS(watched, False), range(rank, len(watched), world)),
+                     batch * 2, num_workers=nw)  # fmt: skip
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"training on {dev}", flush=True)
@@ -1443,11 +1454,11 @@ def train(work: Path, out: Path, a) -> None:
         dist.broadcast(t, 0)
         return float(t.item())
 
-    def validate():
+    def score(loader):
         model.eval()
         s, t = [], []
         with torch.no_grad(), torch.autocast(dev, dtype=torch.float16, enabled=dev == "cuda"):
-            for xb, yb, nb in vdl:
+            for xb, yb, nb in loader:
                 s.append(model(xb.to(dev), nb.to(dev) if native else None).float().cpu().numpy())
                 t.append(yb.numpy())
         model.train()
@@ -1456,16 +1467,36 @@ def train(work: Path, out: Path, a) -> None:
             parts = [None] * world
             dist.all_gather_object(parts, (s, t))
             s, t = (np.concatenate(v) for v in zip(*parts, strict=True))
-        return eer(s, t), float(((s > 0) == (t == 1)).mean() * 100)
+        return s, t
+
+    def validate(step: int) -> tuple[dict, float]:
+        """(numbers to log, the error by which the best checkpoint is chosen)"""
+        s, t = score(vdl)
+        e = eer(s, t)
+        rec = {"val_eer": round(e, 3), "val_acc": round(float(((s > 0) == (t == 1)).mean() * 100), 2)}
+        if not watched:
+            return rec, e
+        s, t = score(wdl)
+        rows_of = [i for k in range(world) for i in range(k, len(watched), world)]
+        if not np.array_equal(t, [int(watched[i][1]) for i in rows_of]):
+            sys.exit("--watch: scores and clips are out of order")
+        w = eer(s, t)
+        rec |= {"watch_eer": round(w, 3), "watch_real_flagged": round(float((s[t == 0] > 0).mean() * 100), 2),
+                "watch_fake_caught": round(float((s[t == 1] > 0).mean() * 100), 2),
+                "mean_eer": round((e + w) / 2, 3)}  # fmt: skip
+        if main:
+            lines = [f"{watched[i][0]}\t{watched[i][1]}\t{v:.4f}" for i, v in zip(rows_of, s, strict=True)]
+            (out / f"watch_{step}.tsv").write_text("\n".join(lines) + "\n")
+        return rec, (e + w) / 2
 
     if a.init:  # the starting model on this validation set; never saved as the best
-        e, acc = validate()
-        rec = {"step": 0, "val_eer": round(e, 3), "val_acc": round(acc, 2)}
+        nums, first = validate(0)
+        rec = {"step": 0, **nums}
         if main:
             print(rec, flush=True)
         log.write(json.dumps(rec) + "\n")
-        if e > a.init_max_eer:  # wrongly loaded weights or data: stop before the GPU hours go
-            sys.exit(f"--init: the starting model has {e:.1f} % error, over {a.init_max_eer} %")
+        if first > a.init_max_eer:  # wrongly loaded weights or data: stop before the GPU hours go
+            sys.exit(f"--init: the starting model has {first:.1f} % error, over {a.init_max_eer} %")
     model.train()
     done, warm = False, 0.0
     while not done:
@@ -1499,13 +1530,8 @@ def train(work: Path, out: Path, a) -> None:
             if step % 50 == 0 and main:
                 print(f"step {step} loss {loss.item():.4f} {elapsed:.2f} h", flush=True)
             if step % a.val_every == 0 or hours > a.hours or step >= total:
-                e, acc = validate()
-                rec = {
-                    "step": step,
-                    "hours": round(elapsed, 3),
-                    "val_eer": round(e, 3),
-                    "val_acc": round(acc, 2),
-                }
+                nums, e = validate(step)
+                rec = {"step": step, "hours": round(elapsed, 3), **nums}
                 if main:
                     print(rec, flush=True)
                 log.write(json.dumps(rec) + "\n")
@@ -1516,13 +1542,18 @@ def train(work: Path, out: Path, a) -> None:
                         sd = {k: v.half().cpu() for k, v in model.state_dict().items()}
                         torch.save(
                             {"model": sd, "backbone": a.backbone, "layers": a.layers,
-                             "native": native, "step": step, "val_eer": e},
+                             "native": native, "step": step, "val_eer": nums["val_eer"], **nums},
                             out / "best.pt",
                         )  # fmt: skip
                 if hours > a.hours or step >= total:
                     done = True
                     break
-    log.write(json.dumps({"done": step, "best_val_eer": best}) + "\n")
+    end = {"done": step, ("best_mean_eer" if watched else "best_val_eer"): best}
+    if a.init:
+        end["better_than_start"] = best < first
+        if main:
+            print(end, flush=True)
+    log.write(json.dumps(end) + "\n")
     log.close()
     if world > 1:
         dist.destroy_process_group()
@@ -1853,6 +1884,25 @@ ABLATE_RUNS = ("echolow", "echoclean")  # set per kernel
 TUNE_FROM, TUNE_STEP = "trustvoice-v6-model", 17000
 TUNE = [*ABLATE["echolow"], "--max-steps", "4000", "--lr", "2e-6"]
 TUNE_HOURS = 2.5  # at most; about 1.6 expected
+# kaggle-tune9 (v9): the same with the studio readers of prep9; the checkpoint is chosen by the mean of
+# the usual validation error and the error on the watched readers, and must be below that of v6
+TUNE9 = ["--mixes", ABLATE["echolow"][1] + ",mix9.tsv,mix9c.tsv", "--weights",
+         "echofake=0.33,echoreplay=0.33,arctic=2,dialects=2", "--watch", "mix9v.tsv,mix9vc.tsv",
+         *TUNE[len(ABLATE["echolow"]):]]  # fmt: skip
+
+
+def clean9(work: Path) -> None:
+    """Drops the "real" clips of the Romanian set, whose card does not say that a person read them, and
+    gives the AI copies their own source name, "vcopy9" (see the split in ``train``)."""
+    for name, want in (("mix9", 5583), ("mix9c", 3548), ("mix9v", 793), ("mix9vc", 613)):
+        head, *lines = (work / f"{name}.tsv").read_text().splitlines()
+        rows = [r for r in (ln.split("\t") for ln in lines) if not (r[1] == "0" and "romanian" in r[3])]
+        for r in rows:
+            r[2] = "vcopy9" if r[2] == "vcopy" else r[2]
+        if len(rows) != want:
+            sys.exit(f"{name}: {len(rows)} clips instead of {want}")
+        (work / f"{name}.tsv").write_text("\n".join([head, *("\t".join(r) for r in rows)]) + "\n")
+        print(f"{name}: {len(rows)} clips", flush=True)
 
 
 def find_init(root: Path) -> Path:
@@ -1918,6 +1968,7 @@ def main() -> None:
             "kaggle-train6",
             "kaggle-train7",
             "kaggle-tune",
+            "kaggle-tune9",
             "prep8",
             "prep9",
             "kaggle-prep9",
@@ -2013,6 +2064,7 @@ def main() -> None:
     ap.add_argument("--init", type=Path, default=None, help="train: start from this checkpoint")
     ap.add_argument("--init-max-eer", type=float, default=10.0,
                     help="stop if the starting model has a higher validation error")  # fmt: skip
+    ap.add_argument("--watch", default="", help="train: mix files never trained on, scored apart")
     ap.add_argument("--layers", type=int, default=0, help="keep the first layers only (0 = all)")
     ap.add_argument(
         "--native-short",
@@ -2116,10 +2168,11 @@ def main() -> None:
     elif a.stage == "probe":
         probe(a)
     elif a.stage in ("kaggle-train", "kaggle-train5", "kaggle-train6", "kaggle-train7",
-                     "kaggle-tune"):  # fmt: skip
+                     "kaggle-tune", "kaggle-tune9"):  # fmt: skip
         need_gpu()
         t0 = time.time()
-        tune = a.stage == "kaggle-tune"
+        v9 = a.stage == "kaggle-tune9"
+        tune = v9 or a.stage == "kaggle-tune"
         init = find_init(Path("/kaggle/input")) if tune else None  # stop now if it is missing
         v7 = tune or a.stage == "kaggle-train7"  # the v6 recipe plus the data the v7 short runs kept
         v6 = v7 or a.stage == "kaggle-train6"  # v5 plus the changes its short runs kept
@@ -2150,6 +2203,9 @@ def main() -> None:
         if v6:
             unpack(a.work, ("mix7", "mix8") if v7 else ("mix7",))
             kept = V7_KEPT if v7 else ()
+            if v9:
+                unpack(a.work, ("mix9",))
+                clean9(a.work)
             v5_args += ["--mixes", ",".join([OLD_MIX, "mix7.tsv", "mix7c.tsv", *kept])]
             missing = [
                 m for m in v5_args[-1].split(",") if m != "mix4.tsv" and not (a.work / m).exists()
@@ -2160,7 +2216,7 @@ def main() -> None:
             prep4(a.work, a)
         a.hours = 11.0 - (time.time() - t0) / 3600  # --max-steps normally ends it first (~7 h)
         if tune:
-            v5_args += ["--init", str(init), *TUNE]  # argparse keeps the last --mixes
+            v5_args += ["--init", str(init), *(TUNE9 if v9 else TUNE)]  # argparse keeps the last --mixes
             a.hours = min(a.hours, TUNE_HOURS + 0.3)
         if v5:
             a.hours -= 0.3  # loading the model and the last validation

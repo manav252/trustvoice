@@ -510,3 +510,17 @@ on English (6 against 2 of 150, on Arctic above all), the same direction as LJ S
   copies of it may stay, because they are fake either way.
 - Podonos is English, so Arctic and the dialects get twice the weight of the other new real sources. The Indian test
   stays a condition, not an aim.
+
+**The build (1 January 2027, no training yet).** `prep9` ended with 3,398 real clips for training (Romanian taken out),
+2,185 Gemini clips and 3,548 AI copies; the watched set has 613 real clips, 180 Gemini clips and 613 AI copies. No clip
+occurs twice and no voice is in both parts.
+
+**How v9 is trained and chosen** (stage `kaggle-tune9`):
+
+- The usual validation set stays exactly that of v8, so its error can be compared. No new clip joins it, and the new AI
+  copies made by the engine it holds out (SNAC) are not trained on either. Otherwise v9 would look better there
+  without being better.
+- At step 0 and every 1,000 steps both sets are scored; every score on the watched set is written to a file.
+- The new real clips make up about a fifth of the real speech the model hears.
+- A limit: the audiobook readers of CML-TTS come from LibriVox, as do those of MLS, which v6 was trained on. Some
+  watched audiobook readers may therefore not be new to it.
