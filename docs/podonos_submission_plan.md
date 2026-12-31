@@ -524,3 +524,15 @@ occurs twice and no voice is in both parts.
 - The new real clips make up about a fifth of the real speech the model hears.
 - A limit: the audiobook readers of CML-TTS come from LibriVox, as do those of MLS, which v6 was trained on. Some
   watched audiobook readers may therefore not be new to it.
+
+**Every new voice checked with v6 (before training).** v6 scored 1,038 clips: 2 of each reader (10 of each single
+reader), 5 of each Gemini voice and 25 of each copy engine, in both parts. Cutoff 0.5.
+
+- The Romanian set stands alone: all 10 clips are called AI, with a median score of 12.5. No other reader has a median
+  above 6. Nine other readers have both clips flagged, with scores from 0.8 to 6.2. They belong to sources that say people
+  were recorded and whose other readers are mostly called real, so they stay in: they are the mistakes v9 should learn from.
+- Most flagged: OpenSLR Tamil (17 of 96) and Chilean Spanish (4 of 36), Igbo (5 of 12) and Hausa (4 of 10) of WAXAL.
+  English (Arctic and dialects): 1 of 97.
+- AI voices caught: Gemini 101 of 115, copies of the watched readers 115 of 150.
+- On 241 of the watched clips v6 has an equal error rate of about 10 %, so the watched set leaves room to see a change.
+  On clean English readers there is little left to gain, so a large step on Podonos is not expected from this data.
