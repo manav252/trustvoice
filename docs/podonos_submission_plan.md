@@ -566,3 +566,15 @@ v9 trained on, and the usual validation error did not improve, so this is not ye
   LJSpeech at 8 kHz, 97.50 to 96.25 (one clip of 80).
 - Part of the studio gain comes from the higher cutoff: at 0.5, v9 is close to v6 on the studio voices.
 - The studio check holds real voices only. It says nothing about how many Podonos fakes v9 catches.
+
+**Hard set and Svarah, v9 against v6 (measurement only, not part of the rule).** Same cutoffs as above.
+
+| Measure | v6 (0.5) | v9 (2.0) |
+|---|---|---|
+| Hard set: EER | 21.51 | 14.16 |
+| Hard set: fakes caught (2,175) | 72.14 % | 71.63 % |
+| Hard set: real called real (2,143) | 83.25 % | 94.73 % |
+| Svarah: real Indian voices called real (312) | 98.08 % | 99.36 % |
+
+v9 separates the hard set better, but at its January cutoff the gain shows as fewer false alarms, not as more fakes
+caught. At 0.5 it would catch 78.85 % with 91.65 % of real clips called real; the cutoff is fixed by the rule and stays 2.0.
