@@ -612,3 +612,7 @@ The real clip stays in training next to its clone, so the model has to hear the 
 **v10 or the entry.** The January cutoff rule and the same four conditions, against the model that is the entry by then. The
 1,125 clips above are a report, not a condition. Their tool names were seen when this plan was made, so the three tools left
 out are the fairer part.
+
+**v6 on the same 1,125 clips (each model at its January cutoff; a report, not a condition).** v6 catches slightly more:
+668 against 653 of 728 in part a (91.8 and 89.7 %), and every clip they disagree on there goes to v6 (15 to 0, mostly Zonos,
+MOSS-TTS and Qwen3). In part b it is 306 against 310 of 397. So v9's gain is on real voices, not on recent AI tools.
