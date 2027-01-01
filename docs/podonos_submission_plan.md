@@ -549,3 +549,20 @@ reader), 5 of each Gemini voice and 25 of each copy engine, in both parts. Cutof
 
 v9 is below v6 on the mean, so it goes on to the January checks. The watched voices come from the collections and AI tools
 v9 trained on, and the usual validation error did not improve, so this is not yet a gain on unfamiliar audio.
+
+**January checks, v9 against v6 (1 January 2027).** Each model at its own January cutoff: 0.5 for v6, 2.0 for v9.
+
+| Check | v6 | v9 | Needed | Result |
+|---|---|---|---|---|
+| In-the-Wild balanced error | 3.55 | 2.00 | lower | pass |
+| Indian balanced error | 0.00 | 0.92 | at most 0.50 | **fail** |
+| Studio real voices called real (3 channels pooled) | 98.43 % | 99.51 % | at least as high | pass |
+| Short clips balanced error | 18.35 | 9.42 | lower | pass |
+
+- One condition fails, so by the rule v6 stays the January entry.
+- The Indian loss is 14 of 760 fakes missed, 13 of them Bengali and 1 Tamil; no real Indian voice is flagged.
+- In-the-Wild: fakes caught 93.15 % to 96.11 %, real called real 99.75 % to 99.90 %.
+- Studio voices by channel (studio, 16 kHz, 8 kHz): v6 98.82, 98.24, 98.24; v9 99.85, 99.41, 99.26. The one drop is
+  LJSpeech at 8 kHz, 97.50 to 96.25 (one clip of 80).
+- Part of the studio gain comes from the higher cutoff: at 0.5, v9 is close to v6 on the studio voices.
+- The studio check holds real voices only. It says nothing about how many Podonos fakes v9 catches.

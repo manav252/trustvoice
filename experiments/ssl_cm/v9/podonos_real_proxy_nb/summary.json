@@ -1,0 +1,45 @@
+{
+ "channel": "nb",
+ "threshold_logit": -1.0,
+ "note": "share of real clips called real; measurement only",
+ "sources": {
+  "ljspeech": {
+   "n": 80,
+   "speakers": 1,
+   "called_real_at_threshold_pct": 73.8,
+   "ci95_wilson": [
+    63.2,
+    82.1
+   ],
+   "called_real_at_0_pct": 83.8,
+   "median_logit": -3.07
+  },
+  "vctk": {
+   "n": 300,
+   "speakers": 16,
+   "called_real_at_threshold_pct": 99.7,
+   "ci95_wilson": [
+    98.1,
+    99.9
+   ],
+   "called_real_at_0_pct": 99.7,
+   "median_logit": -7.09
+  },
+  "libritts": {
+   "n": 300,
+   "speakers": 32,
+   "called_real_at_threshold_pct": 95.3,
+   "ci95_wilson": [
+    92.3,
+    97.2
+   ],
+   "called_real_at_0_pct": 97.7,
+   "median_logit": -5.74
+  }
+ },
+ "pooled": {
+  "n": 680,
+  "called_real_at_threshold_pct": 94.7,
+  "called_real_at_0_pct": 96.9
+ }
+}
