@@ -616,3 +616,24 @@ out are the fairer part.
 **v6 on the same 1,125 clips (each model at its January cutoff; a report, not a condition).** v6 catches slightly more:
 668 against 653 of 728 in part a (91.8 and 89.7 %), and every clip they disagree on there goes to v6 (15 to 0, mostly Zonos,
 MOSS-TTS and Qwen3). In part b it is 306 against 310 of 397. So v9's gain is on real voices, not on recent AI tools.
+
+**Clone trial (1 January 2027): the cause holds, for two tools of three.** Each tool copied the same 20 real English readers of
+the training mix (4 each of Arctic, dialects, VoxPopuli, Earnings-22 and People's Speech), saying another reader's sentence.
+Called AI, each model at its January cutoff (`experiments/ssl_cm/clone_trial/scores.tsv`):
+
+| Clips | v6 | v9 | Seconds of GPU per clone |
+|---|---|---|---|
+| the 20 real recordings | 0 | 0 | |
+| CosyVoice 3 | 20 | 20 | 6 |
+| Qwen3-TTS Base | 16 | 14 | 18 |
+| VoxCPM2 | 7 | 5 | 12 |
+
+- Of the 15 VoxCPM2 clones that v9 misses, 11 copy the 12 everyday recordings (VoxPopuli, Earnings-22, People's Speech) and 4 the
+  8 studio ones. So the sound of the copied recording matters, as supposed. Small counts.
+- v6 and v9 were both trained on these collections' real clips, which may be part of why their clones pass as real.
+- CosyVoice 3 is not weak on varied readers; the 1 of 16 above came from one voice. It gets a small share only.
+- One Qwen3 clone got stuck repeating a word (32 s). Clones with over 30 % wrong words are dropped. Zonos failed on the GPU (a
+  device error) and made nothing; it is tried again first thing in the full run and left out if it fails.
+
+**Change to the data plan.** About 3,500 clones instead of 6,000: VoxCPM2 about 1,700, Qwen3 1,200, CosyVoice 3 300, Zonos 300 if it
+works. At the speeds above that is about 6 to 7 hours of a two-GPU session.
