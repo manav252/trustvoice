@@ -578,3 +578,37 @@ v9 trained on, and the usual validation error did not improve, so this is not ye
 
 v9 separates the hard set better, but at its January cutoff the gain shows as fewer false alarms, not as more fakes
 caught. At 0.5 it would catch 78.85 % with 91.65 % of real clips called real; the cutoff is fixed by the rule and stays 2.0.
+
+## v10 (planned on 1 January 2027, before any v10 data or run)
+
+**What v9 misses.** v9 (cutoff 2.0) scored 1,125 recent English AI clips, `experiments/ssl_cm/v9/tools10/scores.tsv`.
+Measurement only: some of these sets state no licence, so they are not trained on.
+
+- Part a, 38 tools, mostly one fixed voice each: 653 of 728 caught (89.7 %). ElevenLabs v3 and GPT-4o mini TTS 40 of 40
+  each, Cartesia 37 of 40. CosyVoice 3 and Dia 1 of 16 each, Llasa 4 of 16, Zonos and MOSS-TTS 10 of 16 each.
+- Part b, mostly the weak tools again with many voices (397 clips): VoxCPM cloning varied voices 3 of 20, but 15 of 16 with
+  one fixed voice in part a. Dia cloning 12 of 19, Qwen3 and Zonos cloning 16 of 20, XTTS and Chatterbox 20 of 20.
+- MLAAD clips of Llasa, MOSS-TTS and Zonos are nearly all caught (58 of 63). v9 was trained on MLAAD, so this shows only
+  that the same tools are missed in other voices and recordings.
+- English ML-ITW fakes: 48 % caught, about the same for clean, coded, short and long clips. 16 of 39 voices are missed
+  completely and 10 are always caught.
+
+Likely cause, not proven: recent cloning tools copy the sound of the reference recording as well as the voice, and v9 has
+heard each tool with too few voices and recordings. More tools would then help less than more voices per tool.
+
+**New data: our own clones.** Modern cloning tools copy many different real readers from our existing training clips.
+The real clip stays in training next to its clone, so the model has to hear the synthesis and not the room or the reader.
+
+- Tools, all Apache-2.0 by their model cards: VoxCPM2, CosyVoice 3, Qwen3-TTS Base and Zonos v0.1.
+- About 1,500 English clones per tool, each of a different real clip where possible, about 6,000 in all.
+- No reference voice from Common Voice (so none from GLOBE), VCTK, LJ Speech, LibriTTS or any test set.
+- Dia, Llasa and MOSS-TTS are not generated. If v10 improves on them too, it has learned more than four tools.
+- One reader in eight is kept out of training and watched, as in v9.
+- Generation needs a GPU and its speed is not measured. A trial of 20 clips per tool comes first; its clones are checked
+  for silence, length and wrong words, and a tool that fails is dropped.
+
+**Run.** v9 trained a little further with the new clones, in the way v9 was trained from v6. One run.
+
+**v10 or the entry.** The January cutoff rule and the same four conditions, against the model that is the entry by then. The
+1,125 clips above are a report, not a condition. Their tool names were seen when this plan was made, so the three tools left
+out are the fairer part.
