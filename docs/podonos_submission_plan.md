@@ -536,3 +536,16 @@ reader), 5 of each Gemini voice and 25 of each copy engine, in both parts. Cutof
 - AI voices caught: Gemini 101 of 115, copies of the watched readers 115 of 150.
 - On 241 of the watched clips v6 has an equal error rate of about 10 %, so the watched set leaves room to see a change.
   On clean English readers there is little left to gain, so a large step on Podonos is not expected from this data.
+
+**v9 training (1 January 2027).** 4,000 steps in 1.5 h on two GPUs. Lower mean is better; step 0 is v6.
+
+| Step | Usual validation EER | Watched EER | Watched real called AI | Watched fakes caught | Mean |
+|---|---|---|---|---|---|
+| 0 (v6) | 3.06 | 12.23 | 6.20 % | 79.70 % | 7.65 |
+| 1,000 | 3.81 | 5.20 | 0.82 % | 87.26 % | 4.50 |
+| 2,000 | 3.38 | 6.04 | 1.47 % | 88.02 % | 4.71 |
+| 3,000 | 3.06 | 5.55 | 1.47 % | 88.90 % | 4.31 |
+| 4,000 (kept) | 3.31 | 5.26 | 1.47 % | 89.53 % | 4.28 |
+
+v9 is below v6 on the mean, so it goes on to the January checks. The watched voices come from the collections and AI tools
+v9 trained on, and the usual validation error did not improve, so this is not yet a gain on unfamiliar audio.

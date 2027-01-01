@@ -1,0 +1,6 @@
+{"step": 0, "val_eer": 3.063, "val_acc": 96.75, "watch_eer": 12.233, "watch_real_flagged": 6.2, "watch_fake_caught": 79.7, "mean_eer": 7.648}
+{"step": 1000, "hours": 0.386, "val_eer": 3.812, "val_acc": 96.42, "watch_eer": 5.195, "watch_real_flagged": 0.82, "watch_fake_caught": 87.26, "mean_eer": 4.504}
+{"step": 2000, "hours": 0.766, "val_eer": 3.376, "val_acc": 96.78, "watch_eer": 6.044, "watch_real_flagged": 1.47, "watch_fake_caught": 88.02, "mean_eer": 4.71}
+{"step": 3000, "hours": 1.153, "val_eer": 3.063, "val_acc": 96.94, "watch_eer": 5.548, "watch_real_flagged": 1.47, "watch_fake_caught": 88.9, "mean_eer": 4.305}
+{"step": 4000, "hours": 1.539, "val_eer": 3.309, "val_acc": 96.96, "watch_eer": 5.258, "watch_real_flagged": 1.47, "watch_fake_caught": 89.53, "mean_eer": 4.283}
+{"done": 4000, "best_mean_eer": 4.283406683345466, "better_than_start": true}
